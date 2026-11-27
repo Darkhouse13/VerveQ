@@ -176,10 +176,8 @@ describe("Who's Older retention wiring", () => {
     expect(http).toMatch(/path: "\/whos-older\/unsubscribe",\s+method: "POST"/);
   });
 
-  it("sends hourly from the cron table", () => {
-    expect(read("convex/crons.ts")).toMatch(
-      /crons\.cron\("whos-older-reminders", "13 \* \* \* \*", internal\.whosOlderReminders\.sendDueReminders/,
-    );
+  it("no longer sends reminders from the cron table (ended 2026-11-27)", () => {
+    expect(read("convex/crons.ts")).not.toContain("whos-older-reminders");
   });
 
   it("strips the reminder token from the address bar once claimed", () => {

@@ -1,6 +1,6 @@
 import {
-  Brain, Heart, Zap, TrendingUp, Grid3X3, Route, Timer, Swords, Users,
-  Lightbulb, Clock, CalendarHeart, Hourglass, Type,
+  Zap, TrendingUp, Grid3X3, Route, Timer, Swords,
+  CalendarHeart, Hourglass, Type,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
@@ -36,22 +36,9 @@ export interface ModeTile {
 // These targets are exactly what the existing sport-select produces for a sport,
 // so the grid skips the redundant sport re-pick and lands directly in each mode.
 export const COMPETE_MODE_TILES: ModeTile[] = [
-  // Quiz is migrated to the v2 shell's centered-column "prototype layout". It
-  // routes through the difficulty picker so the player
-  // chooses a difficulty rather than defaulting to intermediate.
-  { key: "quiz", icon: Brain, color: "orange", ranked: true, to: (s) => `/difficulty?sport=${s}&mode=quiz` },
-  // Arena and Duels are DISTINCT flows: Arena is the group-challenge-room
-  // experience (create/join a room by code — its own shell hub), Duels is
-  // head-to-head send-a-link via the Challenge hub embedded in the shell.
+  // Arena is the friends feature: group/1v1 live rooms by code. Ranked Quiz,
+  // ranked Survival and link Duels left the catalogue 2026-11-27 (lighter plan).
   { key: "arena", icon: Swords, color: "pink", to: () => SHELL_ROUTES.arena },
-  { key: "duel", icon: Users, color: "pink", to: () => SHELL_ROUTES.duels },
-  // Survival + Blitz are migrated to the shell prototype layout (solo).
-  // Survival is RANKED: its finalizer (convex/games.ts `completeSurvival`)
-  // asserts ranked eligibility and writes `userRatings` with mode "survival",
-  // and its route is `FullAccountRoute` like Quiz's — the two ranked modes gate
-  // identically. Daily Survival is explicitly exempt server-side (games.ts:198-202
-  // rejects `dailyDate` runs), which is why that tile belongs in TODAY, not here.
-  { key: "survival", icon: Heart, color: "orange", ranked: true, to: (s) => `/survival?sport=${s}` },
   { key: "blitz", icon: Zap, color: "yellow", to: (s) => `/blitz?sport=${s}` },
   // Higher/Lower + VerveGrid launch DIRECTLY, like Career Path. They used to
   // route via the shared difficulty picker, which cost a cold visitor an extra
@@ -80,19 +67,9 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
   // viewer for legacy matches.
 ];
 
-// General-knowledge quizzes share the football Quiz's server flow but pin the
-// sport to "knowledge" (the same pool already backing Duels and Daily, ~548
-// questions). Kept in a SEPARATE array from COMPETE_MODE_TILES so the
-// football-only mode-grid contract stays exact — knowledge is its own labelled
-// section on the landing, not a 10th football mode. On Play they close the
-// More games list. The `to` builders ignore
-// the carried sport (it's fixed to knowledge). "Which Came First" routes the
-// `came_first` variant, which the server pins to its seeded intermediate pool
-// regardless of the difficulty the picker hands it (quizSessions.getQuestion).
-export const COMPETE_KNOWLEDGE_TILES: ModeTile[] = [
-  { key: "knowledgeQuiz", icon: Lightbulb, color: "blue", to: () => `/difficulty?sport=knowledge&mode=quiz` },
-  { key: "cameFirst", icon: Clock, color: "yellow", to: () => `/difficulty?sport=knowledge&mode=came_first` },
-];
+// The general-knowledge tiles (Knowledge Quiz, Which Came First) left Play
+// 2026-11-27 (lighter plan). Their question pools stay: Arena's default room
+// mix draws on them.
 
 // ── PLAY's sections (decision 10) ─────────────────────────────────────────
 //
@@ -103,18 +80,18 @@ export const COMPETE_KNOWLEDGE_TILES: ModeTile[] = [
 //              Today leads for everyone). THE DRAW joins as its own card when
 //              its gates allow (components/draw/HomeDrawCard).
 //   FEATURED   Career Path — the most-played mode (73 people in 45 days).
-//   FRIENDS    Duels + Arena as ONE "Challenge a friend" entry: send a link
-//              (Duels) or open a live room (Arena).
-//   MORE GAMES collapsed by default: everything else, Quiz and Survival with a
-//              "Ranked" chip (from the `ranked` flag). Blitz and Higher or
-//              Lower live here now (decision 11) — their routes stay, SEO
-//              pages link them.
+//   FRIENDS    Arena (a live room). Duels left Play on 2026-11-27 (0 of 29
+//              async duels finished in 30 days; Arena finished 49 rooms).
+//   MORE GAMES collapsed by default: Verve Grid, Higher or Lower, Blitz.
+//              Ranked Quiz/Survival and the knowledge quizzes left Play on
+//              2026-11-27 (the "lighter" plan); their tiles stay in the
+//              catalogue for Ranks' deep links until that tab goes too.
 //
 // Every live mode sits in exactly one section (playSectionsContract).
 export const PLAY_TODAY_KEYS = ["whosOlder", "missingLetters", "daily", "dailySurvival"] as const;
 export const PLAY_FEATURED_KEYS = ["careerPath"] as const;
-export const PLAY_FRIEND_KEYS = ["duel", "arena"] as const;
-export const PLAY_MORE_KEYS = ["quiz", "survival", "verveGrid", "higherLower", "blitz"] as const;
+export const PLAY_FRIEND_KEYS = ["arena"] as const;
+export const PLAY_MORE_KEYS = ["verveGrid", "higherLower", "blitz"] as const;
 
 /** The tiles for a key list, in the list's order (unknown keys dropped). */
 export function tilesByKeys(keys: readonly string[], from: ModeTile[] = COMPETE_MODE_TILES): ModeTile[] {

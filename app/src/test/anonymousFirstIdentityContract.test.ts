@@ -37,10 +37,8 @@ const SESSION_ROUTES = [
   "/blitz",
   "/higher-lower",
   "/verve-grid",
-  "/learn",
-  "/learn/run",
-  "/learn/review",
-  "/learn/mastery",
+  // /learn left this list 2026-11-27 (lighter plan): Learn was retired and
+  // its URLs redirect to Play.
   // The exit screens of those modes used to be routes of their own
   // (/daily-results, /blitz-results) and had to sit on this tier too: a run
   // playable anonymously whose RESULT demanded a username was a wall at the
@@ -54,11 +52,8 @@ const RETIRED_RESULT_ROUTES = ["/results", "/daily-results", "/blitz-results"];
 
 /** Routes whose tier FR-1B deliberately did NOT move. */
 const UNCHANGED_TIERS: Array<[string, string]> = [
-  ["/quiz", "FullAccountRoute"],
-  ["/survival", "FullAccountRoute"],
-  ["/forge", "FullAccountRoute"],
+  // Ranked Quiz/Survival, Forge and Duels left 2026-11-27 (lighter plan).
   ["/arena", "UsernameOnlyRoute"],
-  ["/duels", "UsernameOnlyRoute"],
   ["/profile", "UsernameOnlyRoute"],
 ];
 

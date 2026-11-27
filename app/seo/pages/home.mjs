@@ -9,7 +9,7 @@ import { HOME_CARD } from "../entries.mjs";
 export function buildHome(ctx) {
   const faqs = [
     { q: "Is VerveQ free?", a: "Yes. Every game is free to play in your browser, and you can start without an account." },
-    { q: "What football games can I play?", a: 'A <a href="/games/daily-football-quiz/">daily football quiz</a>, <a href="/games/career-path/">guess the footballer by career path</a>, a <a href="/games/football-grid/">football grid</a>, <a href="/games/higher-or-lower/">higher or lower</a>, a <a href="/games/football-survival/">footballer initials quiz</a>, a <a href="/games/60-second-football-quiz/">60-second quiz</a> and <a href="/games/football-duels/">1v1 duels with friends</a>.' },
+    { q: "What football games can I play?", a: 'A <a href="/games/daily-football-quiz/">daily football quiz</a>, <a href="/games/career-path/">guess the footballer by career path</a>, a <a href="/games/football-grid/">football grid</a>, <a href="/games/higher-or-lower/">higher or lower</a>, a <a href="/games/football-survival/">footballer initials quiz</a>, a <a href="/games/60-second-football-quiz/">60-second quiz</a> and a <a href="/games/football-duels/">football quiz with friends</a> in live rooms.' },
     { q: "Do I need to download an app?", a: "No. VerveQ runs in the browser on any phone or computer. You can add it to your home screen if you want it one tap away." },
   ];
   const latest = ctx.recentQuizDays[0];
@@ -19,7 +19,7 @@ export function buildHome(ctx) {
     hideHeader: true,
     title: "Football Trivia & Quiz Games — Play Free | VerveQ",
     description:
-      "Free football quiz games: a daily quiz, guess the footballer by career path, a football grid, higher or lower and 1v1 duels. No sign-up needed.",
+      "Free daily football games: Who's Older, Missing Letters, guess the footballer by career path and a daily quiz. Live rooms with friends. No sign-up needed.",
     ogTitle: HOME_CARD.ogTitle,
     ogDescription: HOME_CARD.ogDescription,
     ogImage: HOME_CARD.image,
@@ -55,7 +55,7 @@ ${/* A tap on a game opens the game, not its article page: someone on the
   { href: "/higher-lower?ref=home_hol", label: "Higher or lower", note: "Real league stats, one wrong call ends it" },
   { href: "/daily-survival?ref=home_survival", label: "Footballer initials quiz", note: "Two initials, name any player" },
   { href: "/blitz?ref=home_blitz", label: "60-second football quiz", note: "Beat the clock" },
-  { href: "/duels?ref=home_duels", label: "Football quiz with friends", note: "Send a link, settle it 1v1" },
+  { href: "/arena?ref=home_duels", label: "Football quiz with friends", note: "Open a room, same questions live" },
 ], { spa: true })}
 <h2>Football quiz questions and answers</h2>
 <p>Every daily quiz is published with its answers once it closes${latest ? `. The latest is the <a href="/football-quiz/${latest.date}/">${latest.label} quiz</a>` : ""}. Browse by topic:</p>

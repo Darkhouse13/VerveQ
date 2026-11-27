@@ -64,7 +64,7 @@ const GAMES = {
     { key: "hol", label: "Plus ou moins", note: "Vraies stats de championnat" },
     { key: "survival", label: "Quiz des initiales", note: "Deux initiales, un joueur" },
     { key: "blitz", label: "Quiz foot 60 secondes", note: "Contre la montre" },
-    { key: "duels", label: "Quiz foot entre amis", note: "Duel 1 contre 1 par lien" },
+    { key: "duels", label: "Quiz foot entre amis", note: "Salles en direct, mêmes questions" },
   ],
   es: [
     { key: "daily", label: "Quiz de fútbol diario", note: "10 preguntas, las mismas para todos" },
@@ -73,7 +73,7 @@ const GAMES = {
     { key: "hol", label: "Mayor o menor", note: "Estadísticas reales de liga" },
     { key: "survival", label: "Quiz de iniciales", note: "Dos iniciales, un jugador" },
     { key: "blitz", label: "Quiz de 60 segundos", note: "Contra el reloj" },
-    { key: "duels", label: "Quiz con amigos", note: "Duelo 1 contra 1 por enlace" },
+    { key: "duels", label: "Quiz con amigos", note: "Salas en directo, mismas preguntas" },
   ],
 };
 
@@ -259,30 +259,29 @@ ${cta("/blitz?ref=seo_blitz_fr", "Lancer le chrono")}
   });
   fr("duels", {
     name: "Quiz foot entre amis",
-    title: "Quiz Foot Entre Amis — Duel en Ligne 1 contre 1 | VerveQ",
-    description: "Joue à un quiz foot entre amis : envoie un lien de duel, vous répondez aux mêmes questions, la carte de résultat tranche. Gratuit, sans compte.",
+    title: "Quiz Foot Entre Amis — Salles en Direct | VerveQ",
+    description: "Joue à un quiz foot entre amis : ouvre une salle, partage le code, tout le monde répond aux mêmes questions en direct. Gratuit.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijoueur</span>
 <h1>Quiz foot entre amis</h1>
-<p class="seo-lede">Dans chaque groupe il y a celui qui est sûr d'en savoir plus que toi. Le duel règle ça : choisis un thème, envoie le lien, et vous affrontez <strong>exactement les mêmes questions</strong>.</p>
-${cta("/duels?ref=seo_duels_fr", "Lancer un duel")}
-<p class="seo-note">Pour jouer à plusieurs en même temps, crée une salle Arena.</p></div>
+<p class="seo-lede">Dans chaque groupe il y a celui qui est sûr d'en savoir plus que toi. Ouvre une salle, partage le code, et vous affrontez <strong>exactement les mêmes questions en même temps</strong>.</p>
+${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
 <h2>Comment ça marche</h2>
 <ul>
-<li><strong>En différé.</strong> Tu joues maintenant, ton pote joue quand il ouvre le lien.</li>
+<li><strong>Un code, autant de joueurs que tu veux.</strong> En 1 contre 1 ou toute l'équipe.</li>
 <li><strong>Mêmes questions.</strong> Personne n'a la série facile.</li>
-<li><strong>Pas de compte pour accepter.</strong> Il clique et il joue.</li>
-<li><strong>Historique des duels.</strong> Victoires, défaites, séries.</li>
+<li><strong>Tableau des scores en direct.</strong></li>
+<li><strong>Un pseudo suffit.</strong> Pas d'e-mail ni de mot de passe.</li>
 </ul>`,
     faqs: [
-      { q: "Comment jouer à un quiz foot avec des amis en ligne ?", a: "Lance un duel sur VerveQ et envoie le lien. Vous répondez aux mêmes questions et la carte de résultat désigne le vainqueur." },
-      { q: "Mon ami doit-il créer un compte ?", a: "Non, il peut jouer directement en invité." },
+      { q: "Comment jouer à un quiz foot avec des amis en ligne ?", a: "Ouvre une salle sur VerveQ et partage le code. Vous répondez aux mêmes questions en direct et le tableau des scores désigne le vainqueur." },
+      { q: "Mon ami doit-il créer un compte ?", a: "Non, il choisit un pseudo et rejoint avec le code." },
     ],
   });
   out.push(
     page("fr", "hub", {
       name: "Jeux",
       title: "Jeux de Foot Gratuits en Ligne — Quiz Foot | VerveQ",
-      description: "Jeux de foot gratuits dans le navigateur : quiz foot du jour, deviner le joueur par sa carrière, grille foot, plus ou moins, duels entre amis.",
+      description: "Jeux de foot gratuits dans le navigateur : quiz foot du jour, deviner le joueur par sa carrière, grille foot, plus ou moins, quiz entre amis.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratuit · sans téléchargement</span>
 <h1>Jeux de foot gratuits</h1>
 <p class="seo-lede">Sept jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
@@ -425,29 +424,29 @@ ${cta("/blitz?ref=seo_blitz_es", "Empezar el reto")}
   });
   es("duels", {
     name: "Quiz de fútbol con amigos",
-    title: "Quiz de Fútbol con Amigos — Duelos 1 contra 1 | VerveQ",
-    description: "Juega un quiz de fútbol con amigos online: envía un enlace de duelo, respondéis las mismas preguntas y la tarjeta de resultado decide. Gratis.",
+    title: "Quiz de Fútbol con Amigos — Salas en Directo | VerveQ",
+    description: "Juega un quiz de fútbol con amigos online: abre una sala, comparte el código y todos respondéis las mismas preguntas en directo. Gratis.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijugador</span>
 <h1>Quiz de fútbol con amigos</h1>
-<p class="seo-lede">En cada grupo hay uno que está seguro de saber más de fútbol que tú. El duelo lo decide: elige tema, envía el enlace y os enfrentáis a <strong>las mismas preguntas</strong>.</p>
-${cta("/duels?ref=seo_duels_es", "Empezar un duelo")}
-<p class="seo-note">Para jugar en grupo, crea una sala Arena.</p></div>
+<p class="seo-lede">En cada grupo hay uno que está seguro de saber más de fútbol que tú. Abre una sala, comparte el código y os enfrentáis a <strong>las mismas preguntas a la vez</strong>.</p>
+${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
 <h2>Cómo funciona</h2>
 <ul>
-<li><strong>Sin quedar a una hora.</strong> Tú juegas ahora, tu amigo cuando abra el enlace.</li>
+<li><strong>Un código, cualquier tamaño de grupo.</strong> 1 contra 1 o todo el equipo.</li>
 <li><strong>Las mismas preguntas.</strong> Nadie tiene la tanda fácil.</li>
-<li><strong>Sin cuenta para aceptar.</strong> Abre el enlace y juega.</li>
+<li><strong>Marcador en directo.</strong></li>
+<li><strong>Solo un nombre.</strong> Sin correo ni contraseña.</li>
 </ul>`,
     faqs: [
-      { q: "¿Cómo jugar un quiz de fútbol con amigos online?", a: "Crea un duelo en VerveQ y envía el enlace. Respondéis las mismas preguntas y la tarjeta de resultado muestra quién ganó." },
-      { q: "¿Mi amigo necesita una cuenta?", a: "No, puede jugar directamente como invitado." },
+      { q: "¿Cómo jugar un quiz de fútbol con amigos online?", a: "Abre una sala en VerveQ y comparte el código. Respondéis las mismas preguntas en directo y el marcador muestra quién ganó." },
+      { q: "¿Mi amigo necesita una cuenta?", a: "No, elige un nombre y se une con el código." },
     ],
   });
   out.push(
     page("es", "hub", {
       name: "Juegos",
       title: "Juegos de Fútbol Gratis Online — Quiz de Fútbol | VerveQ",
-      description: "Juegos de fútbol gratis en el navegador: quiz diario, adivina el futbolista por su trayectoria, grid de fútbol, mayor o menor y duelos con amigos.",
+      description: "Juegos de fútbol gratis en el navegador: quiz diario, adivina el futbolista por su trayectoria, grid de fútbol, mayor o menor y quiz con amigos.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratis · sin descargas</span>
 <h1>Juegos de fútbol gratis</h1>
 <p class="seo-lede">Siete juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>

@@ -28,7 +28,7 @@ export interface RouteMeta {
 export const DEFAULT_META: RouteMeta = {
   title: "Football Trivia & Quiz Games — Play Free | VerveQ",
   description:
-    "Free football quiz games: a daily quiz, guess the footballer by career path, a football grid, higher or lower and 1v1 duels. No sign-up needed.",
+    "Free daily football games: Who's Older, Missing Letters, guess the footballer by career path and a daily quiz. Live rooms with friends. No sign-up needed.",
 };
 
 /** Origin for self-referencing canonicals. Non-www — nginx 301s the www host. */

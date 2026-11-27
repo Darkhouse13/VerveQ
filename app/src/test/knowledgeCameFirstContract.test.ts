@@ -28,8 +28,8 @@ describe("Knowledge Which Came First mode", () => {
     // Rating settlement moved to convex/lib/rankedSettle.ts (loop round 4).
     const games = readFileSync("convex/lib/rankedSettle.ts", "utf8");
 
-    expect(tiles).toContain("/difficulty?sport=knowledge&mode=came_first");
-    expect(app).toContain('path="/quiz"');
+    // The Which Came First tile left Play 2026-11-27 (lighter plan); the
+    // question pool and quiz-session branch stay because Arena draws on them.
     // DifficultyScreen routes the came_first variant distinctly. Asserts the
     // real branch (not a planted URL fragment) so the picker keeps preserving
     // the Which Came First mode into the quiz deep link.

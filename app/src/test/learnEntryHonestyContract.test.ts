@@ -197,22 +197,11 @@ describe("Learn entry honesty (source contract)", () => {
 describe("Learn route containment (source contract)", () => {
   const app = read("../App.tsx");
 
-  // "A server identity" is literal here: learn.ts gates every function with
-  // `requireUserId` and reads no username anywhere, so SessionRoute (any
-  // session, anonymous included) is exactly as strict as the backend.
-  // UsernameOnlyRoute was stricter than the thing it guarded — FR-1A logged
-  // that mismatch and FR-1B closed it.
-  it("gates the v2 learn surfaces behind a server identity", () => {
-    for (const route of ["/learn", "/learn/run", "/learn/review", "/learn/mastery"]) {
+  // Learn was retired 2026-11-27 (lighter plan): every /learn URL lands on Play.
+  it("redirects every learn URL to Play", () => {
+    for (const route of ["/learn", "/learn/*"]) {
       const line = app.split("\n").find((l) => l.includes(`path="${route}"`));
-      expect(line, `${route} should be gated`).toContain("SessionRoute");
-    }
-  });
-
-  it("redirects the old v1 learn URLs into the v2 shell", () => {
-    for (const route of ["/learn/geography", "/learn/prototype"]) {
-      const line = app.split("\n").find((l) => l.includes(`path="${route}"`));
-      expect(line, `${route} should redirect into the v2 shell`).toContain("LegacyRedirect");
+      expect(line, `${route} should redirect to Play`).toContain('<LegacyRedirect to="/home" />');
     }
   });
 });

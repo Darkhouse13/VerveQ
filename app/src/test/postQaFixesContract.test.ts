@@ -24,9 +24,9 @@ describe("post-QA regression contracts", () => {
     expect(source).toContain("event.preventDefault()");
   });
 
-  it("/ranks is an alias for the shell Ranks screen", () => {
+  it("/ranks lands on Play since Ranks was retired (2026-11-27)", () => {
     const source = read("src/App.tsx");
-    expect(source).toContain('path="/ranks" element={<ShellGate><RanksScreen /></ShellGate>}');
+    expect(source).toContain('path="/ranks" element={<LegacyRedirect to="/home" />}');
   });
 
   it("The Forge lock screen displays the same default unrated ELO as Profile", () => {

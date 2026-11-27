@@ -120,16 +120,23 @@ describe("LegacyRedirect behavior", () => {
  * see competeModeTiles.ts and shellRoutes.ts.
  */
 const EXPECTED_ALIASES: Array<[path: string, target: string]> = [
-  ["/challenge", "/duels"],
+  ["/challenge", "/arena"],
   ["/duel", "/duels"],
   ["/daily-quiz", "/daily?sport=football"],
   // /live-match left this table 2026-07: the dead Live Match surface was
   // removed outright, so the old URL now 404s instead of aliasing.
   ["/higherlower", "/higher-lower?sport=football"],
   ["/vervegrid", "/verve-grid?sport=football"],
-  ["/learn/geography", "/learn"],
-  ["/learn/geography/:nodeId", "/learn"],
-  ["/learn/prototype", "/learn"],
+  // Lighter plan 2026-11-27: retired surfaces land on Play.
+  ["/learn", "/home"],
+  ["/learn/*", "/home"],
+  ["/forge", "/home"],
+  ["/rivals", "/home"],
+  ["/rivals/:opponentUserId", "/home"],
+  ["/quiz", "/home"],
+  ["/survival", "/home"],
+  ["/ranks", "/home"],
+  ["/leaderboard", "/home"],
   // Decision 10: Compete merged into Play; the catalogue opens on #more.
   ["/sport-select", "/home#more"],
   ["/compete", "/home#more"],
@@ -153,9 +160,7 @@ describe("App.tsx deep-link wiring (source contract)", () => {
   // The shell's own pages sit at the top level now (the /v2 prefix is gone),
   // so these paths are the pages themselves, never a redirect.
   it.each([
-    "/leaderboard", "/ranks", "/profile", "/quiz", "/survival", "/duels",
-    "/duels/history", "/arena", "/rivals", "/daily", "/blitz", "/forge",
-    "/higher-lower", "/verve-grid", "/learn",
+    "/profile", "/arena", "/daily", "/blitz", "/higher-lower", "/verve-grid",
   ])("serves %s as a page, not a redirect", (path) => {
     const escaped = path.replace(/\//g, "\\/");
     expect(appSource).toMatch(new RegExp(`path="${escaped}"\\s+element=\\{\\s*<ShellGate>`));
@@ -171,16 +176,12 @@ describe("App.tsx deep-link wiring (source contract)", () => {
     expect(appSource).toContain('<Route path="/v2/*" element={<DropV2Redirect />} />');
   });
 
-  // Decision 10: Ranks is one screen with a Ladder | Leaderboard segment;
-  // both URLs stay and open it on the right segment.
-  it("routes /ranks and /leaderboard to the one Ranks screen", () => {
-    expect(appSource).toContain('path="/ranks" element={<ShellGate><RanksScreen /></ShellGate>}');
-    expect(appSource).toContain('path="/leaderboard" element={<ShellGate><RanksScreen /></ShellGate>}');
-    expect(appSource).not.toContain("ShellLeaderboardScreen");
-  });
-
-  it("serves the rival page at /rivals/:opponentUserId", () => {
-    expect(appSource).toMatch(/path="\/rivals\/:opponentUserId"\s+element=\{\s*<ShellGate>/);
+  // Lighter plan 2026-11-27: ended modes show a closing line, not a redirect.
+  it("shows the closing line on every Weekend and Duels hub URL", () => {
+    expect(appSource).toContain('path="/weekend" element={<ModeEndedScreen mode="weekend" />}');
+    expect(appSource).toContain('path="/weekend/*" element={<ModeEndedScreen mode="weekend" />}');
+    expect(appSource).toContain('path="/duels" element={<ModeEndedScreen mode="duels" />}');
+    expect(appSource).toContain('path="/duels/history" element={<ModeEndedScreen mode="duels" />}');
   });
 
   it("registers the arena hub and legal pages", () => {

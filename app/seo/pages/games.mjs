@@ -60,7 +60,7 @@ const MORE_GAMES = [
   { href: "/games/higher-or-lower/", label: "Higher or Lower", note: "Football stats streak game" },
   { href: "/games/football-survival/", label: "Footballer Initials Quiz", note: "Two initials, name a player" },
   { href: "/games/60-second-football-quiz/", label: "60-Second Football Quiz", note: "Beat the clock" },
-  { href: "/games/football-duels/", label: "Football Quiz With Friends", note: "1v1 duels by link" },
+  { href: "/games/football-duels/", label: "Football Quiz With Friends", note: "Live rooms, same questions" },
 ];
 
 function moreGames(exceptSlug) {
@@ -347,34 +347,31 @@ ${moreGames("60-second-football-quiz")}`,
   pages.push(
     gamePage({
       slug: "football-duels",
-      name: "Football Quiz Duels",
-      title: "Football Quiz With Friends — 1v1 Duels Online | VerveQ",
+      name: "Football Quiz With Friends",
+      title: "Football Quiz With Friends — Live Rooms Online | VerveQ",
       description:
-        "Play a football quiz with friends online: send a duel link, both answer the same questions, the result card settles it. Free, no account needed.",
-      ogTitle: "Football quiz duels — settle it with a link",
-      ogDescription: "Both answer the same football questions. The result card does the talking.",
+        "Play a football quiz with friends online: open a room, share the code, everyone answers the same questions live. Free, no download.",
+      ogTitle: "Football quiz with friends — one room, same questions",
+      ogDescription: "Open a room, share the code, and settle it live.",
       genre: ["Trivia", "Sports", "Multiplayer"],
       body: `<div class="seo-hero"><span class="seo-tag">Multiplayer</span>
 <h1>Football Quiz With Friends</h1>
-<p class="seo-lede">Every group chat has one: the mate who is sure he knows more football than you. Duels settle it. Pick a topic and difficulty, send the link, and you both face <strong>the exact same questions on the exact same clock</strong>. The result card does the talking.</p>
-${cta("/duels?ref=seo_duels", "Start a duel — free")}
-<p class="seo-note">Want a whole group at once? Arena rooms let everyone answer live together.</p></div>
-<h2>How football duels work</h2>
+<p class="seo-lede">Every group chat has one: the mate who is sure he knows more football than you. Open a room, share the code, and you all face <strong>the exact same questions at the same time</strong>. The scoreboard does the talking.</p>
+${cta("/arena?ref=seo_duels", "Open a room — free")}</div>
+<h2>How it works</h2>
 <ul>
-<li><strong>Async, not appointment TV.</strong> You play now; they play when they open the link.</li>
-<li><strong>Same questions, seeded per duel.</strong> Nobody gets the easy set.</li>
-<li><strong>No account needed to accept.</strong> Your mate taps the link and plays straight away.</li>
-<li><strong>A rivalry ledger.</strong> Every duel updates your head-to-head record: wins, losses, streaks.</li>
-<li><strong>Share cards that unfurl.</strong> Invites preview with a taunt card in WhatsApp and iMessage, not a bare link.</li>
+<li><strong>One code, any group size.</strong> 1v1 or the whole five-a-side team.</li>
+<li><strong>Same questions for everyone.</strong> Nobody gets the easy set.</li>
+<li><strong>Live scoreboard.</strong> Points update as each round closes.</li>
+<li><strong>Just pick a name.</strong> No email or password needed to join.</li>
 </ul>
-<h2>Playing with a group</h2>
-<p>For more than two players, create an <strong>Arena</strong> room: share the code, everyone answers the same questions at the same time, and the scoreboard updates live. It works well for five-a-side teams, pub quiz warm-ups and work group chats.</p>
+<p>It works well for pub quiz warm-ups, work group chats and settling arguments after the match.</p>
 ${moreGames("football-duels")}`,
       faqs: [
-        { q: "How can I play a football quiz with friends online?", a: "Start a duel on VerveQ and send the link. You both answer the same football questions, and the result card shows who won." },
-        { q: "Does my friend need an account?", a: "No. Whoever opens the link can play straight away as a guest." },
-        { q: "Can more than two people play?", a: "Yes. Arena rooms let a whole group answer the same questions live using a room code." },
-        { q: "Is it free?", a: "Yes, duels and arena rooms are free." },
+        { q: "How can I play a football quiz with friends online?", a: "Open a room on VerveQ and share the code. Everyone answers the same football questions live, and the scoreboard shows who won." },
+        { q: "Does my friend need an account?", a: "No. They pick a name and join with the room code." },
+        { q: "How many people can play?", a: "From two players to a whole group, in the same room." },
+        { q: "Is it free?", a: "Yes." },
       ],
     }),
   );
@@ -390,9 +387,9 @@ ${moreGames("football-duels")}`,
     path: "/games/",
     title: "Free Football Quiz Games Online — Play in Browser | VerveQ",
     description:
-      "Free football games in your browser: daily football quiz, guess the footballer by career path, football grid, higher or lower, initials quiz and 1v1 duels.",
+      "Free football games in your browser: Who's Older, Missing Letters, career path, a daily quiz, an initials quiz and live rooms with friends.",
     ogTitle: "Free football games — pick one and play",
-    ogDescription: "Daily quiz, career path, football grid, higher or lower and duels. Free, no download.",
+    ogDescription: "Who's Older, Missing Letters, Career Path and a daily quiz. Free, no download.",
     breadcrumbs: hubCrumbs,
     jsonLd: [
       {

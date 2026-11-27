@@ -25,10 +25,9 @@ describe("football-only scope", () => {
     expect(screen).not.toContain("Tennis");
   });
 
-  it("the shell profile hides the multi-sport achievement", () => {
+  it("the shell profile shows no achievements at all (trimmed 2026-11-27)", () => {
     const screen = read("../pages/shell/ShellProfileScreen.tsx");
-    expect(screen).toContain("multi_sport_athlete");
-    expect(screen).toMatch(/filter\(\(a\) => a\.achievementId !== "multi_sport_athlete"\)/);
+    expect(screen).not.toContain("achievements");
   });
 });
 
@@ -37,12 +36,10 @@ describe("compete grid advertises only startable modes", () => {
     expect(COMPETE_MODE_TILES.some((t) => t.key === "liveMatch")).toBe(false);
   });
 
-  it("still offers the twelve live modes", () => {
+  // Lighter plan 2026-11-27: ranked Quiz, ranked Survival and link Duels left.
+  it("still offers the nine live modes", () => {
     expect(COMPETE_MODE_TILES.map((t) => t.key)).toEqual([
-      "quiz",
       "arena",
-      "duel",
-      "survival",
       "blitz",
       "higherLower",
       "verveGrid",
@@ -69,10 +66,8 @@ describe("compete grid advertises only startable modes", () => {
    * edit, not a silent side effect of touching the tile config.
    */
   it("marks exactly the ELO-writing modes as ranked", () => {
-    expect(COMPETE_MODE_TILES.filter((t) => t.ranked).map((t) => t.key)).toEqual([
-      "quiz",
-      "survival",
-    ]);
+    // None since the ranked modes were retired 2026-11-27.
+    expect(COMPETE_MODE_TILES.filter((t) => t.ranked).map((t) => t.key)).toEqual([]);
   });
 
   it("keeps Daily Survival casual — the server refuses to rank it", () => {

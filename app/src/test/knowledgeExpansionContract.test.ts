@@ -49,7 +49,6 @@ describe("knowledge expansion contract", () => {
     const createDuel = readFileSync("src/pages/challenge/CreateDuelModal.tsx", "utf8");
     const screens = JSON.parse(readFileSync("src/i18n/locales/en/screens.json", "utf8"));
 
-    expect(tiles).toContain("/difficulty?sport=knowledge&mode=quiz");
     expect(challenge).toContain("api.duels.listMine");
     // i18n: the "New Duel" CTA moved to a locale key; verify both the key
     // wiring in source and that the English copy is intact.
@@ -87,7 +86,6 @@ describe("knowledge expansion contract", () => {
     // from the internal sport key.
     expect(results.match(/\[t\("result\.stat\.topic"\), topicLabel\(result\.sport\)\]/g)?.length).toBe(4);
     expect(play.result.stat.topic).toBe("Topic");
-    expect(profile).toContain('t("profile.stats.favTopic")');
 
     // Keep existing Convex/API compatibility for now; this is a user-facing rename, not a schema migration.
     expect(createDuel).toContain("sport: sport ?? undefined");

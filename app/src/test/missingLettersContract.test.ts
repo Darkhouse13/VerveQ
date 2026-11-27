@@ -160,8 +160,9 @@ describe("Missing Letters wiring", () => {
     expect(missingLettersShortLinkTarget("?ref=ig_bio")).toBe("/missing-letters?ref=ig_bio");
   });
 
-  it("ends like Who's Older: streak, reminder, challenge share, head-to-head", () => {
-    for (const piece of ["<StreakBlock game=\"letters\"", "<ReminderCard game=\"letters\"", "<ChallengeResults game=\"letters\"", "<HeadToHead game=\"letters\"", "<ChallengeBanner game=\"letters\""]) {
+  it("ends like Who's Older: streak, challenge share, head-to-head (reminders ended 2026-11-27)", () => {
+    expect(screen).not.toContain("<ReminderCard");
+    for (const piece of ["<StreakBlock game=\"letters\"", "<ChallengeResults game=\"letters\"", "<HeadToHead game=\"letters\"", "<ChallengeBanner game=\"letters\""]) {
       expect(screen).toContain(piece);
     }
     expect(screen).toContain("createChallengeMut({ sessionId: daily.sessionId })");

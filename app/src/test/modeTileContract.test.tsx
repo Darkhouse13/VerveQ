@@ -73,14 +73,11 @@ describe("Compete catalogue accents (decision 12)", () => {
     whosOlder: "blue",
     higherLower: "blue",
     missingLetters: "pink",
-    duel: "pink",
     arena: "pink",
     daily: "yellow",
     dailySurvival: "yellow",
     blitz: "yellow",
     careerPath: "orange",
-    quiz: "orange",
-    survival: "orange",
     verveGrid: "orange",
   };
 

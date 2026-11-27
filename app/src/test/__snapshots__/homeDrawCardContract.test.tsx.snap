@@ -122,90 +122,6 @@ exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home re
             type="button"
           >
             <svg
-              class="lucide lucide-calendar-range"
-              fill="none"
-              height="18"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.5"
-              viewBox="0 0 24 24"
-              width="18"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect
-                height="18"
-                rx="2"
-                width="18"
-                x="3"
-                y="4"
-              />
-              <path
-                d="M16 2v4"
-              />
-              <path
-                d="M3 10h18"
-              />
-              <path
-                d="M8 2v4"
-              />
-              <path
-                d="M17 14h-6"
-              />
-              <path
-                d="M13 18H7"
-              />
-              <path
-                d="M7 14h.01"
-              />
-              <path
-                d="M17 18h.01"
-              />
-            </svg>
-            nav.weekend
-          </button>
-          <button
-            class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press border-2 border-transparent bg-transparent text-body-sm cursor-pointer hover:bg-muted min-h-0 px-4 py-2 uppercase tracking-wide active:is-dimmed text-muted-foreground"
-            type="button"
-          >
-            <svg
-              class="lucide lucide-trophy"
-              fill="none"
-              height="18"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.5"
-              viewBox="0 0 24 24"
-              width="18"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"
-              />
-              <path
-                d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"
-              />
-              <path
-                d="M4 22h16"
-              />
-              <path
-                d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"
-              />
-              <path
-                d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"
-              />
-              <path
-                d="M18 2H6v7a6 6 0 0 0 12 0V2Z"
-              />
-            </svg>
-            nav.ranks
-          </button>
-          <button
-            class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press border-2 border-transparent bg-transparent text-body-sm cursor-pointer hover:bg-muted min-h-0 px-4 py-2 uppercase tracking-wide active:is-dimmed text-muted-foreground"
-            type="button"
-          >
-            <svg
               class="lucide lucide-user"
               fill="none"
               height="18"
@@ -640,75 +556,44 @@ exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home re
                 >
                   home.friends.line
                 </p>
-                <div
-                  class="grid grid-cols-2 gap-2 mt-1.5"
+                <button
+                  class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press neo-border bg-card text-card-foreground min-h-11 px-4 py-2 text-body-sm cursor-pointer neo-shadow enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm hover:bg-muted mt-1.5"
+                  data-testid="home-friends-room"
+                  type="button"
                 >
-                  <button
-                    class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press neo-border bg-card text-card-foreground min-h-11 px-4 py-2 text-body-sm cursor-pointer neo-shadow enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm hover:bg-muted"
-                    data-testid="home-friends-link"
-                    type="button"
+                  <svg
+                    aria-hidden="true"
+                    class="lucide lucide-radio"
+                    fill="none"
+                    height="16"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    viewBox="0 0 24 24"
+                    width="16"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
-                    <svg
-                      aria-hidden="true"
-                      class="lucide lucide-send"
-                      fill="none"
-                      height="16"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2.5"
-                      viewBox="0 0 24 24"
-                      width="16"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
-                      />
-                      <path
-                        d="m21.854 2.147-10.94 10.939"
-                      />
-                    </svg>
-                    home.friends.link
-                  </button>
-                  <button
-                    class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press neo-border bg-card text-card-foreground min-h-11 px-4 py-2 text-body-sm cursor-pointer neo-shadow enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm hover:bg-muted"
-                    data-testid="home-friends-room"
-                    type="button"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="lucide lucide-radio"
-                      fill="none"
-                      height="16"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2.5"
-                      viewBox="0 0 24 24"
-                      width="16"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"
-                      />
-                      <path
-                        d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"
-                      />
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="2"
-                      />
-                      <path
-                        d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"
-                      />
-                      <path
-                        d="M19.1 4.9C23 8.8 23 15.1 19.1 19"
-                      />
-                    </svg>
-                    home.friends.room
-                  </button>
-                </div>
+                    <path
+                      d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"
+                    />
+                    <path
+                      d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="2"
+                    />
+                    <path
+                      d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"
+                    />
+                    <path
+                      d="M19.1 4.9C23 8.8 23 15.1 19.1 19"
+                    />
+                  </svg>
+                  home.friends.room
+                </button>
               </div>
             </section>
             <section
@@ -739,7 +624,7 @@ exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home re
                   <span
                     class="text-meta text-muted-foreground line-clamp-2"
                   >
-                    modes.quiz.name · modes.survival.name · modes.verveGrid.name · modes.higherLower.name · modes.blitz.name · modes.knowledgeQuiz.name · modes.cameFirst.name
+                    modes.verveGrid.name · modes.higherLower.name · modes.blitz.name
                   </span>
                 </span>
                 <svg
@@ -836,98 +721,6 @@ exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home re
             class="text-eyebrow tracking-normal font-heading font-bold uppercase"
           >
             nav.play
-          </span>
-        </button>
-        <button
-          class="inline-flex select-none items-center justify-center font-heading font-bold duration-press border-transparent bg-transparent py-2.5 text-body-sm cursor-pointer relative flex-1 flex-col gap-0.5 min-h-0 rounded-none border-0 px-0 pt-2.5 pb-0 transition-colors hover:bg-transparent active:is-dimmed text-cream/60"
-          type="button"
-        >
-          <svg
-            class="lucide lucide-calendar-range"
-            fill="none"
-            height="22"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2.5"
-            viewBox="0 0 24 24"
-            width="22"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect
-              height="18"
-              rx="2"
-              width="18"
-              x="3"
-              y="4"
-            />
-            <path
-              d="M16 2v4"
-            />
-            <path
-              d="M3 10h18"
-            />
-            <path
-              d="M8 2v4"
-            />
-            <path
-              d="M17 14h-6"
-            />
-            <path
-              d="M13 18H7"
-            />
-            <path
-              d="M7 14h.01"
-            />
-            <path
-              d="M17 18h.01"
-            />
-          </svg>
-          <span
-            class="text-eyebrow tracking-normal font-heading font-bold uppercase"
-          >
-            nav.weekend
-          </span>
-        </button>
-        <button
-          class="inline-flex select-none items-center justify-center font-heading font-bold duration-press border-transparent bg-transparent py-2.5 text-body-sm cursor-pointer relative flex-1 flex-col gap-0.5 min-h-0 rounded-none border-0 px-0 pt-2.5 pb-0 transition-colors hover:bg-transparent active:is-dimmed text-cream/60"
-          type="button"
-        >
-          <svg
-            class="lucide lucide-trophy"
-            fill="none"
-            height="22"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2.5"
-            viewBox="0 0 24 24"
-            width="22"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"
-            />
-            <path
-              d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"
-            />
-            <path
-              d="M4 22h16"
-            />
-            <path
-              d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"
-            />
-            <path
-              d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"
-            />
-            <path
-              d="M18 2H6v7a6 6 0 0 0 12 0V2Z"
-            />
-          </svg>
-          <span
-            class="text-eyebrow tracking-normal font-heading font-bold uppercase"
-          >
-            nav.ranks
           </span>
         </button>
         <button

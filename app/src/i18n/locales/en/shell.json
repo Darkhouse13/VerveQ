@@ -10,9 +10,7 @@
     "share": "Share"
   },
   "nav": {
-    "weekend": "Weekend",
     "play": "Play",
-    "ranks": "Ranks",
     "profile": "Profile"
   },
   "auth": {
@@ -63,15 +61,11 @@
     "friends": {
       "eyebrow": "With friends",
       "title": "Challenge a friend",
-      "line": "Send a link, or open a live room",
-      "link": "Send a link",
+      "line": "Open a live room and play together",
       "room": "Live room"
     },
     "featured": {
       "eyebrow": "Featured"
-    },
-    "pillars": {
-      "learnTitle": "Learn"
     },
     "today": {
       "eyebrow": "Today's games — same for everyone",
@@ -168,7 +162,6 @@
     "rankedChip": "Ranked",
     "accountChip": "Account",
     "endsIn": "Ends in {{days}} days",
-    "endsInShort": "Ends in {{days}} d",
     "seasonDatesSoon": "Season dates soon",
     "eloRating": "Rating",
     "unranked": "Unranked",
@@ -182,13 +175,11 @@
     "tierRangeTop": "{{min}}+ rating",
     "progressTo": "{{elo}} / {{next}} to reach {{tier}}",
     "topTier": "Top tier — defend your crown",
-    "allTimeRecord": "All time",
     "playRanked": "Play ranked →",
     "perModeSoon": "Per-mode ratings — coming soon",
     "archiveSoon": "Season archive — soon",
     "globalRankSoon": "Global rank — coming soon",
     "globalRankOf": "#{{rank}} of {{total}}",
-    "globalRankShort": "#{{rank}} global",
     "globalRankUnplaced": "No ranked games yet",
     "ladder": "Tiers",
     "ladderHint": "Climb ↑ · Bronze → Platinum",
@@ -205,8 +196,6 @@
     }
   },
   "profile": {
-    "labsLearnLine": "Geography, history & science, step by step",
-    "labs": "Labs",
     "title": "Profile",
     "language": "Language",
     "eyebrow": "Your locker",
@@ -214,40 +203,14 @@
     "playingSince": "Playing since {{date}} · this device",
     "fullAccount": "Account",
     "usernameOnly": "Guest",
-    "edit": "Edit",
     "share": "Share",
-    "editSoon": "Profile editing is coming soon!",
     "shareCopied": "Profile link copied!",
-    "ranked": "Ranked",
-    "rankedSeason": "Ranked · Season {{n}}",
-    "lockedChip": "Locked",
-    "lockedTitle": "Ratings and tiers need an account",
-    "lockedBody": "Every game you play still counts. Your rating starts when you create an account.",
-    "peekLadder": "See the ranks →",
-    "viewRanks": "View ranks →",
-    "global": "global",
-    "upgradeTitle": "Keep your name and progress safe",
-    "upgradeBody": "As a guest, your name and games live on this device only. An account backs them up and unlocks ranked.",
+    "upgradeTitle": "Keep your streak on any device",
+    "upgradeBody": "As a guest, your name and streaks live in this browser only. An account keeps them when you switch phone or browser.",
     "upgradeCta": "Create account",
     "stats": {
-      "games": "Games played",
-      "winRate": "Win rate",
-      "bestStreak": "Best streak",
-      "favTopic": "Fav topic"
+      "games": "Games played"
     },
-    "achievements": "Achievements",
-    "achievementsNone": "Achievements load once seeded",
-    "locked": "Locked",
-    "activity": "Recent activity",
-    "activityRanked": "Ranked",
-    "activityEmpty": "No ranked games yet",
-    "activityEmptyGuest": "Ranked history starts when you create an account",
-    "decay": "Rating decay",
-    "seasonReset": "Season reset",
-    "seasons": "Season history",
-    "seasonsPeak": "Final tier",
-    "seasonsEmpty": "Season history — appears after your first season ends",
-    "seasonsGuest": "Season history starts when you create an account",
     "signOut": "Sign out",
     "signOutWarning": "⚠ Guest: signing out erases your name and progress on this device.",
     "signOutConfirmTitle": "Sign out?",
@@ -255,37 +218,7 @@
     "signOutConfirmBodyGuest": "As a guest you have no email or password, so signing out permanently erases this name and its progress — there is no way to sign back in.",
     "signOutConfirmCta": "Sign out",
     "signOutConfirmCtaGuest": "Erase & sign out",
-    "cancel": "Cancel",
-    "badges": {
-      "first_quiz": {
-        "name": "Quiz Rookie",
-        "desc": "Finish your first ranked Quiz"
-      },
-      "first_survival": {
-        "name": "Survivor",
-        "desc": "Finish your first Survival run"
-      },
-      "quiz_master": {
-        "name": "Quiz Master",
-        "desc": "Get every question right in a Quiz"
-      },
-      "survival_legend": {
-        "name": "Survival Legend",
-        "desc": "Score 15 or more in Survival"
-      },
-      "dedicated_player": {
-        "name": "Dedicated Player",
-        "desc": "Play 50 ranked games"
-      },
-      "elo_champion": {
-        "name": "Rating Champion",
-        "desc": "Reach a 1,500 rating"
-      },
-      "the_architect": {
-        "name": "The Architect",
-        "desc": "Get a question you wrote approved in The Forge"
-      }
-    }
+    "cancel": "Cancel"
   },
   "forge": {
     "title": "The Forge",
@@ -955,7 +888,7 @@
   "meta": {
     "default": {
       "title": "Football Trivia & Quiz Games — Play Free | VerveQ",
-      "description": "Free football quiz games: a daily quiz, guess the footballer by career path, a football grid, higher or lower and 1v1 duels. No sign-up needed."
+      "description": "Free daily football games: Who's Older, Missing Letters, guess the footballer by career path and a daily quiz. Live rooms with friends. No sign-up needed."
     },
     "compete": {
       "title": "Play Football Quiz Games — Ranked & Casual | VerveQ",
@@ -1107,5 +1040,17 @@
       "question": "Which club went unbeaten through the 2003–04 Premier League?",
       "explanation": "Arsène Wenger's 'Invincibles' — 26 wins, 12 draws, 0 losses."
     }
+  },
+  "ended": {
+    "weekend": {
+      "title": "The Weekend has ended",
+      "body": "Thanks to everyone who picked a squad. The daily games are still here."
+    },
+    "duels": {
+      "title": "Link duels have ended",
+      "body": "Play a friend live in a room instead: same questions, everyone at once.",
+      "cta": "Open a live room"
+    },
+    "home": "Play today's games"
   }
 }

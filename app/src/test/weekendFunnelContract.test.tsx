@@ -229,7 +229,7 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-describe("THE WEEKEND tab (decision 10)", () => {
+describe("The tab bar", () => {
   function renderNav(Nav: typeof ShellNav, at = "/home") {
     return render(
       <MemoryRouter initialEntries={[at]}>
@@ -240,35 +240,17 @@ describe("THE WEEKEND tab (decision 10)", () => {
     );
   }
 
+  // Lighter plan 2026-11-27: THE WEEKEND ended and Ranks went with the
+  // ranked modes, so the bar is Play · Profile.
   it.each([
     ["mobile bar", ShellNav],
     ["desktop strip", ShellTopNav],
-  ] as const)("the %s offers exactly Play · Weekend · Ranks · Profile", (_name, Nav) => {
+  ] as const)("the %s offers exactly Play · Profile", (_name, Nav) => {
     const { container } = renderNav(Nav);
     const labels = [...container.querySelectorAll("nav button")]
       .map((b) => b.textContent)
       .filter((label) => label !== "VerveQ");
-    expect(labels).toEqual(["nav.play", "nav.weekend", "nav.ranks", "nav.profile"]);
-  });
-
-  it("tapping Weekend fires weekend_entry_clicked with the nav_tab placement", async () => {
-    const { getByText } = renderNav(ShellNav);
-    await act(async () => {
-      getByText("nav.weekend").closest("button")!.click();
-    });
-    expect(trackMock.calls).toEqual([
-      ["weekend_entry_clicked", { source: "nav_tab", placement: "nav_tab" }],
-    ]);
-  });
-
-  it("stays lit across the hub's sub-screens and fires nothing when already there", async () => {
-    const { getByText } = renderNav(ShellNav, SHELL_ROUTES.weekendSquad);
-    const tab = getByText("nav.weekend").closest("button")!;
-    expect(tab.className).toContain("text-lime");
-    await act(async () => {
-      tab.click();
-    });
-    expect(trackMock.calls).toEqual([]);
+    expect(labels).toEqual(["nav.play", "nav.profile"]);
   });
 });
 
@@ -316,40 +298,3 @@ describe("Play order", () => {
   });
 });
 
-describe("Ranked tiles in More games", () => {
-  function Where() {
-    const loc = useLocation();
-    return <div data-testid="where">{`${loc.pathname}${loc.search}`}</div>;
-  }
-  async function openQuizTile(auth: Record<string, unknown>) {
-    authMock.value = auth;
-    render(
-      <MemoryRouter initialEntries={["/home#more"]}>
-        <Routes>
-          <Route path="/home" element={<ShellHomeScreen />} />
-          <Route path="*" element={<Where />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    await act(async () => {});
-    const grid = screen.getByTestId("home-more-games");
-    // The test i18n returns keys, so tiles read as their key paths.
-    return [...grid.querySelectorAll("button")].find((b) => b.textContent?.includes("modes.quiz.name"))!;
-  }
-
-  // Without an account a ranked tile says so and opens the account choice at
-  // once, instead of a difficulty pick the gate would then refuse.
-  it("a guest sees Account and goes straight to the ranked gate", async () => {
-    const quiz = await openQuizTile({ hasUsername: true, accountState: "usernameOnly", isFullAccount: false });
-    expect(quiz.textContent).toContain("ranks.accountChip");
-    fireEvent.click(quiz);
-    expect(screen.getByTestId("where").textContent).toBe("/quiz?sport=football");
-  });
-
-  it("a full account sees Ranked and picks a difficulty first", async () => {
-    const quiz = await openQuizTile({ hasUsername: true, accountState: "fullAccount", isFullAccount: true });
-    expect(quiz.textContent).toContain("ranks.rankedChip");
-    fireEvent.click(quiz);
-    expect(screen.getByTestId("where").textContent).toMatch(/^\/difficulty\?sport=football&mode=quiz/);
-  });
-});

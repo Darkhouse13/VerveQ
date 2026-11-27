@@ -33,15 +33,6 @@ describe("achievement rules", () => {
     expect(src).toContain("ctx.db.patch(existing._id, { name: ach.name, description: ach.description })");
   });
 
-  it("names the badge honestly in every locale", () => {
-    for (const [loc, text] of [
-      ["en", "Play 50 ranked games"],
-      ["fr", "Joue 50 parties classées"],
-      ["es", "Juega 50 partidas clasificatorias"],
-    ]) {
-      const json = JSON.parse(readFileSync(`src/i18n/locales/${loc}/shell.json`, "utf8"));
-      const found = JSON.stringify(json).includes(text);
-      expect(found, loc).toBe(true);
-    }
-  });
+  // The badge copy left the locales 2026-11-27 with the Profile badge grid
+  // (lighter plan); the server rule above still stands.
 });

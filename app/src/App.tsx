@@ -17,7 +17,6 @@ import {
   PlayShortLinkRoute,
   WhosOlderShortLinkRoute,
   MissingLettersShortLinkRoute,
-  WeekendShortLinkRoute,
 } from "./components/EntryRoutes";
 // Deep-link aliases: legacy v1 mode URLs (and spelling variants like
 // /vervegrid) forward to the shell surface for that mode so shared links land
@@ -27,8 +26,7 @@ import { LegacyRedirect, DropV2Redirect } from "./components/LegacyRedirect";
 // v2 play flow) stay statically imported.
 import OnboardingScreen from "./pages/OnboardingScreen";
 import DifficultyScreen from "./pages/DifficultyScreen";
-import ChallengeScreen from "./pages/ChallengeScreen";
-import ForgeScreen from "./pages/ForgeScreen";
+import ModeEndedScreen from "./pages/ModeEndedScreen";
 import NotFound from "./pages/NotFound";
 import { ShellGate } from "./components/shell/ShellGate";
 import { RouteMeta } from "./components/RouteMeta";
@@ -37,14 +35,12 @@ import { isOnStaticPage } from "./lib/seoPages";
 import {
   SessionRoute,
   UsernameOnlyRoute,
-  FullAccountRoute,
 } from "./components/shell/ShellRouteGuards";
 
 // The unified shell. Lazy so each screen stays out of the main bundle.
 // ShellHomeScreen is the PLAY tab (decision 10): it replaced both Home and the
 // Compete mode grid, whose screen was removed — /compete now redirects here.
 const ShellHomeScreen = lazyWithRetry(() => import("./pages/shell/ShellHomeScreen"));
-const RanksScreen = lazyWithRetry(() => import("./pages/shell/RanksScreen"));
 const ShellProfileScreen = lazyWithRetry(() => import("./pages/shell/ShellProfileScreen"));
 const SettingsScreen = lazyWithRetry(() => import("./pages/shell/SettingsScreen"));
 const AccountChoiceScreen = lazyWithRetry(() => import("./pages/shell/AccountChoiceScreen"));
@@ -57,13 +53,8 @@ const PrivacyScreen = lazyWithRetry(() => import("./pages/legal/PrivacyScreen"))
 const TermsScreen = lazyWithRetry(() => import("./pages/legal/TermsScreen"));
 
 // Learn v2 (the Learn pillar) — lazy.
-const LearnEntryScreen = lazyWithRetry(() => import("./pages/shell/learn/LearnEntryScreen"));
-const LearnRunnerScreen = lazyWithRetry(() => import("./pages/shell/learn/LearnRunnerScreen"));
-const LearnReviewScreen = lazyWithRetry(() => import("./pages/shell/learn/LearnReviewScreen"));
-const LearnMasteryScreen = lazyWithRetry(() => import("./pages/shell/learn/LearnMasteryScreen"));
 
 // In-game layout (migrated modes) — lazy.
-const QuizPlayScreen = lazyWithRetry(() => import("./pages/shell/play/QuizPlayScreen"));
 const BlitzPlayScreen = lazyWithRetry(() => import("./pages/shell/play/BlitzPlayScreen"));
 const SurvivalPlayScreen = lazyWithRetry(() => import("./pages/shell/play/SurvivalPlayScreen"));
 const HigherLowerPlayScreen = lazyWithRetry(() => import("./pages/shell/play/HigherLowerPlayScreen"));
@@ -74,29 +65,10 @@ const WhosOlderPlayScreen = lazyWithRetry(() => import("./pages/shell/play/WhosO
 const MissingLettersPlayScreen = lazyWithRetry(() => import("./pages/shell/play/MissingLettersPlayScreen"));
 const ArenaPlayScreen = lazyWithRetry(() => import("./pages/shell/play/ArenaPlayScreen"));
 // THE WEEKEND (FW-GO: launched, publicly linked). Hub first, then the surfaces.
-const WeekendHubScreen = lazyWithRetry(() => import("./pages/shell/weekend/WeekendHubScreen"));
-const WeekendCrewsScreen = lazyWithRetry(() => import("./pages/shell/weekend/WeekendCrewsScreen"));
-const CrewScreen = lazyWithRetry(() => import("./pages/shell/weekend/CrewScreen"));
-const CrewCommandScreen = lazyWithRetry(() => import("./pages/shell/weekend/CrewCommandScreen"));
-const DraftRoomScreen = lazyWithRetry(() => import("./pages/shell/weekend/DraftRoomScreen"));
-const BudgetSquadScreen = lazyWithRetry(() => import("./pages/shell/weekend/BudgetSquadScreen"));
-const VoteScreen = lazyWithRetry(() => import("./pages/shell/weekend/VoteScreen"));
-const VoteCardHarness = lazyWithRetry(() => import("./pages/shell/weekend/VoteCardHarness"));
-const CourtScreen = lazyWithRetry(() => import("./pages/shell/weekend/CourtScreen"));
-const CrewSheetScreen = lazyWithRetry(() => import("./pages/shell/weekend/CrewSheetScreen"));
-const WeekendHowToPlayScreen = lazyWithRetry(() => import("./pages/shell/weekend/WeekendHowToPlayScreen"));
-const FixturesScreen = lazyWithRetry(() => import("./pages/shell/weekend/FixturesScreen"));
-const WeekendLeaderboardScreen = lazyWithRetry(() => import("./pages/shell/weekend/WeekendLeaderboardScreen"));
-const WeekendReceiptScreen = lazyWithRetry(() => import("./pages/shell/weekend/WeekendReceiptScreen"));
 
 const DuelPlayScreen = lazyWithRetry(() => import("./pages/DuelPlayScreen"));
 const DuelLinkScreen = lazyWithRetry(() => import("./pages/DuelLinkScreen"));
 const DuelResultScreen = lazyWithRetry(() => import("./pages/DuelResultScreen"));
-const DuelHistoryScreen = lazyWithRetry(() => import("./pages/DuelHistoryScreen"));
-const RivalsListScreen = lazyWithRetry(() => import("./pages/RivalsScreen"));
-const RivalDetailScreen = lazyWithRetry(() =>
-  import("./pages/RivalsScreen").then((m) => ({ default: m.RivalDetailScreen })),
-);
 
 // THE DRAW (Ticket B) — mock-driven, flag-gated via VITE_DRAW_ENABLED inside
 // the screen itself; unlinked from any nav. Lazy so it stays out of the main
@@ -188,7 +160,7 @@ const AppRoutes = () => {
                 where its mode lives: the mode grid, or Home's Today row for
                 the dailies. */}
             <Route path="/results" element={<LegacyRedirect to="/home#more" />} />
-            <Route path="/challenge" element={<LegacyRedirect to="/duels" />} />
+            <Route path="/challenge" element={<LegacyRedirect to="/arena" />} />
             {/* Bare /duel(s) name the head-to-head surface; only the deeper
                 /duel/:linkCode + play/result URLs are real v1 flows. */}
             <Route path="/duel" element={<LegacyRedirect to="/duels" />} />
@@ -219,9 +191,6 @@ const AppRoutes = () => {
             <Route path="/higherlower" element={<LegacyRedirect to="/higher-lower?sport=football" />} />
             <Route path="/vervegrid" element={<LegacyRedirect to="/verve-grid?sport=football" />} />
             {/* Old Learn prototype URLs forward to the Learn pillar. */}
-            <Route path="/learn/geography" element={<LegacyRedirect to="/learn" />} />
-            <Route path="/learn/geography/:nodeId" element={<LegacyRedirect to="/learn" />} />
-            <Route path="/learn/prototype" element={<LegacyRedirect to="/learn" />} />
             {/* Shell routes. ShellGate gives each a local Suspense boundary. */}
             <Route path="/home" element={<ShellGate><ShellHomeScreen /></ShellGate>} />
             {/* Account chooser for logged-out visitors hitting a gated surface:
@@ -244,8 +213,9 @@ const AppRoutes = () => {
                 each with its own URL so old links open the right one. Open to
                 all (username-only sees the locked ranked pitch); Profile needs
                 a server identity, so it mirrors the casual-mode gate. */}
-            <Route path="/ranks" element={<ShellGate><RanksScreen /></ShellGate>} />
-            <Route path="/leaderboard" element={<ShellGate><RanksScreen /></ShellGate>} />
+            {/* Ranks ended with the ranked modes 2026-11-27 (lighter plan). */}
+            <Route path="/ranks" element={<LegacyRedirect to="/home" />} />
+            <Route path="/leaderboard" element={<LegacyRedirect to="/home" />} />
             <Route
               path="/profile"
               element={
@@ -267,29 +237,12 @@ const AppRoutes = () => {
                 </ShellGate>
               }
             />
-            {/* Duels, Rivals and the Forge — shell-native screens (VerveQ ONE
-                P3.3) that render their own ShellLayout. Gating mirrors the old
-                v1 routes. */}
-            <Route
-              path="/duels"
-              element={
-                <ShellGate>
-                  <UsernameOnlyRoute>
-                    <ChallengeScreen />
-                  </UsernameOnlyRoute>
-                </ShellGate>
-              }
-            />
-            <Route
-              path="/duels/history"
-              element={
-                <ShellGate>
-                  <UsernameOnlyRoute>
-                    <DuelHistoryScreen />
-                  </UsernameOnlyRoute>
-                </ShellGate>
-              }
-            />
+            {/* Link duels ended 2026-11-27 (lighter plan): the hub and history
+                show a closing line pointing at Arena. /duel/:linkCode and the
+                play/result routes stay so links already sent can still resolve
+                until they expire (72 h); delete them with the duels code. */}
+            <Route path="/duels" element={<ModeEndedScreen mode="duels" />} />
+            <Route path="/duels/history" element={<ModeEndedScreen mode="duels" />} />
             {/* Arena entry hub — group challenge rooms (create / join by code),
                 distinct from Duels. Same server gate as the rooms themselves:
                 any user WITH a username (assertUsernameRequiredUser); logged-out
@@ -304,54 +257,20 @@ const AppRoutes = () => {
                 </ShellGate>
               }
             />
-            {/* Forge is FULL-ACCOUNT, not username-only: every write asserts a
-                full account server-side (convex/forge.ts submitQuestion /
-                reviewQuestion) and its reads return empty for anyone else. The
-                username-only guard here admitted users the backend then
-                rejected, so the UI showed an empty Forge that errored on submit
-                (FR-0 Part 4c). The route now mirrors the server's own rule. */}
-            <Route
-              path="/forge"
-              element={
-                <ShellGate>
-                  <FullAccountRoute>
-                    <ForgeScreen />
-                  </FullAccountRoute>
-                </ShellGate>
-              }
-            />
-            <Route
-              path="/rivals"
-              element={
-                <ShellGate>
-                  <UsernameOnlyRoute>
-                    <RivalsListScreen />
-                  </UsernameOnlyRoute>
-                </ShellGate>
-              }
-            />
-            <Route
-              path="/rivals/:opponentUserId"
-              element={
-                <ShellGate>
-                  <UsernameOnlyRoute>
-                    <RivalDetailScreen />
-                  </UsernameOnlyRoute>
-                </ShellGate>
-              }
-            />
-            {/* Learn v2 — Learn pillar (entry / run / review / mastery). */}
-            <Route path="/learn" element={<ShellGate><SessionRoute><LearnEntryScreen /></SessionRoute></ShellGate>} />
-            <Route path="/learn/run" element={<ShellGate><SessionRoute><LearnRunnerScreen /></SessionRoute></ShellGate>} />
-            <Route path="/learn/review" element={<ShellGate><SessionRoute><LearnReviewScreen /></SessionRoute></ShellGate>} />
-            <Route path="/learn/mastery" element={<ShellGate><SessionRoute><LearnMasteryScreen /></SessionRoute></ShellGate>} />
+            {/* Forge, Rivals and Learn were retired 2026-11-27 (lighter plan;
+                ~0 use). Old links land on Play. */}
+            <Route path="/forge" element={<LegacyRedirect to="/home" />} />
+            <Route path="/rivals" element={<LegacyRedirect to="/home" />} />
+            <Route path="/rivals/:opponentUserId" element={<LegacyRedirect to="/home" />} />
+            <Route path="/learn" element={<LegacyRedirect to="/home" />} />
+            <Route path="/learn/*" element={<LegacyRedirect to="/home" />} />
             {/* In-game prototype layout — migrated modes. Gating reflects the
                 server's eligibility (convex/lib/authz.ts): ranked modes require a
                 full account; casual/social modes admit anyone with a username
                 (anonymous or full). Arena self-gates inline to preserve its code. */}
-            {/* Ranked: full account required. */}
-            <Route path="/quiz" element={<ShellGate><FullAccountRoute><QuizPlayScreen /></FullAccountRoute></ShellGate>} />
-            <Route path="/survival" element={<ShellGate><FullAccountRoute><SurvivalPlayScreen /></FullAccountRoute></ShellGate>} />
+            {/* Ranked Quiz and Survival were retired 2026-11-27 (lighter plan). */}
+            <Route path="/quiz" element={<LegacyRedirect to="/home" />} />
+            <Route path="/survival" element={<LegacyRedirect to="/home" />} />
             {/* Casual/social: username-only playable. */}
             <Route path="/blitz" element={<ShellGate><SessionRoute><BlitzPlayScreen /></SessionRoute></ShellGate>} />
             <Route path="/higher-lower" element={<ShellGate><SessionRoute><HigherLowerPlayScreen /></SessionRoute></ShellGate>} />
@@ -387,48 +306,11 @@ const AppRoutes = () => {
             {/* Arena (multi-user) is username-only playable; the screen onboards
                 inline so a shared invite link never drops its lobby code. */}
             <Route path="/arena/:code" element={<ShellGate><ArenaPlayScreen /></ShellGate>} />
-            {/* THE WEEKEND hub (FW-GO) — the mode's public front door. ShellGate
-                only, no session guard: a short-link visitor sees the mode before
-                being asked for anything; each door's route keeps its own tier. */}
-            {/* /weekend is also the reel-caption + bio link: a cold landing
-                gets ?ref=weekend, and paid links carrying ?start=budget go
-                straight into the budget-squad builder (WKND-ENTRY); see
-                lib/weekendDeepLink.ts. */}
-            <Route path="/weekend" element={<WeekendShortLinkRoute><ShellGate><WeekendHubScreen /></ShellGate></WeekendShortLinkRoute>} />
-            {/* THE WEEKEND crew draft rooms (FW-3). Username tier, Arena-style:
-                crews are the social unit; UsernameOnlyRoute preserves ?next= so
-                a shared crew link onboards and lands back on the crew page,
-                where the screen attempts the idempotent code join. */}
-            <Route path="/weekend/crews" element={<ShellGate><UsernameOnlyRoute><WeekendCrewsScreen /></UsernameOnlyRoute></ShellGate>} />
-            <Route path="/weekend/crew/:code" element={<ShellGate><UsernameOnlyRoute><CrewScreen /></UsernameOnlyRoute></ShellGate>} />
-            <Route path="/weekend/crew/:code/command" element={<ShellGate><UsernameOnlyRoute><CrewCommandScreen /></UsernameOnlyRoute></ShellGate>} />
-            <Route path="/weekend/draft/:roomId" element={<ShellGate><UsernameOnlyRoute><DraftRoomScreen /></UsernameOnlyRoute></ShellGate>} />
-            {/* THE WEEKEND budget mode (FW-LAUNCH O1). Linked from the hub; the
-                screen still gates on the backend answering (fail-closed).
-                SessionRoute, not UsernameOnlyRoute (WKND-ENTRY): the budget
-                squad is solo — no other human sees a name — and the server
-                asserts only an identity (fantasySquads.requireUserId), so the
-                username gate here was stricter than the backend and blocked
-                the paid direct-to-builder entry. */}
-            <Route path="/weekend/squad" element={<ShellGate><SessionRoute><BudgetSquadScreen /></SessionRoute></ShellGate>} />
-            <Route path="/weekend/vote" element={<ShellGate><UsernameOnlyRoute><VoteScreen /></UsernameOnlyRoute></ShellGate>} />
-            {/* DEV-only vote-card harness (EYE-TEST-CONTEXT; DrawMockHarness
-                precedent): fabricated pair, no auth. Redirects home in prod. */}
-            <Route path="/weekend/vote-harness" element={<ShellGate><VoteCardHarness /></ShellGate>} />
-            <Route path="/weekend/court" element={<ShellGate><UsernameOnlyRoute><CourtScreen /></UsernameOnlyRoute></ShellGate>} />
-            <Route path="/weekend/sheet/:roomId" element={<ShellGate><UsernameOnlyRoute><CrewSheetScreen /></UsernameOnlyRoute></ShellGate>} />
-            {/* THE WEEKEND rules screen (FW-EXPAND U3). Public like the hub —
-                rules need no session. */}
-            <Route path="/weekend/how-to-play" element={<ShellGate><WeekendHowToPlayScreen /></ShellGate>} />
-            {/* THE WEEKEND fixtures (FW-IMMERSE A3). Public like the hub —
-                the weekend's matchday list is read-only, no session. */}
-            <Route path="/weekend/fixtures" element={<ShellGate><FixturesScreen /></ShellGate>} />
-            {/* Global THE WEEKEND table — public like the fixtures, and scoped
-                strictly to budget squads for the open gameweek. */}
-            <Route path="/weekend/leaderboard" element={<ShellGate><WeekendLeaderboardScreen /></ShellGate>} />
-            {/* THE WEEKEND settlement receipt (FW-RECEIPT). Username tier —
-                a receipt is the caller's own squad, settled. */}
-            <Route path="/weekend/receipt/:gameweekId" element={<ShellGate><UsernameOnlyRoute><WeekendReceiptScreen /></UsernameOnlyRoute></ShellGate>} />
+            {/* THE WEEKEND ended 2026-11-27 (lighter plan). Every Weekend URL —
+                the reel/bio short link, paid ?start=budget links, crew and
+                receipt links — shows the closing line. */}
+            <Route path="/weekend" element={<ModeEndedScreen mode="weekend" />} />
+            <Route path="/weekend/*" element={<ModeEndedScreen mode="weekend" />} />
             {/* THE DRAW — dev/preview only, flag-gated (VITE_DRAW_ENABLED),
                 not linked from home, nav, or any mode grid. */}
             <Route path="/draw" element={<DrawScreen />} />

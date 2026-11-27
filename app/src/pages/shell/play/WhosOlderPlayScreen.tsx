@@ -51,7 +51,6 @@ import {
   ChallengeBanner,
   ChallengeResults,
   HeadToHead,
-  ReminderCard,
   StreakBlock,
 } from "@/components/shell/play/whosOlder/WhosOlderRetention";
 import { FollowLink, ShareSheet, StreakHandoff } from "@/components/shell/play/whosOlder/DailyShare";
@@ -566,7 +565,6 @@ export default function WhosOlderPlayScreen() {
             }
             footer={
               <>
-                {today?.reminder && <ReminderCard reminder={today.reminder} collapsed />}
                 {!isChallengeRun && isInstagramVisitor() && <FollowLink game="older" />}
               </>
             }

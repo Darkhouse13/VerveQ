@@ -27,7 +27,6 @@ import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import { LegacyRedirect } from "@/components/LegacyRedirect";
 import {
   COMPETE_MODE_TILES,
-  COMPETE_KNOWLEDGE_TILES,
   PLAY_FEATURED_KEYS,
   PLAY_FRIEND_KEYS,
   PLAY_MORE_KEYS,
@@ -113,20 +112,14 @@ describe("Play's sections hold every live mode exactly once", () => {
   it("matches decision 10's order", () => {
     expect(sections.today).toEqual(["whosOlder", "missingLetters", "daily", "dailySurvival"]);
     expect(sections.featured).toEqual(["careerPath"]);
-    expect(sections.friends).toEqual(["duel", "arena"]);
-    // Decision 11: Blitz and Higher or Lower are demoted into More games.
-    expect(sections.more).toEqual(["quiz", "survival", "verveGrid", "higherLower", "blitz"]);
+    // Lighter plan 2026-11-27: Arena is the one friends entry; More games
+    // keeps only the three arcade modes.
+    expect(sections.friends).toEqual(["arena"]);
+    expect(sections.more).toEqual(["verveGrid", "higherLower", "blitz"]);
   });
 
-  it("More games also closes with the general-knowledge quizzes", () => {
-    const play = readFileSync("src/pages/shell/ShellHomeScreen.tsx", "utf8");
-    expect(play).toContain("...tilesByKeys(PLAY_MORE_KEYS), ...COMPETE_KNOWLEDGE_TILES");
-  });
-
-  it("the Ranked chip comes from the tile's own flag", () => {
-    const ranked = COMPETE_MODE_TILES.filter((t) => t.ranked).map((t) => t.key);
-    expect(ranked).toEqual(["quiz", "survival"]);
-    expect(ranked.every((k) => sections.more.includes(k))).toBe(true);
+  it("no tile is ranked any more (ranked modes retired 2026-11-27)", () => {
+    expect(COMPETE_MODE_TILES.filter((t) => t.ranked)).toEqual([]);
   });
 });
 
@@ -137,16 +130,11 @@ describe("Play tile targets (real config)", () => {
     return tile!.to("football");
   };
 
-  it("keeps Arena and Duels reachable — and DISTINCT (arena hub vs duels hub)", () => {
+  it("the friends card opens an Arena room", () => {
     expect(tileTarget("arena")).toBe(SHELL_ROUTES.arena);
-    expect(tileTarget("duel")).toBe(SHELL_ROUTES.duels);
-    expect(SHELL_ROUTES.arena).not.toBe(SHELL_ROUTES.duels);
-  });
-
-  it("Challenge a friend opens both halves", () => {
     const play = readFileSync("src/pages/shell/ShellHomeScreen.tsx", "utf8");
-    expect(play).toContain("navigate(SHELL_ROUTES.duels)");
     expect(play).toContain("navigate(SHELL_ROUTES.arena)");
+    expect(play).not.toContain("navigate(SHELL_ROUTES.duels)");
   });
 
   it("routes every tile to a concrete path (no dead tiles)", () => {
@@ -155,19 +143,4 @@ describe("Play tile targets (real config)", () => {
     }
   });
 
-  it("surfaces Knowledge + Which Came First on the knowledge quiz flow", () => {
-    const byKey = Object.fromEntries(
-      COMPETE_KNOWLEDGE_TILES.map((tile) => [tile.key, tile.to("football")]),
-    );
-    expect(byKey.knowledgeQuiz).toBe(
-      "/difficulty?sport=knowledge&mode=quiz",
-    );
-    expect(byKey.cameFirst).toBe(
-      "/difficulty?sport=knowledge&mode=came_first",
-    );
-    // Sport-fixed: the carried sport must never leak into a knowledge target.
-    for (const tile of COMPETE_KNOWLEDGE_TILES) {
-      expect(tile.to("basketball")).toContain("sport=knowledge");
-    }
-  });
 });

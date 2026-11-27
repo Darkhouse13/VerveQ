@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "convex/react";
-import { ChevronDown, Flame, Radio, Send, Users, UserRound } from "lucide-react";
+import { ChevronDown, Flame, Radio, Users, UserRound } from "lucide-react";
 import { NeoAvatar } from "@/components/neo/NeoAvatar";
 import { NeoBadge } from "@/components/neo/NeoBadge";
 import { NeoButton } from "@/components/neo/NeoButton";
@@ -22,7 +22,6 @@ import { getTodayUTC, isWorldCupEditionActive } from "../../../convex/lib/daily"
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import {
-  COMPETE_KNOWLEDGE_TILES,
   PLAY_FEATURED_KEYS,
   PLAY_MORE_KEYS,
   PLAY_TODAY_KEYS,
@@ -226,7 +225,7 @@ export default function ShellHomeScreen() {
 
   const today = tilesByKeys(PLAY_TODAY_KEYS);
   const featured = tilesByKeys(PLAY_FEATURED_KEYS);
-  const more = [...tilesByKeys(PLAY_MORE_KEYS), ...COMPETE_KNOWLEDGE_TILES];
+  const more = tilesByKeys(PLAY_MORE_KEYS);
 
   return (
     <ShellLayout>
@@ -351,9 +350,7 @@ export default function ShellHomeScreen() {
             ))}
           </section>
 
-          {/* WITH FRIENDS — Duels and Arena were two tiles for one intent.
-              One entry, two ways in: send a link (a duel, played whenever) or
-              open a live room (Arena, everyone at once). */}
+          {/* WITH FRIENDS — Arena, a live room (Duels left Play 2026-11-27). */}
           <section className="flex flex-col gap-2" aria-labelledby="home-friends">
             <Eyebrow id="home-friends" className="font-bold">
               {t("home.friends.eyebrow")}
@@ -371,26 +368,16 @@ export default function ShellHomeScreen() {
               <p className="text-meta leading-snug text-muted-foreground">
                 {t("home.friends.line")}
               </p>
-              <div className="grid grid-cols-2 gap-2 mt-1.5">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => navigate(SHELL_ROUTES.duels)}
-                  data-testid="home-friends-link"
-                >
-                  <Send size={16} strokeWidth={2.5} aria-hidden />
-                  {t("home.friends.link")}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => navigate(SHELL_ROUTES.arena)}
-                  data-testid="home-friends-room"
-                >
-                  <Radio size={16} strokeWidth={2.5} aria-hidden />
-                  {t("home.friends.room")}
-                </Button>
-              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-1.5"
+                onClick={() => navigate(SHELL_ROUTES.arena)}
+                data-testid="home-friends-room"
+              >
+                <Radio size={16} strokeWidth={2.5} aria-hidden />
+                {t("home.friends.room")}
+              </Button>
             </Card>
           </section>
 

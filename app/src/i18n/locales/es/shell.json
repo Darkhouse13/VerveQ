@@ -10,9 +10,7 @@
     "share": "Compartir"
   },
   "nav": {
-    "weekend": "Weekend",
     "play": "Jugar",
-    "ranks": "Rangos",
     "profile": "Perfil"
   },
   "auth": {
@@ -63,15 +61,11 @@
     "friends": {
       "eyebrow": "Con amigos",
       "title": "Reta a un amigo",
-      "line": "Envía un enlace o abre una sala en vivo",
-      "link": "Enviar enlace",
+      "line": "Abre una sala en vivo y jugad juntos",
       "room": "Sala en vivo"
     },
     "featured": {
       "eyebrow": "Destacado"
-    },
-    "pillars": {
-      "learnTitle": "Aprender"
     },
     "today": {
       "eyebrow": "Juegos de hoy — iguales para todos",
@@ -168,7 +162,6 @@
     "rankedChip": "Clasificatorio",
     "accountChip": "Cuenta",
     "endsIn": "Termina en {{days}} días",
-    "endsInShort": "Termina en {{days}} d",
     "seasonDatesSoon": "Fechas de temporada pronto",
     "eloRating": "Puntuación",
     "unranked": "Sin clasificar",
@@ -182,13 +175,11 @@
     "tierRangeTop": "{{min}}+ pts",
     "progressTo": "{{elo}} / {{next}} para llegar a {{tier}}",
     "topTier": "Máximo nivel — defiende tu corona",
-    "allTimeRecord": "Histórico",
     "playRanked": "Jugar clasificatorio →",
     "perModeSoon": "Puntuaciones por modo — próximamente",
     "archiveSoon": "Archivo de temporadas — pronto",
     "globalRankSoon": "Rango global — próximamente",
     "globalRankOf": "#{{rank}} de {{total}}",
-    "globalRankShort": "#{{rank}} global",
     "globalRankUnplaced": "Aún sin partidas clasificatorias",
     "ladder": "Niveles",
     "ladderHint": "Sube ↑ · Bronce → Platino",
@@ -205,8 +196,6 @@
     }
   },
   "profile": {
-    "labsLearnLine": "Geografía, historia y ciencia, paso a paso",
-    "labs": "Labs",
     "title": "Perfil",
     "language": "Idioma",
     "eyebrow": "Tu vestuario",
@@ -214,40 +203,14 @@
     "playingSince": "Jugando desde {{date}} · este dispositivo",
     "fullAccount": "Cuenta",
     "usernameOnly": "Invitado",
-    "edit": "Editar",
     "share": "Compartir",
-    "editSoon": "¡La edición de perfil llega pronto!",
     "shareCopied": "¡Enlace del perfil copiado!",
-    "ranked": "Clasificatorio",
-    "rankedSeason": "Clasificatorio · Temporada {{n}}",
-    "lockedChip": "Bloqueado",
-    "lockedTitle": "La puntuación y los niveles necesitan una cuenta",
-    "lockedBody": "Cada partida que juegas sigue contando. Tu puntuación empieza cuando creas una cuenta.",
-    "peekLadder": "Ver los rangos →",
-    "viewRanks": "Ver rangos →",
-    "global": "global",
-    "upgradeTitle": "Mantén a salvo tu nombre y tu progreso",
-    "upgradeBody": "Como invitado, tu nombre y tus partidas solo viven en este dispositivo. Una cuenta los guarda y desbloquea el clasificatorio.",
+    "upgradeTitle": "Conserva tu racha en cualquier dispositivo",
+    "upgradeBody": "Como invitado, tu nombre y tus rachas viven solo en este navegador. Una cuenta las conserva si cambias de móvil o de navegador.",
     "upgradeCta": "Crear cuenta",
     "stats": {
-      "games": "Partidas jugadas",
-      "winRate": "Tasa de victorias",
-      "bestStreak": "Mejor racha",
-      "favTopic": "Tema favorito"
+      "games": "Partidas jugadas"
     },
-    "achievements": "Logros",
-    "achievementsNone": "Los logros se cargan una vez configurados",
-    "locked": "Bloqueado",
-    "activity": "Actividad reciente",
-    "activityRanked": "Clasificatorio",
-    "activityEmpty": "Aún sin partidas clasificatorias",
-    "activityEmptyGuest": "El historial clasificatorio empieza cuando creas una cuenta",
-    "decay": "Bajada de puntuación",
-    "seasonReset": "Reinicio de temporada",
-    "seasons": "Historial de temporadas",
-    "seasonsPeak": "Nivel final",
-    "seasonsEmpty": "Historial de temporadas — aparece cuando termine tu primera temporada",
-    "seasonsGuest": "El historial de temporadas empieza cuando creas una cuenta",
     "signOut": "Cerrar sesión",
     "signOutWarning": "⚠ Invitado: cerrar sesión borra tu nombre y tu progreso en este dispositivo.",
     "signOutConfirmTitle": "¿Cerrar sesión?",
@@ -255,37 +218,7 @@
     "signOutConfirmBodyGuest": "Como invitado no tienes correo ni contraseña, así que cerrar sesión borra para siempre este nombre y su progreso — no hay forma de volver a entrar.",
     "signOutConfirmCta": "Cerrar sesión",
     "signOutConfirmCtaGuest": "Borrar y cerrar sesión",
-    "cancel": "Cancelar",
-    "badges": {
-      "first_quiz": {
-        "name": "Novato del quiz",
-        "desc": "Termina tu primer Quiz clasificatorio"
-      },
-      "first_survival": {
-        "name": "Superviviente",
-        "desc": "Termina tu primera partida de Supervivencia"
-      },
-      "quiz_master": {
-        "name": "Maestro del quiz",
-        "desc": "Acierta todas las preguntas de un Quiz"
-      },
-      "survival_legend": {
-        "name": "Leyenda de la supervivencia",
-        "desc": "Consigue 15 o más en Supervivencia"
-      },
-      "dedicated_player": {
-        "name": "Jugador constante",
-        "desc": "Juega 50 partidas clasificatorias"
-      },
-      "elo_champion": {
-        "name": "Campeón de la clasificación",
-        "desc": "Alcanza una puntuación de 1.500"
-      },
-      "the_architect": {
-        "name": "El Arquitecto",
-        "desc": "Consigue que aprueben en La Forja una pregunta tuya"
-      }
-    }
+    "cancel": "Cancelar"
   },
   "forge": {
     "title": "La Forja",
@@ -1107,5 +1040,17 @@
       "question": "¿Qué club terminó invicto la Premier League 2003–04?",
       "explanation": "Los «Invencibles» de Arsène Wenger: 26 victorias, 12 empates y 0 derrotas."
     }
+  },
+  "ended": {
+    "weekend": {
+      "title": "The Weekend ha terminado",
+      "body": "Gracias a todos los que eligieron un equipo. Los juegos diarios siguen aquí."
+    },
+    "duels": {
+      "title": "Los duelos por enlace han terminado",
+      "body": "Juega contra un amigo en directo en una sala: mismas preguntas, todos a la vez.",
+      "cta": "Abrir una sala en vivo"
+    },
+    "home": "Jugar los juegos de hoy"
   }
 }

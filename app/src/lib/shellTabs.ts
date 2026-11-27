@@ -1,4 +1,4 @@
-import { CalendarRange, Gamepad2, Trophy, User } from "lucide-react";
+import { Gamepad2, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 
@@ -19,7 +19,10 @@ export interface ShellTab {
 }
 
 /**
- * The four tabs (VerveQ ONE decision 10): Play · Weekend · Ranks · Profile.
+ * Two tabs since 2026-11-27 (the "lighter" plan): Play · Profile. THE WEEKEND
+ * ended and Ranks went with the ranked modes; their keys stay in the type for
+ * old analytics. Before that, the four tabs (VerveQ ONE decision 10) were
+ * Play · Weekend · Ranks · Profile.
  *
  * Play replaced BOTH Home and Compete (12 of Compete's 15 entries duplicated
  * Home). THE WEEKEND has its own tab — its hub is the mode's front door, and
@@ -28,8 +31,6 @@ export interface ShellTab {
  */
 export const SHELL_TABS: readonly ShellTab[] = [
   { key: "play", path: SHELL_ROUTES.play, match: [SHELL_ROUTES.play], exact: true, labelKey: "nav.play", icon: Gamepad2 },
-  { key: "weekend", path: SHELL_ROUTES.weekend, match: [SHELL_ROUTES.weekend], labelKey: "nav.weekend", icon: CalendarRange },
-  { key: "ranks", path: SHELL_ROUTES.ranks, match: [SHELL_ROUTES.ranks, SHELL_ROUTES.leaderboard], labelKey: "nav.ranks", icon: Trophy },
   // Settings opens from Profile, so it keeps the Profile tab lit.
   { key: "profile", path: SHELL_ROUTES.profile, match: [SHELL_ROUTES.profile, SHELL_ROUTES.settings], labelKey: "nav.profile", icon: User },
 ];

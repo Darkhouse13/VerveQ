@@ -45,7 +45,7 @@ vi.mock("react-i18next", () => ({
 import AccountChoiceScreen from "@/pages/shell/AccountChoiceScreen";
 import { FullAccountRoute, freeAlternative } from "@/components/shell/ShellRouteGuards";
 import { activeTabKey } from "@/lib/shellTabs";
-import { COMPETE_MODE_TILES, COMPETE_KNOWLEDGE_TILES } from "@/pages/shell/competeModeTiles";
+import { COMPETE_MODE_TILES } from "@/pages/shell/competeModeTiles";
 
 const read = (p: string) => readFileSync(resolve(__dirname, p), "utf8");
 
@@ -230,7 +230,7 @@ describe("Profile and Play polish", () => {
   });
 
   it("no mode tile mints the stale target=v2 param", () => {
-    for (const tile of [...COMPETE_MODE_TILES, ...COMPETE_KNOWLEDGE_TILES]) {
+    for (const tile of COMPETE_MODE_TILES) {
       expect(tile.to("football")).not.toContain("target=");
     }
   });

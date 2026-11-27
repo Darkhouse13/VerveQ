@@ -49,7 +49,6 @@ import {
   ChallengeBanner,
   ChallengeResults,
   HeadToHead,
-  ReminderCard,
   StreakBlock,
 } from "@/components/shell/play/whosOlder/WhosOlderRetention";
 import { FollowLink, ShareSheet, StreakHandoff } from "@/components/shell/play/whosOlder/DailyShare";
@@ -641,7 +640,6 @@ export default function MissingLettersPlayScreen() {
             }
             footer={
               <>
-                {today?.reminder && <ReminderCard game="letters" reminder={today.reminder} collapsed />}
                 {!isChallengeRun && isInstagramVisitor() && <FollowLink game="letters" />}
               </>
             }

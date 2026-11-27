@@ -437,7 +437,9 @@ describe("HomeDrawCard — no layout shift for non-draw users", () => {
     convexMock.client.mutation.mockReset();
   });
 
-  // Snapshot re-accepted for VerveQ ONE decisions 10/11 (2026-10): Home is the
+  // Snapshot re-accepted 2026-11-27 (lighter plan): two tabs (Play · Profile),
+  // Arena alone in With friends, three arcade modes in More games.
+  // Earlier, for VerveQ ONE decisions 10/11 (2026-10): Home is the
   // PLAY tab now — four tabs (Play · Weekend · Ranks · Profile), Today →
   // Featured → With friends → More games, no Weekend card, no ladder card, no
   // Forge. The Draw card sits inside Today; with it absent, nothing remains.
