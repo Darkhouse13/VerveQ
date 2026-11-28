@@ -1,0 +1,98 @@
+[
+ {
+  "edition": "e1",
+  "club": "arsenal",
+  "names": [
+   "Mesut Özil",
+   "Petr Čech",
+   "Olivier Giroud",
+   "David Luiz",
+   "Ashley Cole",
+   "Aaron Ramsey",
+   "Declan Rice",
+   "Per Mertesacker",
+   "Martin Ødegaard",
+   "Patrick Vieira"
+  ]
+ },
+ {
+  "edition": "e2",
+  "club": "manutd",
+  "names": [
+   "Marcus Rashford",
+   "Edinson Cavani",
+   "Wayne Rooney",
+   "Casemiro",
+   "Michael Owen",
+   "Bastian Schweinsteiger",
+   "Antonio Valencia",
+   "Christian Eriksen",
+   "Javier Hernández",
+   "Rio Ferdinand"
+  ]
+ },
+ {
+  "edition": "e3",
+  "club": "barcelona",
+  "names": [
+   "Gerard Piqué",
+   "Andrés Iniesta",
+   "Ousmane Dembélé",
+   "Yaya Touré",
+   "Rivaldo",
+   "Ivan Rakitić",
+   "Michael Laudrup",
+   "Ronald Koeman",
+   "Pierre-Emerick Aubameyang",
+   "Jordi Alba"
+  ]
+ },
+ {
+  "edition": "e4",
+  "club": "realmadrid",
+  "names": [
+   "Toni Kroos",
+   "Ferenc Puskás",
+   "Cristiano Ronaldo",
+   "Jude Bellingham",
+   "Raphaël Varane",
+   "Roberto Carlos",
+   "Federico Valverde",
+   "David Alaba",
+   "Michael Essien",
+   "Sami Khedira"
+  ]
+ },
+ {
+  "edition": "e5",
+  "club": "chelsea",
+  "names": [
+   "Fernando Torres",
+   "Frank Lampard",
+   "Eden Hazard",
+   "Petr Čech",
+   "Hernán Crespo",
+   "Michael Ballack",
+   "Diego Costa",
+   "Branislav Ivanović",
+   "Ashley Cole",
+   "John Terry"
+  ]
+ },
+ {
+  "edition": "e6",
+  "club": "juventus",
+  "names": [
+   "Michel Platini",
+   "Zinedine Zidane",
+   "Thierry Henry",
+   "Fabio Cannavaro",
+   "Edwin van der Sar",
+   "Didier Deschamps",
+   "Pavel Nedvěd",
+   "Leonardo Bonucci",
+   "Aaron Ramsey",
+   "Paulo Dybala"
+  ]
+ }
+]

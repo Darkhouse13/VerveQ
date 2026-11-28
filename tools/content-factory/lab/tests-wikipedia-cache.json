@@ -12875,6 +12875,177 @@
      "loan": false
     }
    ]
+  },
+  "Declan Rice": {
+   "title": "Declan Rice",
+   "revid": 1386969076,
+   "ref": "https://en.wikipedia.org/wiki/Declan_Rice",
+   "fetched": "2026-11-28",
+   "position": "[[Midfielder]]<ref>{{Cite web |url=https://www.worldfootball.net/person/pe424596/declan-rice/ |title=Declan Rice: Profile |access-date=12 April 2020 |website=worldfootball.net |publisher=HEIM:SPIEL |archive-date=12 April 2020 |archive-url=https://web.archive.org/web/20200412153841/https://www.worldfootball.net/player_summary/declan-rice/ |url-status=live}}</ref>",
+   "clubs": [
+    {
+     "years": "2015–2023",
+     "raw": "[[West Ham United F.C.|West Ham United]]",
+     "target": "West Ham United F.C.",
+     "loan": false
+    },
+    {
+     "years": "2023–",
+     "raw": "[[Arsenal F.C.|Arsenal]]",
+     "target": "Arsenal F.C.",
+     "loan": false
+    }
+   ]
+  },
+  "Martin Ødegaard": {
+   "title": "Martin Ødegaard",
+   "revid": 1386969553,
+   "ref": "https://en.wikipedia.org/wiki/Martin_%C3%98degaard",
+   "fetched": "2026-11-28",
+   "position": "[[Midfielder]]<ref>{{cite web |title=Martin Odegaard Positions |url=https://www.footballcritic.com/martin-odegaard/player-positions/16487 |website=Footballcritic |access-date=27 December 2022 |archive-date=27 December 2022 |archive-url=https://web.archive.org/web/20221227141715/https://www.footballcritic.com/martin-odegaard/player-positions/16487 |url-status=live }}</ref>",
+   "clubs": [
+    {
+     "years": "2013",
+     "raw": "[[Strømsgodset Toppfotball|Strømsgodset 3]]",
+     "target": "Strømsgodset Toppfotball",
+     "loan": false
+    },
+    {
+     "years": "2013–2014",
+     "raw": "[[Strømsgodset Toppfotball|Strømsgodset 2]]",
+     "target": "Strømsgodset Toppfotball",
+     "loan": false
+    },
+    {
+     "years": "2014–2015",
+     "raw": "[[Strømsgodset Toppfotball|Strømsgodset]]",
+     "target": "Strømsgodset Toppfotball",
+     "loan": false
+    },
+    {
+     "years": "2015–2017",
+     "raw": "[[Real Madrid Castilla]]",
+     "target": "Real Madrid Castilla",
+     "loan": false
+    },
+    {
+     "years": "2015–2021",
+     "raw": "[[Real Madrid CF|Real Madrid]]",
+     "target": "Real Madrid CF",
+     "loan": false
+    },
+    {
+     "years": "2017–2018",
+     "raw": "→ [[SC Heerenveen|Heerenveen]] (loan)",
+     "target": "SC Heerenveen",
+     "loan": true
+    },
+    {
+     "years": "2018–2019",
+     "raw": "→ [[SBV Vitesse|Vitesse]] (loan)",
+     "target": "SBV Vitesse",
+     "loan": true
+    },
+    {
+     "years": "2019–2020",
+     "raw": "→ [[Real Sociedad]] (loan)",
+     "target": "Real Sociedad",
+     "loan": true
+    },
+    {
+     "years": "2021",
+     "raw": "→ [[Arsenal F.C.|Arsenal]] (loan)",
+     "target": "Arsenal F.C.",
+     "loan": true
+    },
+    {
+     "years": "2021–",
+     "raw": "[[Arsenal F.C.|Arsenal]]",
+     "target": "Arsenal F.C.",
+     "loan": false
+    }
+   ]
+  },
+  "Lautaro Martínez": {
+   "title": "Lautaro Martínez",
+   "revid": 1387890900,
+   "ref": "https://en.wikipedia.org/wiki/Lautaro_Mart%C3%ADnez",
+   "fetched": "2026-11-28",
+   "position": "[[Forward (association football)|Striker]]",
+   "clubs": [
+    {
+     "years": "2015–2018",
+     "raw": "[[Racing Club de Avellaneda|Racing Club]]",
+     "target": "Racing Club de Avellaneda",
+     "loan": false
+    },
+    {
+     "years": "2018–",
+     "raw": "[[Inter Milan]]",
+     "target": "Inter Milan",
+     "loan": false
+    }
+   ]
+  },
+  "Gianluigi Donnarumma": {
+   "title": "Gianluigi Donnarumma",
+   "revid": 1387848831,
+   "ref": "https://en.wikipedia.org/wiki/Gianluigi_Donnarumma",
+   "fetched": "2026-11-28",
+   "position": "[[Goalkeeper (association football)|Goalkeeper]]",
+   "clubs": [
+    {
+     "years": "2015–2021",
+     "raw": "[[AC Milan]]",
+     "target": "AC Milan",
+     "loan": false
+    },
+    {
+     "years": "2021–2025",
+     "raw": "[[Paris Saint-Germain FC|Paris Saint-Germain]]",
+     "target": "Paris Saint-Germain FC",
+     "loan": false
+    },
+    {
+     "years": "2025–",
+     "raw": "[[Manchester City F.C.|Manchester City]]",
+     "target": "Manchester City F.C.",
+     "loan": false
+    }
+   ]
+  },
+  "Federico Valverde": {
+   "title": "Federico Valverde",
+   "revid": 1387633856,
+   "ref": "https://en.wikipedia.org/wiki/Federico_Valverde",
+   "fetched": "2026-11-28",
+   "position": "{{hlist|[[Defender (association football)#Full-back|right-back]], [[Midfielder#central midfielder|central midfielder]]}}",
+   "clubs": [
+    {
+     "years": "2015–2016",
+     "raw": "[[Peñarol]]",
+     "target": "Peñarol",
+     "loan": false
+    },
+    {
+     "years": "2016–2017",
+     "raw": "[[Real Madrid Castilla|Real Madrid B]]",
+     "target": "Real Madrid Castilla",
+     "loan": false
+    },
+    {
+     "years": "2017–",
+     "raw": "[[Real Madrid CF|Real Madrid]]",
+     "target": "Real Madrid CF",
+     "loan": false
+    },
+    {
+     "years": "2017–2018",
+     "raw": "→ [[Deportivo La Coruña]] (loan)",
+     "target": "Deportivo La Coruña",
+     "loan": true
+    }
+   ]
   }
  },
  "titleQid": {
@@ -13497,7 +13668,9 @@
   "S.S. Lazio": "Q2609",
   "Kayserispor": "Q608122",
   "Club Olimpia": "Q604589",
-  "AC Semassi FC": "Q2819082"
+  "AC Semassi FC": "Q2819082",
+  "Strømsgodset Toppfotball": "Q7482049",
+  "Deportivo La Coruña": "Q8760"
  },
  "seasons": {
   "2003–04 Arsenal F.C. season": {

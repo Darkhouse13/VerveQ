@@ -40076,6 +40076,611 @@
    "positions": [
     "midfielder"
    ]
+  },
+  "Declan Rice": {
+   "name": "Declan Rice",
+   "qid": "Q30007142",
+   "label": "Declan Rice",
+   "description": "English footballer (born 1999)",
+   "enwiki": "Declan Rice",
+   "ref": "https://www.wikidata.org/wiki/Q30007142",
+   "fetched": "2026-11-28",
+   "p54": [
+    {
+     "qid": "Q163547",
+     "label": "Republic of Ireland men's national association football team",
+     "rank": "normal",
+     "start": "2018",
+     "end": "2018",
+     "parents": [
+      {
+       "qid": "Q497782",
+       "label": "Football Association of Ireland"
+      }
+     ]
+    },
+    {
+     "qid": "Q1672798",
+     "label": "Republic of Ireland national under-21 football team",
+     "rank": "normal",
+     "start": "2017",
+     "end": "2018",
+     "parents": [
+      {
+       "qid": "Q497782",
+       "label": "Football Association of Ireland"
+      }
+     ]
+    },
+    {
+     "qid": "Q3590338",
+     "label": "Republic of Ireland national under-17 football team",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2016",
+     "parents": [
+      {
+       "qid": "Q497782",
+       "label": "Football Association of Ireland"
+      }
+     ]
+    },
+    {
+     "qid": "Q9306853",
+     "label": "Republic of Ireland national under-19 football team",
+     "rank": "normal",
+     "start": "2016",
+     "end": "2017",
+     "parents": [
+      {
+       "qid": "Q497782",
+       "label": "Football Association of Ireland"
+      }
+     ]
+    },
+    {
+     "qid": "Q9617",
+     "label": "Arsenal F.C.",
+     "rank": "normal",
+     "start": "2023",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q29438842",
+       "label": "Kroenke Sports & Entertainment"
+      }
+     ]
+    },
+    {
+     "qid": "Q18747",
+     "label": "West Ham United F.C.",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2023",
+     "parents": [
+      {
+       "qid": "Q860329",
+       "label": "David Gold"
+      },
+      {
+       "qid": "Q1046824",
+       "label": "David Sullivan"
+      },
+      {
+       "qid": "Q47402605",
+       "label": "1890s holdings"
+      }
+     ]
+    },
+    {
+     "qid": "Q47762",
+     "label": "England men's national association football team",
+     "rank": "normal",
+     "start": "2019",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q9500",
+       "label": "The Football Association"
+      }
+     ]
+    }
+   ],
+   "nationality": [
+    "United Kingdom",
+    "England"
+   ],
+   "sportNation": [
+    "England"
+   ],
+   "citizenship": [
+    "United Kingdom"
+   ],
+   "positions": [
+    "defensive midfielder"
+   ]
+  },
+  "Martin Ødegaard": {
+   "name": "Martin Ødegaard",
+   "qid": "Q16902219",
+   "label": "Martin Ødegaard",
+   "description": "Norwegian footballer (born 1998)",
+   "enwiki": "Martin Ødegaard",
+   "ref": "https://www.wikidata.org/wiki/Q16902219",
+   "fetched": "2026-11-28",
+   "p54": [
+    {
+     "qid": "Q184387",
+     "label": "Norway men's national association football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q474952",
+       "label": "Norwegian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q219233",
+     "label": "SBV Vitesse",
+     "rank": "normal",
+     "start": "2018",
+     "end": "2019",
+     "parents": [
+      {
+       "qid": "Q1831677",
+       "label": "Alexander Chigirinskiy"
+      }
+     ]
+    },
+    {
+     "qid": "Q2446294",
+     "label": "Norway national under-21 association football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2018",
+     "parents": [
+      {
+       "qid": "Q474952",
+       "label": "Norwegian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q3590274",
+     "label": "Norway national under-17 association football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2014",
+     "parents": [
+      {
+       "qid": "Q474952",
+       "label": "Norwegian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q3873500",
+     "label": "Norway national under-16 association football team",
+     "rank": "normal",
+     "start": "2013",
+     "end": "2014",
+     "parents": [
+      {
+       "qid": "Q474952",
+       "label": "Norwegian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q121599275",
+     "label": "Norway national under-15 association football team",
+     "rank": "normal",
+     "start": "2013",
+     "end": "2013",
+     "parents": [
+      {
+       "qid": "Q474952",
+       "label": "Norwegian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q9617",
+     "label": "Arsenal F.C.",
+     "rank": "normal",
+     "start": "2021",
+     "end": "2021",
+     "parents": [
+      {
+       "qid": "Q29438842",
+       "label": "Kroenke Sports & Entertainment"
+      }
+     ]
+    },
+    {
+     "qid": "Q9617",
+     "label": "Arsenal F.C.",
+     "rank": "preferred",
+     "start": "2021",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q29438842",
+       "label": "Kroenke Sports & Entertainment"
+      }
+     ]
+    },
+    {
+     "qid": "Q8682",
+     "label": "Real Madrid Club de Fútbol",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2021",
+     "parents": [
+      {
+       "qid": "Q97241694",
+       "label": "Q97241694"
+      }
+     ]
+    },
+    {
+     "qid": "Q200321",
+     "label": "SC Heerenveen",
+     "rank": "normal",
+     "start": "2017",
+     "end": "2018",
+     "parents": []
+    },
+    {
+     "qid": "Q7482049",
+     "label": "Strømsgodset TF",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2015",
+     "parents": []
+    },
+    {
+     "qid": "Q10315",
+     "label": "Real Sociedad",
+     "rank": "normal",
+     "start": "2019",
+     "end": "2020",
+     "parents": []
+    }
+   ],
+   "nationality": [
+    "Norway"
+   ],
+   "sportNation": [
+    "Norway"
+   ],
+   "citizenship": [
+    "Norway"
+   ],
+   "positions": [
+    "midfielder"
+   ]
+  },
+  "Lautaro Martínez": {
+   "name": "Lautaro Martínez",
+   "qid": "Q21484126",
+   "label": "Lautaro Martínez",
+   "description": "Argentine association football player (born 1997)",
+   "enwiki": "Lautaro Martínez",
+   "ref": "https://www.wikidata.org/wiki/Q21484126",
+   "fetched": "2026-11-28",
+   "p54": [
+    {
+     "qid": "Q276533",
+     "label": "Racing Club",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2018",
+     "parents": [
+      {
+       "qid": "Q2972901",
+       "label": "Big Five of Argentine Football"
+      }
+     ]
+    },
+    {
+     "qid": "Q79800",
+     "label": "Argentina national football team",
+     "rank": "normal",
+     "start": "2018",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q496548",
+       "label": "Argentine Football Association"
+      }
+     ]
+    },
+    {
+     "qid": "Q1187790",
+     "label": "Argentina national under-20 football team",
+     "rank": "normal",
+     "start": "2016",
+     "end": "2017",
+     "parents": [
+      {
+       "qid": "Q496548",
+       "label": "Argentine Football Association"
+      }
+     ]
+    },
+    {
+     "qid": "Q631",
+     "label": "Inter Milan",
+     "rank": "preferred",
+     "start": "2018",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q2008551",
+       "label": "Oaktree Capital Management"
+      }
+     ]
+    }
+   ],
+   "nationality": [
+    "Argentina"
+   ],
+   "sportNation": [
+    "Argentina"
+   ],
+   "citizenship": [
+    "Argentina"
+   ],
+   "positions": [
+    "forward"
+   ]
+  },
+  "Gianluigi Donnarumma": {
+   "name": "Gianluigi Donnarumma",
+   "qid": "Q20830808",
+   "label": "Gianluigi Donnarumma",
+   "description": "Italian association football player (born 1999)",
+   "enwiki": "Gianluigi Donnarumma",
+   "ref": "https://www.wikidata.org/wiki/Q20830808",
+   "fetched": "2026-11-28",
+   "p54": [
+    {
+     "qid": "Q483020",
+     "label": "Paris Saint-Germain FC",
+     "rank": "normal",
+     "start": "2021",
+     "end": "2025",
+     "parents": [
+      {
+       "qid": "Q28221762",
+       "label": "Qatar Sports Investments"
+      }
+     ]
+    },
+    {
+     "qid": "Q676899",
+     "label": "Italy men's national association football team",
+     "rank": "normal",
+     "start": "2016",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q201897",
+       "label": "Italian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q922698",
+     "label": "Italy national under-21 football team",
+     "rank": "normal",
+     "start": "2016",
+     "end": "2017",
+     "parents": [
+      {
+       "qid": "Q201897",
+       "label": "Italian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q2331232",
+     "label": "Italy national under-17 football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2015",
+     "parents": [
+      {
+       "qid": "Q201897",
+       "label": "Italian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q3873502",
+     "label": "Italy national under-16 football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2014",
+     "parents": [
+      {
+       "qid": "Q201897",
+       "label": "Italian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q14753120",
+     "label": "Italy national under-15 football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2014",
+     "parents": [
+      {
+       "qid": "Q201897",
+       "label": "Italian Football Federation"
+      }
+     ]
+    },
+    {
+     "qid": "Q1543",
+     "label": "AC Milan",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2021",
+     "parents": [
+      {
+       "qid": "Q116116844",
+       "label": "RedBird Capital Partners"
+      }
+     ]
+    },
+    {
+     "qid": "Q50602",
+     "label": "Manchester City F.C.",
+     "rank": "preferred",
+     "start": "2025",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q556607",
+       "label": "Mansour bin Zayed Al Nahyan"
+      },
+      {
+       "qid": "Q2405171",
+       "label": "City Football Group"
+      }
+     ]
+    }
+   ],
+   "nationality": [
+    "Italy"
+   ],
+   "sportNation": [
+    "Italy"
+   ],
+   "citizenship": [
+    "Italy"
+   ],
+   "positions": [
+    "goalkeeper"
+   ]
+  },
+  "Federico Valverde": {
+   "name": "Federico Valverde",
+   "qid": "Q19509544",
+   "description": "Uruguayan professional footballer (born 1998)",
+   "enwiki": "Federico Valverde",
+   "ref": "https://www.wikidata.org/wiki/Q19509544",
+   "fetched": "2026-11-28",
+   "p54": [
+    {
+     "qid": "Q12217",
+     "label": "Real Madrid Castilla",
+     "rank": "normal",
+     "start": "2016",
+     "end": "2017",
+     "parents": [
+      {
+       "qid": "Q8682",
+       "label": "Real Madrid Club de Fútbol"
+      }
+     ]
+    },
+    {
+     "qid": "Q8682",
+     "label": "Real Madrid Club de Fútbol",
+     "rank": "preferred",
+     "start": "2018",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q97241694",
+       "label": "Q97241694"
+      }
+     ]
+    },
+    {
+     "qid": "Q134916",
+     "label": "Uruguay men's national football team",
+     "rank": "normal",
+     "start": "2017",
+     "end": null,
+     "parents": [
+      {
+       "qid": "Q722749",
+       "label": "Uruguayan Football Association"
+      }
+     ]
+    },
+    {
+     "qid": "Q2442864",
+     "label": "Uruguay national under-20 football team",
+     "rank": "normal",
+     "start": "2016",
+     "end": "2016",
+     "parents": [
+      {
+       "qid": "Q722749",
+       "label": "Uruguayan Football Association"
+      }
+     ]
+    },
+    {
+     "qid": "Q3589858",
+     "label": "Uruguay national under-17 football team",
+     "rank": "normal",
+     "start": "2014",
+     "end": "2015",
+     "parents": [
+      {
+       "qid": "Q722749",
+       "label": "Uruguayan Football Association"
+      }
+     ]
+    },
+    {
+     "qid": "Q20831422",
+     "label": "Uruguay national under-18 football team",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2015",
+     "parents": []
+    },
+    {
+     "qid": "Q8760",
+     "label": "Deportivo de A Coruña",
+     "rank": "normal",
+     "start": "2017",
+     "end": "2018",
+     "parents": []
+    },
+    {
+     "qid": "Q16320",
+     "label": "Club Atlético Peñarol",
+     "rank": "normal",
+     "start": "2015",
+     "end": "2016",
+     "parents": []
+    }
+   ],
+   "nationality": [
+    "Uruguay"
+   ],
+   "sportNation": [
+    "Uruguay"
+   ],
+   "citizenship": [
+    "Uruguay"
+   ],
+   "positions": [
+    "midfielder",
+    "right-back"
+   ]
   }
  },
  "clubs": {
@@ -40089,6 +40694,11 @@
   "Q50602": "Manchester City F.C.",
   "Q18741": "Tottenham Hotspur F.C.",
   "Q1130849": "Liverpool F.C.",
-  "Q18656": "Manchester United F.C."
+  "Q18656": "Manchester United F.C.",
+  "Q1422": "Juventus FC",
+  "Q15789": "FC Bayern Munich",
+  "Q631": "Inter Milan",
+  "Q8701": "Atlético Madrid",
+  "Q41420": "Borussia Dortmund"
  }
 }

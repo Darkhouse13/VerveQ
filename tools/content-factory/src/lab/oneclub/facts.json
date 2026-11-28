@@ -1,0 +1,706 @@
+{
+ "_doc": "MISSING LETTERS: ONE CLUB — spelling = Wikidata label = enwiki title; nation = Wikidata P1532; club = career paths + Wikidata P54 + Wikipedia infobox (all three). Built by lab/oneclub-facts.mjs.",
+ "edition": "e6",
+ "club": {
+  "key": "juventus",
+  "show": "JUVENTUS",
+  "bg": "#FFFFFF",
+  "fg": "#000000"
+ },
+ "rounds": [
+  {
+   "n": 1,
+   "tier": "EASY",
+   "name": "Michel Platini",
+   "nation": "France",
+   "fameRank": 22,
+   "qid": "Q4261",
+   "wikidata": "https://www.wikidata.org/wiki/Q4261",
+   "wikipedia": "https://en.wikipedia.org/wiki/Michel_Platini",
+   "years": "1982–1987",
+   "words": [
+    [
+     {
+      "c": "M",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": false
+     },
+     {
+      "c": "C",
+      "hide": true
+     },
+     {
+      "c": "H",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "L",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "P",
+      "hide": false
+     },
+     {
+      "c": "L",
+      "hide": true
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "T",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": false
+     },
+     {
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "I",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "tier": "EASY",
+   "name": "Zinedine Zidane",
+   "nation": "France",
+   "fameRank": 6,
+   "qid": "Q1835",
+   "wikidata": "https://www.wikidata.org/wiki/Q1835",
+   "wikipedia": "https://en.wikipedia.org/wiki/Zinedine_Zidane",
+   "years": "1996–2001",
+   "words": [
+    [
+     {
+      "c": "Z",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "I",
+      "hide": false
+     },
+     {
+      "c": "N",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "Z",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": false
+     },
+     {
+      "c": "D",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "E",
+      "hide": false
+     }
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "tier": "EASY",
+   "name": "Thierry Henry",
+   "nation": "France",
+   "fameRank": 23,
+   "qid": "Q45901",
+   "wikidata": "https://www.wikidata.org/wiki/Q45901",
+   "wikipedia": "https://en.wikipedia.org/wiki/Thierry_Henry",
+   "years": "1999",
+   "words": [
+    [
+     {
+      "c": "T",
+      "hide": false
+     },
+     {
+      "c": "H",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": true
+     },
+     {
+      "c": "Y",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "H",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "Y",
+      "hide": false
+     }
+    ]
+   ]
+  },
+  {
+   "n": 4,
+   "tier": "MEDIUM",
+   "name": "Fabio Cannavaro",
+   "nation": "Italy",
+   "fameRank": 80,
+   "qid": "Q102027",
+   "wikidata": "https://www.wikidata.org/wiki/Q102027",
+   "wikipedia": "https://en.wikipedia.org/wiki/Fabio_Cannavaro",
+   "years": "2004–2006, 2009–2010",
+   "words": [
+    [
+     {
+      "c": "F",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "B",
+      "hide": true
+     },
+     {
+      "c": "I",
+      "hide": false
+     },
+     {
+      "c": "O",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "C",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "N",
+      "hide": false
+     },
+     {
+      "c": "N",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "V",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "R",
+      "hide": true
+     },
+     {
+      "c": "O",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "tier": "MEDIUM",
+   "name": "Edwin van der Sar",
+   "nation": "Netherlands",
+   "fameRank": 109,
+   "qid": "Q482955",
+   "wikidata": "https://www.wikidata.org/wiki/Q482955",
+   "wikipedia": "https://en.wikipedia.org/wiki/Edwin_van_der_Sar",
+   "years": "1999–2001",
+   "words": [
+    [
+     {
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "W",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "V",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "D",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "R",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "S",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "tier": "MEDIUM",
+   "name": "Didier Deschamps",
+   "nation": "France",
+   "fameRank": 110,
+   "qid": "Q508711",
+   "wikidata": "https://www.wikidata.org/wiki/Q508711",
+   "wikipedia": "https://en.wikipedia.org/wiki/Didier_Deschamps",
+   "years": "1994–1999",
+   "words": [
+    [
+     {
+      "c": "D",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "D",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "S",
+      "hide": false
+     },
+     {
+      "c": "C",
+      "hide": true
+     },
+     {
+      "c": "H",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "M",
+      "hide": true
+     },
+     {
+      "c": "P",
+      "hide": false
+     },
+     {
+      "c": "S",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "tier": "HARD",
+   "name": "Pavel Nedvěd",
+   "nation": "Czech Republic",
+   "fameRank": 231,
+   "qid": "Q171295",
+   "wikidata": "https://www.wikidata.org/wiki/Q171295",
+   "wikipedia": "https://en.wikipedia.org/wiki/Pavel_Nedv%C4%9Bd",
+   "years": "2001–2009",
+   "words": [
+    [
+     {
+      "c": "P",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "V",
+      "hide": true
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "L",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "N",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "V",
+      "hide": true
+     },
+     {
+      "c": "Ě",
+      "hide": false
+     },
+     {
+      "c": "D",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "tier": "HARD",
+   "name": "Leonardo Bonucci",
+   "nation": "Italy",
+   "fameRank": 175,
+   "qid": "Q208050",
+   "wikidata": "https://www.wikidata.org/wiki/Q208050",
+   "wikipedia": "https://en.wikipedia.org/wiki/Leonardo_Bonucci",
+   "years": "2010–2017, 2018–2023",
+   "words": [
+    [
+     {
+      "c": "L",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "O",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": true
+     },
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "O",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "B",
+      "hide": false
+     },
+     {
+      "c": "O",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "U",
+      "hide": false
+     },
+     {
+      "c": "C",
+      "hide": false
+     },
+     {
+      "c": "C",
+      "hide": true
+     },
+     {
+      "c": "I",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "tier": "HARD",
+   "name": "Aaron Ramsey",
+   "nation": "Wales",
+   "fameRank": 155,
+   "qid": "Q213427",
+   "wikidata": "https://www.wikidata.org/wiki/Q213427",
+   "wikipedia": "https://en.wikipedia.org/wiki/Aaron_Ramsey",
+   "years": "2019–2022",
+   "words": [
+    [
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "R",
+      "hide": true
+     },
+     {
+      "c": "O",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "M",
+      "hide": false
+     },
+     {
+      "c": "S",
+      "hide": true
+     },
+     {
+      "c": "E",
+      "hide": true
+     },
+     {
+      "c": "Y",
+      "hide": false
+     }
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "tier": "IMPOSSIBLE",
+   "name": "Paulo Dybala",
+   "nation": "Argentina",
+   "fameRank": 101,
+   "qid": "Q166317",
+   "wikidata": "https://www.wikidata.org/wiki/Q166317",
+   "wikipedia": "https://en.wikipedia.org/wiki/Paulo_Dybala",
+   "years": "2015–2022",
+   "words": [
+    [
+     {
+      "c": "P",
+      "hide": true
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "U",
+      "hide": true
+     },
+     {
+      "c": "L",
+      "hide": true
+     },
+     {
+      "c": "O",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "Y",
+      "hide": false
+     },
+     {
+      "c": "B",
+      "hide": false
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "L",
+      "hide": true
+     },
+     {
+      "c": "A",
+      "hide": true
+     }
+    ]
+   ]
+  }
+ ]
+}

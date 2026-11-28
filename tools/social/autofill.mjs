@@ -37,6 +37,11 @@
 // The queue runs 28 days ahead so the desktop only needs to be on now and then.
 //   08:30  MISSING LETTERS   12:30  WHO'S OLDER (IG + FB)
 //   17:30  GUESS WHO / CAREER PATH, alternating by day
+// 2026-11-28 (owner): the two new formats from the lighter-plan review go
+// into the 17:30 rotation — MISSING LETTERS: ONE CLUB and DID HE PLAY THERE?
+// A four-day cycle: ONE CLUB · GUESS WHO · DID HE PLAY THERE? · CAREER PATH.
+// tests.json holds each test's status and promote/kill rule; a killed test's
+// day falls back to Guess Who.
 // Every step is idempotent: a filled slot is never refilled, so a missed day
 // (machine off) is simply caught up on the next run.
 import { spawnSync } from "node:child_process";
@@ -85,6 +90,14 @@ const TITLES = {
     (n) => `Guess Who? Football edition — 9 players, 6 questions (No. ${n})`,
     (n) => `Guess the footballer in 6 yes/no questions ⚽ (No. ${n})`,
   ],
+  oneclub: [
+    (n) => `Missing letters: 10 players from ONE club ⚽ (No. ${n})`,
+    (n) => `Name 10 players from the same club, missing letters 🔤 #${n}`,
+  ],
+  didhe: [
+    (n) => `Did he play there? 10 footballers, yes or no ⚽ (No. ${n})`,
+    (n) => `Did he ever play for them? Football yes/no quiz #${n}`,
+  ],
   careerpath: [
     (n) => `Name the footballer from his career path ⚽ 6 rounds, loans included (No. ${n})`,
     (n) => `Career path quiz: name all 6 footballers 🧭 (No. ${n})`,
@@ -132,6 +145,22 @@ const FORMATS = {
     slug: "lab-guesswho",
     editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-guesswho-e(\d+)$/)?.[1]),
   },
+  oneclub: {
+    gen: (ed, seed) => ["lab/oneclub-facts.mjs", "--edition", ed, "--seed", seed],
+    render: (ed) => ["lab/oneclub-render.mjs", ed],
+    dir: (ed) => `test-oneclub-${ed}`,
+    slug: "lab-oneclub",
+    editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-oneclub-e(\d+)$/)?.[1]),
+    first: 1,
+  },
+  didhe: {
+    gen: (ed, seed) => ["lab/didhe-facts.mjs", "--edition", ed, "--seed", seed],
+    render: (ed) => ["lab/didhe-render.mjs", ed],
+    dir: (ed) => `test-didhe-${ed}`,
+    slug: "lab-didhe",
+    editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-didhe-e(\d+)$/)?.[1]),
+    first: 1,
+  },
   careerpath: {
     gen: (ed, seed) => ["lab/careerpath-facts.mjs", "--edition", ed, "--seed", seed],
     render: (ed) => ["lab/careerpath-render.mjs", ed],
@@ -140,7 +169,16 @@ const FORMATS = {
     editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-careerpath-e(\d+)$/)?.[1]),
   },
 };
-const nextEdition = (concept) => `e${Math.max(3, ...FORMATS[concept].editions().filter(Boolean).map(Number)) + 1}`;
+const nextEdition = (concept) => `e${Math.max(FORMATS[concept].first ? 0 : 3, ...FORMATS[concept].editions().filter(Boolean).map(Number)) + 1}`;
+const TESTS = existsSync(join(HERE, "tests.json")) ? JSON.parse(readFileSync(join(HERE, "tests.json"), "utf8")) : {};
+const live = (t) => ["testing", "promoted"].includes(TESTS[t]?.status);
+// the 17:30 format for a date: ONE CLUB · GUESS WHO · DID HE · CAREER PATH
+const thirdFor = (date) => {
+  const k = Math.floor(Date.parse(date) / DAY) % 4;
+  if (k === 0) return live("oneclub") ? "oneclub" : "guesswho";
+  if (k === 2) return live("didhe") ? "didhe" : "guesswho";
+  return k === 1 ? "guesswho" : "careerpath";
+};
 const queuedDirs = () => new Set(Object.values(ledger).map((v) => v.dir ?? (v.edition && FORMATS[v.concept]?.dir(v.edition))).filter(Boolean));
 const rendered = (dir, slug) => {
   const mp4 = join(CONCEPTS, dir, `${slug}.mp4`);
@@ -174,9 +212,9 @@ for (const date of days) {
   for (const slot of ["reel1", "reel2", "reel3"]) {
     if (filled(date, slot)) continue;
     const key = `${date}:${slot}`;
-    const third = Math.floor(Date.parse(date) / DAY) % 2 ? "guesswho" : "careerpath";
-    // a format that fails to build falls back to the other, then Who's Older
-    const order = slot === "reel1" ? ["letters"] : slot === "reel2" ? ["older"] : [third, third === "guesswho" ? "careerpath" : "guesswho", "older"];
+    const third = thirdFor(date);
+    // a format that fails to build falls back to Guess Who / Career Path, then Who's Older
+    const order = slot === "reel1" ? ["letters"] : slot === "reel2" ? ["older"] : [...new Set([third, "guesswho", "careerpath", "older"])];
     let reel = null;
     let concept = order[0];
     for (const c of order) {

@@ -54,7 +54,16 @@ export const CLUBS = {
   psg: { qid: "Q483020", label: /Paris Saint-Germain/i, data: "Paris Saint-Germain", re: /paris saint-germain|\bpsg\b/i, show: "PSG", bg: "#004170", fg: "#FFFFFF" },
   newcastle: { qid: "Q18716", label: /Newcastle United/i, data: "Newcastle United", re: /newcastle united/i, show: "NEWCASTLE", bg: "#241F20", fg: "#FFFFFF" },
   tottenham: { qid: "Q18741", label: /Tottenham Hotspur/i, data: "Tottenham Hotspur", re: /tottenham/i, show: "TOTTENHAM", bg: "#FFFFFF", fg: "#132257" },
+  // 2026-11-28: ONE CLUB + DID HE PLAY THERE? need the other giants
+  juventus: { qid: "Q1422", label: /Juventus/i, data: "Juventus", re: /juventus/i, show: "JUVENTUS", bg: "#FFFFFF", fg: "#000000" },
+  bayern: { qid: "Q15789", label: /Bayern Munich|FC Bayern/i, data: "Bayern Munich", re: /bayern m/i, show: "BAYERN", bg: "#DC052D", fg: "#FFFFFF" },
+  inter: { qid: "Q631", label: /Inter Milan|Internazionale/i, data: "Inter Milan", re: /inter milan|internazionale/i, show: "INTER", bg: "#010E80", fg: "#FFFFFF" },
+  atletico: { qid: "Q8701", label: /Atlético Madrid|Atletico Madrid/i, data: "Atlético Madrid", re: /atl[ée]tico madrid/i, show: "ATLÉTICO", bg: "#CB3524", fg: "#FFFFFF" },
+  dortmund: { qid: "Q41420", label: /Borussia Dortmund/i, data: "Borussia Dortmund", re: /dortmund/i, show: "DORTMUND", bg: "#FDE100", fg: "#000000" },
 };
+// league country per club — DID HE PLAY THERE? asks a NO about a club in a
+// country the player did play in, so the "no" is a real temptation
+export const CLUB_COUNTRY = { chelsea: "ENG", manutd: "ENG", mancity: "ENG", liverpool: "ENG", arsenal: "ENG", newcastle: "ENG", tottenham: "ENG", barcelona: "ESP", realmadrid: "ESP", atletico: "ESP", milan: "ITA", juventus: "ITA", inter: "ITA", bayern: "GER", dortmund: "GER", psg: "FRA" };
 
 // ── http ─────────────────────────────────────────────────────────────────
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

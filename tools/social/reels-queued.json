@@ -1274,9 +1274,9 @@
     "dir": "older-e103"
   },
   "2026-12-05:reel3": {
-    "concept": "guesswho",
-    "edition": "e14",
-    "dir": "test-guesswho-e14"
+    "concept": "oneclub",
+    "edition": "e1",
+    "dir": "test-oneclub-e1"
   },
   "2026-12-06:reel1": {
     "concept": "letters",
@@ -1304,9 +1304,9 @@
     "dir": "older-e105"
   },
   "2026-12-07:reel3": {
-    "concept": "guesswho",
-    "edition": "e16",
-    "dir": "test-guesswho-e16"
+    "concept": "oneclub",
+    "edition": "e2",
+    "dir": "test-oneclub-e2"
   },
   "2026-12-08:reel1": {
     "concept": "letters",
@@ -1334,9 +1334,9 @@
     "dir": "older-e107"
   },
   "2026-12-09:reel3": {
-    "concept": "guesswho",
-    "edition": "e18",
-    "dir": "test-guesswho-e18"
+    "concept": "oneclub",
+    "edition": "e3",
+    "dir": "test-oneclub-e3"
   },
   "2026-12-10:reel1": {
     "concept": "letters",
@@ -1364,9 +1364,9 @@
     "dir": "older-e109"
   },
   "2026-12-11:reel3": {
-    "concept": "guesswho",
-    "edition": "e20",
-    "dir": "test-guesswho-e20"
+    "concept": "oneclub",
+    "edition": "e4",
+    "dir": "test-oneclub-e4"
   },
   "2026-12-12:reel1": {
     "concept": "letters",
@@ -1394,9 +1394,9 @@
     "dir": "older-e111"
   },
   "2026-12-13:reel3": {
-    "concept": "guesswho",
-    "edition": "e22",
-    "dir": "test-guesswho-e22"
+    "concept": "oneclub",
+    "edition": "e5",
+    "dir": "test-oneclub-e5"
   },
   "2026-12-14:reel1": {
     "concept": "letters",
@@ -1424,9 +1424,9 @@
     "dir": "older-e113"
   },
   "2026-12-15:reel3": {
-    "concept": "guesswho",
-    "edition": "e24",
-    "dir": "test-guesswho-e24"
+    "concept": "oneclub",
+    "edition": "e6",
+    "dir": "test-oneclub-e6"
   },
   "2026-12-16:reel1": {
     "concept": "letters",
@@ -1454,9 +1454,9 @@
     "dir": "older-e115"
   },
   "2026-12-17:reel3": {
-    "concept": "guesswho",
-    "edition": "e26",
-    "dir": "test-guesswho-e26"
+    "concept": "didhe",
+    "edition": "e1",
+    "dir": "test-didhe-e1"
   },
   "2026-12-18:reel1": {
     "concept": "letters",
@@ -1484,9 +1484,9 @@
     "dir": "older-e117"
   },
   "2026-12-19:reel3": {
-    "concept": "guesswho",
-    "edition": "e28",
-    "dir": "test-guesswho-e28"
+    "concept": "didhe",
+    "edition": "e2",
+    "dir": "test-didhe-e2"
   },
   "2026-12-20:reel1": {
     "concept": "letters",
@@ -1514,9 +1514,9 @@
     "dir": "older-e119"
   },
   "2026-12-21:reel3": {
-    "concept": "guesswho",
-    "edition": "e30",
-    "dir": "test-guesswho-e30"
+    "concept": "didhe",
+    "edition": "e3",
+    "dir": "test-didhe-e3"
   },
   "2026-12-22:reel1": {
     "concept": "letters",
@@ -1544,9 +1544,9 @@
     "dir": "older-e121"
   },
   "2026-12-23:reel3": {
-    "concept": "guesswho",
-    "edition": "e32",
-    "dir": "test-guesswho-e32"
+    "concept": "didhe",
+    "edition": "e4",
+    "dir": "test-didhe-e4"
   },
   "2026-12-24:reel1": {
     "concept": "letters",
@@ -1574,9 +1574,9 @@
     "dir": "older-e123"
   },
   "2026-12-25:reel3": {
-    "concept": "guesswho",
-    "edition": "e34",
-    "dir": "test-guesswho-e34"
+    "concept": "didhe",
+    "edition": "e5",
+    "dir": "test-didhe-e5"
   },
   "2026-12-26:reel1": {
     "concept": "letters",
@@ -1589,8 +1589,8 @@
     "dir": "older-e124"
   },
   "2026-12-26:reel3": {
-    "concept": "guesswho",
-    "edition": "e35",
-    "dir": "test-guesswho-e35"
+    "concept": "didhe",
+    "edition": "e6",
+    "dir": "test-didhe-e6"
   }
 }

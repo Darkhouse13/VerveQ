@@ -29,6 +29,8 @@ const OL = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "older", "
 const XI = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "xi", "facts.json"), "utf8"));
 const LT = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "letters", "facts.json"), "utf8"));
 const CO = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "clubolder", "facts.json"), "utf8"));
+const OC = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "oneclub", "facts.json"), "utf8"));
+const DH = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "didhe", "facts.json"), "utf8"));
 const MC = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "missingclub", "facts.json"), "utf8"));
 const FPS = GRID.fps;
 const date = process.argv[2] ?? new Date().toISOString().slice(0, 10);
@@ -48,6 +50,8 @@ const scenes = {
   "lab-older": [...OL.rounds.map((r) => ({ key: `r${r.n}`, dur: GRID.older.round })), { key: "closer", dur: GRID.older.closer }],
   "lab-clubolder": [...CO.rounds.map((r) => ({ key: `r${r.n}`, dur: GRID.older.round })), { key: "closer", dur: GRID.older.closer }],
   "lab-letters": [...LT.rounds.map((r) => ({ key: `r${r.n}`, dur: GRID.letters.round })), { key: "closer", dur: GRID.letters.closer }],
+  "lab-oneclub": [...OC.rounds.map((r) => ({ key: `r${r.n}`, dur: GRID.letters.round })), { key: "closer", dur: GRID.letters.closer }],
+  "lab-didhe": [...DH.rounds.map((r) => ({ key: `r${r.n}`, dur: GRID.didhe.round })), { key: "closer", dur: GRID.didhe.closer }],
   "lab-missingclub": [...MC.rounds.map((r) => ({ key: `r${r.n}`, dur: GRID.missingclub.round })), { key: "closer", dur: GRID.missingclub.closer }],
   "lab-xi": [{ key: "names", dur: XI.xi.length * GRID.xi.name }, { key: "reveal", dur: GRID.xi.reveal }, { key: "closer", dur: GRID.xi.closer }],
 };
@@ -58,6 +62,8 @@ const DENSEST = {
   "lab-older": 9 * GRID.older.round + GRID.older.gapAt + 16,
   "lab-clubolder": 9 * GRID.older.round + GRID.older.gapAt + 16,
   "lab-letters": 9 * GRID.letters.round + GRID.letters.revealAt + 40,
+  "lab-oneclub": 9 * GRID.letters.round + GRID.letters.revealAt + 40,
+  "lab-didhe": 9 * GRID.didhe.round + GRID.didhe.revealAt + 24,
   // the longest career, revealed with its stamp
   "lab-missingclub": MC.rounds.reduce((b, r, i) => (r.rows.length > MC.rounds[b].rows.length ? i : b), 0) * GRID.missingclub.round + GRID.missingclub.revealAt + 30,
   "lab-xi": XI.xi.length * GRID.xi.name + 40,

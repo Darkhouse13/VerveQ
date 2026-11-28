@@ -1,0 +1,196 @@
+{
+ "_doc": "DID HE PLAY THERE? — YES = career paths + Wikidata P54 + Wikipedia infobox all show the senior club; NO = none of the three shows it at any level. Built by lab/didhe-facts.mjs.",
+ "edition": "e6",
+ "rounds": [
+  {
+   "n": 1,
+   "tier": "EASY",
+   "name": "Mario Balotelli",
+   "show": "MARIO BALOTELLI",
+   "nation": "Italy",
+   "fameRank": 58,
+   "club": {
+    "key": "tottenham",
+    "show": "TOTTENHAM",
+    "bg": "#FFFFFF",
+    "fg": "#132257"
+   },
+   "answer": "NO",
+   "receipt": "NEVER",
+   "qid": "Q129700",
+   "wikidata": "https://www.wikidata.org/wiki/Q129700",
+   "wikipedia": "https://en.wikipedia.org/wiki/Mario_Balotelli"
+  },
+  {
+   "n": 2,
+   "tier": "EASY",
+   "name": "Sergio Agüero",
+   "show": "SERGIO AGÜERO",
+   "nation": "Argentina",
+   "fameRank": 54,
+   "club": {
+    "key": "mancity",
+    "show": "MAN CITY",
+    "bg": "#6CABDD",
+    "fg": "#1C2C5B"
+   },
+   "answer": "YES",
+   "receipt": "2011–2021",
+   "qid": "Q119562",
+   "wikidata": "https://www.wikidata.org/wiki/Q119562",
+   "wikipedia": "https://en.wikipedia.org/wiki/Sergio_Ag%C3%BCero"
+  },
+  {
+   "n": 3,
+   "tier": "EASY",
+   "name": "Mohamed Salah",
+   "show": "MOHAMED SALAH",
+   "nation": "Egypt",
+   "fameRank": 24,
+   "club": {
+    "key": "liverpool",
+    "show": "LIVERPOOL",
+    "bg": "#C8102E",
+    "fg": "#FFFFFF"
+   },
+   "answer": "YES",
+   "receipt": "2017–2026",
+   "qid": "Q1354960",
+   "wikidata": "https://www.wikidata.org/wiki/Q1354960",
+   "wikipedia": "https://en.wikipedia.org/wiki/Mohamed_Salah"
+  },
+  {
+   "n": 4,
+   "tier": "MEDIUM",
+   "name": "Paulo Dybala",
+   "show": "PAULO DYBALA",
+   "nation": "Argentina",
+   "fameRank": 101,
+   "club": {
+    "key": "milan",
+    "show": "AC MILAN",
+    "bg": "#FB090B",
+    "fg": "#000000"
+   },
+   "answer": "NO",
+   "receipt": "NEVER",
+   "qid": "Q166317",
+   "wikidata": "https://www.wikidata.org/wiki/Q166317",
+   "wikipedia": "https://en.wikipedia.org/wiki/Paulo_Dybala"
+  },
+  {
+   "n": 5,
+   "tier": "MEDIUM",
+   "name": "Ángel Di María",
+   "show": "ÁNGEL DI MARÍA",
+   "nation": "Argentina",
+   "fameRank": 77,
+   "club": {
+    "key": "manutd",
+    "show": "MAN UNITED",
+    "bg": "#DA291C",
+    "fg": "#FFFFFF"
+   },
+   "answer": "YES",
+   "receipt": "2014–2015",
+   "qid": "Q251683",
+   "wikidata": "https://www.wikidata.org/wiki/Q251683",
+   "wikipedia": "https://en.wikipedia.org/wiki/%C3%81ngel_Di_Mar%C3%ADa"
+  },
+  {
+   "n": 6,
+   "tier": "MEDIUM",
+   "name": "Harry Kane",
+   "show": "HARRY KANE",
+   "nation": "England",
+   "fameRank": 40,
+   "club": {
+    "key": "chelsea",
+    "show": "CHELSEA",
+    "bg": "#034694",
+    "fg": "#FFFFFF"
+   },
+   "answer": "NO",
+   "receipt": "NEVER",
+   "qid": "Q969725",
+   "wikidata": "https://www.wikidata.org/wiki/Q969725",
+   "wikipedia": "https://en.wikipedia.org/wiki/Harry_Kane"
+  },
+  {
+   "n": 7,
+   "tier": "HARD",
+   "name": "Giorgio Chiellini",
+   "show": "GIORGIO CHIELLINI",
+   "nation": "Italy",
+   "fameRank": 151,
+   "club": {
+    "key": "milan",
+    "show": "AC MILAN",
+    "bg": "#FB090B",
+    "fg": "#000000"
+   },
+   "answer": "NO",
+   "receipt": "NEVER",
+   "qid": "Q80306",
+   "wikidata": "https://www.wikidata.org/wiki/Q80306",
+   "wikipedia": "https://en.wikipedia.org/wiki/Giorgio_Chiellini"
+  },
+  {
+   "n": 8,
+   "tier": "HARD",
+   "name": "Martin Ødegaard",
+   "show": "MARTIN ØDEGAARD",
+   "nation": "Norway",
+   "fameRank": 289,
+   "club": {
+    "key": "arsenal",
+    "show": "ARSENAL",
+    "bg": "#EF0107",
+    "fg": "#FFFFFF"
+   },
+   "answer": "YES",
+   "receipt": "2021, 2021– · LOAN",
+   "qid": "Q16902219",
+   "wikidata": "https://www.wikidata.org/wiki/Q16902219",
+   "wikipedia": "https://en.wikipedia.org/wiki/Martin_%C3%98degaard"
+  },
+  {
+   "n": 9,
+   "tier": "HARD",
+   "name": "Didier Deschamps",
+   "show": "DIDIER DESCHAMPS",
+   "nation": "France",
+   "fameRank": 110,
+   "club": {
+    "key": "manutd",
+    "show": "MAN UNITED",
+    "bg": "#DA291C",
+    "fg": "#FFFFFF"
+   },
+   "answer": "NO",
+   "receipt": "NEVER",
+   "qid": "Q508711",
+   "wikidata": "https://www.wikidata.org/wiki/Q508711",
+   "wikipedia": "https://en.wikipedia.org/wiki/Didier_Deschamps"
+  },
+  {
+   "n": 10,
+   "tier": "IMPOSSIBLE",
+   "name": "Roberto Carlos",
+   "show": "ROBERTO CARLOS",
+   "nation": "Brazil",
+   "fameRank": 78,
+   "club": {
+    "key": "inter",
+    "show": "INTER",
+    "bg": "#010E80",
+    "fg": "#FFFFFF"
+   },
+   "answer": "YES",
+   "receipt": "1995–1996",
+   "qid": "Q429039",
+   "wikidata": "https://www.wikidata.org/wiki/Q429039",
+   "wikipedia": "https://en.wikipedia.org/wiki/Roberto_Carlos"
+  }
+ ]
+}

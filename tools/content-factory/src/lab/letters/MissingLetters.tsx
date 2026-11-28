@@ -9,12 +9,19 @@ import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame
 import { Bottom, COLORS, Closer, PlayLine, FONTS, Ground, Middle, Pips, Stage, STAGE_W, Stripes, TimerBar, Topline, neoShadow, shake, spr } from "../kit";
 import GRID from "../grid.json";
 import FACTS from "./facts.json";
+import CLUB_FACTS from "../oneclub/facts.json";
+
+// ONE CLUB (lab/oneclub-facts.mjs) is this reel with all ten names from one
+// club: same board, same ramp, plus the club banner over every round.
+type Tile = { c: string; hide: boolean };
+type LRound = { n: number; tier: string; name: string; nation: string; words: Tile[][] };
+type Club = { key: string; show: string; bg: string; fg: string };
+type LFacts = { edition: string; rounds: LRound[]; club?: Club };
 
 const G = GRID.letters;
 const FPS = GRID.fps;
-const R = FACTS.rounds;
-const N = R.length;
-export const LETTERS_TOTAL = N * G.round + G.closer;
+export const LETTERS_TOTAL = FACTS.rounds.length * G.round + G.closer;
+export const ONECLUB_TOTAL = CLUB_FACTS.rounds.length * G.round + G.closer;
 
 const TIER: Record<string, { bg: string; fg: string }> = {
   EASY: { bg: COLORS.green, fg: COLORS.white },
@@ -23,9 +30,12 @@ const TIER: Record<string, { bg: string; fg: string }> = {
   IMPOSSIBLE: { bg: COLORS.ink, fg: COLORS.lime },
 };
 
-const Round: React.FC<{ ri: number }> = ({ ri }) => {
+const Round: React.FC<{ ri: number; facts: LFacts; url: string }> = ({ ri, facts, url }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const R = facts.rounds;
+  const N = R.length;
+  const club = facts.club;
   const r = R[ri];
   const tier = TIER[r.tier];
   const cold = ri === 0;
@@ -51,6 +61,12 @@ const Round: React.FC<{ ri: number }> = ({ ri }) => {
           <Pips n={N} done={ri} current={ri} />
         </div>
         <Middle top={110} bottom={70}>
+          {club && (
+            <div style={{ marginBottom: 26, display: "flex", alignItems: "center", gap: 14 }}>
+              <span style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: "hsl(30 100% 97% / .7)" }}>ALL TEN PLAYED FOR</span>
+              <span style={{ background: club.bg, color: club.fg, border: `5px solid ${COLORS.ink}`, borderRadius: 12, padding: "8px 20px", fontFamily: FONTS.head, fontWeight: 700, fontSize: 44, letterSpacing: -1, boxShadow: neoShadow(6), transform: `rotate(${-2 + Math.sin(frame / 9) * 0.6}deg)` }}>{club.show}</span>
+            </div>
+          )}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ fontFamily: FONTS.head, fontWeight: 700, fontSize: 76, lineHeight: 0.9, letterSpacing: -4, color: COLORS.cream }}>NAME HIM</div>
             <div style={{ background: tier.bg, color: tier.fg, border: `4px solid ${tier.bg === COLORS.ink ? COLORS.lime : COLORS.ink}`, borderRadius: 12, padding: "10px 18px", fontFamily: FONTS.mono, fontWeight: 700, fontSize: 24, letterSpacing: 3, boxShadow: neoShadow(5) }}>{r.tier}</div>
@@ -112,7 +128,7 @@ const Round: React.FC<{ ri: number }> = ({ ri }) => {
           </div>
         </Middle>
         <Bottom>
-          {ri >= 1 ? <PlayLine url="VERVEQ.COM/LETTERS" /> : (
+          {ri >= 1 ? <PlayLine url={url} /> : (
           <div style={{ textAlign: "center", fontFamily: FONTS.mono, fontWeight: 700, fontSize: 22, letterSpacing: 3, color: "hsl(30 100% 97% / .62)" }}>
             {r.tier === "IMPOSSIBLE" ? "NO INITIALS THIS TIME" : "FILL THE GAPS BEFORE THE CLOCK"}
           </div>
@@ -124,16 +140,19 @@ const Round: React.FC<{ ri: number }> = ({ ri }) => {
   );
 };
 
-export const MissingLetters: React.FC = () => (
+const LettersReel: React.FC<{ facts: LFacts; audio: string; sub: string }> = ({ facts, audio, sub }) => (
   <AbsoluteFill style={{ background: COLORS.ink }}>
-    <Audio src={staticFile("promo/lab-letters.wav")} />
-    {R.map((_, i) => (
+    <Audio src={staticFile(audio)} />
+    {facts.rounds.map((_, i) => (
       <Sequence key={i} from={i * G.round} durationInFrames={G.round} premountFor={FPS}>
-        <Round ri={i} />
+        <Round ri={i} facts={facts} url="VERVEQ.COM/LETTERS" />
       </Sequence>
     ))}
-    <Sequence from={N * G.round} durationInFrames={G.closer} premountFor={FPS}>
-      <Closer line1="HOW MANY?" line2="0 TO 10. COMMENTS." sub="NO GOOGLING. WE CAN TELL." url="VERVEQ.COM/LETTERS" />
+    <Sequence from={facts.rounds.length * G.round} durationInFrames={G.closer} premountFor={FPS}>
+      <Closer line1="HOW MANY?" line2="0 TO 10. COMMENTS." sub={sub} url="VERVEQ.COM/LETTERS" />
     </Sequence>
   </AbsoluteFill>
 );
+
+export const MissingLetters: React.FC = () => <LettersReel facts={FACTS as LFacts} audio="promo/lab-letters.wav" sub="NO GOOGLING. WE CAN TELL." />;
+export const OneClub: React.FC = () => <LettersReel facts={CLUB_FACTS as LFacts} audio="promo/lab-oneclub.wav" sub="WHICH CLUB NEXT? TELL US." />;

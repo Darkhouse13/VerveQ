@@ -1,5 +1,5 @@
 {
-  "_comment": "LAB lane timing truths (frames @30). Compositions AND sound beds read this file \u2014 re-time here, never in two places. guesswho: six 7.0s questions (the last holds 10.0s for the withheld flip) + 5.0s closer = 50.0s. older: ten 6.0s rounds + 5.0s closer = 65.0s. xi: eleven 4.0s plates + 5.0s reveal + 5.0s closer = 54.0s. missingclub: seven 8.0s careers (6.0s clock) + 5.0s closer = 61.0s.",
+  "_comment": "LAB lane timing truths (frames @30). Compositions AND sound beds read this file — re-time here, never in two places. guesswho: six 7.0s questions (the last holds 10.0s for the withheld flip) + 5.0s closer = 50.0s. older: ten 6.0s rounds + 5.0s closer = 65.0s. xi: eleven 4.0s plates + 5.0s reveal + 5.0s closer = 54.0s. missingclub: seven 8.0s careers (6.0s clock) + 5.0s closer = 61.0s. didhe: ten 5.0s yes/no cards (3.5s clock) + 5.0s closer = 55.0s.",
   "fps": 30,
   "guesswho": {
     "q": 210,
@@ -38,5 +38,12 @@
     "timerTo": 180,
     "revealAt": 182,
     "rowStep": 2
+  },
+  "didhe": {
+    "round": 150,
+    "closer": 150,
+    "timerTo": 104,
+    "revealAt": 106,
+    "receiptAt": 116
   }
 }

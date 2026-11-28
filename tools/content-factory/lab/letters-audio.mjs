@@ -8,15 +8,15 @@ import { Mixer, blip, crash, ding, encodeWav, impact, kick, pluck, riser, stinge
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const GRID = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "grid.json"), "utf8"));
-const F = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", "letters", "facts.json"), "utf8"));
-
-export const ensureLettersAudio = (force = false) => {
-  const out = path.join(dir, "..", "public", "promo", "lab-letters.wav");
+// ONE CLUB reuses this bed: { facts: "oneclub", wav: "lab-oneclub" }
+export const ensureLettersAudio = (force = false, { facts = "letters", wav = "lab-letters" } = {}) => {
+  const F = JSON.parse(readFileSync(path.join(dir, "..", "src", "lab", facts, "facts.json"), "utf8"));
+  const out = path.join(dir, "..", "public", "promo", `${wav}.wav`);
   if (existsSync(out) && !force) return;
   const G = GRID.letters;
   const N = F.rounds.length;
   const TOTAL = N * G.round + G.closer;
-  const mix = new Mixer(`lab-letters-${F.edition}`, TOTAL, GRID.fps);
+  const mix = new Mixer(`${wav}-${F.edition}`, TOTAL, GRID.fps);
   const NOTES = [392, 440, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
   F.rounds.forEach((r, i) => {
     const S = i * G.round;

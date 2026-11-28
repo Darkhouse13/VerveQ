@@ -1,0 +1,19 @@
+{
+  "_doc": "17:30 test formats (owner 2026-11-28: build the new formats now). autofill rotates every format whose status is \"testing\" or \"promoted\"; set \"killed\" to drop one (its days fall back to Guess Who). Judge on Instagram views after 6 runs (tools/social/insights.mjs). Rules from research/lighter-2026-11/REVIEW-fable.md section C.",
+  "oneclub": {
+    "name": "MISSING LETTERS: ONE CLUB",
+    "status": "testing",
+    "firstRun": "2026-12-05",
+    "sells": "verveq.com/letters",
+    "promoteIf": "median >= 5K or one reel > 20K in 6 runs",
+    "killIf": "median under the evening Letters median (3.5K) after 6 runs"
+  },
+  "didhe": {
+    "name": "DID HE PLAY THERE?",
+    "status": "testing",
+    "firstRun": "2026-12-17",
+    "sells": "verveq.com/career-path",
+    "promoteIf": "median >= 5K or one reel > 20K in 6 runs",
+    "killIf": "median under 3K and nothing over 10K after 6 runs"
+  }
+}
