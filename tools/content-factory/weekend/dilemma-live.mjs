@@ -9,7 +9,8 @@
 //   node weekend/dilemma-live.mjs d1       # verify one
 //
 // Checked per edition:
-//   1. gameweek still matches the fact base
+//   1. gameweek still matches the edition (`ed.gw`, defaulting to the
+//      file-level `gw`) — editions are frozen to the gameweek they were cast for
 //   2. each named player resolves to exactly ONE board row (name + club), and
 //      his price / position / opponent / venue / kickoff all still match
 //   3. SELECTABILITY — every named player HAS a fixture. Budget-mode WEEKEND
@@ -49,7 +50,6 @@ export const verifyDilemmaFacts = async (only = []) => {
   if (editions.length === 0) throw new Error(`dilemma-live: no edition matches ${only.join(", ")}`);
 
   const fail = [];
-  if (m.gwNumber !== FACTS.gw) fail.push(`gameweek moved: board GW${m.gwNumber}, facts say GW${FACTS.gw}`);
 
   // the pickable pool: budget mode can only take a player who has a fixture
   const pickable = m.players.filter((p) => p.kickoffAt);
@@ -57,6 +57,15 @@ export const verifyDilemmaFacts = async (only = []) => {
   for (const ed of editions) {
     const tag = ed.slug;
     const clubCount = new Map();
+
+    // 1 — gameweek, PER EDITION. The file-level `gw` is the default; an
+    // edition may declare its own. Editions are cast for one gameweek and
+    // frozen there (d1/d2 are GW1 pieces, already posted), so a file-wide
+    // check would fail every old edition the moment the board rolls over —
+    // and, worse, would tempt someone to bump the file's gw and quietly
+    // re-point a shipped edition at a gameweek it was never cast for.
+    const gw = ed.gw ?? FACTS.gw;
+    if (m.gwNumber !== gw) fail.push(`${tag}: gameweek moved — board GW${m.gwNumber}, edition says GW${gw}`);
 
     for (const side of ed.sides) {
       let sum = 0;

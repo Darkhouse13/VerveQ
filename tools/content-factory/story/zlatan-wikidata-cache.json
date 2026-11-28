@@ -1,0 +1,64 @@
+{
+ "qid": "Q46896",
+ "label": "Zlatan Ibrahimović",
+ "dob": "1981-10-03",
+ "ref": "https://www.wikidata.org/wiki/Q46896",
+ "clubs": [
+  {
+   "team": "Q204881",
+   "start": 1999,
+   "end": 2001
+  },
+  {
+   "team": "Q81888",
+   "start": 2000,
+   "end": 2004
+  },
+  {
+   "team": "Q1422",
+   "start": 2004,
+   "end": 2006
+  },
+  {
+   "team": "Q631",
+   "start": 2006,
+   "end": 2009
+  },
+  {
+   "team": "Q7156",
+   "start": 2009,
+   "end": 2010
+  },
+  {
+   "team": "Q1543",
+   "start": 2010,
+   "end": 2012
+  },
+  {
+   "team": "Q483020",
+   "start": 2012,
+   "end": 2016
+  },
+  {
+   "team": "Q18656",
+   "start": 2016,
+   "end": 2018
+  },
+  {
+   "team": "Q204357",
+   "start": 2018,
+   "end": 2019
+  },
+  {
+   "team": "Q1543",
+   "start": 2020,
+   "end": 2023
+  },
+  {
+   "team": "Q160826",
+   "start": 2001,
+   "end": 2023
+  }
+ ],
+ "fetchedAt": "2026-09-05T18:26:41.710Z"
+}

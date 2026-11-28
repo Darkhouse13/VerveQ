@@ -1,0 +1,433 @@
+{
+ "_doc": "MISSING CLUB — every spell (club, loan tag, years) agreed by career_paths.json + Wikipedia infobox, club identity + years by Wikidata P54. Built by lab/missingclub-facts.mjs; do not edit.",
+ "edition": "e3",
+ "rounds": [
+  {
+   "n": 1,
+   "tier": "EASY",
+   "name": "Neymar",
+   "show": "NEYMAR",
+   "nation": "Brazil",
+   "qid": "Q142794",
+   "wikidata": "https://www.wikidata.org/wiki/Q142794",
+   "wikipedia": "https://en.wikipedia.org/wiki/Neymar",
+   "hide": 2,
+   "rows": [
+    {
+     "club": "Santos",
+     "loan": false,
+     "qid": "Q80955",
+     "from": 2009,
+     "to": 2013,
+     "wikiYears": "2009–2013"
+    },
+    {
+     "club": "Barcelona",
+     "loan": false,
+     "qid": "Q7156",
+     "from": 2013,
+     "to": 2017,
+     "wikiYears": "2013–2017"
+    },
+    {
+     "club": "Paris Saint-Germain",
+     "loan": false,
+     "qid": "Q483020",
+     "from": 2017,
+     "to": 2023,
+     "wikiYears": "2017–2023"
+    },
+    {
+     "club": "Al-Hilal",
+     "loan": false,
+     "qid": "Q73965",
+     "from": 2023,
+     "to": 2025,
+     "wikiYears": "2023–2025"
+    },
+    {
+     "club": "Santos",
+     "loan": false,
+     "qid": "Q80955",
+     "from": 2025,
+     "to": null,
+     "wikiYears": "2025–"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "tier": "EASY",
+   "name": "Lukas Podolski",
+   "show": "LUKAS PODOLSKI",
+   "nation": "Germany",
+   "qid": "Q134976",
+   "wikidata": "https://www.wikidata.org/wiki/Q134976",
+   "wikipedia": "https://en.wikipedia.org/wiki/Lukas_Podolski",
+   "hide": 3,
+   "rows": [
+    {
+     "club": "1. FC Köln",
+     "loan": false,
+     "qid": "Q104770",
+     "from": 2003,
+     "to": 2006,
+     "wikiYears": "2003–2006"
+    },
+    {
+     "club": "Bayern Munich",
+     "loan": false,
+     "qid": "Q15789",
+     "from": 2006,
+     "to": 2009,
+     "wikiYears": "2006–2009"
+    },
+    {
+     "club": "1. FC Köln",
+     "loan": false,
+     "qid": "Q104770",
+     "from": 2009,
+     "to": 2012,
+     "wikiYears": "2009–2012"
+    },
+    {
+     "club": "Arsenal",
+     "loan": false,
+     "qid": "Q9617",
+     "from": 2012,
+     "to": 2015,
+     "wikiYears": "2012–2015"
+    },
+    {
+     "club": "Inter Milan",
+     "loan": true,
+     "qid": "Q631",
+     "from": 2015,
+     "to": 2015,
+     "wikiYears": "2015"
+    },
+    {
+     "club": "Galatasaray",
+     "loan": false,
+     "qid": "Q495299",
+     "from": 2015,
+     "to": 2017,
+     "wikiYears": "2015–2017"
+    },
+    {
+     "club": "Vissel Kobe",
+     "loan": false,
+     "qid": "Q844271",
+     "from": 2017,
+     "to": 2020,
+     "wikiYears": "2017–2020"
+    },
+    {
+     "club": "Antalyaspor",
+     "loan": false,
+     "qid": "Q43710",
+     "from": 2020,
+     "to": 2021,
+     "wikiYears": "2020–2021"
+    },
+    {
+     "club": "Górnik Zabrze",
+     "loan": false,
+     "qid": "Q134255",
+     "from": 2021,
+     "to": 2026,
+     "wikiYears": "2021–2026"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "tier": "MEDIUM",
+   "name": "Cesc Fàbregas",
+   "show": "CESC FÀBREGAS",
+   "nation": "Spain",
+   "qid": "Q17499",
+   "wikidata": "https://www.wikidata.org/wiki/Q17499",
+   "wikipedia": "https://en.wikipedia.org/wiki/Cesc_F%C3%A0bregas",
+   "hide": 4,
+   "rows": [
+    {
+     "club": "Arsenal",
+     "loan": false,
+     "qid": "Q9617",
+     "from": 2003,
+     "to": 2011,
+     "wikiYears": "2003–2011"
+    },
+    {
+     "club": "Barcelona",
+     "loan": false,
+     "qid": "Q7156",
+     "from": 2011,
+     "to": 2014,
+     "wikiYears": "2011–2014"
+    },
+    {
+     "club": "Chelsea",
+     "loan": false,
+     "qid": "Q9616",
+     "from": 2014,
+     "to": 2019,
+     "wikiYears": "2014–2019"
+    },
+    {
+     "club": "Monaco",
+     "loan": false,
+     "qid": "Q180305",
+     "from": 2019,
+     "to": 2022,
+     "wikiYears": "2019–2022"
+    },
+    {
+     "club": "Como",
+     "loan": false,
+     "qid": "Q1120838",
+     "from": 2022,
+     "to": 2023,
+     "wikiYears": "2022–2023"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "tier": "MEDIUM",
+   "name": "Gonzalo Higuaín",
+   "show": "GONZALO HIGUAÍN",
+   "nation": "Argentina",
+   "qid": "Q483846",
+   "wikidata": "https://www.wikidata.org/wiki/Q483846",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gonzalo_Higua%C3%ADn",
+   "hide": 6,
+   "rows": [
+    {
+     "club": "River Plate",
+     "loan": false,
+     "qid": "Q15799",
+     "from": 2005,
+     "to": 2007,
+     "wikiYears": "2005–2007"
+    },
+    {
+     "club": "Real Madrid",
+     "loan": false,
+     "qid": "Q8682",
+     "from": 2007,
+     "to": 2013,
+     "wikiYears": "2007–2013"
+    },
+    {
+     "club": "Napoli",
+     "loan": false,
+     "qid": "Q2641",
+     "from": 2013,
+     "to": 2016,
+     "wikiYears": "2013–2016"
+    },
+    {
+     "club": "Juventus",
+     "loan": false,
+     "qid": "Q1422",
+     "from": 2016,
+     "to": 2020,
+     "wikiYears": "2016–2020"
+    },
+    {
+     "club": "AC Milan",
+     "loan": true,
+     "qid": "Q1543",
+     "from": 2018,
+     "to": 2019,
+     "wikiYears": "2018–2019"
+    },
+    {
+     "club": "Chelsea",
+     "loan": true,
+     "qid": "Q9616",
+     "from": 2019,
+     "to": 2019,
+     "wikiYears": "2019"
+    },
+    {
+     "club": "Inter Miami",
+     "loan": false,
+     "qid": "Q16844931",
+     "from": 2020,
+     "to": 2022,
+     "wikiYears": "2020–2022"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "tier": "HARD",
+   "name": "Frank Lampard",
+   "show": "FRANK LAMPARD",
+   "nation": "England",
+   "qid": "Q41533",
+   "wikidata": "https://www.wikidata.org/wiki/Q41533",
+   "wikipedia": "https://en.wikipedia.org/wiki/Frank_Lampard",
+   "hide": 1,
+   "rows": [
+    {
+     "club": "West Ham United",
+     "loan": false,
+     "qid": "Q18747",
+     "from": 1995,
+     "to": 2001,
+     "wikiYears": "1995–2001"
+    },
+    {
+     "club": "Swansea City",
+     "loan": true,
+     "qid": "Q18659",
+     "from": 1995,
+     "to": 1996,
+     "wikiYears": "1995–1996"
+    },
+    {
+     "club": "Chelsea",
+     "loan": false,
+     "qid": "Q9616",
+     "from": 2001,
+     "to": 2014,
+     "wikiYears": "2001–2014"
+    },
+    {
+     "club": "Manchester City",
+     "loan": false,
+     "qid": "Q50602",
+     "from": 2014,
+     "to": 2015,
+     "wikiYears": "2014–2015"
+    },
+    {
+     "club": "New York City FC",
+     "loan": false,
+     "qid": "Q13361030",
+     "from": 2015,
+     "to": 2016,
+     "wikiYears": "2015–2016"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "tier": "HARD",
+   "name": "Harry Kane",
+   "show": "HARRY KANE",
+   "nation": "England",
+   "qid": "Q969725",
+   "wikidata": "https://www.wikidata.org/wiki/Q969725",
+   "wikipedia": "https://en.wikipedia.org/wiki/Harry_Kane",
+   "hide": 1,
+   "rows": [
+    {
+     "club": "Tottenham Hotspur",
+     "loan": false,
+     "qid": "Q18741",
+     "from": 2009,
+     "to": 2023,
+     "wikiYears": "2009–2023"
+    },
+    {
+     "club": "Leyton Orient",
+     "loan": true,
+     "qid": "Q19595",
+     "from": 2011,
+     "to": 2011,
+     "wikiYears": "2011"
+    },
+    {
+     "club": "Millwall",
+     "loan": true,
+     "qid": "Q19487",
+     "from": 2012,
+     "to": 2012,
+     "wikiYears": "2012"
+    },
+    {
+     "club": "Norwich City",
+     "loan": true,
+     "qid": "Q18721",
+     "from": 2012,
+     "to": 2013,
+     "wikiYears": "2012–2013"
+    },
+    {
+     "club": "Leicester City",
+     "loan": true,
+     "qid": "Q19481",
+     "from": 2013,
+     "to": 2013,
+     "wikiYears": "2013"
+    },
+    {
+     "club": "Bayern Munich",
+     "loan": false,
+     "qid": "Q15789",
+     "from": 2023,
+     "to": null,
+     "wikiYears": "2023–"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "tier": "IMPOSSIBLE",
+   "name": "Nemanja Vidić",
+   "show": "NEMANJA VIDIĆ",
+   "nation": "Serbia",
+   "qid": "Q163564",
+   "wikidata": "https://www.wikidata.org/wiki/Q163564",
+   "wikipedia": "https://en.wikipedia.org/wiki/Nemanja_Vidi%C4%87",
+   "hide": 1,
+   "rows": [
+    {
+     "club": "Red Star Belgrade",
+     "loan": false,
+     "qid": "Q173009",
+     "from": 2000,
+     "to": 2004,
+     "wikiYears": "2000–2004"
+    },
+    {
+     "club": "Spartak Subotica",
+     "loan": true,
+     "qid": "Q94605",
+     "from": 2000,
+     "to": 2001,
+     "wikiYears": "2000–2001"
+    },
+    {
+     "club": "Spartak Moscow",
+     "loan": false,
+     "qid": "Q29112",
+     "from": 2004,
+     "to": 2006,
+     "wikiYears": "2004–2006"
+    },
+    {
+     "club": "Manchester United",
+     "loan": false,
+     "qid": "Q18656",
+     "from": 2006,
+     "to": 2014,
+     "wikiYears": "2006–2014"
+    },
+    {
+     "club": "Inter Milan",
+     "loan": false,
+     "qid": "Q631",
+     "from": 2014,
+     "to": 2016,
+     "wikiYears": "2014–2016"
+    }
+   ]
+  }
+ ]
+}

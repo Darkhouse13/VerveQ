@@ -1,0 +1,33 @@
+{
+  "survival": {
+    "rounds": [
+      { "initials": "CR", "example": "Cristiano Ronaldo" },
+      { "initials": "LM", "example": "Lionel Messi" },
+      { "initials": "MS", "example": "Mohamed Salah" },
+      { "initials": "EH", "example": "Erling Haaland" },
+      { "initials": "JB", "example": "Jude Bellingham" },
+      { "initials": "KM", "example": "Kylian Mbappé" }
+    ]
+  },
+  "higherLower": {
+    "competition": "PREMIER LEAGUE",
+    "season": "2022/23",
+    "stat": "GOALS",
+    "source": "https://www.premierleague.com/en/stats/records",
+    "players": [
+      { "name": "MO SALAH", "value": 19 },
+      { "name": "HARRY KANE", "value": 30 },
+      { "name": "MARCUS RASHFORD", "value": 17 },
+      { "name": "ERLING HAALAND", "value": 36 },
+      { "name": "BUKAYO SAKA", "value": 14 },
+      { "name": "IVAN TONEY", "value": 20 },
+      { "name": "GABRIEL MARTINELLI", "value": 15 }
+    ]
+  },
+  "grid": {
+    "rows": ["ARSENAL", "CHELSEA", "MANCHESTER UNITED"],
+    "cols": ["BARCELONA", "REAL MADRID", "AC MILAN"],
+    "target": { "row": 2, "col": 2 },
+    "acceptedExamples": ["Zlatan Ibrahimović", "Jaap Stam"]
+  }
+}

@@ -9,7 +9,11 @@
       "id": "d1",
       "stake": 9.5,
       "kicker": "ONE, OR TWO?",
-      "question": ["9.5 TO SPEND.", "ONE PLAYER,", "OR TWO?"],
+      "question": [
+        "9.5 TO SPEND.",
+        "ONE PLAYER,",
+        "OR TWO?"
+      ],
       "claim": {
         "kind": "maxPricedWithFixture",
         "board": "Aleix Febas",
@@ -77,7 +81,11 @@
       "id": "d2",
       "stake": 8.0,
       "kicker": "SAME PRICE.",
-      "question": ["8.0 EACH.", "TWO STRIKERS,", "ONE SLOT."],
+      "question": [
+        "8.0 EACH.",
+        "TWO STRIKERS,",
+        "ONE SLOT."
+      ],
       "claim": null,
       "sides": [
         {
@@ -117,6 +125,139 @@
               "isHome": false,
               "day": "SUN",
               "atIso": "2026-08-16T19:30:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "wknd-dilemma-3",
+      "id": "d3",
+      "gw": 2,
+      "_gwComment": "Cast for GW2 — the first FULL weekend on the board (66 fixtures, 3,918 pickable players) after the midweek-absorption amendment retired the 2-fixture GW2 that pinned every surface to a 116-player board. d1/d2 keep the file-level GW1 and stay frozen there; the gate reads gw per edition.",
+      "stake": 13.0,
+      "kicker": "ONE, OR TWO?",
+      "question": [
+        "13.0 TO SPEND.",
+        "ONE PLAYER,",
+        "OR TWO?"
+      ],
+      "claim": {
+        "kind": "maxPricedWithFixture",
+        "board": "Lamine Yamal",
+        "tag": "MOST EXPENSIVE PLAYER WITH A FIXTURE",
+        "_comment": "THE EDITION GW1 COULD NOT BUILD. In GW1 the big leagues were asleep, so Yamal 13.0 had no fixture and budget mode server-REJECTED him — the dearest PICKABLE player was 9.5 (Febas), and the marquee trade was recast (see DILEMMA.md). The midweek-absorption amendment (prod 2026-08-19) put a full 66-fixture weekend under GW2: Yamal now HAS a fixture and is the dearest pickable player on the board, uniquely, so the same gated claim finally lands on the name it was written for. Gated exactly as d1's was — a reprice that ties or overtakes him throws."
+      },
+      "sides": [
+        {
+          "key": "A",
+          "total": 13.0,
+          "note": "ONE SLOT",
+          "players": [
+            {
+              "board": "Lamine Yamal",
+              "display": "YAMAL",
+              "club": "Barcelona",
+              "chip": "BARCELONA",
+              "pos": "ATT",
+              "price": 13.0,
+              "opponent": "Elche",
+              "oppChip": "ELCHE",
+              "isHome": false,
+              "day": "SUN",
+              "atIso": "2026-08-23T19:30:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "B",
+          "total": 13.0,
+          "note": "TWO SLOTS",
+          "_comment": "6.5 + 6.5 = 13.0 exactly, so the neutrality law holds against a 13.0 stake — the arithmetic GW1 could not reach (price floor 4.0 against a 9.5 stake). Two clubs, two leagues-days apart: De Bruyne locks SAT, Dybala locks MON, so side B is a staggered pair against side A's single Sunday lock.",
+          "players": [
+            {
+              "board": "K. De Bruyne",
+              "display": "DE BRUYNE",
+              "club": "Napoli",
+              "chip": "NAPOLI",
+              "pos": "MID",
+              "price": 6.5,
+              "opponent": "Genoa",
+              "oppChip": "GENOA",
+              "isHome": false,
+              "day": "SAT",
+              "atIso": "2026-08-22T18:45:00.000Z"
+            },
+            {
+              "board": "P. Dybala",
+              "display": "DYBALA",
+              "club": "AS Roma",
+              "chip": "AS ROMA",
+              "pos": "ATT",
+              "price": 6.5,
+              "opponent": "Fiorentina",
+              "oppChip": "FIORENTINA",
+              "isHome": true,
+              "day": "MON",
+              "atIso": "2026-08-24T18:45:00.000Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "wknd-dilemma-4",
+      "id": "d4",
+      "gw": 2,
+      "_gwComment": "Cast DAY-OF against the live GW2 board (2026-08-21) for a Friday-night post, so the whole weekend is still ahead of the viewer. Editions 1-2 are frozen GW1 pieces; edition 3 is the GW2 marquee one-vs-two. This one deliberately returns to EDITION 2's SHAPE - same price, same position, one slot each, opposed on venue and lock day - because that shape is the only creative on the account with a measured conversion receipt (15 username claims for $9.81; see the paid-boost funnel read). The only thing changed is the casting: edition 2 ran Aubameyang v Budimir off a 116-player GW1 board, and GW2's full 66-fixture weekend finally allows the same trade between two genuinely famous attackers.",
+      "stake": 10.5,
+      "kicker": "SAME PRICE.",
+      "question": [
+        "10.5 EACH.",
+        "TWO STRIKERS,",
+        "ONE SLOT."
+      ],
+      "claim": null,
+      "_claimComment": "Deliberately null, exactly as edition 2's was. Haaland and Vinicius are in fact the ONLY two 10.5 attackers on the board, which would make a lovely on-screen superlative - but the gate only knows the maxPricedWithFixture kind, and inventing a new claim kind on posting day means shipping ungated gate code under a no-right-answer banner. The fact goes in the caption, where it is free to be wrong-proof, not on a card.",
+      "sides": [
+        {
+          "key": "A",
+          "total": 10.5,
+          "note": "LOCKS SUNDAY",
+          "players": [
+            {
+              "board": "E. Haaland",
+              "display": "HAALAND",
+              "club": "Manchester City",
+              "chip": "MAN CITY",
+              "pos": "ATT",
+              "price": 10.5,
+              "opponent": "Bournemouth",
+              "oppChip": "BOURNEMOUTH",
+              "isHome": true,
+              "day": "SUN",
+              "atIso": "2026-08-23T13:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "key": "B",
+          "total": 10.5,
+          "note": "LOCKS SATURDAY",
+          "_comment": "Vinicius locks FIRST (Sat 19:30 UTC), so he is the trade's real deadline and the caption leads with Saturday. Side B is the away leg against side A's home tie - the same home/away + lock-day opposition edition 2 ran, which is the whole argument and is never resolved.",
+          "players": [
+            {
+              "board": "Vinícius Júnior",
+              "display": "VINÍCIUS",
+              "club": "Real Madrid",
+              "chip": "REAL MADRID",
+              "pos": "ATT",
+              "price": 10.5,
+              "opponent": "Espanyol",
+              "oppChip": "ESPANYOL",
+              "isHome": false,
+              "day": "SAT",
+              "atIso": "2026-08-22T19:30:00.000Z"
             }
           ]
         }

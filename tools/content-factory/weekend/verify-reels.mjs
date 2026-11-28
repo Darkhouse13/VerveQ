@@ -44,8 +44,11 @@ let REELS = [
   ["wknd-referee", "referee"],
   ["wknd-squad", "squad"],
   ["wknd-42h", "boost"],
+  ["wknd-five", "five"],
   ["wknd-dilemma-1", "dilemma1"],
   ["wknd-dilemma-2", "dilemma2"],
+  ["wknd-dilemma-3", "dilemma3"],
+  ["wknd-dilemma-4", "dilemma4"],
   ["wknd-dilemma-smoke", "dilemmaS"],
 ];
 // optional slug filter after the date arg — render-42h.mjs verifies only its
@@ -59,7 +62,7 @@ if (only.length > 0) REELS = REELS.filter(([slug]) => only.includes(slug));
 // dilemma: mid-sideB, both option cards up and every row of the read side
 // landed — the most elements this format ever holds at once.
 // dilemmaS (v2): mid-sideB f180 — both cards + receipts up, read side's rows landed
-const DENSEST = { settleit: 1540, referee: 1330, squad: 1500, boost: 250, dilemma1: 300, dilemma2: 300, dilemmaS: 180 };
+const DENSEST = { settleit: 1540, referee: 1330, squad: 1500, boost: 250, five: 300, dilemma1: 300, dilemma2: 300, dilemma3: 300, dilemma4: 300, dilemmaS: 180 };
 
 // reels built under the DOPAMINE LAW — the motion gate applies
 // Paid, cold-traffic pieces only. wknd-42h is built on the DOPAMINE LAW and a
@@ -73,7 +76,7 @@ const DENSEST = { settleit: 1540, referee: 1330, squad: 1500, boost: 250, dilemm
 // so the gate had something to measure, which put a meter on screen that
 // reported nothing. Gate removed, bar made truthful. If a future format wants
 // this gate, it should be because motion is the thesis, not to pass a check.
-const MOTION_GATED = new Set(["wknd-42h"]);
+const MOTION_GATED = new Set(["wknd-42h", "wknd-five"]);
 const MOTION_STEP_S = 0.75;
 const MOTION_MIN_FRAC = 0.002; // ≥0.2% of pixels changed by >20 luma
 const MOTION_MIN_DELTA = 20;

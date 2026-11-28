@@ -186,5 +186,1411 @@
   "2026-10-07:reel4": {
     "concept": "older",
     "edition": "e28"
+  },
+  "2026-10-08:reel1": {
+    "concept": "older",
+    "edition": "e29"
+  },
+  "2026-10-08:reel2": {
+    "concept": "older",
+    "edition": "e30"
+  },
+  "2026-10-08:reel3": {
+    "concept": "test",
+    "dir": "test-clubolder"
+  },
+  "2026-10-08:reel4": {
+    "concept": "older",
+    "edition": "e31"
+  },
+  "2026-10-09:reel1": {
+    "concept": "older",
+    "edition": "e32"
+  },
+  "2026-10-09:reel2": {
+    "concept": "older",
+    "edition": "e33"
+  },
+  "2026-10-09:reel3": {
+    "concept": "test",
+    "dir": "test-letters"
+  },
+  "2026-10-09:reel4": {
+    "concept": "older",
+    "edition": "e34"
+  },
+  "2026-10-10:reel1": {
+    "concept": "older",
+    "edition": "e35"
+  },
+  "2026-10-10:reel2": {
+    "concept": "older",
+    "edition": "e36"
+  },
+  "2026-10-10:reel3": {
+    "concept": "test",
+    "dir": "test-clubolder-e2"
+  },
+  "2026-10-10:reel4": {
+    "concept": "older",
+    "edition": "e37"
+  },
+  "2026-10-11:reel1": {
+    "concept": "letters",
+    "edition": "e2",
+    "dir": "test-letters-e2"
+  },
+  "2026-10-11:reel2": {
+    "concept": "letters",
+    "edition": "e3",
+    "dir": "test-letters-e3"
+  },
+  "2026-10-11:reel3": {
+    "concept": "test",
+    "dir": "test-missingclub"
+  },
+  "2026-10-11:reel4": {
+    "concept": "letters",
+    "edition": "e25",
+    "dir": "test-letters-e25"
+  },
+  "2026-10-12:reel1": {
+    "concept": "letters",
+    "edition": "e5",
+    "dir": "test-letters-e5"
+  },
+  "2026-10-12:reel2": {
+    "concept": "letters",
+    "edition": "e6",
+    "dir": "test-letters-e6"
+  },
+  "2026-10-12:reel3": {
+    "concept": "older",
+    "edition": "e38",
+    "dir": "older-e38"
+  },
+  "2026-10-12:reel4": {
+    "concept": "letters",
+    "edition": "e13",
+    "dir": "test-letters-e13"
+  },
+  "2026-10-13:reel1": {
+    "concept": "letters",
+    "edition": "e8",
+    "dir": "test-letters-e8"
+  },
+  "2026-10-13:reel2": {
+    "concept": "letters",
+    "edition": "e9",
+    "dir": "test-letters-e9"
+  },
+  "2026-10-13:reel3": {
+    "concept": "test",
+    "dir": "test-missingclub-e2"
+  },
+  "2026-10-13:reel4": {
+    "concept": "letters",
+    "edition": "e23",
+    "dir": "test-letters-e23"
+  },
+  "2026-10-14:reel1": {
+    "concept": "letters",
+    "edition": "e4",
+    "dir": "test-letters-e4"
+  },
+  "2026-10-14:reel2": {
+    "concept": "older",
+    "edition": "e39",
+    "dir": "older-e39"
+  },
+  "2026-10-14:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e2"
+  },
+  "2026-10-14:reel4": {
+    "concept": "letters",
+    "edition": "e7",
+    "dir": "test-letters-e7"
+  },
+  "2026-10-15:reel1": {
+    "concept": "letters",
+    "edition": "e10",
+    "dir": "test-letters-e10"
+  },
+  "2026-10-15:reel2": {
+    "concept": "older",
+    "edition": "e40",
+    "dir": "older-e40"
+  },
+  "2026-10-15:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e3"
+  },
+  "2026-10-15:reel4": {
+    "concept": "letters",
+    "edition": "e11",
+    "dir": "test-letters-e11"
+  },
+  "2026-10-16:reel1": {
+    "concept": "letters",
+    "edition": "e12",
+    "dir": "test-letters-e12"
+  },
+  "2026-10-16:reel2": {
+    "concept": "older",
+    "edition": "e41",
+    "dir": "older-e41"
+  },
+  "2026-10-16:reel3": {
+    "concept": "test",
+    "dir": "test-missingclub-e3"
+  },
+  "2026-10-16:reel4": {
+    "concept": "letters",
+    "edition": "e14",
+    "dir": "test-letters-e14"
+  },
+  "2026-10-17:reel1": {
+    "concept": "letters",
+    "edition": "e15",
+    "dir": "test-letters-e15"
+  },
+  "2026-10-17:reel2": {
+    "concept": "older",
+    "edition": "e42",
+    "dir": "older-e42"
+  },
+  "2026-10-17:reel4": {
+    "concept": "letters",
+    "edition": "e16",
+    "dir": "test-letters-e16"
+  },
+  "2026-10-18:reel1": {
+    "concept": "letters",
+    "edition": "e17",
+    "dir": "test-letters-e17"
+  },
+  "2026-10-18:reel2": {
+    "concept": "older",
+    "edition": "e43",
+    "dir": "older-e43"
+  },
+  "2026-10-18:reel4": {
+    "concept": "letters",
+    "edition": "e18",
+    "dir": "test-letters-e18"
+  },
+  "2026-10-19:reel1": {
+    "concept": "letters",
+    "edition": "e19",
+    "dir": "test-letters-e19"
+  },
+  "2026-10-19:reel2": {
+    "concept": "older",
+    "edition": "e44",
+    "dir": "older-e44"
+  },
+  "2026-10-19:reel4": {
+    "concept": "letters",
+    "edition": "e20",
+    "dir": "test-letters-e20"
+  },
+  "2026-10-20:reel1": {
+    "concept": "letters",
+    "edition": "e21",
+    "dir": "test-letters-e21"
+  },
+  "2026-10-20:reel2": {
+    "concept": "older",
+    "edition": "e46",
+    "dir": "older-e46"
+  },
+  "2026-10-20:reel4": {
+    "concept": "letters",
+    "edition": "e22",
+    "dir": "test-letters-e22"
+  },
+  "2026-10-17:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e4"
+  },
+  "2026-10-18:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e5"
+  },
+  "2026-10-19:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e6"
+  },
+  "2026-10-20:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e7"
+  },
+  "2026-10-21:reel1": {
+    "concept": "letters",
+    "edition": "e24",
+    "dir": "test-letters-e24"
+  },
+  "2026-10-21:reel2": {
+    "concept": "older",
+    "edition": "e45",
+    "dir": "older-e45"
+  },
+  "2026-10-21:reel3": {
+    "concept": "older",
+    "edition": "e47",
+    "dir": "older-e47"
+  },
+  "2026-10-21:reel4": {
+    "concept": "letters",
+    "edition": "e26",
+    "dir": "test-letters-e26"
+  },
+  "2026-10-22:reel1": {
+    "concept": "letters",
+    "edition": "e27",
+    "dir": "test-letters-e27"
+  },
+  "2026-10-22:reel2": {
+    "concept": "older",
+    "edition": "e48",
+    "dir": "older-e48"
+  },
+  "2026-10-22:reel3": {
+    "concept": "older",
+    "edition": "e49",
+    "dir": "older-e49"
+  },
+  "2026-10-22:reel4": {
+    "concept": "letters",
+    "edition": "e28",
+    "dir": "test-letters-e28"
+  },
+  "2026-10-23:reel1": {
+    "concept": "letters",
+    "edition": "e29",
+    "dir": "test-letters-e29"
+  },
+  "2026-10-23:reel2": {
+    "concept": "older",
+    "edition": "e50",
+    "dir": "older-e50"
+  },
+  "2026-10-23:reel3": {
+    "concept": "older",
+    "edition": "e51",
+    "dir": "older-e51"
+  },
+  "2026-10-23:reel4": {
+    "concept": "letters",
+    "edition": "e30",
+    "dir": "test-letters-e30"
+  },
+  "2026-10-24:reel1": {
+    "concept": "letters",
+    "edition": "e31",
+    "dir": "test-letters-e31"
+  },
+  "2026-10-24:reel2": {
+    "concept": "older",
+    "edition": "e52",
+    "dir": "older-e52"
+  },
+  "2026-10-24:reel3": {
+    "concept": "older",
+    "edition": "e53",
+    "dir": "older-e53"
+  },
+  "2026-10-24:reel4": {
+    "concept": "letters",
+    "edition": "e32",
+    "dir": "test-letters-e32"
+  },
+  "2026-10-25:reel1": {
+    "concept": "letters",
+    "edition": "e33",
+    "dir": "test-letters-e33"
+  },
+  "2026-10-25:reel2": {
+    "concept": "older",
+    "edition": "e54",
+    "dir": "older-e54"
+  },
+  "2026-10-25:reel3": {
+    "concept": "older",
+    "edition": "e55",
+    "dir": "older-e55"
+  },
+  "2026-10-25:reel4": {
+    "concept": "letters",
+    "edition": "e34",
+    "dir": "test-letters-e34"
+  },
+  "2026-10-26:reel1": {
+    "concept": "letters",
+    "edition": "e35",
+    "dir": "test-letters-e35"
+  },
+  "2026-10-26:reel2": {
+    "concept": "older",
+    "edition": "e56",
+    "dir": "older-e56"
+  },
+  "2026-10-26:reel3": {
+    "concept": "older",
+    "edition": "e57",
+    "dir": "older-e57"
+  },
+  "2026-10-26:reel4": {
+    "concept": "letters",
+    "edition": "e36",
+    "dir": "test-letters-e36"
+  },
+  "2026-10-27:reel1": {
+    "concept": "letters",
+    "edition": "e37",
+    "dir": "test-letters-e37"
+  },
+  "2026-10-27:reel2": {
+    "concept": "older",
+    "edition": "e58",
+    "dir": "older-e58"
+  },
+  "2026-10-27:reel3": {
+    "concept": "older",
+    "edition": "e59",
+    "dir": "older-e59"
+  },
+  "2026-10-27:reel4": {
+    "concept": "letters",
+    "edition": "e38",
+    "dir": "test-letters-e38"
+  },
+  "2026-10-28:reel1": {
+    "concept": "letters",
+    "edition": "e40",
+    "dir": "test-letters-e40"
+  },
+  "2026-10-28:reel2": {
+    "concept": "older",
+    "edition": "e60",
+    "dir": "older-e60"
+  },
+  "2026-10-28:reel3": {
+    "concept": "older",
+    "edition": "e61",
+    "dir": "older-e61"
+  },
+  "2026-10-28:reel4": {
+    "concept": "letters",
+    "edition": "e41",
+    "dir": "test-letters-e41"
+  },
+  "2026-10-29:reel1": {
+    "concept": "letters",
+    "edition": "e42",
+    "dir": "test-letters-e42"
+  },
+  "2026-10-29:reel2": {
+    "concept": "older",
+    "edition": "e62",
+    "dir": "older-e62"
+  },
+  "2026-10-29:reel3": {
+    "concept": "older",
+    "edition": "e63",
+    "dir": "older-e63"
+  },
+  "2026-10-29:reel4": {
+    "concept": "letters",
+    "edition": "e43",
+    "dir": "test-letters-e43"
+  },
+  "2026-10-30:reel1": {
+    "concept": "letters",
+    "edition": "e44",
+    "dir": "test-letters-e44"
+  },
+  "2026-10-30:reel2": {
+    "concept": "older",
+    "edition": "e64",
+    "dir": "older-e64"
+  },
+  "2026-10-30:reel3": {
+    "concept": "older",
+    "edition": "e65",
+    "dir": "older-e65"
+  },
+  "2026-10-30:reel4": {
+    "concept": "letters",
+    "edition": "e45",
+    "dir": "test-letters-e45"
+  },
+  "2026-10-31:reel1": {
+    "concept": "letters",
+    "edition": "e46",
+    "dir": "test-letters-e46"
+  },
+  "2026-10-31:reel2": {
+    "concept": "older",
+    "edition": "e66",
+    "dir": "older-e66"
+  },
+  "2026-10-31:reel4": {
+    "concept": "letters",
+    "edition": "e47",
+    "dir": "test-letters-e47"
+  },
+  "2026-11-01:reel1": {
+    "concept": "letters",
+    "edition": "e48",
+    "dir": "test-letters-e48"
+  },
+  "2026-11-01:reel2": {
+    "concept": "older",
+    "edition": "e68",
+    "dir": "older-e68"
+  },
+  "2026-11-01:reel4": {
+    "concept": "letters",
+    "edition": "e49",
+    "dir": "test-letters-e49"
+  },
+  "2026-11-02:reel1": {
+    "concept": "letters",
+    "edition": "e50",
+    "dir": "test-letters-e50"
+  },
+  "2026-11-02:reel2": {
+    "concept": "older",
+    "edition": "e70",
+    "dir": "older-e70"
+  },
+  "2026-11-02:reel4": {
+    "concept": "letters",
+    "edition": "e51",
+    "dir": "test-letters-e51"
+  },
+  "2026-11-03:reel1": {
+    "concept": "letters",
+    "edition": "e52",
+    "dir": "test-letters-e52"
+  },
+  "2026-11-03:reel2": {
+    "concept": "older",
+    "edition": "e73",
+    "dir": "older-e73"
+  },
+  "2026-11-03:reel4": {
+    "concept": "letters",
+    "edition": "e53",
+    "dir": "test-letters-e53"
+  },
+  "2026-11-04:reel1": {
+    "concept": "letters",
+    "edition": "e54",
+    "dir": "test-letters-e54"
+  },
+  "2026-11-04:reel2": {
+    "concept": "older",
+    "edition": "e75",
+    "dir": "older-e75"
+  },
+  "2026-11-04:reel4": {
+    "concept": "letters",
+    "edition": "e55",
+    "dir": "test-letters-e55"
+  },
+  "2026-11-05:reel1": {
+    "concept": "letters",
+    "edition": "e56",
+    "dir": "test-letters-e56"
+  },
+  "2026-11-05:reel2": {
+    "concept": "older",
+    "edition": "e77",
+    "dir": "older-e77"
+  },
+  "2026-11-05:reel4": {
+    "concept": "letters",
+    "edition": "e57",
+    "dir": "test-letters-e57"
+  },
+  "2026-11-06:reel1": {
+    "concept": "letters",
+    "edition": "e58",
+    "dir": "test-letters-e58"
+  },
+  "2026-11-06:reel2": {
+    "concept": "older",
+    "edition": "e79",
+    "dir": "older-e79"
+  },
+  "2026-11-06:reel4": {
+    "concept": "letters",
+    "edition": "e59",
+    "dir": "test-letters-e59"
+  },
+  "2026-11-07:reel1": {
+    "concept": "letters",
+    "edition": "e60",
+    "dir": "test-letters-e60"
+  },
+  "2026-11-07:reel4": {
+    "concept": "letters",
+    "edition": "e61",
+    "dir": "test-letters-e61"
+  },
+  "2026-10-31:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e1"
+  },
+  "2026-11-01:reel3": {
+    "concept": "test",
+    "dir": "test-careerpath-e1"
+  },
+  "2026-11-02:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e1"
+  },
+  "2026-11-03:reel3": {
+    "concept": "test",
+    "dir": "test-careerpath-e2"
+  },
+  "2026-11-04:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e2"
+  },
+  "2026-11-05:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e2"
+  },
+  "2026-11-06:reel3": {
+    "concept": "test",
+    "dir": "test-careerpath-e3"
+  },
+  "2026-11-07:reel2": {
+    "concept": "older",
+    "edition": "e67",
+    "dir": "older-e67"
+  },
+  "2026-11-07:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e3"
+  },
+  "2026-11-08:reel1": {
+    "concept": "letters",
+    "edition": "e62",
+    "dir": "test-letters-e62"
+  },
+  "2026-11-08:reel2": {
+    "concept": "older",
+    "edition": "e69",
+    "dir": "older-e69"
+  },
+  "2026-11-08:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e3"
+  },
+  "2026-11-08:reel4": {
+    "concept": "letters",
+    "edition": "e63",
+    "dir": "test-letters-e63"
+  },
+  "2026-11-09:reel1": {
+    "concept": "letters",
+    "edition": "e64",
+    "dir": "test-letters-e64"
+  },
+  "2026-11-09:reel2": {
+    "concept": "older",
+    "edition": "e71",
+    "dir": "older-e71"
+  },
+  "2026-11-09:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e8"
+  },
+  "2026-11-09:reel4": {
+    "concept": "letters",
+    "edition": "e65",
+    "dir": "test-letters-e65"
+  },
+  "2026-11-10:reel1": {
+    "concept": "letters",
+    "edition": "e66",
+    "dir": "test-letters-e66"
+  },
+  "2026-11-10:reel2": {
+    "concept": "older",
+    "edition": "e74",
+    "dir": "older-e74"
+  },
+  "2026-11-10:reel3": {
+    "concept": "test",
+    "dir": "test-guesswho-e9"
+  },
+  "2026-11-10:reel4": {
+    "concept": "letters",
+    "edition": "e67",
+    "dir": "test-letters-e67"
+  },
+  "2026-11-11:reel1": {
+    "concept": "letters",
+    "edition": "e68",
+    "dir": "test-letters-e68"
+  },
+  "2026-11-11:reel2": {
+    "concept": "older",
+    "edition": "e76",
+    "dir": "older-e76"
+  },
+  "2026-11-11:reel3": {
+    "concept": "test",
+    "dir": "test-careerpath-e4"
+  },
+  "2026-11-11:reel4": {
+    "concept": "letters",
+    "edition": "e69",
+    "dir": "test-letters-e69"
+  },
+  "2026-11-12:reel1": {
+    "concept": "letters",
+    "edition": "e70",
+    "dir": "test-letters-e70"
+  },
+  "2026-11-12:reel2": {
+    "concept": "older",
+    "edition": "e78",
+    "dir": "older-e78"
+  },
+  "2026-11-12:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e4"
+  },
+  "2026-11-12:reel4": {
+    "concept": "letters",
+    "edition": "e71",
+    "dir": "test-letters-e71"
+  },
+  "2026-11-13:reel1": {
+    "concept": "letters",
+    "edition": "e72",
+    "dir": "test-letters-e72"
+  },
+  "2026-11-13:reel2": {
+    "concept": "older",
+    "edition": "e81",
+    "dir": "older-e81"
+  },
+  "2026-11-13:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e4"
+  },
+  "2026-11-13:reel4": {
+    "concept": "letters",
+    "edition": "e73",
+    "dir": "test-letters-e73"
+  },
+  "2026-11-14:reel1": {
+    "concept": "letters",
+    "edition": "e74",
+    "dir": "test-letters-e74"
+  },
+  "2026-11-14:reel2": {
+    "concept": "older",
+    "edition": "e82",
+    "dir": "older-e82"
+  },
+  "2026-11-14:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e5"
+  },
+  "2026-11-14:reel4": {
+    "concept": "letters",
+    "edition": "e75",
+    "dir": "test-letters-e75"
+  },
+  "2026-11-15:reel1": {
+    "concept": "letters",
+    "edition": "e76",
+    "dir": "test-letters-e76"
+  },
+  "2026-11-15:reel2": {
+    "concept": "older",
+    "edition": "e83",
+    "dir": "older-e83"
+  },
+  "2026-11-15:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e5"
+  },
+  "2026-11-15:reel4": {
+    "concept": "letters",
+    "edition": "e77",
+    "dir": "test-letters-e77"
+  },
+  "2026-11-16:reel1": {
+    "concept": "letters",
+    "edition": "e78",
+    "dir": "test-letters-e78"
+  },
+  "2026-11-16:reel2": {
+    "concept": "older",
+    "edition": "e84",
+    "dir": "older-e84"
+  },
+  "2026-11-16:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e6"
+  },
+  "2026-11-16:reel4": {
+    "concept": "letters",
+    "edition": "e79",
+    "dir": "test-letters-e79"
+  },
+  "2026-11-17:reel1": {
+    "concept": "letters",
+    "edition": "e80",
+    "dir": "test-letters-e80"
+  },
+  "2026-11-17:reel2": {
+    "concept": "older",
+    "edition": "e85",
+    "dir": "older-e85"
+  },
+  "2026-11-17:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e6"
+  },
+  "2026-11-17:reel4": {
+    "concept": "letters",
+    "edition": "e81",
+    "dir": "test-letters-e81"
+  },
+  "2026-11-18:reel1": {
+    "concept": "letters",
+    "edition": "e82",
+    "dir": "test-letters-e82"
+  },
+  "2026-11-18:reel2": {
+    "concept": "older",
+    "edition": "e86",
+    "dir": "older-e86"
+  },
+  "2026-11-18:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e7"
+  },
+  "2026-11-18:reel4": {
+    "concept": "letters",
+    "edition": "e83",
+    "dir": "test-letters-e83"
+  },
+  "2026-11-19:reel1": {
+    "concept": "letters",
+    "edition": "e84",
+    "dir": "test-letters-e84"
+  },
+  "2026-11-19:reel2": {
+    "concept": "older",
+    "edition": "e87",
+    "dir": "older-e87"
+  },
+  "2026-11-19:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e7"
+  },
+  "2026-11-19:reel4": {
+    "concept": "letters",
+    "edition": "e85",
+    "dir": "test-letters-e85"
+  },
+  "2026-11-20:reel1": {
+    "concept": "letters",
+    "edition": "e86",
+    "dir": "test-letters-e86"
+  },
+  "2026-11-20:reel2": {
+    "concept": "older",
+    "edition": "e88",
+    "dir": "older-e88"
+  },
+  "2026-11-20:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e8"
+  },
+  "2026-11-20:reel4": {
+    "concept": "letters",
+    "edition": "e87",
+    "dir": "test-letters-e87"
+  },
+  "2026-11-21:reel1": {
+    "concept": "letters",
+    "edition": "e88",
+    "dir": "test-letters-e88"
+  },
+  "2026-11-21:reel2": {
+    "concept": "older",
+    "edition": "e89",
+    "dir": "older-e89"
+  },
+  "2026-11-21:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e8"
+  },
+  "2026-11-21:reel4": {
+    "concept": "letters",
+    "edition": "e89",
+    "dir": "test-letters-e89"
+  },
+  "2026-11-22:reel1": {
+    "concept": "letters",
+    "edition": "e90",
+    "dir": "test-letters-e90"
+  },
+  "2026-11-22:reel2": {
+    "concept": "older",
+    "edition": "e90",
+    "dir": "older-e90"
+  },
+  "2026-11-22:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e10"
+  },
+  "2026-11-22:reel4": {
+    "concept": "letters",
+    "edition": "e91",
+    "dir": "test-letters-e91"
+  },
+  "2026-11-23:reel1": {
+    "concept": "letters",
+    "edition": "e92",
+    "dir": "test-letters-e92"
+  },
+  "2026-11-23:reel2": {
+    "concept": "older",
+    "edition": "e91",
+    "dir": "older-e91"
+  },
+  "2026-11-23:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e11"
+  },
+  "2026-11-23:reel4": {
+    "concept": "letters",
+    "edition": "e93",
+    "dir": "test-letters-e93"
+  },
+  "2026-11-24:reel1": {
+    "concept": "letters",
+    "edition": "e95",
+    "dir": "test-letters-e95"
+  },
+  "2026-11-24:reel2": {
+    "concept": "older",
+    "edition": "e92",
+    "dir": "older-e92"
+  },
+  "2026-11-24:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e10"
+  },
+  "2026-11-24:reel4": {
+    "concept": "letters",
+    "edition": "e96",
+    "dir": "test-letters-e96"
+  },
+  "2026-11-25:reel1": {
+    "concept": "letters",
+    "edition": "e97",
+    "dir": "test-letters-e97"
+  },
+  "2026-11-25:reel2": {
+    "concept": "older",
+    "edition": "e93",
+    "dir": "older-e93"
+  },
+  "2026-11-25:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e9"
+  },
+  "2026-11-25:reel4": {
+    "concept": "letters",
+    "edition": "e98",
+    "dir": "test-letters-e98"
+  },
+  "2026-11-26:reel1": {
+    "concept": "letters",
+    "edition": "e99",
+    "dir": "test-letters-e99"
+  },
+  "2026-11-26:reel2": {
+    "concept": "older",
+    "edition": "e94",
+    "dir": "older-e94"
+  },
+  "2026-11-26:reel3": {
+    "concept": "test",
+    "dir": "test-findhim-e12"
+  },
+  "2026-11-26:reel4": {
+    "concept": "letters",
+    "edition": "e100",
+    "dir": "test-letters-e100"
+  },
+  "2026-11-27:reel1": {
+    "concept": "letters",
+    "edition": "e101",
+    "dir": "test-letters-e101"
+  },
+  "2026-11-27:reel2": {
+    "concept": "older",
+    "edition": "e95",
+    "dir": "older-e95"
+  },
+  "2026-11-27:reel3": {
+    "concept": "test",
+    "dir": "test-stophim-e11"
+  },
+  "2026-11-27:reel4": {
+    "concept": "letters",
+    "edition": "e102",
+    "dir": "test-letters-e102"
+  },
+  "2026-11-28:reel1": {
+    "concept": "letters",
+    "edition": "e103",
+    "dir": "test-letters-e103"
+  },
+  "2026-11-28:reel2": {
+    "concept": "older",
+    "edition": "e96",
+    "dir": "older-e96"
+  },
+  "2026-11-29:reel1": {
+    "concept": "letters",
+    "edition": "e105",
+    "dir": "test-letters-e105"
+  },
+  "2026-11-29:reel2": {
+    "concept": "older",
+    "edition": "e97",
+    "dir": "older-e97"
+  },
+  "2026-11-30:reel1": {
+    "concept": "letters",
+    "edition": "e107",
+    "dir": "test-letters-e107"
+  },
+  "2026-11-30:reel2": {
+    "concept": "older",
+    "edition": "e98",
+    "dir": "older-e98"
+  },
+  "2026-12-01:reel1": {
+    "concept": "letters",
+    "edition": "e109",
+    "dir": "test-letters-e109"
+  },
+  "2026-12-01:reel2": {
+    "concept": "older",
+    "edition": "e99",
+    "dir": "older-e99"
+  },
+  "2026-12-02:reel1": {
+    "concept": "letters",
+    "edition": "e111",
+    "dir": "test-letters-e111"
+  },
+  "2026-12-02:reel2": {
+    "concept": "older",
+    "edition": "e100",
+    "dir": "older-e100"
+  },
+  "2026-12-03:reel1": {
+    "concept": "letters",
+    "edition": "e114",
+    "dir": "test-letters-e114"
+  },
+  "2026-12-03:reel2": {
+    "concept": "older",
+    "edition": "e101",
+    "dir": "older-e101"
+  },
+  "2026-12-04:reel1": {
+    "concept": "letters",
+    "edition": "e116",
+    "dir": "test-letters-e116"
+  },
+  "2026-12-04:reel2": {
+    "concept": "older",
+    "edition": "e102",
+    "dir": "older-e102"
+  },
+  "2026-11-28:reel3": {
+    "concept": "guesswho",
+    "edition": "e10",
+    "dir": "test-guesswho-e10"
+  },
+  "2026-11-29:reel3": {
+    "concept": "careerpath",
+    "edition": "e5",
+    "dir": "test-careerpath-e5"
+  },
+  "2026-11-30:reel3": {
+    "concept": "guesswho",
+    "edition": "e11",
+    "dir": "test-guesswho-e11"
+  },
+  "2026-12-01:reel3": {
+    "concept": "careerpath",
+    "edition": "e6",
+    "dir": "test-careerpath-e6"
+  },
+  "2026-12-02:reel3": {
+    "concept": "guesswho",
+    "edition": "e12",
+    "dir": "test-guesswho-e12"
+  },
+  "2026-12-03:reel3": {
+    "concept": "careerpath",
+    "edition": "e7",
+    "dir": "test-careerpath-e7"
+  },
+  "2026-12-04:reel3": {
+    "concept": "guesswho",
+    "edition": "e13",
+    "dir": "test-guesswho-e13"
+  },
+  "2026-12-05:reel1": {
+    "concept": "letters",
+    "edition": "e104",
+    "dir": "test-letters-e104"
+  },
+  "2026-12-05:reel2": {
+    "concept": "older",
+    "edition": "e103",
+    "dir": "older-e103"
+  },
+  "2026-12-05:reel3": {
+    "concept": "guesswho",
+    "edition": "e14",
+    "dir": "test-guesswho-e14"
+  },
+  "2026-12-06:reel1": {
+    "concept": "letters",
+    "edition": "e106",
+    "dir": "test-letters-e106"
+  },
+  "2026-12-06:reel2": {
+    "concept": "older",
+    "edition": "e104",
+    "dir": "older-e104"
+  },
+  "2026-12-06:reel3": {
+    "concept": "guesswho",
+    "edition": "e15",
+    "dir": "test-guesswho-e15"
+  },
+  "2026-12-07:reel1": {
+    "concept": "letters",
+    "edition": "e108",
+    "dir": "test-letters-e108"
+  },
+  "2026-12-07:reel2": {
+    "concept": "older",
+    "edition": "e105",
+    "dir": "older-e105"
+  },
+  "2026-12-07:reel3": {
+    "concept": "guesswho",
+    "edition": "e16",
+    "dir": "test-guesswho-e16"
+  },
+  "2026-12-08:reel1": {
+    "concept": "letters",
+    "edition": "e110",
+    "dir": "test-letters-e110"
+  },
+  "2026-12-08:reel2": {
+    "concept": "older",
+    "edition": "e106",
+    "dir": "older-e106"
+  },
+  "2026-12-08:reel3": {
+    "concept": "guesswho",
+    "edition": "e17",
+    "dir": "test-guesswho-e17"
+  },
+  "2026-12-09:reel1": {
+    "concept": "letters",
+    "edition": "e112",
+    "dir": "test-letters-e112"
+  },
+  "2026-12-09:reel2": {
+    "concept": "older",
+    "edition": "e107",
+    "dir": "older-e107"
+  },
+  "2026-12-09:reel3": {
+    "concept": "guesswho",
+    "edition": "e18",
+    "dir": "test-guesswho-e18"
+  },
+  "2026-12-10:reel1": {
+    "concept": "letters",
+    "edition": "e115",
+    "dir": "test-letters-e115"
+  },
+  "2026-12-10:reel2": {
+    "concept": "older",
+    "edition": "e108",
+    "dir": "older-e108"
+  },
+  "2026-12-10:reel3": {
+    "concept": "guesswho",
+    "edition": "e19",
+    "dir": "test-guesswho-e19"
+  },
+  "2026-12-11:reel1": {
+    "concept": "letters",
+    "edition": "e117",
+    "dir": "test-letters-e117"
+  },
+  "2026-12-11:reel2": {
+    "concept": "older",
+    "edition": "e109",
+    "dir": "older-e109"
+  },
+  "2026-12-11:reel3": {
+    "concept": "guesswho",
+    "edition": "e20",
+    "dir": "test-guesswho-e20"
+  },
+  "2026-12-12:reel1": {
+    "concept": "letters",
+    "edition": "e118",
+    "dir": "test-letters-e118"
+  },
+  "2026-12-12:reel2": {
+    "concept": "older",
+    "edition": "e110",
+    "dir": "older-e110"
+  },
+  "2026-12-12:reel3": {
+    "concept": "guesswho",
+    "edition": "e21",
+    "dir": "test-guesswho-e21"
+  },
+  "2026-12-13:reel1": {
+    "concept": "letters",
+    "edition": "e119",
+    "dir": "test-letters-e119"
+  },
+  "2026-12-13:reel2": {
+    "concept": "older",
+    "edition": "e111",
+    "dir": "older-e111"
+  },
+  "2026-12-13:reel3": {
+    "concept": "guesswho",
+    "edition": "e22",
+    "dir": "test-guesswho-e22"
+  },
+  "2026-12-14:reel1": {
+    "concept": "letters",
+    "edition": "e120",
+    "dir": "test-letters-e120"
+  },
+  "2026-12-14:reel2": {
+    "concept": "older",
+    "edition": "e112",
+    "dir": "older-e112"
+  },
+  "2026-12-14:reel3": {
+    "concept": "guesswho",
+    "edition": "e23",
+    "dir": "test-guesswho-e23"
+  },
+  "2026-12-15:reel1": {
+    "concept": "letters",
+    "edition": "e121",
+    "dir": "test-letters-e121"
+  },
+  "2026-12-15:reel2": {
+    "concept": "older",
+    "edition": "e113",
+    "dir": "older-e113"
+  },
+  "2026-12-15:reel3": {
+    "concept": "guesswho",
+    "edition": "e24",
+    "dir": "test-guesswho-e24"
+  },
+  "2026-12-16:reel1": {
+    "concept": "letters",
+    "edition": "e122",
+    "dir": "test-letters-e122"
+  },
+  "2026-12-16:reel2": {
+    "concept": "older",
+    "edition": "e114",
+    "dir": "older-e114"
+  },
+  "2026-12-16:reel3": {
+    "concept": "guesswho",
+    "edition": "e25",
+    "dir": "test-guesswho-e25"
+  },
+  "2026-12-17:reel1": {
+    "concept": "letters",
+    "edition": "e123",
+    "dir": "test-letters-e123"
+  },
+  "2026-12-17:reel2": {
+    "concept": "older",
+    "edition": "e115",
+    "dir": "older-e115"
+  },
+  "2026-12-17:reel3": {
+    "concept": "guesswho",
+    "edition": "e26",
+    "dir": "test-guesswho-e26"
+  },
+  "2026-12-18:reel1": {
+    "concept": "letters",
+    "edition": "e124",
+    "dir": "test-letters-e124"
+  },
+  "2026-12-18:reel2": {
+    "concept": "older",
+    "edition": "e116",
+    "dir": "older-e116"
+  },
+  "2026-12-18:reel3": {
+    "concept": "guesswho",
+    "edition": "e27",
+    "dir": "test-guesswho-e27"
+  },
+  "2026-12-19:reel1": {
+    "concept": "letters",
+    "edition": "e125",
+    "dir": "test-letters-e125"
+  },
+  "2026-12-19:reel2": {
+    "concept": "older",
+    "edition": "e117",
+    "dir": "older-e117"
+  },
+  "2026-12-19:reel3": {
+    "concept": "guesswho",
+    "edition": "e28",
+    "dir": "test-guesswho-e28"
+  },
+  "2026-12-20:reel1": {
+    "concept": "letters",
+    "edition": "e126",
+    "dir": "test-letters-e126"
+  },
+  "2026-12-20:reel2": {
+    "concept": "older",
+    "edition": "e118",
+    "dir": "older-e118"
+  },
+  "2026-12-20:reel3": {
+    "concept": "guesswho",
+    "edition": "e29",
+    "dir": "test-guesswho-e29"
+  },
+  "2026-12-21:reel1": {
+    "concept": "letters",
+    "edition": "e127",
+    "dir": "test-letters-e127"
+  },
+  "2026-12-21:reel2": {
+    "concept": "older",
+    "edition": "e119",
+    "dir": "older-e119"
+  },
+  "2026-12-21:reel3": {
+    "concept": "guesswho",
+    "edition": "e30",
+    "dir": "test-guesswho-e30"
+  },
+  "2026-12-22:reel1": {
+    "concept": "letters",
+    "edition": "e128",
+    "dir": "test-letters-e128"
+  },
+  "2026-12-22:reel2": {
+    "concept": "older",
+    "edition": "e120",
+    "dir": "older-e120"
+  },
+  "2026-12-22:reel3": {
+    "concept": "guesswho",
+    "edition": "e31",
+    "dir": "test-guesswho-e31"
+  },
+  "2026-12-23:reel1": {
+    "concept": "letters",
+    "edition": "e129",
+    "dir": "test-letters-e129"
+  },
+  "2026-12-23:reel2": {
+    "concept": "older",
+    "edition": "e121",
+    "dir": "older-e121"
+  },
+  "2026-12-23:reel3": {
+    "concept": "guesswho",
+    "edition": "e32",
+    "dir": "test-guesswho-e32"
+  },
+  "2026-12-24:reel1": {
+    "concept": "letters",
+    "edition": "e130",
+    "dir": "test-letters-e130"
+  },
+  "2026-12-24:reel2": {
+    "concept": "older",
+    "edition": "e122",
+    "dir": "older-e122"
+  },
+  "2026-12-24:reel3": {
+    "concept": "guesswho",
+    "edition": "e33",
+    "dir": "test-guesswho-e33"
+  },
+  "2026-12-25:reel1": {
+    "concept": "letters",
+    "edition": "e131",
+    "dir": "test-letters-e131"
+  },
+  "2026-12-25:reel2": {
+    "concept": "older",
+    "edition": "e123",
+    "dir": "older-e123"
+  },
+  "2026-12-25:reel3": {
+    "concept": "guesswho",
+    "edition": "e34",
+    "dir": "test-guesswho-e34"
+  },
+  "2026-12-26:reel1": {
+    "concept": "letters",
+    "edition": "e132",
+    "dir": "test-letters-e132"
+  },
+  "2026-12-26:reel2": {
+    "concept": "older",
+    "edition": "e124",
+    "dir": "older-e124"
+  },
+  "2026-12-26:reel3": {
+    "concept": "guesswho",
+    "edition": "e35",
+    "dir": "test-guesswho-e35"
   }
 }

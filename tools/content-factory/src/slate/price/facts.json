@@ -1,0 +1,108 @@
+{
+ "_source": "prod fantasyMarket:getMarket (GW4 board, 4701 priced) at 2026-09-06T21:24:01.026Z; GW5 fixtures from slate/gw5-fixtures.json (2026-09-06T21:13:42.146Z)",
+ "gwOpen": 4,
+ "floor": 4,
+ "ceiling": 13,
+ "ceilingHolders": 2,
+ "rounds": [
+  {
+   "n": 1,
+   "name": "E. Haaland",
+   "club": "Manchester City",
+   "chip": "MAN CITY",
+   "show": "HAALAND",
+   "price": 10.5,
+   "position": "ATT",
+   "playerId": "tn72c3hmzgxt35msd4nwa17vvx8c9qfy",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 2,
+   "name": "Kylian Mbappé",
+   "club": "Real Madrid",
+   "chip": "REAL MADRID",
+   "show": "MBAPPÉ",
+   "price": 12,
+   "position": "ATT",
+   "playerId": "tn71fqgd9eyf29wvd9228dbnsn8c8f7f",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 3,
+   "name": "Bruno Fernandes",
+   "club": "Manchester United",
+   "chip": "MAN UNITED",
+   "show": "BRUNO",
+   "price": 12.5,
+   "position": "MID",
+   "playerId": "tn7aa1nz1hxmtkmmmjwnr4dt658c835y",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 4,
+   "name": "C. Palmer",
+   "club": "Chelsea",
+   "chip": "CHELSEA",
+   "show": "PALMER",
+   "price": 7.5,
+   "position": "MID",
+   "playerId": "tn74wmfp9zaxgvxmdbpwgyx65h8c8nwe",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 5,
+   "name": "K. De Bruyne",
+   "club": "Napoli",
+   "chip": "NAPOLI",
+   "show": "DE BRUYNE",
+   "price": 6.5,
+   "position": "MID",
+   "playerId": "tn78rt2v1r1cdp562xjtj0ndx58c95yy",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 6,
+   "name": "Marcus Rashford",
+   "club": "Manchester United",
+   "chip": "MAN UNITED",
+   "show": "RASHFORD",
+   "price": 4,
+   "tag": "THE FLOOR",
+   "position": "ATT",
+   "playerId": "tn7et5a0ydrpsr1yxacvcta3nh8dt4a5",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 7,
+   "name": "Lamine Yamal",
+   "club": "Barcelona",
+   "chip": "BARCELONA",
+   "show": "YAMAL",
+   "price": 13,
+   "tag": "THE CEILING",
+   "position": "ATT",
+   "playerId": "tn7c0exqjsmjg69bb606j72dks8c978t",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  },
+  {
+   "n": 8,
+   "name": "M. Olise",
+   "club": "Bayern München",
+   "chip": "BAYERN",
+   "show": "OLISE",
+   "price": 13,
+   "tag": "THE CEILING",
+   "position": "MID",
+   "playerId": "tn7ag286yxdycfkne0nexmey6d8c8gw1",
+   "fixtureNow": true,
+   "fixtureGw5": true
+  }
+ ]
+}

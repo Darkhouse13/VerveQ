@@ -1,0 +1,75 @@
+{
+ "edition": "e31",
+ "secret": "Diego Forlán",
+ "board": [
+  [
+   "Wayne Rooney",
+   "ROONEY"
+  ],
+  [
+   "Lukas Podolski",
+   "PODOLSKI"
+  ],
+  [
+   "Rivaldo",
+   "RIVALDO"
+  ],
+  [
+   "Diego Maradona",
+   "MARADONA"
+  ],
+  [
+   "Jérôme Boateng",
+   "BOATENG"
+  ],
+  [
+   "Ronaldo Nazário",
+   "RONALDO"
+  ],
+  [
+   "Edinson Cavani",
+   "CAVANI"
+  ],
+  [
+   "Diego Forlán",
+   "FORLÁN"
+  ],
+  [
+   "Michael Owen",
+   "OWEN"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "IS HE GERMAN?",
+   "kind": "nation",
+   "arg": "Germany"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "IS HE URUGUAYAN?",
+   "kind": "nation",
+   "arg": "Uruguay"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg",
+   "withheld": true
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "edition": "e15",
+ "secret": "Olivier Giroud",
+ "board": [
+  [
+   "Ivan Perišić",
+   "PERIŠIĆ"
+  ],
+  [
+   "Edinson Cavani",
+   "CAVANI"
+  ],
+  [
+   "Pierre-Emerick Aubameyang",
+   "AUBAMEYANG"
+  ],
+  [
+   "Olivier Giroud",
+   "GIROUD"
+  ],
+  [
+   "Cristiano Ronaldo",
+   "RONALDO"
+  ],
+  [
+   "Mario Balotelli",
+   "BALOTELLI"
+  ],
+  [
+   "Mario Mandžukić",
+   "MANDŽUKIĆ"
+  ],
+  [
+   "Diego Forlán",
+   "FORLÁN"
+  ],
+  [
+   "Álvaro Morata",
+   "MORATA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE URUGUAYAN?",
+   "kind": "nation",
+   "arg": "Uruguay"
+  },
+  {
+   "text": "IS HE CROATIAN?",
+   "kind": "nation",
+   "arg": "Croatia"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid",
+   "withheld": true
+  }
+ ]
+}

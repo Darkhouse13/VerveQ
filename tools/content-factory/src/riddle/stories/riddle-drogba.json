@@ -1,0 +1,218 @@
+{
+ "slug": "riddle-drogba",
+ "name": "DIDIER DROGBA",
+ "hookText": "Sent off in one Champions League final. Four years later, he took the last kick of the next one.",
+ "segments": [
+  {
+   "say": "[curious] He was sent off | in one Champions League final. | Four years later, | he took the last kick | of the next one.",
+   "scene": {
+    "at": {
+     "city": "MOSCOW",
+     "lat": 55.7158,
+     "lon": 37.5537,
+     "label": "MOSCOW, 2008",
+     "alt": 1
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/story/_/id/45054216/ranking-every-champions-league-europa-league-country-derby-final",
+    "https://www.skysports.com/football/news/3604798/vidic-i-was-protecting-tevez",
+    "https://www.bostonglobe.com/sports/2012/05/19/chelsea-wins-champions-league-penalties/kFvsQiz0Xs9zeJkY5BlWTP/story.html",
+    "https://www.uefa.com/uefachampionsleague/news/0250-0c50fb78a384-1434bbcadbcb-1000--shoot-out-win-ends-chelsea-s-long-wait-for-glory/"
+   ]
+  },
+  {
+   "say": "Okay. | Rewind.",
+   "scene": {
+    "rewind": true
+   }
+  },
+  {
+   "say": "Abidjan. | At five, | his parents send him to France, | to live with his uncle, | a professional footballer.",
+   "scene": {
+    "at": {
+     "city": "ABIDJAN",
+     "lat": 5.36,
+     "lon": -4.0083,
+     "label": "IVORY COAST",
+     "alt": 0.08
+    },
+    "card": {
+     "kind": "line",
+     "text": "Five years old. Sent to France."
+    }
+   },
+   "sources": [
+    "https://en.wikipedia.org/wiki/Didier_Drogba",
+    "https://www.socceramerica.com/drogbas-dad-it-wasnt-easy-for-didier/",
+    "https://www.uefa.com/uefachampionsleague/news/0261-107d82d75d76-8f0e9280f586-1000--how-brilliant-was-chelsea-s-final-master-didier-drogba/"
+   ]
+  },
+  {
+   "say": "At twenty, | he moves to Le Mans | to study accountancy. | He's twenty-one | before he turns pro.",
+   "scene": {
+    "at": {
+     "city": "LE MANS",
+     "lat": 48.0061,
+     "lon": 0.1996,
+     "label": "LE MANS",
+     "alt": 0.05
+    },
+    "card": {
+     "kind": "stat",
+     "value": "21",
+     "unit": "",
+     "text": "HIS FIRST PRO CONTRACT"
+    }
+   },
+   "sources": [
+    "https://www.uefa.com/uefachampionsleague/news/0261-107d82d75d76-8f0e9280f586-1000--how-brilliant-was-chelsea-s-final-master-didier-drogba/",
+    "https://ligue1.com/en/articles/l1_article_2118-happy-birthday-didier-drogba"
+   ]
+  },
+  {
+   "say": "Guingamp. | Marseille. | Then Chelsea | pay twenty-four million pounds for him.",
+   "scene": {
+    "at": {
+     "city": "LONDON",
+     "lat": 51.4816,
+     "lon": -0.191,
+     "label": "CHELSEA, 2004",
+     "alt": 0.05
+    },
+    "card": {
+     "kind": "stat",
+     "value": "£24M",
+     "unit": "",
+     "text": "A CLUB RECORD"
+    }
+   },
+   "sources": [
+    "https://uk.sports.yahoo.com/news/day-2004-chelsea-agree-24m-050000153.html",
+    "https://www.skysports.com/football/news/2305670/drogba-fee-agreed"
+   ]
+  },
+  {
+   "say": "October twenty oh five. | His country, | split by civil war, | reaches its first World Cup. | In the dressing room, | in front of a TV camera, | he begs: | “Please | lay down your weapons.”",
+   "scene": {
+    "at": {
+     "city": "OMDURMAN",
+     "lat": 15.6445,
+     "lon": 32.4777,
+     "label": "8 OCTOBER 2005",
+     "alt": 0.12
+    },
+    "card": {
+     "kind": "line",
+     "text": "“Please lay down your weapons.”"
+    }
+   },
+   "sources": [
+    "https://www.myjoyonline.com/how-didier-drogba-helped-halt-a-civil-war/",
+    "https://www.sportanddev.org/latest/news/football4good-history-didier-drogba-and-ivorian-civil-war",
+    "https://africasacountry.com/2024/02/back-in-bouake"
+   ]
+  },
+  {
+   "say": "[serious] Moscow, twenty oh eight. | The Champions League final. | Late in extra time, | he slaps Vidić | and he's sent off. | Without him, | Chelsea lose on penalties.",
+   "scene": {
+    "at": {
+     "city": "MOSCOW",
+     "lat": 55.7158,
+     "lon": 37.5537,
+     "label": "LUZHNIKI STADIUM",
+     "alt": 0.08
+    },
+    "card": {
+     "kind": "score",
+     "home": "MAN UTD",
+     "away": "CHELSEA",
+     "hs": "1",
+     "as": "1",
+     "minute": "6–5 PENS",
+     "note": "CHAMPIONS LEAGUE FINAL 2008"
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/story/_/id/45054216/ranking-every-champions-league-europa-league-country-derby-final",
+    "https://www.uefa.com/news/0254-0d7bddc3be94-9ad8fc4544d2-1000--epic-brings-out-best-in-english-rivals/",
+    "https://www.skysports.com/football/man-utd-vs-chelsea/103061"
+   ]
+  },
+  {
+   "say": "Munich, twenty twelve. | Bayern, | in their own stadium, | lead with five minutes left. | Then Chelsea win their first corner of the night, | and he heads it in.",
+   "scene": {
+    "at": {
+     "city": "MUNICH",
+     "lat": 48.2188,
+     "lon": 11.6247,
+     "label": "ALLIANZ ARENA",
+     "alt": 0.06
+    },
+    "card": {
+     "kind": "score",
+     "home": "BAYERN",
+     "away": "CHELSEA",
+     "hs": "1",
+     "as": "1",
+     "minute": "88'",
+     "note": "THEIR FIRST CORNER"
+    }
+   },
+   "sources": [
+    "https://www.skysports.com/football/bay-munich-vs-chelsea/259018",
+    "https://www.uefa.com/uefachampionsleague/news/0250-0c50fb78a384-1434bbcadbcb-1000--shoot-out-win-ends-chelsea-s-long-wait-for-glory/",
+    "https://www.bostonglobe.com/sports/2012/05/19/chelsea-wins-champions-league-penalties/kFvsQiz0Xs9zeJkY5BlWTP/story.html"
+   ]
+  },
+  {
+   "say": "In extra time, | he gives away a penalty. | Čech saves it.",
+   "scene": {
+    "card": {
+     "kind": "line",
+     "text": "It nearly happens again."
+    }
+   },
+   "sources": [
+    "https://www.uefa.com/uefachampionsleague/news/0250-0c50fb78a384-1434bbcadbcb-1000--shoot-out-win-ends-chelsea-s-long-wait-for-glory/",
+    "https://www.skysports.com/football/bay-munich-vs-chelsea/259018"
+   ]
+  },
+  {
+   "say": "Then the shootout. | Chelsea's fifth kick, | the one they missed in Moscow, | is his. | [softly] He sends Neuer the wrong way.",
+   "scene": {
+    "card": {
+     "kind": "score",
+     "home": "BAYERN",
+     "away": "CHELSEA",
+     "hs": "3",
+     "as": "4",
+     "minute": "PENS",
+     "note": "THE FIFTH KICK"
+    }
+   },
+   "sources": [
+    "https://www.bostonglobe.com/sports/2012/05/19/chelsea-wins-champions-league-penalties/kFvsQiz0Xs9zeJkY5BlWTP/story.html",
+    "https://www.uefa.com/uefachampionsleague/news/0250-0c50fb78a384-1434bbcadbcb-1000--shoot-out-win-ends-chelsea-s-long-wait-for-glory/",
+    "https://en.wikipedia.org/wiki/2012_UEFA_Champions_League_final"
+   ]
+  },
+  {
+   "say": "[warmly] Chelsea are champions of Europe | for the first time. | Didier Drogba.",
+   "scene": {
+    "reveal": true,
+    "at": {
+     "city": "MUNICH",
+     "lat": 48.2188,
+     "lon": 11.6247,
+     "alt": 0.8
+    }
+   },
+   "sources": [
+    "https://www.uefa.com/uefachampionsleague/news/0250-0c50fb78a384-1434bbcadbcb-1000--shoot-out-win-ends-chelsea-s-long-wait-for-glory/",
+    "https://www.bostonglobe.com/sports/2012/05/19/chelsea-wins-champions-league-penalties/kFvsQiz0Xs9zeJkY5BlWTP/story.html"
+   ]
+  }
+ ],
+ "notes": "Never 'stopped the war' (BBC itself says he didn't single-handedly). Red-card minute 116/117 → 'late in extra time'. Marseille fee and goals disagree → unused. Chelsea fee: £24m (Sky, PA). 'Last kick in his last game' AP-only → unused. Terry not named as the 2008 taker of 'his' kick."
+}

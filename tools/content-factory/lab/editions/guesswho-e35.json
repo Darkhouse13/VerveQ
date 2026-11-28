@@ -1,0 +1,75 @@
+{
+ "edition": "e35",
+ "secret": "Antoine Griezmann",
+ "board": [
+  [
+   "Antoine Griezmann",
+   "GRIEZMANN"
+  ],
+  [
+   "Hugo Lloris",
+   "LLORIS"
+  ],
+  [
+   "Thierry Henry",
+   "HENRY"
+  ],
+  [
+   "Miroslav Klose",
+   "KLOSE"
+  ],
+  [
+   "Ronald Koeman",
+   "KOEMAN"
+  ],
+  [
+   "Cristiano Ronaldo",
+   "RONALDO"
+  ],
+  [
+   "Olivier Giroud",
+   "GIROUD"
+  ],
+  [
+   "Edwin van der Sar",
+   "VAN DER SAR"
+  ],
+  [
+   "Mesut Özil",
+   "ÖZIL"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE DUTCH?",
+   "kind": "nation",
+   "arg": "Netherlands"
+  },
+  {
+   "text": "IS HE FRENCH?",
+   "kind": "nation",
+   "arg": "France"
+  },
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal",
+   "withheld": true
+  }
+ ]
+}

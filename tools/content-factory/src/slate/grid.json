@@ -1,0 +1,7 @@
+{
+ "_comment": "SLATE lane timing truths (frames @30). Compositions, sound beds AND the delivery gate read this file — re-time here, never in two places. grid: nine 5.5s cells (3.0s think + 2.5s answer hold) + 5.0s closer = 54.5s. derby: 6.0s the shared nine + 13.0s side A + 13.0s side B + 11.0s compare + 6.0s closer = 49.0s. price: eight 6.0s rounds (3.5s call + 2.5s reveal hold) + 5.0s closer = 53.0s.",
+ "fps": 30,
+ "grid": { "cell": 165, "think": 90, "revealAt": 90, "closer": 150 },
+ "derby": { "nine": 180, "side": 390, "landAt": 30, "landStep": 42, "stampAt": 232, "compare": 330, "closer": 180 },
+ "price": { "round": 180, "callFrom": 6, "callTo": 105, "revealAt": 108, "closer": 150 }
+}

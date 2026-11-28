@@ -103,5 +103,425 @@
    "Yaya Touré",
    "Ronald Koeman"
   ]
+ },
+ {
+  "edition": "e8",
+  "secret": "Sergio Ramos",
+  "board": [
+   "Eden Hazard",
+   "Sergio Ramos",
+   "Robert Lewandowski",
+   "Iker Casillas",
+   "Luis Enrique",
+   "Andrés Iniesta",
+   "Kaká",
+   "Ronaldo Nazário",
+   "David Beckham"
+  ]
+ },
+ {
+  "edition": "e9",
+  "secret": "Ronaldinho",
+  "board": [
+   "Gareth Bale",
+   "Manuel Neuer",
+   "Kylian Mbappé",
+   "Luis Suárez",
+   "Ronaldinho",
+   "Mario Mandžukić",
+   "Jürgen Klinsmann",
+   "Romário",
+   "Karim Benzema"
+  ]
+ },
+ {
+  "edition": "e10",
+  "secret": "Andrea Pirlo",
+  "board": [
+   "Robert Lewandowski",
+   "Alan Shearer",
+   "Michael Owen",
+   "Hernán Crespo",
+   "Rivaldo",
+   "Andriy Shevchenko",
+   "Mario Balotelli",
+   "Andrea Pirlo",
+   "Johan Cruyff"
+  ]
+ },
+ {
+  "edition": "e11",
+  "secret": "Marcus Rashford",
+  "board": [
+   "Diego Maradona",
+   "Cristiano Ronaldo",
+   "Neymar",
+   "Marcus Rashford",
+   "Pierre-Emerick Aubameyang",
+   "Luis Suárez",
+   "Alexis Sánchez",
+   "Samuel Eto'o",
+   "Gianluigi Buffon"
+  ]
+ },
+ {
+  "edition": "e12",
+  "secret": "Andriy Shevchenko",
+  "board": [
+   "Andriy Shevchenko",
+   "Eusébio",
+   "Gonzalo Higuaín",
+   "Marco van Basten",
+   "Álvaro Morata",
+   "Frank Lampard",
+   "Jérôme Boateng",
+   "Ángel Di María",
+   "Andrés Iniesta"
+  ]
+ },
+ {
+  "edition": "e13",
+  "secret": "Zlatan Ibrahimović",
+  "board": [
+   "Zlatan Ibrahimović",
+   "Luka Modrić",
+   "Diego Maradona",
+   "Gareth Bale",
+   "Pepe Reina",
+   "Hernán Crespo",
+   "Ruud van Nistelrooy",
+   "Mario Balotelli",
+   "Ruud Gullit"
+  ]
+ },
+ {
+  "edition": "e14",
+  "secret": "Kylian Mbappé",
+  "board": [
+   "Roberto Baggio",
+   "Nicolas Anelka",
+   "Kylian Mbappé",
+   "Romelu Lukaku",
+   "Ferenc Puskás",
+   "Johan Cruyff",
+   "Thibaut Courtois",
+   "Jürgen Klinsmann",
+   "Gianluigi Buffon"
+  ]
+ },
+ {
+  "edition": "e15",
+  "secret": "Olivier Giroud",
+  "board": [
+   "Ivan Perišić",
+   "Edinson Cavani",
+   "Pierre-Emerick Aubameyang",
+   "Olivier Giroud",
+   "Cristiano Ronaldo",
+   "Mario Balotelli",
+   "Mario Mandžukić",
+   "Diego Forlán",
+   "Álvaro Morata"
+  ]
+ },
+ {
+  "edition": "e16",
+  "secret": "Fernando Torres",
+  "board": [
+   "Petr Čech",
+   "Sergio Busquets",
+   "Frank Lampard",
+   "Ferenc Puskás",
+   "Mesut Özil",
+   "Fernando Torres",
+   "Pepe Reina",
+   "Robinho",
+   "Diego Maradona"
+  ]
+ },
+ {
+  "edition": "e17",
+  "secret": "Mario Balotelli",
+  "board": [
+   "Gareth Bale",
+   "Emmanuel Adebayor",
+   "Raheem Sterling",
+   "Gerard Piqué",
+   "Mario Balotelli",
+   "Pelé",
+   "Javier Mascherano",
+   "Erling Haaland",
+   "Cristiano Ronaldo"
+  ]
+ },
+ {
+  "edition": "e18",
+  "secret": "Karim Benzema",
+  "board": [
+   "David Luiz",
+   "Didier Deschamps",
+   "Gianluigi Buffon",
+   "Kylian Mbappé",
+   "Wayne Rooney",
+   "Roberto Baggio",
+   "Petr Čech",
+   "Johan Cruyff",
+   "Karim Benzema"
+  ]
+ },
+ {
+  "edition": "e19",
+  "secret": "Romelu Lukaku",
+  "board": [
+   "David Beckham",
+   "Zinedine Zidane",
+   "Frank Lampard",
+   "Nicolas Anelka",
+   "Romelu Lukaku",
+   "Mohamed Salah",
+   "Son Heung-min",
+   "Thibaut Courtois",
+   "Hugo Lloris"
+  ]
+ },
+ {
+  "edition": "e20",
+  "secret": "Cristiano Ronaldo",
+  "board": [
+   "Paul Pogba",
+   "Christian Eriksen",
+   "Ángel Di María",
+   "Emmanuel Adebayor",
+   "Javier Hernández",
+   "Lionel Messi",
+   "Kylian Mbappé",
+   "Zlatan Ibrahimović",
+   "Cristiano Ronaldo"
+  ]
+ },
+ {
+  "edition": "e21",
+  "secret": "Ousmane Dembélé",
+  "board": [
+   "Patrick Vieira",
+   "Jérôme Boateng",
+   "Olivier Giroud",
+   "Frank Lampard",
+   "Ousmane Dembélé",
+   "Michael Owen",
+   "Edinson Cavani",
+   "Mesut Özil",
+   "Neymar"
+  ]
+ },
+ {
+  "edition": "e22",
+  "secret": "Dani Alves",
+  "board": [
+   "Mohamed Salah",
+   "Pelé",
+   "Dani Alves",
+   "Rivaldo",
+   "Cristiano Ronaldo",
+   "David Beckham",
+   "Mario Balotelli",
+   "Kevin De Bruyne",
+   "Harry Kane"
+  ]
+ },
+ {
+  "edition": "e23",
+  "secret": "Gerard Piqué",
+  "board": [
+   "Kylian Mbappé",
+   "Zinedine Zidane",
+   "Alan Shearer",
+   "Michael Owen",
+   "Gerard Piqué",
+   "Ousmane Dembélé",
+   "Yaya Touré",
+   "Marc-André ter Stegen",
+   "Pepe Reina"
+  ]
+ },
+ {
+  "edition": "e24",
+  "secret": "Luis Suárez",
+  "board": [
+   "Deco",
+   "Andrés Iniesta",
+   "Philippe Coutinho",
+   "Jürgen Klinsmann",
+   "Luis Suárez",
+   "David Beckham",
+   "Luka Modrić",
+   "Raheem Sterling",
+   "Robin van Persie"
+  ]
+ },
+ {
+  "edition": "e25",
+  "secret": "Toni Kroos",
+  "board": [
+   "Marco van Basten",
+   "Toni Kroos",
+   "Bastian Schweinsteiger",
+   "Harry Kane",
+   "Mesut Özil",
+   "Frank Rijkaard",
+   "Jérôme Boateng",
+   "Diego Maradona",
+   "Gareth Bale"
+  ]
+ },
+ {
+  "edition": "e26",
+  "secret": "Ángel Di María",
+  "board": [
+   "Xavi",
+   "Pelé",
+   "Andrés Iniesta",
+   "Marcus Rashford",
+   "Raheem Sterling",
+   "Ferenc Puskás",
+   "Nicolas Anelka",
+   "Javier Hernández",
+   "Ángel Di María"
+  ]
+ },
+ {
+  "edition": "e27",
+  "secret": "Robin van Persie",
+  "board": [
+   "Alan Shearer",
+   "Luka Modrić",
+   "Carlos Tevez",
+   "David Beckham",
+   "Diego Costa",
+   "Miroslav Klose",
+   "Memphis Depay",
+   "Sergio Busquets",
+   "Robin van Persie"
+  ]
+ },
+ {
+  "edition": "e28",
+  "secret": "Kevin De Bruyne",
+  "board": [
+   "Thibaut Courtois",
+   "Kevin De Bruyne",
+   "Petr Čech",
+   "Pelé",
+   "Mohamed Salah",
+   "Fernando Torres",
+   "Neymar",
+   "Juan Mata",
+   "Frank Lampard"
+  ]
+ },
+ {
+  "edition": "e29",
+  "secret": "Iker Casillas",
+  "board": [
+   "Iker Casillas",
+   "Christian Eriksen",
+   "Kylian Mbappé",
+   "Son Heung-min",
+   "David Beckham",
+   "Xabi Alonso",
+   "Luis Enrique",
+   "Wayne Rooney",
+   "Johan Cruyff"
+  ]
+ },
+ {
+  "edition": "e30",
+  "secret": "Mohamed Salah",
+  "board": [
+   "Zlatan Ibrahimović",
+   "Nicolas Anelka",
+   "Pelé",
+   "Zinedine Zidane",
+   "Romário",
+   "Mohamed Salah",
+   "Fernando Torres",
+   "Steven Gerrard",
+   "Luis Suárez"
+  ]
+ },
+ {
+  "edition": "e31",
+  "secret": "Diego Forlán",
+  "board": [
+   "Wayne Rooney",
+   "Lukas Podolski",
+   "Rivaldo",
+   "Diego Maradona",
+   "Jérôme Boateng",
+   "Ronaldo Nazário",
+   "Edinson Cavani",
+   "Diego Forlán",
+   "Michael Owen"
+  ]
+ },
+ {
+  "edition": "e32",
+  "secret": "Thibaut Courtois",
+  "board": [
+   "Emmanuel Adebayor",
+   "Robert Lewandowski",
+   "Nicolas Anelka",
+   "Klaas-Jan Huntelaar",
+   "Gianluigi Buffon",
+   "Karim Benzema",
+   "Sergio Busquets",
+   "Xavi",
+   "Thibaut Courtois"
+  ]
+ },
+ {
+  "edition": "e33",
+  "secret": "David Beckham",
+  "board": [
+   "Diego Maradona",
+   "David Luiz",
+   "David Beckham",
+   "Michael Owen",
+   "Neymar",
+   "Thiago Silva",
+   "Alan Shearer",
+   "Sergio Agüero",
+   "Luis Suárez"
+  ]
+ },
+ {
+  "edition": "e34",
+  "secret": "Marco van Basten",
+  "board": [
+   "Pelé",
+   "Zlatan Ibrahimović",
+   "Ruud Gullit",
+   "Johan Cruyff",
+   "Robin van Persie",
+   "Marco van Basten",
+   "Lukas Podolski",
+   "Rivaldo",
+   "Arjen Robben"
+  ]
+ },
+ {
+  "edition": "e35",
+  "secret": "Antoine Griezmann",
+  "board": [
+   "Antoine Griezmann",
+   "Hugo Lloris",
+   "Thierry Henry",
+   "Miroslav Klose",
+   "Ronald Koeman",
+   "Cristiano Ronaldo",
+   "Olivier Giroud",
+   "Edwin van der Sar",
+   "Mesut Özil"
+  ]
  }
 ]

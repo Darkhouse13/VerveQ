@@ -80,6 +80,7 @@ import { SettleIt, SETTLEIT_TOTAL } from "./weekend/reels/SettleIt";
 import { Referee, REFEREE_TOTAL } from "./weekend/reels/Referee";
 import { Squad, SQUAD_TOTAL } from "./weekend/reels/Squad";
 import { Boost, BOOST_TOTAL } from "./weekend/reels/Boost";
+import { Five, FIVE_TOTAL } from "./weekend/reels/Five";
 import { Dilemma, DILEMMA_EDITIONS, dilemmaTotal } from "./weekend/reels/Dilemma";
 import { DilemmaV2, DILEMMA_V2_EDITIONS, dilemmaV2Total } from "./weekend/reels/DilemmaV2";
 import { FPS as WKND_REELS_FPS } from "./weekend/reels/timeline";
@@ -411,6 +412,16 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
       durationInFrames={BOOST_TOTAL}
+    />
+    {/* CF-FIVE — GW2 exact-budget conversion reel. Live board facts are
+        re-verified by weekend/five-live.mjs; render via render-five.mjs. */}
+    <Composition
+      id="WkndFive"
+      component={Five}
+      fps={WKND_REELS_FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={FIVE_TOTAL}
     />
 
     {/* DILEMMA-B1 — "the-dilemma", the experiment lane's second occupant

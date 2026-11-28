@@ -1,0 +1,77 @@
+{
+ "slug": "riddle-drogba",
+ "name": "DIDIER DROGBA",
+ "hook": {
+  "text": "HE NEARLY BECAME AN ACCOUNTANT",
+  "say": "[intrigued] He nearly became an accountant. [serious] Instead, he begged a country at war to put down its weapons.",
+  "em": [
+   "ACCOUNTANT",
+   "WAR",
+   "WEAPONS"
+  ],
+  "prop": "calculator",
+  "sources": [
+   "https://ligue1.com/en/articles/l1_article_2118-happy-birthday-didier-drogba",
+   "https://www.goal.com/en/news/didier-drogba-farewell-to-chelseas-legendary-late-bloomer/1tcay8e1ksdy318peb58ejcc65",
+   "https://www.goal.com/en/lists/we-beg-you-on-our-knees-how-chelsea-legend-didier-drogba-helped-halt-a-civil-war/blt8aba42456980b635",
+   "https://www.sportanddev.org/latest/news/football4good-history-didier-drogba-and-ivorian-civil-war"
+  ]
+ },
+ "clues": [
+  {
+   "text": "SENT TO FRANCE AT FIVE",
+   "say": "Four points. At five, his parents sent him to France, to live with his uncle, a professional footballer.",
+   "chip": "AGE 5",
+   "prop": "ticket",
+   "sources": [
+    "https://www.uefa.com/uefachampionsleague/news/0261-107d82d75d76-8f0e9280f586-1000--how-brilliant-was-chelsea-s-final-master-didier-drogba/",
+    "https://www.sowetan.co.za/sport/2014-05-09-10-things-you-may-not-know-about-didier-drogba/"
+   ]
+  },
+  {
+   "text": "21 BEFORE HE TURNED PRO",
+   "say": "Three points. Injuries held him back. He was twenty-one before his professional career even started.",
+   "chip": "1999",
+   "prop": "contract",
+   "sources": [
+    "https://www.uefa.com/uefachampionsleague/news/0261-107d82d75d76-8f0e9280f586-1000--how-brilliant-was-chelsea-s-final-master-didier-drogba/",
+    "https://www.goal.com/en/news/didier-drogba-farewell-to-chelseas-legendary-late-bloomer/1tcay8e1ksdy318peb58ejcc65"
+   ]
+  },
+  {
+   "text": "HE TOOK THE MIC AND BEGGED FOR PEACE",
+   "say": "Two points. October twenty oh five. His country has just reached its first World Cup. In the dressing room, he takes the microphone, and begs for peace.",
+   "chip": "8 OCT 2005",
+   "prop": "mic",
+   "sources": [
+    "https://www.goal.com/en/lists/we-beg-you-on-our-knees-how-chelsea-legend-didier-drogba-helped-halt-a-civil-war/blt8aba42456980b635",
+    "https://dandc.eu/en/article/didier-drogba-cote-d%E2%80%99ivoire-civil-war-football",
+    "https://www.sportanddev.org/latest/news/football4good-history-didier-drogba-and-ivorian-civil-war"
+   ]
+  },
+  {
+   "text": "88TH-MINUTE EQUALISER. WINNING PENALTY.",
+   "say": "[serious] Last chance. One point. The twenty twelve Champions League final. Bayern. He equalises in the eighty-eighth minute, then scores the winning penalty.",
+   "chip": "2012 FINAL",
+   "prop": "medal",
+   "sources": [
+    "https://www.uefa.com/uefachampionsleague/news/0261-107d82d75d76-8f0e9280f586-1000--how-brilliant-was-chelsea-s-final-master-didier-drogba/",
+    "https://www.goal.com/en/news/didier-drogba-farewell-to-chelseas-legendary-late-bloomer/1tcay8e1ksdy318peb58ejcc65"
+   ]
+  }
+ ],
+ "reveal": {
+  "nation": "IVORY COAST",
+  "oneLine": "CHAMPIONS LEAGUE WINNER, 2012",
+  "say": "It's Didier Drogba. [warmly] The accountant who never was.",
+  "sources": [
+   "https://ligue1.com/en/articles/l1_article_2118-happy-birthday-didier-drogba",
+   "https://www.uefa.com/uefachampionsleague/news/0261-107d82d75d76-8f0e9280f586-1000--how-brilliant-was-chelsea-s-final-master-didier-drogba/"
+  ]
+ },
+ "notes": "No source says 'alone' → not said. 'Live' TV single-sourced → not said. Ceasefire timing and causation contested → not claimed (the hook says he begged, not that it worked). Venue not sourced → 'Bayern', not 'in Munich'. 'First World Cup': Goal ('for the first time').",
+ "shared": {
+  "lock": "[whispers] Lock it in.",
+  "closer": "How many points did you get? [playfully] Be honest. Comments."
+ }
+}

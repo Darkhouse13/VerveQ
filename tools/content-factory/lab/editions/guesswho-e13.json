@@ -1,0 +1,75 @@
+{
+ "edition": "e13",
+ "secret": "Zlatan Ibrahimović",
+ "board": [
+  [
+   "Zlatan Ibrahimović",
+   "IBRAHIMOVIĆ"
+  ],
+  [
+   "Luka Modrić",
+   "MODRIĆ"
+  ],
+  [
+   "Diego Maradona",
+   "MARADONA"
+  ],
+  [
+   "Gareth Bale",
+   "BALE"
+  ],
+  [
+   "Pepe Reina",
+   "REINA"
+  ],
+  [
+   "Hernán Crespo",
+   "CRESPO"
+  ],
+  [
+   "Ruud van Nistelrooy",
+   "VAN NISTELROOY"
+  ],
+  [
+   "Mario Balotelli",
+   "BALOTELLI"
+  ],
+  [
+   "Ruud Gullit",
+   "GULLIT"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "IS HE DUTCH?",
+   "kind": "nation",
+   "arg": "Netherlands"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "IS HE ARGENTINIAN?",
+   "kind": "nation",
+   "arg": "Argentina"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool",
+   "withheld": true
+  }
+ ]
+}

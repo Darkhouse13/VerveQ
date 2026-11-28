@@ -24,9 +24,18 @@ export const FPS: number = grid.fps;
 export type Scene = { key: string; dur: number };
 export type Cue = { key: string; at: number; budget: number };
 
-type ReelGrid = { scenes: Scene[]; cues: Cue[]; rowStep?: number; starStep?: number; cardStep?: number; shirtStep?: number };
+type ReelGrid = {
+  scenes: Scene[];
+  cues: Cue[];
+  rowStep?: number;
+  starStep?: number;
+  cardStep?: number;
+  shirtStep?: number;
+  nameStep?: number;
+  fillStep?: number;
+};
 
-const reel = (name: "settleit" | "referee" | "squad" | "boost" | "dilemma1" | "dilemma2"): ReelGrid => grid[name] as ReelGrid;
+const reel = (name: "settleit" | "referee" | "squad" | "boost" | "five" | "dilemma1" | "dilemma2" | "dilemma3" | "dilemma4"): ReelGrid => grid[name] as ReelGrid;
 
 export const startsOf = (scenes: Scene[]): Record<string, number> => {
   const out: Record<string, number> = {};
@@ -46,6 +55,8 @@ export const SQUAD = reel("squad");
 // (re-verified against prod on every render by weekend/boost-live.mjs) and
 // the volatile countdown in boost-live.json (stamped at render time).
 export const BOOST = reel("boost");
+// CF-FIVE — the 16s GW2 exact-budget conversion reel.
+export const FIVE = reel("five");
 
 // ── DILEMMA-B1 — the experiment lane's second occupant (chain-long killed,
 // 2026-08-14). One real draft decision per edition; both sides cost the same;
@@ -76,7 +87,7 @@ export type DilemmaEdition = {
   claim: { kind: string; board: string; tag: string } | null;
   sides: DilemmaSide[];
 };
-export const DILEMMA_GRID: Record<string, ReelGrid> = { d1: reel("dilemma1"), d2: reel("dilemma2") };
+export const DILEMMA_GRID: Record<string, ReelGrid> = { d1: reel("dilemma1"), d2: reel("dilemma2"), d3: reel("dilemma3"), d4: reel("dilemma4") };
 
 // ── DILEMMA-WEEKLY v2 (MONID-SWEEP-2 amendments, 2026-08-14) — the amended
 // spine for editions posted from Tue 2026-08-19 on: 13.4s (the 12–40s dead

@@ -1,0 +1,36 @@
+{
+  "_comment": "CF-FIVE fact base — every entry verified against prod fantasyMarket:getMarket (different-lynx-153) at authoring (2026-08-19, GW2 post-absorption board) AND re-verified by weekend/five-live.mjs on every render: a drifted price, moved fixture, changed gameweek or passed first-lock FAILS the render. Fixture day tags only (SAT/SUN/MON, UTC) — no clock times on screen. The arithmetic IS the reel: the five stars sum to exactly 59.0, the eight fillers are all at the 4.0 board floor (8 × 4.0 = 32.0), total exactly 91.0 with 0.0 left. Formation 5-2-3 + 2 finishers (XI: 1 GK / 5 DEF / 2 MID / 3 ATT — product-legal per fantasySquadRules; finisher roles free). Real Madrid appears exactly 3 times — AT the per-club cap, never over it. Unlike CF-42H there is NO countdown: the reel is not render-time-stamped, it dies at the first lock among the 13 (the gate throws once that kickoff passes).",
+  "gw": 2,
+  "budget": 91.0,
+  "slots": 13,
+  "starSum": 59.0,
+  "floorPrice": 4.0,
+  "fillSum": 32.0,
+  "squad": [
+    { "name": "W. Szczęsny", "surname": "SZCZĘSNY", "club": "Barcelona", "chip": "BARCELONA", "pos": "GK", "price": 4.0, "finisher": false, "star": false },
+    { "name": "F. Mendy", "surname": "MENDY", "club": "Real Madrid", "chip": "REAL MADRID", "pos": "DEF", "price": 4.0, "finisher": false, "star": false },
+    { "name": "A. Wan-Bissaka", "surname": "WAN-BISSAKA", "club": "West Ham", "chip": "WEST HAM", "pos": "DEF", "price": 4.0, "finisher": false, "star": false },
+    { "name": "B. Davies", "surname": "DAVIES", "club": "Tottenham", "chip": "SPURS", "pos": "DEF", "price": 4.0, "finisher": false, "star": false },
+    { "name": "António Silva", "surname": "A. SILVA", "club": "Bournemouth", "chip": "BOURNEMOUTH", "pos": "DEF", "price": 4.0, "finisher": false, "star": false },
+    { "name": "Igor", "surname": "IGOR", "club": "Brighton", "chip": "BRIGHTON", "pos": "DEF", "price": 4.0, "finisher": false, "star": false },
+    { "name": "Bruno Fernandes", "surname": "BRUNO", "club": "Manchester United", "chip": "MAN UTD", "pos": "MID", "price": 12.5, "finisher": false, "star": true },
+    { "name": "J. Bellingham", "surname": "BELLINGHAM", "club": "Real Madrid", "chip": "REAL MADRID", "pos": "MID", "price": 11.0, "finisher": false, "star": true },
+    { "name": "Kylian Mbappé", "surname": "MBAPPÉ", "club": "Real Madrid", "chip": "REAL MADRID", "pos": "ATT", "price": 12.0, "finisher": false, "star": true },
+    { "name": "Lamine Yamal", "surname": "YAMAL", "club": "Barcelona", "chip": "BARCELONA", "pos": "ATT", "price": 13.0, "finisher": false, "star": true },
+    { "name": "E. Haaland", "surname": "HAALAND", "club": "Manchester City", "chip": "MAN CITY", "pos": "ATT", "price": 10.5, "finisher": false, "star": true },
+    { "name": "S. Byram", "surname": "BYRAM", "club": "Leeds", "chip": "LEEDS", "pos": "DEF", "price": 4.0, "finisher": true, "star": false },
+    { "name": "T. Adaramola", "surname": "ADARAMOLA", "club": "Crystal Palace", "chip": "PALACE", "pos": "DEF", "price": 4.0, "finisher": true, "star": false }
+  ],
+  "starOrder": [8, 9, 10, 7, 6],
+  "fillOrder": [0, 1, 2, 3, 4, 5, 11, 12],
+  "marquee": [
+    { "home": "Newcastle", "away": "Liverpool", "show": "NEWCASTLE — LIVERPOOL", "day": "SUN" },
+    { "home": "Espanyol", "away": "Real Madrid", "show": "ESPANYOL — REAL MADRID", "day": "SAT" },
+    { "home": "Elche", "away": "Barcelona", "show": "ELCHE — BARCELONA", "day": "SUN" },
+    { "home": "Manchester City", "away": "Bournemouth", "show": "MAN CITY — BOURNEMOUTH", "day": "SUN" },
+    { "home": "Hull City", "away": "Manchester United", "show": "HULL — MAN UTD", "day": "SAT" },
+    { "home": "Genoa", "away": "Napoli", "show": "GENOA — NAPOLI", "day": "SAT" },
+    { "home": "Frosinone", "away": "Juventus", "show": "FROSINONE — JUVENTUS", "day": "SUN" },
+    { "home": "Fulham", "away": "Chelsea", "show": "FULHAM — CHELSEA", "day": "MON" }
+  ]
+}

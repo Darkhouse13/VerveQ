@@ -1,0 +1,75 @@
+{
+ "edition": "e9",
+ "secret": "Ronaldinho",
+ "board": [
+  [
+   "Gareth Bale",
+   "BALE"
+  ],
+  [
+   "Manuel Neuer",
+   "NEUER"
+  ],
+  [
+   "Kylian Mbappé",
+   "MBAPPÉ"
+  ],
+  [
+   "Luis Suárez",
+   "SUÁREZ"
+  ],
+  [
+   "Ronaldinho",
+   "RONALDINHO"
+  ],
+  [
+   "Mario Mandžukić",
+   "MANDŽUKIĆ"
+  ],
+  [
+   "Jürgen Klinsmann",
+   "KLINSMANN"
+  ],
+  [
+   "Romário",
+   "ROMÁRIO"
+  ],
+  [
+   "Karim Benzema",
+   "BENZEMA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE CROATIAN?",
+   "kind": "nation",
+   "arg": "Croatia"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan",
+   "withheld": true
+  }
+ ]
+}

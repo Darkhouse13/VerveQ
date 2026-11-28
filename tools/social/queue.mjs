@@ -115,8 +115,12 @@ if (cmd === "add-reel") {
   run("rsync", ["-a", ...days.map((d) => join(LOCAL_QUEUE, d)), `${HOST}:${REMOTE}/queue/`]);
   // The publisher ships with the content, so the box always runs the
   // committed-with-this-batch version.
-  run("rsync", ["-a", join(HERE, "publish.mjs"), join(HERE, "slots.json"), `${HOST}:${REMOTE}/bin/`]);
-  run("ssh", [HOST, `docker exec $(docker ps -qf name=${RUNNER}${RUNNER_SERVICE}) node /data/bin/publish.mjs`]);
+  run("rsync", ["-a", join(HERE, "publish.mjs"), join(HERE, "slots.json"), join(HERE, "unschedule.mjs"), join(HERE, "alert.mjs"), `${HOST}:${REMOTE}/bin/`]);
+  // One publisher run per day: the runner container is capped at 256 MB and a
+  // 28-day batch of reel uploads in one process gets OOM-killed (exit 137).
+  for (const d of days) {
+    run("ssh", [HOST, `docker exec $(docker ps -qf name=${RUNNER}${RUNNER_SERVICE}) node /data/bin/publish.mjs --date ${d}`]);
+  }
 } else if (cmd === "status") {
   run("ssh", [HOST, `cat ${REMOTE}/status/last-run.json`]);
 } else {

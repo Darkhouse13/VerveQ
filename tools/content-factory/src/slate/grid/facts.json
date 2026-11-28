@@ -1,0 +1,192 @@
+{
+ "_source": "prod verveGridBoards row verve_grid_board_easy_clubs-vs-clubs_62 (easy, clubs-vs-clubs); answers verified by prod verveGrid:searchPlayers at 2026-09-06T21:28:42.795Z",
+ "boardId": "verve_grid_board_easy_clubs-vs-clubs_62",
+ "difficulty": "EASY",
+ "rows": [
+  "CHELSEA",
+  "MAN UNITED",
+  "REAL MADRID"
+ ],
+ "cols": [
+  "BAYERN",
+  "DORTMUND",
+  "NAPOLI"
+ ],
+ "cells": [
+  {
+   "row": 0,
+   "col": 0,
+   "valid": 3,
+   "tier": "RARE",
+   "points": 3
+  },
+  {
+   "row": 0,
+   "col": 1,
+   "valid": 9,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 0,
+   "col": 2,
+   "valid": 9,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 1,
+   "col": 0,
+   "valid": 7,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 1,
+   "col": 1,
+   "valid": 5,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 1,
+   "col": 2,
+   "valid": 6,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 2,
+   "col": 0,
+   "valid": 9,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 2,
+   "col": 1,
+   "valid": 5,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "row": 2,
+   "col": 2,
+   "valid": 6,
+   "tier": "UNCOMMON",
+   "points": 2
+  }
+ ],
+ "picks": [
+  {
+   "order": 1,
+   "row": 0,
+   "col": 1,
+   "id": "fb_player_17",
+   "productName": "Christian Pulišić",
+   "show": "PULIŠIĆ",
+   "first": "CHRISTIAN",
+   "valid": 9,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 2,
+   "row": 0,
+   "col": 2,
+   "id": "fb_player_629",
+   "productName": "Kevin De Bruyne",
+   "show": "DE BRUYNE",
+   "first": "KEVIN",
+   "valid": 9,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 3,
+   "row": 1,
+   "col": 2,
+   "id": "fb_player_274",
+   "productName": "Edinson Cavani Gómez",
+   "show": "CAVANI",
+   "first": "EDINSON",
+   "valid": 6,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 4,
+   "row": 1,
+   "col": 1,
+   "id": "fb_player_18",
+   "productName": "Jadon Sancho",
+   "show": "SANCHO",
+   "first": "JADON",
+   "valid": 5,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 5,
+   "row": 1,
+   "col": 0,
+   "id": "fb_player_50914",
+   "productName": "Bastian Schweinsteiger",
+   "show": "SCHWEINSTEIGER",
+   "first": "BASTIAN",
+   "valid": 7,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 6,
+   "row": 2,
+   "col": 0,
+   "id": "fb_player_752",
+   "productName": "Toni Kroos",
+   "show": "KROOS",
+   "first": "TONI",
+   "valid": 9,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 7,
+   "row": 2,
+   "col": 1,
+   "id": "fb_player_129718",
+   "productName": "Jude Bellingham",
+   "show": "BELLINGHAM",
+   "first": "JUDE",
+   "valid": 5,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 8,
+   "row": 2,
+   "col": 2,
+   "id": "fb_player_2297",
+   "productName": "Gonzalo Higuaín",
+   "show": "HIGUAÍN",
+   "first": "GONZALO",
+   "valid": 6,
+   "tier": "UNCOMMON",
+   "points": 2
+  },
+  {
+   "order": 9,
+   "row": 0,
+   "col": 0,
+   "id": "fb_player_516",
+   "productName": "Arjen Robben",
+   "show": "ROBBEN",
+   "first": "ARJEN",
+   "valid": 3,
+   "tier": "RARE",
+   "points": 3
+  }
+ ],
+ "totalPoints": 19,
+ "guesses": 9
+}

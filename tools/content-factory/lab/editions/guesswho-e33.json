@@ -1,0 +1,75 @@
+{
+ "edition": "e33",
+ "secret": "David Beckham",
+ "board": [
+  [
+   "Diego Maradona",
+   "MARADONA"
+  ],
+  [
+   "David Luiz",
+   "LUIZ"
+  ],
+  [
+   "David Beckham",
+   "BECKHAM"
+  ],
+  [
+   "Michael Owen",
+   "OWEN"
+  ],
+  [
+   "Neymar",
+   "NEYMAR"
+  ],
+  [
+   "Thiago Silva",
+   "THIAGO SILVA"
+  ],
+  [
+   "Alan Shearer",
+   "SHEARER"
+  ],
+  [
+   "Sergio Agüero",
+   "AGÜERO"
+  ],
+  [
+   "Luis Suárez",
+   "SUÁREZ"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE ARGENTINIAN?",
+   "kind": "nation",
+   "arg": "Argentina"
+  },
+  {
+   "text": "PLAYED FOR NEWCASTLE?",
+   "kind": "club",
+   "arg": "newcastle"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd",
+   "withheld": true
+  }
+ ]
+}

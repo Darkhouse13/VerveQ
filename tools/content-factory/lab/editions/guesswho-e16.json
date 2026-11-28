@@ -1,0 +1,75 @@
+{
+ "edition": "e16",
+ "secret": "Fernando Torres",
+ "board": [
+  [
+   "Petr Čech",
+   "ČECH"
+  ],
+  [
+   "Sergio Busquets",
+   "BUSQUETS"
+  ],
+  [
+   "Frank Lampard",
+   "LAMPARD"
+  ],
+  [
+   "Ferenc Puskás",
+   "PUSKÁS"
+  ],
+  [
+   "Mesut Özil",
+   "ÖZIL"
+  ],
+  [
+   "Fernando Torres",
+   "TORRES"
+  ],
+  [
+   "Pepe Reina",
+   "REINA"
+  ],
+  [
+   "Robinho",
+   "ROBINHO"
+  ],
+  [
+   "Diego Maradona",
+   "MARADONA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea",
+   "withheld": true
+  }
+ ]
+}

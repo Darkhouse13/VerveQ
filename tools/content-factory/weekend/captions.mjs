@@ -15,9 +15,11 @@ const UTM = (source, content) =>
   `https://verveq.com/?utm_source=${source}&utm_medium=social&utm_campaign=weekend26&utm_content=${content}`;
 const UTM_WKND = (source, content) =>
   `https://verveq.com/weekend?utm_source=${source}&utm_medium=social&utm_campaign=weekend26&utm_content=${content}`;
+const UTM_BUILDER = (source, content) =>
+  `https://verveq.com/weekend?start=budget&utm_source=${source}&utm_medium=social&utm_campaign=weekend26&utm_content=${content}`;
 
-const linkBlock = (slug, toWeekend = false) => {
-  const u = toWeekend ? UTM_WKND : UTM;
+const linkBlock = (slug, toWeekend = false, toBuilder = false) => {
+  const u = toBuilder ? UTM_BUILDER : toWeekend ? UTM_WKND : UTM;
   return [
     "",
     "LINKS — paste per platform, never post untagged:",
@@ -98,6 +100,28 @@ const CAPTIONS = {
     "CTA button: Play Game (fallback: Learn More)",
   ].join("\n"),
 
+  // ── CF-FIVE · GW2 paid-boost reel. Conversion register (the 42h doctrine):
+  // declarative, zero ad-speak, ONE CTA line, no hashtags, the deadline said
+  // like a fact — day words only, never clock times ("Saturday" = the squad's
+  // own first lock, BRUNO, gated per render by five-live.mjs). The caption
+  // shows the clean domain (IG captions aren't clickable); the tagged link is
+  // the BOOST DESTINATION URL and goes DIRECTLY to the builder —
+  // /weekend?start=budget consumes `start` and mints entry=builder for the
+  // funnel read (WKND-ENTRY). utm_medium=boost, never social, on a paid
+  // placement. The block below the rule is operator setup, never caption text.
+  "wknd-five": [
+    "Yamal. Mbappé. Haaland. Bellingham. Bruno. All five fit in one 91.0 squad — with exactly 0.0 left.",
+    "",
+    "13 players, 91.0 budget, and the other eight cost 4.0 each. GW2 is open now; this exact build starts locking Saturday.",
+    "",
+    "Build your 13 free, no signup → verveq.com/weekend",
+    "",
+    "——— BOOST SETUP — not caption text, do not paste above the line ———",
+    "Destination URL (the boost flow's website field; captions aren't clickable):",
+    "  https://verveq.com/weekend?start=budget&utm_source=ig&utm_medium=boost&utm_campaign=weekend26&utm_content=wknd-five",
+    "CTA button: Play Game (fallback: Learn More)",
+  ].join("\n"),
+
   // ── DILEMMA-B1 · the-dilemma. The VOTE ASK LEADS — this format's job is
   // comments, and comments/1000 is a co-primary read against the ladder band.
   // Then the live-now urgency, then the one CTA line. THE WITHHOLD LAW APPLIES
@@ -136,6 +160,53 @@ const CAPTIONS = {
     "",
     "#fantasyfootball #football #laliga #aubameyang #budimir",
   ].join("\n"),
+  // DILEMMA edition 3 (GW2) — the marquee trade the GW1 board could not carry.
+  // Deadline lead is SATURDAY: the earliest lock among the three named players
+  // is De Bruyne at Genoa on Sat (Yamal SUN, Dybala MON), and once the first of
+  // them kicks off the trade is no longer available — day words only, never a
+  // clock time. Withhold law holds in the caption as everywhere: neither side
+  // is named as better, and the "one premium or two names" tension is stated
+  // without a lean. Prices gated per render by weekend/dilemma-live.mjs.
+  // ── DILEMMA edition 4 (GW2, cast 2026-08-21). THIS ONE IS BUILT TO BE
+  // BOOSTED, and both of those words are load-bearing.
+  //
+  // The shape is edition 2's, beat for beat — same price, same position, one
+  // slot each, opposed on venue and lock day — because edition 2 is the only
+  // creative on this account with a measured conversion receipt: 202 sessions,
+  // 27 squads, 15 username claims for $9.81 ($0.65/claim). Edition 3's
+  // one-vs-two shape returned 8 squads and ZERO claims for $17.65, but the
+  // honest read is that its landing page explains that, not its casting — see
+  // the boost setup note below. Casting is the only thing changed: GW2's full
+  // 66-fixture weekend finally allows the edition-2 trade between two players
+  // an ad audience has actually heard of.
+  //
+  // The caption deliberately does NOT claim Haaland and Vinicius are the only
+  // two 10.5 attackers on the board. They are, today — but that fact is not in
+  // `claim`, so nothing gates it, and a third player repricing to 10.5 would
+  // falsify a posted caption. Edition 2's drift-proof line is used instead.
+  // The withhold law applies here as everywhere: no side is named as better.
+  "wknd-dilemma-4": [
+    "Two strikers, 10.5 each, one slot. A or B in the comments.",
+    "",
+    "Haaland at Manchester City, at home to Bournemouth on Sunday. Or Vinicius at Real Madrid, away at Espanyol on Saturday night. Same price, same position, and the board has nothing else to say about it.",
+    "",
+    "Live now — every player locks at his own kickoff, so Vinicius goes Saturday and Haaland Sunday. Once the first one starts, the trade stops existing.",
+    "",
+    "Play free, no signup → verveq.com/weekend",
+    "",
+    "#fantasyfootball #football #premierleague #laliga #haaland #vinicius",
+  ].join("\n"),
+  "wknd-dilemma-3": [
+    "A or B? Same money either way — pick in the comments before Saturday's lock.",
+    "",
+    "13.0 buys you Yamal, the most expensive player with a fixture this weekend. Or it buys you De Bruyne AND Dybala, 6.5 each, two clubs and two different lock days. One slot or two. I'm not telling you which — I genuinely don't know.",
+    "",
+    "Live now — every player locks at his own kickoff, so De Bruyne goes Saturday, Yamal Sunday and Dybala Monday. The pick is open till the first of them starts.",
+    "",
+    "Play free, no signup → verveq.com/weekend",
+    "",
+    "#fantasyfootball #football #laliga #seriea #yamal",
+  ].join("\n"),
   "wknd-dilemma-2": [
     "Two strikers, 8.0 each, one slot. A or B in the comments.",
     "",
@@ -150,14 +221,51 @@ const CAPTIONS = {
 };
 
 // reels link to /weekend; the tease-era assets keep their shipped bare-/ URLs
-const TO_WEEKEND = new Set(["wknd-settleit", "wknd-referee", "wknd-squad", "wknd-dilemma-1", "wknd-dilemma-2", "wknd-dilemma-smoke"]);
+const TO_WEEKEND = new Set(["wknd-settleit", "wknd-referee", "wknd-squad", "wknd-dilemma-1", "wknd-dilemma-2", "wknd-dilemma-3", "wknd-dilemma-4", "wknd-dilemma-smoke"]);
+// organic reels whose funnel goes straight to the builder (currently none —
+// wknd-five ships as a PAID placement and carries its builder link in the
+// boost setup block instead)
+const TO_BUILDER = new Set([]);
 // paid placements carry their one tagged link inline — appending the organic
 // multi-platform block would hand the booster an untagged-link decision again
-const SELF_LINKED = new Set(["wknd-42h"]);
+const SELF_LINKED = new Set(["wknd-42h", "wknd-five"]);
+
+// Organic reels that are ALSO expected to be boosted. They keep the normal
+// per-platform link block AND carry their own boost destination, because the
+// first four boosts proved that a caption without one gets its destination
+// improvised in the IG boost flow — and every improvisation cost money:
+//
+//   - the $17.65 Yamal boost went out on wknd-five's BUILDER url, so it landed
+//     cold traffic in /v2/weekend/squad. 177 of its 186 sessions reached the
+//     builder and NINE went anywhere else in the app. 8 squads, 0 claims.
+//     Isolated against geography on the same Iberian audience: hub 57 sessions
+//     -> 4 claims, builder 92 sessions -> 0 claims.
+//   - it also inherited `utm_content=wknd-five`, making the two boosts
+//     indistinguishable in PostHog except by utm_id.
+//   - the two earlier dilemma boosts went out on utm_medium=bio.
+//
+// Hence: PAID DILEMMA TRAFFIC GOES TO THE HUB, never `?start=budget`. The
+// builder deep link (WKND-ENTRY) is for warm traffic that already knows what
+// 91.0 means. utm_content is the slug, so two boosts can never collide again.
+const BOOSTABLE = new Set(["wknd-dilemma-4"]);
+
+const boostBlock = (slug) =>
+  [
+    "",
+    "——— BOOST SETUP — not caption text, do not paste above the line ———",
+    "Destination URL (the boost flow's website field; captions aren't clickable):",
+    `  https://verveq.com/weekend?utm_source=ig&utm_medium=boost&utm_campaign=weekend26&utm_content=${slug}`,
+    "  ^ the HUB. Do NOT add ?start=budget on a paid placement — the builder",
+    "    deep link measured 0 username claims across 92 cold sessions.",
+    "CTA button: Play Game (fallback: Learn More)",
+    "Budget: $10/day, custom targeting. The $18 broad-Europe boost cost $0.16",
+    "  per visit against $0.09 for the $10 custom-targeted one.",
+  ].join("\n");
 
 export const buildWeekendCaption = (slug) => {
   const c = CAPTIONS[slug];
   if (!c) throw new Error(`No caption for ${slug}`);
   if (SELF_LINKED.has(slug)) return c + "\n";
-  return c + linkBlock(slug, TO_WEEKEND.has(slug)) + "\n";
+  const organic = c + linkBlock(slug, TO_WEEKEND.has(slug), TO_BUILDER.has(slug));
+  return organic + (BOOSTABLE.has(slug) ? boostBlock(slug) : "") + "\n";
 };

@@ -6,7 +6,7 @@
 // viewer counts their own streak against it and types the number.
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Bottom, COLORS, Closer, FONTS, Ground, Middle, Pips, Stage, Stripes, TimerBar, Topline, neoShadow, shake, spr } from "../kit";
+import { Bottom, COLORS, Closer, PlayLine, FONTS, Ground, Middle, Pips, Stage, Stripes, TimerBar, Topline, neoShadow, shake, spr } from "../kit";
 import GRID from "../grid.json";
 import FACTS from "./facts.json";
 
@@ -125,9 +125,11 @@ const Round: React.FC<{ ri: number }> = ({ ri }) => {
           </div>
         </Middle>
         <Bottom>
+          {ri >= 1 ? <PlayLine url="VERVEQ.COM/OLDER" /> : (
           <div style={{ textAlign: "center", fontFamily: FONTS.mono, fontWeight: 700, fontSize: 22, letterSpacing: 3, color: "hsl(30 100% 97% / .62)" }}>
             {revealed ? "THE GAP SHRINKS EVERY ROUND" : "PICK ONE. COUNT YOUR STREAK."}
           </div>
+          )}
         </Bottom>
       </Stage>
       {!cold && <div style={{ position: "absolute", inset: 0, background: accent, opacity: interpolate(frame, [0, 4], [0.28, 0], { extrapolateRight: "clamp" }), pointerEvents: "none" }} />}
@@ -144,7 +146,7 @@ export const WhosOlder: React.FC = () => (
       </Sequence>
     ))}
     <Sequence from={N * G.round} durationInFrames={G.closer} premountFor={FPS}>
-      <Closer line1="YOUR STREAK?" line2="0 TO 10. COMMENTS." sub="TEN OUT OF TEN AND WE DON'T BELIEVE YOU" />
+      <Closer line1="YOUR STREAK?" line2="0 TO 10. COMMENTS." sub="TEN OUT OF TEN AND WE DON'T BELIEVE YOU" url="VERVEQ.COM/OLDER" />
     </Sequence>
   </AbsoluteFill>
 );

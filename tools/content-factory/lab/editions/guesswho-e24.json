@@ -1,0 +1,75 @@
+{
+ "edition": "e24",
+ "secret": "Luis Suárez",
+ "board": [
+  [
+   "Deco",
+   "DECO"
+  ],
+  [
+   "Andrés Iniesta",
+   "INIESTA"
+  ],
+  [
+   "Philippe Coutinho",
+   "COUTINHO"
+  ],
+  [
+   "Jürgen Klinsmann",
+   "KLINSMANN"
+  ],
+  [
+   "Luis Suárez",
+   "SUÁREZ"
+  ],
+  [
+   "David Beckham",
+   "BECKHAM"
+  ],
+  [
+   "Luka Modrić",
+   "MODRIĆ"
+  ],
+  [
+   "Raheem Sterling",
+   "STERLING"
+  ],
+  [
+   "Robin van Persie",
+   "VAN PERSIE"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal"
+  },
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil",
+   "withheld": true
+  }
+ ]
+}

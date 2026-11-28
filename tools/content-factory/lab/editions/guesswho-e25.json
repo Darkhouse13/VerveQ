@@ -1,0 +1,75 @@
+{
+ "edition": "e25",
+ "secret": "Toni Kroos",
+ "board": [
+  [
+   "Marco van Basten",
+   "VAN BASTEN"
+  ],
+  [
+   "Toni Kroos",
+   "KROOS"
+  ],
+  [
+   "Bastian Schweinsteiger",
+   "SCHWEINSTEIGER"
+  ],
+  [
+   "Harry Kane",
+   "KANE"
+  ],
+  [
+   "Mesut Özil",
+   "ÖZIL"
+  ],
+  [
+   "Frank Rijkaard",
+   "RIJKAARD"
+  ],
+  [
+   "Jérôme Boateng",
+   "BOATENG"
+  ],
+  [
+   "Diego Maradona",
+   "MARADONA"
+  ],
+  [
+   "Gareth Bale",
+   "BALE"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE DUTCH?",
+   "kind": "nation",
+   "arg": "Netherlands"
+  },
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "IS HE GERMAN?",
+   "kind": "nation",
+   "arg": "Germany"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal",
+   "withheld": true
+  }
+ ]
+}

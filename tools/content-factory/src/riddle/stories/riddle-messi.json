@@ -1,0 +1,209 @@
+{
+ "slug": "riddle-messi",
+ "name": "LIONEL MESSI",
+ "hookText": "He told his country: “For me, the national team is over.” Six years later, he lifted the World Cup.",
+ "segments": [
+  {
+   "say": "[curious] He told his country: | “For me, | the national team is over.” | Six years later, | he lifted the World Cup.",
+   "scene": {
+    "at": {
+     "city": "NEW JERSEY",
+     "lat": 40.8135,
+     "lon": -74.0745,
+     "label": "26 JUNE 2016",
+     "alt": 1.1
+    }
+   },
+   "sources": [
+    "https://www.wgbh.org/news/2016-06-27/soccer-shocker-lionel-messi-says-hes-retiring-from-argentinas-national-team",
+    "https://thisdaylive.com/index.php/2016/06/28/messi-retires-from-argentina-after-another-cup-miss",
+    "https://www.espn.com/soccer/report/_/gameId/633850"
+   ]
+  },
+  {
+   "say": "Okay. | Rewind.",
+   "scene": {
+    "rewind": true
+   }
+  },
+  {
+   "say": "Rosario, Argentina. | At ten, | he's diagnosed | with a growth hormone deficiency. | Neither Newell's | nor River Plate | will pay for the treatment.",
+   "scene": {
+    "at": {
+     "city": "ROSARIO",
+     "lat": -32.9468,
+     "lon": -60.6393,
+     "label": "ARGENTINA",
+     "alt": 0.12
+    },
+    "card": {
+     "kind": "line",
+     "text": "Too small to grow."
+    }
+   },
+   "sources": [
+    "https://www.beinsports.com/en-mena/football/la-liga/articles/lionel-messi-barcelona-beginnings",
+    "https://www.si.com/soccer/2012/02/06/barca-extract",
+    "https://cphpost.dk/?p=7597"
+   ]
+  },
+  {
+   "say": "December two thousand. | Barcelona. | Over lunch at a tennis club, | a director writes a promise to sign him | on a paper napkin. | He's thirteen.",
+   "scene": {
+    "at": {
+     "city": "BARCELONA",
+     "lat": 41.3874,
+     "lon": 2.1686,
+     "label": "14 DECEMBER 2000",
+     "alt": 0.08
+    },
+    "card": {
+     "kind": "line",
+     "text": "Signed on a napkin. Aged 13."
+    }
+   },
+   "sources": [
+    "https://krdo.com/news/2024/05/18/paper-napkin-contract-to-seal-lionel-messi-move-to-fc-barcelona-heads-to-auction-with-a-380000-starting-bid/",
+    "https://www.si.com/soccer/2012/02/06/barca-extract"
+   ]
+  },
+  {
+   "say": "In Barcelona, | he becomes a superstar. | But with Argentina, | he keeps losing.",
+   "scene": {
+    "card": {
+     "kind": "line",
+     "text": "But with Argentina…"
+    }
+   },
+   "sources": [
+    "https://www.boston.com/sports/soccer/2016/06/27/messi-retiring-argentina-copa-miss",
+    "https://www.wgbh.org/news/2016-06-27/soccer-shocker-lionel-messi-says-hes-retiring-from-argentinas-national-team"
+   ]
+  },
+  {
+   "say": "Twenty fourteen. | The World Cup final, | at the Maracanã. | Germany score | in the hundred and thirteenth minute.",
+   "scene": {
+    "at": {
+     "city": "RIO DE JANEIRO",
+     "lat": -22.9122,
+     "lon": -43.2302,
+     "label": "THE MARACANÃ",
+     "alt": 0.1
+    },
+    "card": {
+     "kind": "score",
+     "home": "GERMANY",
+     "away": "ARGENTINA",
+     "hs": "1",
+     "as": "0",
+     "minute": "113'",
+     "note": "WORLD CUP FINAL 2014"
+    }
+   },
+   "sources": [
+    "https://voanews.com/a/germany-beats-argentina-to-win-world-cup/1958282.html",
+    "https://www.philstar.com/sports/2014/07/14/1346108/germany-wins-terrifically-entertaining-world-cup/amp/"
+   ]
+  },
+  {
+   "say": "[serious] Twenty sixteen. | Another final. | A shootout. | His penalty | goes over the bar. | That night, | he quits.",
+   "scene": {
+    "at": {
+     "city": "NEW JERSEY",
+     "lat": 40.8135,
+     "lon": -74.0745,
+     "label": "COPA AMÉRICA FINAL",
+     "alt": 0.1
+    },
+    "card": {
+     "kind": "line",
+     "text": "“For me, the national team is over.”"
+    }
+   },
+   "sources": [
+    "https://www.boston.com/sports/soccer/2016/06/27/messi-retiring-argentina-copa-miss",
+    "https://www.wgbh.org/news/2016-06-27/soccer-shocker-lionel-messi-says-hes-retiring-from-argentinas-national-team",
+    "https://thisdaylive.com/index.php/2016/06/28/messi-retires-from-argentina-after-another-cup-miss"
+   ]
+  },
+  {
+   "say": "[softly] Seven weeks later, | he comes back.",
+   "scene": {
+    "card": {
+     "kind": "stat",
+     "value": "7",
+     "unit": "WEEKS",
+     "text": "AND HE COMES BACK"
+    }
+   },
+   "sources": [
+    "https://www.aljazeera.com/sports/2016/8/12/lionel-messi-reverses-decision-to-quit-argentina-team",
+    "https://www.si.com/soccer/2016/08/12/argentina-soccer-lionel-messi-joins-national-team"
+   ]
+  },
+  {
+   "say": "Twenty twenty-one. | The Maracanã again. | Argentina beat Brazil, | and he's on his knees. | His first trophy | with the senior team.",
+   "scene": {
+    "at": {
+     "city": "RIO DE JANEIRO",
+     "lat": -22.9122,
+     "lon": -43.2302,
+     "label": "THE MARACANÃ, AGAIN",
+     "alt": 0.1
+    },
+    "card": {
+     "kind": "score",
+     "home": "BRAZIL",
+     "away": "ARGENTINA",
+     "hs": "0",
+     "as": "1",
+     "minute": "FT",
+     "note": "COPA AMÉRICA FINAL 2021"
+    }
+   },
+   "sources": [
+    "https://www.cbssports.com/soccer/news/argentina-vs-brazil-copa-america-final-2021-score-messi-wins-first-title-di-maria-nets-winner/live",
+    "https://gulfnews.com/sport/football/lionel-messis-argentina-beat-brazil-to-win-copa-america-1.1625971252596"
+   ]
+  },
+  {
+   "say": "[warmly] And in Lusail, | in the World Cup final, | he scores twice, | takes Argentina's first penalty in the shootout, | and scores that too.",
+   "scene": {
+    "at": {
+     "city": "LUSAIL",
+     "lat": 25.4207,
+     "lon": 51.4904,
+     "label": "18 DECEMBER 2022",
+     "alt": 0.1
+    },
+    "card": {
+     "kind": "score",
+     "home": "ARGENTINA",
+     "away": "FRANCE",
+     "hs": "3",
+     "as": "3",
+     "minute": "4–2 PENS",
+     "note": "WORLD CUP FINAL 2022"
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/report/_/gameId/633850",
+    "https://www.si.com/soccer/2022/12/18/france-argentina-world-cup-final-video-highlights-recap-messi-mbappe",
+    "https://www.cbssports.com/soccer/news/argentina-win-2022-world-cup-and-lionel-messi-gets-the-legacy-defining-dream-ending-he-deserves/"
+   ]
+  },
+  {
+   "say": "The boy who couldn't grow. | Lionel Messi.",
+   "scene": {
+    "reveal": true,
+    "at": {
+     "city": "LUSAIL",
+     "lat": 25.4207,
+     "lon": 51.4904,
+     "alt": 1.4
+    }
+   }
+  }
+ ],
+ "notes": "Treatment cost ($900/$1,000/pesos) → unused. Newell's pledged then pulled out; River couldn't pay → 'neither… will pay'. Napkin = a promise, not a contract. 2016 quote wording per GBH/ThisDay. 'First trophy with the senior team' (he won 2008 Olympic gold)."
+}

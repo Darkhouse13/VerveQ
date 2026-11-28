@@ -1,0 +1,939 @@
+{
+ "pulledAt": "2026-09-06T21:13:42.146Z",
+ "source": "npx convex data fantasyFixtures --prod (different-lynx-153), filtered to gameweekId th7cnwj3y4eemttycg8xd3tf4n8c8grt",
+ "gameweekId": "th7cnwj3y4eemttycg8xd3tf4n8c8grt",
+ "gwNumber": 5,
+ "finalityAt": 1789509540000,
+ "fixtures": [
+  {
+   "fixtureId": "td71gt8ars0sa69j3cbsfn61rd8cbjad",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "1837",
+   "awayClubId": "44",
+   "homeName": "Wrexham",
+   "awayName": "Burnley"
+  },
+  {
+   "fixtureId": "td7eh1hea555p0aeqd5svvzjg98ca78s",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "70",
+   "awayClubId": "58",
+   "homeName": "Middlesbrough",
+   "awayName": "Millwall"
+  },
+  {
+   "fixtureId": "td7arvb9y7syrkay466bmm22as8cb0hh",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "67",
+   "awayClubId": "62",
+   "homeName": "Blackburn",
+   "awayName": "Sheffield Utd"
+  },
+  {
+   "fixtureId": "td7cnsf91sx2qy7z4qcwj81qvd8cawft",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "56",
+   "awayClubId": "1379",
+   "homeName": "Bristol City",
+   "awayName": "Lincoln"
+  },
+  {
+   "fixtureId": "td7arfk1rsq597275r38tjw8qh8caf1n",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "43",
+   "awayClubId": "75",
+   "homeName": "Cardiff",
+   "awayName": "Stoke City"
+  },
+  {
+   "fixtureId": "td7054dyr4r0qk73pp3k10hren8cbk97",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "41",
+   "awayClubId": "76",
+   "homeName": "Southampton",
+   "awayName": "Swansea"
+  },
+  {
+   "fixtureId": "td7c23njc6159ax2an7rqxqafd8cbh82",
+   "leagueId": 40,
+   "kickoffAt": 1788893100000,
+   "status": "scheduled",
+   "homeClubId": "38",
+   "awayClubId": "59",
+   "homeName": "Watford",
+   "awayName": "Preston"
+  },
+  {
+   "fixtureId": "td7b7gwqqbabx9mkgmpbaqhkp18cavy7",
+   "leagueId": 40,
+   "kickoffAt": 1788894000000,
+   "status": "scheduled",
+   "homeClubId": "68",
+   "awayClubId": "48",
+   "homeName": "Bolton",
+   "awayName": "West Ham"
+  },
+  {
+   "fixtureId": "td70tdztshfht9qe2ncf68ft2x8carmv",
+   "leagueId": 88,
+   "kickoffAt": 1788972300000,
+   "status": "scheduled",
+   "homeClubId": "415",
+   "awayClubId": "427",
+   "homeName": "Twente",
+   "awayName": "Telstar"
+  },
+  {
+   "fixtureId": "td7c95tjcnyrmfv607hqy8tbn58cavg2",
+   "leagueId": 40,
+   "kickoffAt": 1788979500000,
+   "status": "scheduled",
+   "homeClubId": "71",
+   "awayClubId": "54",
+   "homeName": "Norwich",
+   "awayName": "Birmingham"
+  },
+  {
+   "fixtureId": "td7azhyxg3kq2rz3hsybrfts3h8ca8af",
+   "leagueId": 40,
+   "kickoffAt": 1788979500000,
+   "status": "scheduled",
+   "homeClubId": "69",
+   "awayClubId": "60",
+   "homeName": "Derby",
+   "awayName": "West Brom"
+  },
+  {
+   "fixtureId": "td7bk0schdm4fh1th6ty4t4mjs8cb22x",
+   "leagueId": 40,
+   "kickoffAt": 1788979500000,
+   "status": "scheduled",
+   "homeClubId": "39",
+   "awayClubId": "1355",
+   "homeName": "Wolves",
+   "awayName": "Portsmouth"
+  },
+  {
+   "fixtureId": "td708j8dqna6fp51wnh1sn2gkn8cb9be",
+   "leagueId": 40,
+   "kickoffAt": 1788980400000,
+   "status": "scheduled",
+   "homeClubId": "1335",
+   "awayClubId": "72",
+   "homeName": "Charlton",
+   "awayName": "QPR"
+  },
+  {
+   "fixtureId": "td74hcsq1sda1s9y6rsjpmd1418caef6",
+   "leagueId": 94,
+   "kickoffAt": 1788981300000,
+   "status": "scheduled",
+   "homeClubId": "215",
+   "awayClubId": "211",
+   "homeName": "Moreirense",
+   "awayName": "Benfica"
+  },
+  {
+   "fixtureId": "td7cra5yz7dn7fmm905aw7t1f98caex6",
+   "leagueId": 94,
+   "kickoffAt": 1789067700000,
+   "status": "scheduled",
+   "homeClubId": "15130",
+   "awayClubId": "217",
+   "homeName": "Estrela",
+   "awayName": "SC Braga"
+  },
+  {
+   "fixtureId": "td7087jzbs85g259ajk4q2ddfx8cat7p",
+   "leagueId": 88,
+   "kickoffAt": 1789149600000,
+   "status": "scheduled",
+   "homeClubId": "201",
+   "awayClubId": "195",
+   "homeName": "AZ Alkmaar",
+   "awayName": "Willem II"
+  },
+  {
+   "fixtureId": "td73rj01ypnca81nbw52v73wxx8c8440",
+   "leagueId": 78,
+   "kickoffAt": 1789151400000,
+   "status": "scheduled",
+   "homeClubId": "182",
+   "awayClubId": "174",
+   "homeName": "Union Berlin",
+   "awayName": "FC Schalke 04"
+  },
+  {
+   "fixtureId": "td79bxh50pq5jna839pwd0dgcd8c8vrv",
+   "leagueId": 135,
+   "kickoffAt": 1789152300000,
+   "status": "scheduled",
+   "homeClubId": "517",
+   "awayClubId": "502",
+   "homeName": "Venezia",
+   "awayName": "Fiorentina"
+  },
+  {
+   "fixtureId": "td75xjf5v74267jgnhjnn45dkx8c9egq",
+   "leagueId": 61,
+   "kickoffAt": 1789152300000,
+   "status": "scheduled",
+   "homeClubId": "94",
+   "awayClubId": "81",
+   "homeName": "Rennes",
+   "awayName": "Marseille"
+  },
+  {
+   "fixtureId": "td74jzecec14425m6wtq4dsdzd8cay3c",
+   "leagueId": 40,
+   "kickoffAt": 1789153200000,
+   "status": "scheduled",
+   "homeClubId": "48",
+   "awayClubId": "1837",
+   "homeName": "West Ham",
+   "awayName": "Wrexham"
+  },
+  {
+   "fixtureId": "td764b97j2nbryyzf02zts181n8cakyv",
+   "leagueId": 40,
+   "kickoffAt": 1789212600000,
+   "status": "scheduled",
+   "homeClubId": "69",
+   "awayClubId": "54",
+   "homeName": "Derby",
+   "awayName": "Birmingham"
+  },
+  {
+   "fixtureId": "td7c75nrexyr5r7h8y22j19ywd8cba5d",
+   "leagueId": 40,
+   "kickoffAt": 1789212600000,
+   "status": "scheduled",
+   "homeClubId": "68",
+   "awayClubId": "43",
+   "homeName": "Bolton",
+   "awayName": "Cardiff"
+  },
+  {
+   "fixtureId": "td70ahqnj0vkqrsp8akgzz4qah8caw59",
+   "leagueId": 40,
+   "kickoffAt": 1789212600000,
+   "status": "scheduled",
+   "homeClubId": "60",
+   "awayClubId": "72",
+   "homeName": "West Brom",
+   "awayName": "QPR"
+  },
+  {
+   "fixtureId": "td73tt1gr55p9kg554eme862gs8c8gnx",
+   "leagueId": 135,
+   "kickoffAt": 1789218000000,
+   "status": "scheduled",
+   "homeClubId": "495",
+   "awayClubId": "512",
+   "homeName": "Genoa",
+   "awayName": "Frosinone"
+  },
+  {
+   "fixtureId": "td7cmp952pks8fv3whrw7wkryd8c9s5k",
+   "leagueId": 78,
+   "kickoffAt": 1789219800000,
+   "status": "scheduled",
+   "homeClubId": "167",
+   "awayClubId": "172",
+   "homeName": "1899 Hoffenheim",
+   "awayName": "VfB Stuttgart"
+  },
+  {
+   "fixtureId": "td79rd6ac85x7jwdzmyayemyeh8c96te",
+   "leagueId": 78,
+   "kickoffAt": 1789219800000,
+   "status": "scheduled",
+   "homeClubId": "170",
+   "awayClubId": "168",
+   "homeName": "FC Augsburg",
+   "awayName": "Bayer Leverkusen"
+  },
+  {
+   "fixtureId": "td7aj31bra84ajhbjbz8xw8c6h8c8w2n",
+   "leagueId": 78,
+   "kickoffAt": 1789219800000,
+   "status": "scheduled",
+   "homeClubId": "160",
+   "awayClubId": "163",
+   "homeName": "SC Freiburg",
+   "awayName": "Borussia Mönchengladbach"
+  },
+  {
+   "fixtureId": "td75t87npa3s2gexaxpcfcckbd8c9e4e",
+   "leagueId": 78,
+   "kickoffAt": 1789219800000,
+   "status": "scheduled",
+   "homeClubId": "164",
+   "awayClubId": "169",
+   "homeName": "FSV Mainz 05",
+   "awayName": "Eintracht Frankfurt"
+  },
+  {
+   "fixtureId": "td714dt3qx9f44tjrs46xx3zdn8c91dz",
+   "leagueId": 78,
+   "kickoffAt": 1789219800000,
+   "status": "scheduled",
+   "homeClubId": "165",
+   "awayClubId": "185",
+   "homeName": "Borussia Dortmund",
+   "awayName": "SC Paderborn 07"
+  },
+  {
+   "fixtureId": "td7bn9as7z588y0y5agvwdtr418cajd5",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "1335",
+   "awayClubId": "1355",
+   "homeName": "Charlton",
+   "awayName": "Portsmouth"
+  },
+  {
+   "fixtureId": "td73y2rm2bjanq65eshdyd8gxd8cbf15",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "76",
+   "awayClubId": "44",
+   "homeName": "Swansea",
+   "awayName": "Burnley"
+  },
+  {
+   "fixtureId": "td76ks47zwxysejbagmwb8bhzd8cb15g",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "70",
+   "awayClubId": "71",
+   "homeName": "Middlesbrough",
+   "awayName": "Norwich"
+  },
+  {
+   "fixtureId": "td76bm5mgy8q80qrp4n01n2skd8caj1q",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "67",
+   "awayClubId": "58",
+   "homeName": "Blackburn",
+   "awayName": "Millwall"
+  },
+  {
+   "fixtureId": "td74jnjz68wp2xaph8ps982wdn8cazr8",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "59",
+   "awayClubId": "1379",
+   "homeName": "Preston",
+   "awayName": "Lincoln"
+  },
+  {
+   "fixtureId": "td76jmdvxm9grm4m5jc7s4n3358caaer",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "41",
+   "awayClubId": "56",
+   "homeName": "Southampton",
+   "awayName": "Bristol City"
+  },
+  {
+   "fixtureId": "td72jt30ytz98tsq7m0nyapjzs8cba3d",
+   "leagueId": 40,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "38",
+   "awayClubId": "75",
+   "homeName": "Watford",
+   "awayName": "Stoke City"
+  },
+  {
+   "fixtureId": "td70wvjnat31sqkq53wqf66r9d8c99h7",
+   "leagueId": 39,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "52",
+   "awayClubId": "57",
+   "homeName": "Crystal Palace",
+   "awayName": "Ipswich"
+  },
+  {
+   "fixtureId": "td70ve9x3a0ww6sznfqn919jch8c8128",
+   "leagueId": 39,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "40",
+   "awayClubId": "36",
+   "homeName": "Liverpool",
+   "awayName": "Fulham"
+  },
+  {
+   "fixtureId": "td70z0xhrkrg6d7nfdg3x245f58c9y6c",
+   "leagueId": 39,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "35",
+   "awayClubId": "55",
+   "homeName": "Bournemouth",
+   "awayName": "Brentford"
+  },
+  {
+   "fixtureId": "td7denj44a64tkqhe2rnjv65g58c836r",
+   "leagueId": 39,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "49",
+   "awayClubId": "64",
+   "homeName": "Chelsea",
+   "awayName": "Hull City"
+  },
+  {
+   "fixtureId": "td7ceqgcn9kq3hag3bvsddh45d8c9ac9",
+   "leagueId": 39,
+   "kickoffAt": 1789221600000,
+   "status": "scheduled",
+   "homeClubId": "66",
+   "awayClubId": "65",
+   "homeName": "Aston Villa",
+   "awayName": "Nottingham Forest"
+  },
+  {
+   "fixtureId": "td70f5ykt60n9s2xs6y5b65mex8caat5",
+   "leagueId": 88,
+   "kickoffAt": 1789223400000,
+   "status": "scheduled",
+   "homeClubId": "415",
+   "awayClubId": "198",
+   "homeName": "Twente",
+   "awayName": "ADO Den Haag"
+  },
+  {
+   "fixtureId": "td7csc0nn5cadeb644t12ancdd8c8cz2",
+   "leagueId": 61,
+   "kickoffAt": 1789226100000,
+   "status": "scheduled",
+   "homeClubId": "95",
+   "awayClubId": "91",
+   "homeName": "Strasbourg",
+   "awayName": "Monaco"
+  },
+  {
+   "fixtureId": "td7b0yhpzcw2x7j8dmktr7jynx8c8hsb",
+   "leagueId": 135,
+   "kickoffAt": 1789228800000,
+   "status": "scheduled",
+   "homeClubId": "488",
+   "awayClubId": "496",
+   "homeName": "Sassuolo",
+   "awayName": "Juventus"
+  },
+  {
+   "fixtureId": "td76zdazncq8ptxznke6j0q3px8c9mvf",
+   "leagueId": 78,
+   "kickoffAt": 1789230600000,
+   "status": "scheduled",
+   "homeClubId": "192",
+   "awayClubId": "162",
+   "homeName": "FC Cologne",
+   "awayName": "Werder Bremen"
+  },
+  {
+   "fixtureId": "td70j4vpt7zm1h01s3rzetmbxs8c8bsm",
+   "leagueId": 39,
+   "kickoffAt": 1789230600000,
+   "status": "scheduled",
+   "homeClubId": "47",
+   "awayClubId": "45",
+   "homeName": "Tottenham",
+   "awayName": "Everton"
+  },
+  {
+   "fixtureId": "td7417nf7a23h8axr1gk0qdqmd8cbfxk",
+   "leagueId": 88,
+   "kickoffAt": 1789231500000,
+   "status": "scheduled",
+   "homeClubId": "410",
+   "awayClubId": "202",
+   "homeName": "GO Ahead Eagles",
+   "awayName": "Groningen"
+  },
+  {
+   "fixtureId": "td775eep9xpbydq1wzrjzeks398ca70y",
+   "leagueId": 88,
+   "kickoffAt": 1789236000000,
+   "status": "scheduled",
+   "homeClubId": "205",
+   "awayClubId": "194",
+   "homeName": "Fortuna Sittard",
+   "awayName": "Ajax"
+  },
+  {
+   "fixtureId": "td7er605gk294zyzy1rwjnnmen8c87zq",
+   "leagueId": 61,
+   "kickoffAt": 1789238700000,
+   "status": "scheduled",
+   "homeClubId": "114",
+   "awayClubId": "80",
+   "homeName": "Paris FC",
+   "awayName": "Lyon"
+  },
+  {
+   "fixtureId": "td74f78w13373bjdq5jegvt1cd8c91zb",
+   "leagueId": 61,
+   "kickoffAt": 1789238700000,
+   "status": "scheduled",
+   "homeClubId": "111",
+   "awayClubId": "77",
+   "homeName": "Le Havre",
+   "awayName": "Angers"
+  },
+  {
+   "fixtureId": "td79cdj9dcs2609awypdx9g9n18c9z9p",
+   "leagueId": 135,
+   "kickoffAt": 1789238700000,
+   "status": "scheduled",
+   "homeClubId": "499",
+   "awayClubId": "490",
+   "homeName": "Atalanta",
+   "awayName": "Cagliari"
+  },
+  {
+   "fixtureId": "td76fp1ptvxd5pvz0350y2g6ts8c8se1",
+   "leagueId": 61,
+   "kickoffAt": 1789238700000,
+   "status": "scheduled",
+   "homeClubId": "97",
+   "awayClubId": "96",
+   "homeName": "Lorient",
+   "awayName": "Toulouse"
+  },
+  {
+   "fixtureId": "td74fw3v9vr9h25j3p1kpn317s8c9hdk",
+   "leagueId": 61,
+   "kickoffAt": 1789238700000,
+   "status": "scheduled",
+   "homeClubId": "108",
+   "awayClubId": "84",
+   "homeName": "Auxerre",
+   "awayName": "Nice"
+  },
+  {
+   "fixtureId": "td7bv7ckws42exatmj367w1a9d8caea2",
+   "leagueId": 88,
+   "kickoffAt": 1789239600000,
+   "status": "scheduled",
+   "homeClubId": "210",
+   "awayClubId": "427",
+   "homeName": "Heerenveen",
+   "awayName": "Telstar"
+  },
+  {
+   "fixtureId": "td7ev775hg0s0w9b60wjbvdqa58c9qw4",
+   "leagueId": 39,
+   "kickoffAt": 1789239600000,
+   "status": "scheduled",
+   "homeClubId": "746",
+   "awayClubId": "42",
+   "homeName": "Sunderland",
+   "awayName": "Arsenal"
+  },
+  {
+   "fixtureId": "td73qpgdbjd0dnq4a3dew5b44n8cbh4d",
+   "leagueId": 88,
+   "kickoffAt": 1789294500000,
+   "status": "scheduled",
+   "homeClubId": "196",
+   "awayClubId": "207",
+   "homeName": "Excelsior",
+   "awayName": "Utrecht"
+  },
+  {
+   "fixtureId": "td785th8fm3ss5xv4n5fcxcf8s8c9tmh",
+   "leagueId": 135,
+   "kickoffAt": 1789295400000,
+   "status": "scheduled",
+   "homeClubId": "503",
+   "awayClubId": "497",
+   "homeName": "Torino",
+   "awayName": "AS Roma"
+  },
+  {
+   "fixtureId": "td718h2sg8ne2fer49z0cze3g98cbwb3",
+   "leagueId": 40,
+   "kickoffAt": 1789297200000,
+   "status": "scheduled",
+   "homeClubId": "62",
+   "awayClubId": "39",
+   "homeName": "Sheffield Utd",
+   "awayName": "Wolves"
+  },
+  {
+   "fixtureId": "td7677350bgdm4zywmensv2ftx8cbntz",
+   "leagueId": 88,
+   "kickoffAt": 1789302600000,
+   "status": "scheduled",
+   "homeClubId": "420",
+   "awayClubId": "413",
+   "homeName": "Cambuur",
+   "awayName": "NEC Nijmegen"
+  },
+  {
+   "fixtureId": "td7d5x5x12xbm2ssevq848kdy58cbqs7",
+   "leagueId": 88,
+   "kickoffAt": 1789302600000,
+   "status": "scheduled",
+   "homeClubId": "197",
+   "awayClubId": "426",
+   "homeName": "PSV Eindhoven",
+   "awayName": "Sparta Rotterdam"
+  },
+  {
+   "fixtureId": "td7c1gskv0n33bh864p5htrfp58c8n4g",
+   "leagueId": 135,
+   "kickoffAt": 1789304400000,
+   "status": "scheduled",
+   "homeClubId": "867",
+   "awayClubId": "1579",
+   "homeName": "Lecce",
+   "awayName": "Monza"
+  },
+  {
+   "fixtureId": "td7evfexr5qhm28d0ne3d4hgy58c8snc",
+   "leagueId": 135,
+   "kickoffAt": 1789304400000,
+   "status": "scheduled",
+   "homeClubId": "895",
+   "awayClubId": "523",
+   "homeName": "Como",
+   "awayName": "Parma"
+  },
+  {
+   "fixtureId": "td77g5dynv47vmc74411cy42r18c9fhz",
+   "leagueId": 61,
+   "kickoffAt": 1789304400000,
+   "status": "scheduled",
+   "homeClubId": "79",
+   "awayClubId": "110",
+   "homeName": "Lille",
+   "awayName": "Estac Troyes"
+  },
+  {
+   "fixtureId": "td7ebztnw3n9yf5znk2s961grh8c8rya",
+   "leagueId": 39,
+   "kickoffAt": 1789304400000,
+   "status": "scheduled",
+   "homeClubId": "1346",
+   "awayClubId": "51",
+   "homeName": "Coventry",
+   "awayName": "Brighton"
+  },
+  {
+   "fixtureId": "td72m38t6zmr8xsw832ehrjnr18c9g16",
+   "leagueId": 78,
+   "kickoffAt": 1789306200000,
+   "status": "scheduled",
+   "homeClubId": "173",
+   "awayClubId": "175",
+   "homeName": "RB Leipzig",
+   "awayName": "Hamburger SV"
+  },
+  {
+   "fixtureId": "td70tbq1n1nb2f5mv9h1x74f318cb8p2",
+   "leagueId": 88,
+   "kickoffAt": 1789310700000,
+   "status": "scheduled",
+   "homeClubId": "193",
+   "awayClubId": "209",
+   "homeName": "PEC Zwolle",
+   "awayName": "Feyenoord"
+  },
+  {
+   "fixtureId": "td7a7zadwh05sdc2bs38zvtams8cbv67",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "4716",
+   "awayClubId": "212",
+   "homeName": "Casa Pia",
+   "awayName": "FC Porto"
+  },
+  {
+   "fixtureId": "td77443g9ssb4qdgst0pk7yej18caq6f",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "242",
+   "awayClubId": "228",
+   "homeName": "Famalicao",
+   "awayName": "Sporting CP"
+  },
+  {
+   "fixtureId": "td77jka903jp6zxka80a34nf6d8ca9hx",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "240",
+   "awayClubId": "227",
+   "homeName": "Arouca",
+   "awayName": "Santa Clara"
+  },
+  {
+   "fixtureId": "td7dft654t1apttnb7arbpee8s8cave1",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "238",
+   "awayClubId": "224",
+   "homeName": "Academico Viseu",
+   "awayName": "Guimaraes"
+  },
+  {
+   "fixtureId": "td7anv2jv61x4c0grw6h004gj18cb46v",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "226",
+   "awayClubId": "15130",
+   "homeName": "Rio Ave",
+   "awayName": "Estrela"
+  },
+  {
+   "fixtureId": "td7940w6razmq60r15j8z3v4tn8cb48h",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "225",
+   "awayClubId": "4724",
+   "homeName": "Nacional",
+   "awayName": "Alverca"
+  },
+  {
+   "fixtureId": "td7fw6tvkg12fj5p1eepygcf3h8cbw6h",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "217",
+   "awayClubId": "230",
+   "homeName": "SC Braga",
+   "awayName": "Estoril"
+  },
+  {
+   "fixtureId": "td7a0jtby0q3d88kgem8shfym98cb41p",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "215",
+   "awayClubId": "214",
+   "homeName": "Moreirense",
+   "awayName": "Maritimo"
+  },
+  {
+   "fixtureId": "td77py3qnqa0jzvwg6a1zgp54d8ca0s6",
+   "leagueId": 94,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "211",
+   "awayClubId": "762",
+   "homeName": "Benfica",
+   "awayName": "GIL Vicente"
+  },
+  {
+   "fixtureId": "td7500vy0aqetkj8qw2v4k0kf58c91zr",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "541",
+   "awayClubId": "728",
+   "homeName": "Real Madrid",
+   "awayName": "Rayo Vallecano"
+  },
+  {
+   "fixtureId": "td7env3gmp40s73e74n2r694698c9f6g",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "538",
+   "awayClubId": "535",
+   "homeName": "Celta Vigo",
+   "awayName": "Malaga"
+  },
+  {
+   "fixtureId": "td7ebfn57np9pd5952dhvn3dzs8c9fd8",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "536",
+   "awayClubId": "532",
+   "homeName": "Sevilla",
+   "awayName": "Valencia"
+  },
+  {
+   "fixtureId": "td768zc5fpe69j7vvxdzn6gq918c8230",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "539",
+   "awayClubId": "529",
+   "homeName": "Levante",
+   "awayName": "Barcelona"
+  },
+  {
+   "fixtureId": "td7e72rd8c30jtpr2b2t8s7f2d8c89fn",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "548",
+   "awayClubId": "530",
+   "homeName": "Real Sociedad",
+   "awayName": "Atlético Madrid"
+  },
+  {
+   "fixtureId": "td7ar2gx09v2yjcsk1zm1pkwc98c9827",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "727",
+   "awayClubId": "540",
+   "homeName": "Osasuna",
+   "awayName": "Espanyol"
+  },
+  {
+   "fixtureId": "td703y37sgzt7t2b3kpg86anad8c8h73",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "4665",
+   "awayClubId": "542",
+   "homeName": "Racing Santander",
+   "awayName": "Alaves"
+  },
+  {
+   "fixtureId": "td735xhdy0t5wxes9qxfz1y9w18c9m74",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "546",
+   "awayClubId": "544",
+   "homeName": "Getafe",
+   "awayName": "Deportivo"
+  },
+  {
+   "fixtureId": "td7c2j6afnm3vvbqtn2f921nfh8c9n1h",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "533",
+   "awayClubId": "543",
+   "homeName": "Villarreal",
+   "awayName": "Real Betis"
+  },
+  {
+   "fixtureId": "td76xyqb0n39xjbxw02bazrebd8c8e3r",
+   "leagueId": 140,
+   "kickoffAt": 1789311600000,
+   "status": "scheduled",
+   "homeClubId": "531",
+   "awayClubId": "797",
+   "homeName": "Athletic Club",
+   "awayName": "Elche"
+  },
+  {
+   "fixtureId": "td79y0vcd56t156v03sgmdc7gn8c8hje",
+   "leagueId": 61,
+   "kickoffAt": 1789312500000,
+   "status": "scheduled",
+   "homeClubId": "1298",
+   "awayClubId": "116",
+   "homeName": "Le Mans",
+   "awayName": "Lens"
+  },
+  {
+   "fixtureId": "td7d6qfrjnbm7y9280czg40hbh8c8x9m",
+   "leagueId": 39,
+   "kickoffAt": 1789313400000,
+   "status": "scheduled",
+   "homeClubId": "33",
+   "awayClubId": "50",
+   "homeName": "Manchester United",
+   "awayName": "Manchester City"
+  },
+  {
+   "fixtureId": "td73b3jn973dxmbaxmy9zt3ja58c9t14",
+   "leagueId": 78,
+   "kickoffAt": 1789313400000,
+   "status": "scheduled",
+   "homeClubId": "1660",
+   "awayClubId": "157",
+   "homeName": "SV Elversberg",
+   "awayName": "Bayern München"
+  },
+  {
+   "fixtureId": "td79bk46qhxwzcypsfbssyf71n8c9nht",
+   "leagueId": 135,
+   "kickoffAt": 1789315200000,
+   "status": "scheduled",
+   "homeClubId": "492",
+   "awayClubId": "500",
+   "homeName": "Napoli",
+   "awayName": "Bologna"
+  },
+  {
+   "fixtureId": "td7bjh2t10jrcywkkay00fg0y98c9mxz",
+   "leagueId": 61,
+   "kickoffAt": 1789325100000,
+   "status": "scheduled",
+   "homeClubId": "106",
+   "awayClubId": "85",
+   "homeName": "Stade Brestois 29",
+   "awayName": "Paris Saint Germain"
+  },
+  {
+   "fixtureId": "td7d1ptqfpb5pjgdjgrr53dx5s8c9ez4",
+   "leagueId": 135,
+   "kickoffAt": 1789325100000,
+   "status": "scheduled",
+   "homeClubId": "487",
+   "awayClubId": "489",
+   "homeName": "Lazio",
+   "awayName": "AC Milan"
+  },
+  {
+   "fixtureId": "td7d495sx578a10p5qbbhhrxeh8c9k99",
+   "leagueId": 135,
+   "kickoffAt": 1789411500000,
+   "status": "scheduled",
+   "homeClubId": "505",
+   "awayClubId": "494",
+   "homeName": "Inter",
+   "awayName": "Udinese"
+  },
+  {
+   "fixtureId": "td7a20e89326g28ee3fvzmnywn8c9bbk",
+   "leagueId": 39,
+   "kickoffAt": 1789412400000,
+   "status": "scheduled",
+   "homeClubId": "63",
+   "awayClubId": "34",
+   "homeName": "Leeds",
+   "awayName": "Newcastle"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "slug": "riddle-modric",
+ "name": "LUKA MODRIĆ",
+ "hook": {
+  "text": "FLED A WAR AT 6. THE WORLD'S BEST AT 33.",
+  "say": "[serious] At six, he fled a war. [pause] At thirty-three, he was the best player in the world.",
+  "em": [
+   "WAR",
+   "BEST",
+   "WORLD"
+  ],
+  "prop": "suitcase",
+  "sources": [
+   "https://www.goal.com/story/goal502018modricen/index.html",
+   "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/",
+   "https://www.theweek.in/news/sports/2018/12/04/luka-modric-wins-2018-ballon-d-or-ends-messi-ronaldo-reign.amp.html",
+   "https://en.wikipedia.org/wiki/Luka_Modri%C4%87"
+  ]
+ },
+ "clues": [
+  {
+   "text": "A GOAT HERDER. THEN WAR TOOK HIS GRANDFATHER.",
+   "say": "Four points. As a little boy, he herded goats on a mountainside. [softly] Then the war took his grandfather, the man he was named after.",
+   "chip": "DECEMBER 1991",
+   "prop": "goat",
+   "sources": [
+    "https://www.croatiaweek.com/?p=64720",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/",
+    "https://en.wikipedia.org/wiki/Luka_Modri%C4%87"
+   ]
+  },
+  {
+   "text": "7 YEARS IN A HOTEL FULL OF REFUGEES",
+   "say": "Three points. His family spent seven years in a hotel full of refugees. He learned the game in its car park.",
+   "chip": "THE CAR PARK",
+   "prop": "key",
+   "sources": [
+    "https://www.goal.com/story/goal502018modricen/index.html",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/"
+   ]
+  },
+  {
+   "text": "TOO SMALL, SAID HAJDUK SPLIT",
+   "say": "Two points. His boyhood club, Hajduk Split, said he was too small. On loan in Bosnia, he was voted the league's best player.",
+   "chip": "LOAN TO BOSNIA",
+   "prop": "boot",
+   "sources": [
+    "https://www.goal.com/story/goal502018modricen/index.html",
+    "https://www.croatiaweek.com/?p=26738",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/"
+   ]
+  },
+  {
+   "text": "SPURS. REAL MADRID. BALLON D'OR.",
+   "say": "[serious] Last chance. One point. Tottenham. Real Madrid. And in twenty eighteen, he ended ten years of Messi and Ronaldo winning the Ballon d'Or.",
+   "chip": "2018",
+   "prop": "goldenball",
+   "sources": [
+    "https://gulfnews.com/amp/sport/football/modric-croatian-war-child-to-worlds-best-footballer-1.1543881600349",
+    "https://scroll.in/field/880801/scroll_in",
+    "https://www.theweek.in/news/sports/2018/12/04/luka-modric-wins-2018-ballon-d-or-ends-messi-ronaldo-reign.amp.html"
+   ]
+  }
+ ],
+ "reveal": {
+  "nation": "CROATIA",
+  "oneLine": "BALLON D'OR 2018",
+  "say": "It's Luka Modrić. [warmly] From a refugee hotel to the Ballon d'Or.",
+  "sources": [
+   "https://www.theweek.in/news/sports/2018/12/04/luka-modric-wins-2018-ballon-d-or-ends-messi-ronaldo-reign.amp.html",
+   "https://www.goal.com/story/goal502018modricen/index.html"
+  ]
+ },
+ "notes": "Ages computed from DOB 9 Sep 1985: 6 in Dec 1991 (grandfather killed, family fled), 33 at the Ballon d'Or (3 Dec 2018). Grandfather: 18 vs 8 December → 'December 1991'. 'Player of the year' (TFT + Wikipedia) said as 'the league's best player'.",
+ "shared": {
+  "lock": "[whispers] Lock it in.",
+  "closer": "How many points did you get? [playfully] Be honest. Comments."
+ }
+}

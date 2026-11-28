@@ -1,0 +1,221 @@
+{
+ "slug": "riddle-vardy",
+ "name": "JAMIE VARDY",
+ "hookText": "A 5,000-to-1 team won the Premier League. They found out in one man's kitchen.",
+ "segments": [
+  {
+   "say": "[curious] In twenty sixteen, | a team priced at five thousand to one | won the Premier League. | And they found out | in one man's kitchen.",
+   "scene": {
+    "at": {
+     "city": "LEICESTER",
+     "lat": 52.6204,
+     "lon": -1.1422,
+     "label": "ENGLAND",
+     "alt": 0.9
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/story/_/id/46148229/leicester-city-premier-league-triumph-10-years-later",
+    "https://www.skysports.com/football/news/11661/10267226/chelsea-x-x-tottenham",
+    "https://s.thepeninsula.qa/article/03/05/2016/Leicester-celebrate-title-with-Vardy-party"
+   ]
+  },
+  {
+   "say": "Okay. | Rewind.",
+   "scene": {
+    "rewind": true
+   }
+  },
+  {
+   "say": "He's a teenager in Sheffield | when his boyhood club | lets him go. | Too small.",
+   "scene": {
+    "at": {
+     "city": "SHEFFIELD",
+     "lat": 53.4115,
+     "lon": -1.5006,
+     "label": "THE RELEASE",
+     "alt": 0.05
+    },
+    "card": {
+     "kind": "line",
+     "text": "Too small."
+    }
+   },
+   "sources": [
+    "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer",
+    "https://www.premierleague.com/en/news/1373828",
+    "https://www.espn.com/soccer/story/_/id/37432686/jamie-vardy-effort-leads-english-football-glory"
+   ]
+  },
+  {
+   "say": "So he takes a job in a factory, | making medical splints, | and plays non-league at the weekend.",
+   "scene": {
+    "at": {
+     "city": "STOCKSBRIDGE",
+     "lat": 53.4785,
+     "lon": -1.5935,
+     "label": "STOCKSBRIDGE PARK STEELS",
+     "alt": 0.04
+    },
+    "card": {
+     "kind": "line",
+     "text": "Factory weekdays. Non-league weekends."
+    }
+   },
+   "sources": [
+    "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer",
+    "https://en.wikipedia.org/wiki/Jamie_Vardy",
+    "https://www.espn.com/soccer/story/_/id/37432686/jamie-vardy-effort-leads-english-football-glory"
+   ]
+  },
+  {
+   "say": "Then a conviction | puts an electronic tag on his ankle. | For six months | he has an evening curfew, | so he's subbed off mid-match | and rushed home.",
+   "scene": {
+    "card": {
+     "kind": "stat",
+     "value": "6",
+     "unit": "MONTHS",
+     "text": "WITH A TAG ON HIS ANKLE"
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/story/_/id/37432686/jamie-vardy-effort-leads-english-football-glory",
+    "https://en.wikipedia.org/wiki/Jamie_Vardy",
+    "https://thepeninsulaqatar.com/article/03/05/2016/Rough-cut-Vardy-embodies-Leicester-s-rise"
+   ]
+  },
+  {
+   "say": "Halifax. | Then Fleetwood: | thirty-one goals | in one season.",
+   "scene": {
+    "at": {
+     "city": "FLEETWOOD",
+     "lat": 53.9167,
+     "lon": -3.0247,
+     "label": "FLEETWOOD TOWN",
+     "alt": 0.05
+    },
+    "card": {
+     "kind": "stat",
+     "value": "31",
+     "unit": "GOALS",
+     "text": "ONE SEASON"
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/story/_/id/37432686/jamie-vardy-effort-leads-english-football-glory",
+    "https://en.wikipedia.org/wiki/Jamie_Vardy",
+    "https://uefa.com/uefachampionsleague/news/0253-0d816f9afcee-549adcca5392-1000--the-rise-of-leicester-and-england-s-jamie-vardy"
+   ]
+  },
+  {
+   "say": "Twenty twelve. | Leicester pay a million pounds for him. | A non-league record.",
+   "scene": {
+    "at": {
+     "city": "LEICESTER",
+     "lat": 52.6204,
+     "lon": -1.1422,
+     "label": "LEICESTER CITY",
+     "alt": 0.05
+    },
+    "card": {
+     "kind": "stat",
+     "value": "£1M",
+     "unit": "",
+     "text": "A NON-LEAGUE RECORD"
+    }
+   },
+   "sources": [
+    "https://www.espn.com/soccer/story/_/id/37432686/jamie-vardy-effort-leads-english-football-glory",
+    "https://www.lcfc.com/media-article/Leicester-City-In-100-Players:-Jamie-Vardy",
+    "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer"
+   ]
+  },
+  {
+   "say": "[serious] And it goes wrong. | Four league goals | all season. | He thinks about quitting.",
+   "scene": {
+    "card": {
+     "kind": "stat",
+     "value": "4",
+     "unit": "GOALS",
+     "text": "HIS FIRST SEASON"
+    }
+   },
+   "sources": [
+    "https://www.lcfc.com/media-article/'It's-Eleven-It's-Heaven!'-Vardy's-Leicester-City-Story",
+    "https://uefa.com/uefachampionsleague/news/0253-0d816f9afcee-549adcca5392-1000--the-rise-of-leicester-and-england-s-jamie-vardy",
+    "https://nbcsports.com/soccer/news/vardy-almost-quit-leicester-to-become-ibiza-club-rep"
+   ]
+  },
+  {
+   "say": "His coaches sit him down. | He stays. | Next season, | Leicester go up.",
+   "scene": {
+    "card": {
+     "kind": "line",
+     "text": "He stays."
+    }
+   },
+   "sources": [
+    "https://nbcsports.com/soccer/news/vardy-almost-quit-leicester-to-become-ibiza-club-rep",
+    "https://www.offtheball.com/soccer/craig-shakespeare-on-persuading-vardy-not-to-take-ibiza-party-rep-job-250130",
+    "https://en.wikipedia.org/wiki/Jamie_Vardy"
+   ]
+  },
+  {
+   "say": "November twenty fifteen: | he scores in eleven Premier League games in a row. | A record.",
+   "scene": {
+    "card": {
+     "kind": "score",
+     "home": "LEICESTER",
+     "away": "MAN UTD",
+     "hs": "1",
+     "as": "1",
+     "minute": "24'",
+     "note": "11 GAMES IN A ROW"
+    }
+   },
+   "sources": [
+    "https://www.skysports.com/football/news/11661/10083260/leicester-city-1-1-manchester-united-jamie-vardy-scores-in-record-11th-consecutive-premier-league-game",
+    "https://uefa.com/uefachampionsleague/news/0253-0d816f9afcee-549adcca5392-1000--the-rise-of-leicester-and-england-s-jamie-vardy"
+   ]
+  },
+  {
+   "say": "[warmly] And on the second of May, twenty sixteen, | the squad crams into his kitchen | to watch Chelsea draw with Spurs. | Leicester | are champions.",
+   "scene": {
+    "at": {
+     "city": "MELTON MOWBRAY",
+     "lat": 52.765,
+     "lon": -0.886,
+     "label": "2 MAY 2016",
+     "alt": 0.035
+    },
+    "card": {
+     "kind": "score",
+     "home": "CHELSEA",
+     "away": "SPURS",
+     "hs": "2",
+     "as": "2",
+     "minute": "FT",
+     "note": "LEICESTER ARE CHAMPIONS"
+    }
+   },
+   "sources": [
+    "https://www.skysports.com/football/news/11661/10267226/chelsea-x-x-tottenham",
+    "https://s.thepeninsula.qa/article/03/05/2016/Leicester-celebrate-title-with-Vardy-party",
+    "https://www.espn.com/soccer/story/_/id/46148229/leicester-city-premier-league-triumph-10-years-later"
+   ]
+  },
+  {
+   "say": "The kitchen? | [softly] Jamie Vardy's.",
+   "scene": {
+    "reveal": true,
+    "at": {
+     "city": "LEICESTER",
+     "lat": 52.6204,
+     "lon": -1.1422,
+     "alt": 0.6
+    }
+   }
+  }
+ ],
+ "notes": "Release age 15/16 → 'a teenager'. Wage, curfew time, Halifax fee/goals all disagree → unused. 'Too small' = AFP + Vardy on premierleague.com ('I wasn't the biggest lad'). 16 goals in 2013-14 only on lcfc.com → 'Leicester go up'. Quitting destination (Ibiza vs Fleetwood) → 'thinks about quitting'."
+}

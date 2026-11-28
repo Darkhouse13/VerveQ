@@ -1,0 +1,75 @@
+{
+ "edition": "e11",
+ "secret": "Marcus Rashford",
+ "board": [
+  [
+   "Diego Maradona",
+   "MARADONA"
+  ],
+  [
+   "Cristiano Ronaldo",
+   "RONALDO"
+  ],
+  [
+   "Neymar",
+   "NEYMAR"
+  ],
+  [
+   "Marcus Rashford",
+   "RASHFORD"
+  ],
+  [
+   "Pierre-Emerick Aubameyang",
+   "AUBAMEYANG"
+  ],
+  [
+   "Luis Suárez",
+   "SUÁREZ"
+  ],
+  [
+   "Alexis Sánchez",
+   "SÁNCHEZ"
+  ],
+  [
+   "Samuel Eto'o",
+   "ETO'O"
+  ],
+  [
+   "Gianluigi Buffon",
+   "BUFFON"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal",
+   "withheld": true
+  }
+ ]
+}

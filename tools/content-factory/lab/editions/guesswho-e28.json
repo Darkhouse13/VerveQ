@@ -1,0 +1,75 @@
+{
+ "edition": "e28",
+ "secret": "Kevin De Bruyne",
+ "board": [
+  [
+   "Thibaut Courtois",
+   "COURTOIS"
+  ],
+  [
+   "Kevin De Bruyne",
+   "DE BRUYNE"
+  ],
+  [
+   "Petr Čech",
+   "ČECH"
+  ],
+  [
+   "Pelé",
+   "PELÉ"
+  ],
+  [
+   "Mohamed Salah",
+   "SALAH"
+  ],
+  [
+   "Fernando Torres",
+   "TORRES"
+  ],
+  [
+   "Neymar",
+   "NEYMAR"
+  ],
+  [
+   "Juan Mata",
+   "MATA"
+  ],
+  [
+   "Frank Lampard",
+   "LAMPARD"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "IS HE ENGLISH?",
+   "kind": "nation",
+   "arg": "England",
+   "withheld": true
+  }
+ ]
+}

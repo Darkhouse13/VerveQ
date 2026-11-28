@@ -1,0 +1,6 @@
+{
+  "fps": 30,
+  "survival": { "round": 120, "revealAt": 76, "closer": 120 },
+  "higherLower": { "round": 138, "revealAt": 84, "closer": 108 },
+  "grid": { "challenge": 270, "answerAt": 180, "hold": 90 }
+}

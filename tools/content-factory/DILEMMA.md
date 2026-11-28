@@ -11,9 +11,12 @@ on the lane law — see [`docs/DECISIONS.md`](../../docs/DECISIONS.md), entry
 ## THE ONE COMMAND (re-render before posting)
 
 ```
-node weekend/render-dilemma.mjs                 # both editions
-node weekend/render-dilemma.mjs wknd-dilemma-2  # one
+node weekend/render-dilemma.mjs wknd-dilemma-3  # the live GW2 edition
 ```
+
+A no-arg run tries every edition and **will throw** — editions 1 and 2 are
+frozen GW1 pieces whose fixtures have been played (see the 2026-08-20 amendment
+below). Name the edition you are posting.
 
 It (1) re-pulls prod `fantasyMarket:getMarket` and re-verifies EVERY on-screen
 fact — every price, position, opponent, venue, kickoff, both side totals and the
@@ -37,7 +40,7 @@ because a centred numeral lands over card A and reads as A being struck out.
 **THE NEUTRALITY LAW.** Both sides of an edition cost *exactly* the same, or it
 is not a trade. Asserted per render by `weekend/dilemma-live.mjs`.
 
-## Spine → grid (`grid.json` `dilemma1`/`dilemma2`, 600f, identical shape)
+## Spine → grid (`grid.json` `dilemma1`/`dilemma2`/`dilemma3`, 600f, identical shape)
 
 | scene | frames | on screen |
 |---|---|---|
@@ -113,6 +116,45 @@ trade on this board**, and edition 1 runs it at exactly 9.5 a side.
 `weekend/dilemma-live.mjs` now enforces this permanently: a named player with no
 fixture fails the render.
 
+### AMENDMENT (2026-08-20) — it is buildable now, and it is built
+
+The blocker was never the format, it was the board. The midweek-absorption
+amendment (prod 2026-08-19, `3a1e9df`) retired the 2-fixture GW2 that had pinned
+every surface to a 116-player board and folded those fixtures into the weekend
+window. GW2 now carries **66 fixtures and 3,918 pickable players** across seven
+leagues — only the Bundesliga is still asleep, so Olise and Kane remain
+unpickable, but Yamal, Mbappé, Bruno Fernandes, Dembélé, Bellingham, Haaland,
+Vinícius, Pedri and Modrić all have fixtures.
+
+Both reasons the marquee trade was refused have therefore expired:
+
+- **Selectability.** Yamal 13.0 HAS a fixture (at Elche, SUN) and is now the
+  dearest *pickable* player on the board, uniquely — the exact
+  `maxPricedWithFixture` claim edition 1 had to hang on Febas at 9.5. The gate
+  re-asserts it per render, unchanged.
+- **Arithmetic.** Against a 13.0 stake the 4.0 price floor is no longer binding.
+
+Shipped as **edition 3** below. Editions 1 and 2 stay frozen as GW1 pieces and
+are deliberately left un-renderable — their fixtures have been played. That is
+why `gw` moved from a file-level field to a per-edition one (`ed.gw ?? FACTS.gw`,
+`weekend/dilemma-live.mjs`): bumping a file-wide gameweek would have quietly
+re-pointed two already-posted editions at a gameweek they were never cast for.
+
+**Edition 3 · `wknd-dilemma-3` — "13.0 TO SPEND. ONE PLAYER, OR TWO?" (GW2)**
+
+| side | players | total |
+|---|---|---|
+| A | Lamine Yamal · Barcelona · ATT · **13.0** · at Elche · SUN | 13.0 |
+| B | K. De Bruyne · Napoli · MID · **6.5** · at Genoa · SAT + P. Dybala · AS Roma · ATT · **6.5** · v Fiorentina · MON | 13.0 |
+
+Card A carries the same gated **MOST EXPENSIVE PLAYER WITH A FIXTURE** claim.
+Side B is deliberately staggered across two clubs, two matches and two lock days
+against side A's single Sunday lock — the withhold holds, and neither the reel
+nor the caption says which way that cuts. Caption leads with **Saturday**, the
+earliest named lock (De Bruyne), because that is when the trade stops existing.
+
+Rendered + gated `out/2026-08-20/` — ALL CHECKS PASSED, safe zone worst YMAX 39.
+
 ## Ledger
 
 **No ledger spend.** No career paths are shown, so no ids are consumed —
@@ -186,3 +228,71 @@ Spine: `src/weekend/reels/DilemmaV2.tsx` + `dilemma-v2-facts.json` +
 is unchanged (`weekend/render-dilemma.mjs` routes each edition to its gate).
 Ticket record, proof render and the day-of casting runbook:
 **`DILEMMA_WEEKLY_1.md`**.
+
+## Edition 4 (2026-08-21) — `wknd-dilemma-4`, the first edition cast FROM THE FUNNEL DATA
+
+**RENDERED + GATED — `out/2026-08-21/wknd-dilemma-4.mp4` + `.txt`.** ALL CHECKS
+PASSED, 20.0s, 5/5 VO cues on frame, safe zone worst YMAX 39.
+
+| side | player | total |
+|---|---|---|
+| A | HAALAND · Manchester City · ATT · **10.5** · v Bournemouth · SUN | 10.5 |
+| B | VINÍCIUS · Real Madrid · ATT · **10.5** · at Espanyol · SAT | 10.5 |
+
+**This edition deliberately returns to EDITION 2's SHAPE**, and the reason is a
+measurement rather than a taste call. Joining the first four IG boosts to
+PostHog by `utm_id` gave the format's first real conversion receipt:
+
+| edition / creative | spend | sessions | squads | claims |
+|---|---|---|---|---|
+| ed. 2 shape (Aubameyang v Budimir) → hub | $9.81 | 202 | 27 | **15** |
+| ed. 3 shape (Yamal v KDB+Dybala) → builder | $17.65 | 186 | 8 | **0** |
+
+The one-vs-two shape is *not* convicted by that — edition 3's landing page
+explains its result (see below), not its casting. What edition 2 has and
+edition 3 does not is a receipt, so the shape with the receipt is the one that
+ships on a night when the goal is the highest probability of working.
+
+Casting is the only thing changed, and GW2 is what allows it: in GW1 the
+same-price/same-position trade could only be found between Aubameyang and
+Budimir off a 116-player board. On the full 66-fixture weekend, Haaland and
+Vinícius are both 10.5 ATT — **the only two 10.5 attackers on the board** —
+which is edition 2's exact trade between two names an ad audience recognises.
+
+Opposed on every axis the board gives, and none of it resolved: home vs away,
+and Sunday against Saturday. Vinícius locks FIRST (Sat 19:30 UTC), so he is the
+trade's real deadline and the caption leads with Saturday.
+
+`claim` is **null**, exactly as edition 2's was. The only-two-at-10.5 fact would
+make a fine on-screen superlative, but the gate only knows the
+`maxPricedWithFixture` kind and inventing a claim kind on posting day means
+shipping ungated gate code under a no-right-answer banner. The fact is also
+kept OUT of the caption: a third player repricing to 10.5 would falsify a
+posted caption, and nothing gates caption prose. Edition 2's drift-proof line
+runs instead.
+
+**The VO fit gate did its job.** `d4-a` came back at 4.08s in a 4.00s slot. The
+law is shorten the LINE, and the batch-2 rule said which words: the cards carry
+MAN CITY and REAL MADRID as chips from frame 0, so both clubs came out of the
+voice — **out of BOTH sides, not only the one that overran**, since an
+asymmetric read is the one thing this format cannot ship.
+
+### The boost-destination law (new, and it is the expensive lesson)
+
+`weekend/captions.mjs` now has a `BOOSTABLE` set: an organic reel expected to
+be boosted carries its per-platform link block **and** its own BOOST SETUP
+block. Before this, only `wknd-42h` and `wknd-five` had one, and every boost
+without one had its destination improvised in the IG flow:
+
+- the $17.65 Yamal boost went out on **wknd-five's BUILDER url**, landing cold
+  traffic directly in `/v2/weekend/squad`. 177 of its 186 sessions reached the
+  builder and **nine went anywhere else in the entire app**; 84% were under 5
+  seconds. Isolated against geography on the same Iberian audience:
+  **hub 57 sessions → 4 claims; builder 92 sessions → 0 claims.**
+- it also inherited `utm_content=wknd-five`, making the two boosts
+  indistinguishable in PostHog except by `utm_id`.
+- the two earlier dilemma boosts went out on `utm_medium=bio`.
+
+**PAID DILEMMA TRAFFIC GOES TO THE HUB.** `?start=budget` (WKND-ENTRY) is for
+warm traffic that already knows what 91.0 means; on cold paid traffic it
+measured zero username claims across 92 sessions.

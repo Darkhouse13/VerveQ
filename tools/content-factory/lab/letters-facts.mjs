@@ -4,7 +4,7 @@
 //   node lab/letters-facts.mjs --edition e1 [--seed N]   # build + gate → src/lab/letters/facts.json
 //   node lab/letters-facts.mjs [--check]                 # offline re-assert facts.json
 //
-// Candidates: THE DRAW cards (fameRank ≤ 150) already resolved in the Who's
+// Candidates: THE DRAW cards (fameRank ≤ 300) already resolved in the Who's
 // Older cache, so each one is a known Wikidata footballer. Gate, per player:
 //   spelling — the card name must equal the Wikidata English label AND the
 //              enwiki article title (both from the gated older-dob-cache);
@@ -86,15 +86,21 @@ if (!edition) {
 
 let seed = Number(arg("--seed") ?? Number(edition.slice(1)) * 7919);
 const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-const used = new Set(existsSync(USED) ? JSON.parse(readFileSync(USED, "utf8")) : []);
+// letters-used.json is the run order, oldest first. A name rests for COOLDOWN
+// editions (~4 days at three a day), then can return with other letters hidden.
+const COOLDOWN = 12;
+const usedLog = existsSync(USED) ? JSON.parse(readFileSync(USED, "utf8")) : [];
+const used = new Set(usedLog.slice(-COOLDOWN * 10));
 // tiers: [fame from, fame to, share of letters hidden, first letter shown?]
+// The fame bands don't overlap, so MEDIUM never eats the EASY names: the 73
+// gated players in 1–90 are the binding pool at three editions a day.
 const TIERS = [
-  ...Array(3).fill([1, 40, 0.34, true, "EASY"]),
-  ...Array(3).fill([1, 80, 0.48, true, "MEDIUM"]),
-  ...Array(3).fill([30, 150, 0.6, true, "HARD"]),
-  [1, 150, 0.72, false, "IMPOSSIBLE"],
+  ...Array(3).fill([1, 90, 0.34, true, "EASY"]),
+  ...Array(3).fill([91, 180, 0.48, true, "MEDIUM"]),
+  ...Array(3).fill([140, 300, 0.6, true, "HARD"]),
+  [91, 300, 0.72, false, "IMPOSSIBLE"],
 ];
-const pool = CARDS.filter((c) => c.fameRank <= 150 && !used.has(c.name) && spellingOk(c.name) && c.name.replace(/[^\p{L}]/gu, "").length >= 5);
+const pool = CARDS.filter((c) => c.fameRank <= 300 && !used.has(c.name) && spellingOk(c.name) && c.name.replace(/[^\p{L}]/gu, "").length >= 5);
 const taken = new Set();
 const rounds = [];
 for (const [i, [lo, hi, share, first, label]] of TIERS.entries()) {
@@ -126,6 +132,7 @@ for (const [i, [lo, hi, share, first, label]] of TIERS.entries()) {
 const facts = { _doc: "MISSING LETTERS — spelling = Wikidata label = enwiki title; nation clue = Wikidata P1532. Built by lab/letters-facts.mjs.", edition, rounds };
 assertFacts(facts);
 writeFileSync(OUT, JSON.stringify(facts, null, 1));
-writeFileSync(USED, JSON.stringify([...used, ...rounds.map((r) => r.name)], null, 1));
+const picked = new Set(rounds.map((r) => r.name));
+writeFileSync(USED, JSON.stringify([...usedLog.filter((n) => !picked.has(n)), ...picked], null, 1));
 for (const r of rounds) console.log(`  R${r.n} ${r.tier.padEnd(10)} ${r.words.map((w) => w.map((t) => (t.hide ? "_" : t.c)).join("")).join(" ").padEnd(28)} ${r.name} · ${r.nation}`);
 console.log(`letters ${edition}: 10 rounds gated → ${OUT}`);

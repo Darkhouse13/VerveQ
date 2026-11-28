@@ -8,7 +8,7 @@
 //   node lab/older-generate.mjs e4 [--seed 7]     # build + gate one edition
 //
 // Pool = THE DRAW cards up to fameRank 250 + lab/editions/older-pool-extra.json
-// (current stars THE DRAW predates). A pair never repeats across editions and
+// (current stars THE DRAW predates). A pair sits out PAIR_COOLDOWN editions and
 // a player appears once per edition; lab/editions/older-used.json is the ledger.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -113,9 +113,14 @@ const usable = [...fame.keys()].filter((n) => cache[n]?.dob && cache[n].wikipedi
 const dobMs = (n) => Date.parse(cache[n].dob + "T00:00:00Z");
 const gapDays = (a, b) => Math.abs(Math.round((dobMs(a) - dobMs(b)) / 86400000));
 
-// ledger: every pair ever used (posted editions included)
+// ledger: pairs used in the last PAIR_COOLDOWN editions (posted ones included).
+// 2026-10-31: "never repeat" exhausted the tight-gap finale bands at e78, so a
+// pair may come back after ~3 weeks of editions (two a day).
+const PAIR_COOLDOWN = 40;
+const edNum = (f) => Number(f.match(/^older-e(\d+)\.json$/)[1]);
+const thisNum = Number(String(edition).replace(/^e/, "")) || Infinity;
 const used = new Set();
-for (const f of readdirSync(ED_DIR).filter((f) => /^older-e\d+\.json$/.test(f) && f !== `older-${edition}.json`)) {
+for (const f of readdirSync(ED_DIR).filter((f) => /^older-e\d+\.json$/.test(f) && f !== `older-${edition}.json` && edNum(f) > thisNum - PAIR_COOLDOWN)) {
   for (const r of JSON.parse(readFileSync(path.join(ED_DIR, f), "utf8")).rounds) used.add([r.a, r.b].sort().join("|"));
 }
 const E1 = [["Jude Bellingham", "Luka Modrić"], ["Harry Kane", "Erling Haaland"], ["Kylian Mbappé", "Neymar"], ["Lionel Messi", "Cristiano Ronaldo"], ["Mohamed Salah", "Kevin De Bruyne"], ["Robert Lewandowski", "Karim Benzema"], ["Luka Modrić", "Cristiano Ronaldo"], ["Kevin De Bruyne", "Antoine Griezmann"], ["Son Heung-min", "Mohamed Salah"], ["Erling Haaland", "Vinícius Júnior"]];

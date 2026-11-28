@@ -1,0 +1,75 @@
+{
+ "slug": "riddle-messi",
+ "name": "LIONEL MESSI",
+ "hook": {
+  "text": "HE HAD TO INJECT HIMSELF EVERY DAY, JUST TO GROW",
+  "say": "[serious] This kid had to inject himself every single day. [whispers] Just to grow.",
+  "em": [
+   "INJECT",
+   "EVERY",
+   "GROW"
+  ],
+  "prop": "syringe",
+  "sources": [
+   "http://www.espn.com/espn/eticket/story?page=Lionel-Messi",
+   "https://www.goal.com/en-us/news/messis-childhood-struggle-much-more-than-a-few-injections/108wrau4q90lt1u85e441gaef8"
+  ]
+ },
+ "clues": [
+  {
+   "text": "AT NINE, HE STOPPED GROWING",
+   "say": "Four points. At nine, he stopped growing. Two clubs in his country didn't pay for his treatment.",
+   "chip": "AGE 9",
+   "prop": "letter",
+   "sources": [
+    "http://www.espn.com/espn/eticket/story?page=Lionel-Messi",
+    "https://www.espn.com/espn/print?id=37609629",
+    "https://www.si.com/soccer/2018/03/01/9-players-who-overcame-huge-challenges-reach-top"
+   ]
+  },
+  {
+   "text": "HIS FIRST CONTRACT? A PAPER NAPKIN.",
+   "say": "Three points. December two thousand. He's thirteen. A club director signs him... [amused] on a paper napkin.",
+   "chip": "14 DEC 2000",
+   "prop": "napkin",
+   "sources": [
+    "https://www.vpm.org/npr-news/2024-05-18/napkin-securing-lionel-messis-first-contract-fetches-nearly-1-million-at-auction",
+    "https://www.espn.com/espn/print?id=37609629"
+   ]
+  },
+  {
+   "text": "RONALDINHO'S PASS. HISTORY AT 17.",
+   "say": "Two points. May twenty oh five. Ronaldinho lofts the pass, and at seventeen, he becomes La Liga's youngest scorer.",
+   "chip": "1 MAY 2005",
+   "prop": "shirt",
+   "sources": [
+    "https://www.fcbarcelona.com/en/football/first-team/news/4256638/20-years-since-leo-messis-first-official-goal",
+    "https://www.beinsports.com/en-us/soccer/la-liga/articles/21-years-since-lionel-messi-s-first-professional-goal-2026-05-01"
+   ]
+  },
+  {
+   "text": "PENALTIES. FRANCE. FINALLY.",
+   "say": "[serious] Last chance. One point. December twenty twenty-two. Penalties against France. He finally lifts the World Cup.",
+   "chip": "QATAR 2022",
+   "prop": "trophy",
+   "sources": [
+    "https://www.espn.com/soccer/report/_/gameId/633850",
+    "https://cbsnews.com/amp/newyork/news/argentina-france-2022-world-cup-final"
+   ]
+  }
+ ],
+ "reveal": {
+  "nation": "ARGENTINA",
+  "oneLine": "WORLD CUP WINNER, 2022",
+  "say": "It's Lionel Messi. [warmly] The kid who couldn't grow.",
+  "sources": [
+   "https://www.espn.com/soccer/report/_/gameId/633850",
+   "https://cbsnews.com/amp/newyork/news/argentina-france-2022-world-cup-final"
+  ]
+ },
+ "notes": "Diagnosis age 9/10/11 disputed → 'stopped growing at nine' only. Newell's refused / River couldn't afford → 'didn't pay'. Treatment cost dropped. 'Youngest scorer' = at the time (said in the present tense of 2005).",
+ "shared": {
+  "lock": "[whispers] Lock it in.",
+  "closer": "How many points did you get? [playfully] Be honest. Comments."
+ }
+}

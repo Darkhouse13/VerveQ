@@ -1,10 +1,11 @@
 [Unit]
-Description=VerveQ feed: keep the Instagram/Facebook queue a week ahead
+Description=VerveQ feed: keep the Instagram/Facebook/YouTube queue 28 days ahead
 After=network-online.target
 
 [Service]
 Type=oneshot
 WorkingDirectory=/home/darkhouse/verveq
 Environment=PATH=/home/darkhouse/.nvm/versions/node/v24.18.0/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=/bin/bash -c 'node tools/social/autofill.mjs >> /home/darkhouse/verveq/tools/social/autofill.log 2>&1'
-TimeoutStartSec=3600
+ExecStart=/bin/bash -c 'node tools/social/autofill.mjs --days 28 >> /home/darkhouse/verveq/tools/social/autofill.log 2>&1'
+# the first 28-day fill renders ~70 reels; later runs render ~3
+TimeoutStartSec=21600

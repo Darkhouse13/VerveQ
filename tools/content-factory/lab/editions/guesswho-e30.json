@@ -1,0 +1,75 @@
+{
+ "edition": "e30",
+ "secret": "Mohamed Salah",
+ "board": [
+  [
+   "Zlatan Ibrahimović",
+   "IBRAHIMOVIĆ"
+  ],
+  [
+   "Nicolas Anelka",
+   "ANELKA"
+  ],
+  [
+   "Pelé",
+   "PELÉ"
+  ],
+  [
+   "Zinedine Zidane",
+   "ZIDANE"
+  ],
+  [
+   "Romário",
+   "ROMÁRIO"
+  ],
+  [
+   "Mohamed Salah",
+   "SALAH"
+  ],
+  [
+   "Fernando Torres",
+   "TORRES"
+  ],
+  [
+   "Steven Gerrard",
+   "GERRARD"
+  ],
+  [
+   "Luis Suárez",
+   "SUÁREZ"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain",
+   "withheld": true
+  }
+ ]
+}

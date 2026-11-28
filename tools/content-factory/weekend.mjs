@@ -15,6 +15,7 @@ import { ensureWkndSettleItAudio } from "./weekend/settleit-audio.mjs";
 import { ensureWkndRefereeAudio } from "./weekend/referee-audio.mjs";
 import { ensureWkndSquadAudio } from "./weekend/squad-audio.mjs";
 import { ensureWkndBoostAudio } from "./weekend/boost-audio.mjs";
+import { ensureWkndFiveAudio } from "./weekend/five-audio.mjs";
 import { ensureWkndDilemmaAudio } from "./weekend/dilemma-audio.mjs";
 import { ensureWkndDilemmaV2Audio } from "./weekend/dilemma-v2-audio.mjs";
 import { buildWeekendCaption } from "./weekend/captions.mjs";
@@ -36,12 +37,20 @@ const ASSETS = [
   // CF-42H paid-boost reel — render via weekend/render-42h.mjs (refreshes the
   // live countdown + re-verifies every fact on prod first), not directly.
   { name: "wknd-42h", id: "Wknd42h", audio: ensureWkndBoostAudio },
+  // CF-FIVE — render through weekend/render-five.mjs so the exact-budget
+  // squad and all 13 live prices are re-verified first.
+  { name: "wknd-five", id: "WkndFive", audio: ensureWkndFiveAudio },
   // DILEMMA-B1 — the experiment lane's second occupant. Render via
   // weekend/render-dilemma.mjs (re-verifies every price on prod first), not
   // directly: a wrong price under "no right answer" branding is the one
   // failure this format cannot survive.
   { name: "wknd-dilemma-1", id: "WkndDilemma-d1", audio: ensureWkndDilemmaAudio("wknd-dilemma-1") },
   { name: "wknd-dilemma-2", id: "WkndDilemma-d2", audio: ensureWkndDilemmaAudio("wknd-dilemma-2") },
+  // edition 3 (GW2) — the marquee trade, buildable now that the absorption
+  // amendment put a full weekend on the board
+  { name: "wknd-dilemma-3", id: "WkndDilemma-d3", audio: ensureWkndDilemmaAudio("wknd-dilemma-3") },
+  // edition 4 (GW2, cast 2026-08-21) — edition 2's shape, GW2's casting
+  { name: "wknd-dilemma-4", id: "WkndDilemma-d4", audio: ensureWkndDilemmaAudio("wknd-dilemma-4") },
   // DILEMMA-WEEKLY v2 (MONID-SWEEP-2 spine) — render via render-dilemma.mjs,
   // never directly. The smoke edition is a MECHANISM PROOF: never posted.
   { name: "wknd-dilemma-smoke", id: "WkndDilemmaV2-dS", audio: ensureWkndDilemmaV2Audio("wknd-dilemma-smoke") },

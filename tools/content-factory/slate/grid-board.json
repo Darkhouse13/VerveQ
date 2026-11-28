@@ -1,0 +1,159 @@
+{
+ "_creationTime": 1782388655640.1238,
+ "_id": "pn7fz0g3ervc9d1ctv4z9azpfx89avze",
+ "axisFamily": "teamxteam",
+ "cells": [
+  {
+   "colIdx": 0,
+   "rowIdx": 0,
+   "validPlayerIds": [
+    "fb_player_516",
+    "fb_player_25331",
+    "fb_player_115025"
+   ]
+  },
+  {
+   "colIdx": 1,
+   "rowIdx": 0,
+   "validPlayerIds": [
+    "fb_player_1465",
+    "fb_player_17",
+    "fb_player_19031",
+    "fb_player_2929",
+    "fb_player_18",
+    "fb_player_2927",
+    "fb_player_138816",
+    "fb_player_138935",
+    "fb_player_286894"
+   ]
+  },
+  {
+   "colIdx": 2,
+   "rowIdx": 0,
+   "validPlayerIds": [
+    "fb_player_907",
+    "fb_player_629",
+    "fb_player_2297",
+    "fb_player_18803",
+    "fb_player_1635",
+    "fb_player_2289",
+    "fb_player_130423",
+    "fb_player_318",
+    "fb_wd_Q9354"
+   ]
+  },
+  {
+   "colIdx": 0,
+   "rowIdx": 1,
+   "validPlayerIds": [
+    "fb_player_70100",
+    "fb_player_1159",
+    "fb_player_114895",
+    "fb_player_531",
+    "fb_player_50914",
+    "fb_player_532",
+    "fb_player_545"
+   ]
+  },
+  {
+   "colIdx": 1,
+   "rowIdx": 1,
+   "validPlayerIds": [
+    "fb_player_1457",
+    "fb_player_1991",
+    "fb_player_1159",
+    "fb_player_18",
+    "fb_player_2924"
+   ]
+  },
+  {
+   "colIdx": 2,
+   "rowIdx": 1,
+   "validPlayerIds": [
+    "fb_player_907",
+    "fb_player_274",
+    "fb_player_903",
+    "fb_player_288006",
+    "fb_player_19182",
+    "fb_wd_Q1839"
+   ]
+  },
+  {
+   "colIdx": 0,
+   "rowIdx": 2,
+   "validPlayerIds": [
+    "fb_player_517",
+    "fb_player_516",
+    "fb_player_752",
+    "fb_player_90657",
+    "fb_player_90660",
+    "fb_player_737",
+    "fb_player_505",
+    "fb_player_80364",
+    "fb_wd_Q44458"
+   ]
+  },
+  {
+   "colIdx": 1,
+   "rowIdx": 2,
+   "validPlayerIds": [
+    "fb_player_129718",
+    "fb_player_9",
+    "fb_player_25325",
+    "fb_player_10166",
+    "fb_player_115010"
+   ]
+  },
+  {
+   "colIdx": 2,
+   "rowIdx": 2,
+   "validPlayerIds": [
+    "fb_player_2297",
+    "fb_player_330",
+    "fb_player_314",
+    "fb_player_162032",
+    "fb_player_237066",
+    "fb_player_118025"
+   ]
+  }
+ ],
+ "cols": [
+  {
+   "key": "fb_team_157",
+   "label": "Bayern München",
+   "type": "team"
+  },
+  {
+   "key": "fb_team_165",
+   "label": "Borussia Dortmund",
+   "type": "team"
+  },
+  {
+   "key": "fb_team_492",
+   "label": "Napoli",
+   "type": "team"
+  }
+ ],
+ "difficulty": "easy",
+ "externalId": "verve_grid_board_easy_clubs-vs-clubs_62",
+ "rows": [
+  {
+   "key": "fb_team_49",
+   "label": "Chelsea",
+   "type": "team"
+  },
+  {
+   "key": "fb_team_33",
+   "label": "Manchester United",
+   "type": "team"
+  },
+  {
+   "key": "fb_team_541",
+   "label": "Real Madrid",
+   "type": "team"
+  }
+ ],
+ "score": 959,
+ "sport": "football",
+ "templateId": "clubs-vs-clubs"
+}

@@ -1,0 +1,75 @@
+{
+ "edition": "e20",
+ "secret": "Cristiano Ronaldo",
+ "board": [
+  [
+   "Paul Pogba",
+   "POGBA"
+  ],
+  [
+   "Christian Eriksen",
+   "ERIKSEN"
+  ],
+  [
+   "Ángel Di María",
+   "DI MARÍA"
+  ],
+  [
+   "Emmanuel Adebayor",
+   "ADEBAYOR"
+  ],
+  [
+   "Javier Hernández",
+   "HERNÁNDEZ"
+  ],
+  [
+   "Lionel Messi",
+   "MESSI"
+  ],
+  [
+   "Kylian Mbappé",
+   "MBAPPÉ"
+  ],
+  [
+   "Zlatan Ibrahimović",
+   "IBRAHIMOVIĆ"
+  ],
+  [
+   "Cristiano Ronaldo",
+   "RONALDO"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg"
+  },
+  {
+   "text": "IS HE PORTUGUESE?",
+   "kind": "nation",
+   "arg": "Portugal",
+   "withheld": true
+  }
+ ]
+}

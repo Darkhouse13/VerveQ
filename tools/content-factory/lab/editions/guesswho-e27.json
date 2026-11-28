@@ -1,0 +1,75 @@
+{
+ "edition": "e27",
+ "secret": "Robin van Persie",
+ "board": [
+  [
+   "Alan Shearer",
+   "SHEARER"
+  ],
+  [
+   "Luka Modrić",
+   "MODRIĆ"
+  ],
+  [
+   "Carlos Tevez",
+   "TEVEZ"
+  ],
+  [
+   "David Beckham",
+   "BECKHAM"
+  ],
+  [
+   "Diego Costa",
+   "COSTA"
+  ],
+  [
+   "Miroslav Klose",
+   "KLOSE"
+  ],
+  [
+   "Memphis Depay",
+   "DEPAY"
+  ],
+  [
+   "Sergio Busquets",
+   "BUSQUETS"
+  ],
+  [
+   "Robin van Persie",
+   "VAN PERSIE"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR NEWCASTLE?",
+   "kind": "club",
+   "arg": "newcastle"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "IS HE DUTCH?",
+   "kind": "nation",
+   "arg": "Netherlands"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal",
+   "withheld": true
+  }
+ ]
+}

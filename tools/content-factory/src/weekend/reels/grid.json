@@ -3,145 +3,603 @@
   "fps": 30,
   "settleit": {
     "scenes": [
-      { "key": "open", "dur": 150 },
-      { "key": "claimA", "dur": 300 },
-      { "key": "claimB", "dur": 300 },
-      { "key": "dave", "dur": 330 },
-      { "key": "escalate", "dur": 480 },
-      { "key": "exit", "dur": 240 },
-      { "key": "turn", "dur": 330 },
-      { "key": "cta", "dur": 270 }
+      {
+        "key": "open",
+        "dur": 150
+      },
+      {
+        "key": "claimA",
+        "dur": 300
+      },
+      {
+        "key": "claimB",
+        "dur": 300
+      },
+      {
+        "key": "dave",
+        "dur": 330
+      },
+      {
+        "key": "escalate",
+        "dur": 480
+      },
+      {
+        "key": "exit",
+        "dur": 240
+      },
+      {
+        "key": "turn",
+        "dur": 330
+      },
+      {
+        "key": "cta",
+        "dur": 270
+      }
     ],
     "cues": [
-      { "key": "si-open", "at": 8, "budget": 4.5 },
-      { "key": "si-recA", "at": 260, "budget": 5.5 },
-      { "key": "si-recB", "at": 560, "budget": 5.5 },
-      { "key": "si-dave", "at": 950, "budget": 5.0 },
-      { "key": "si-mess", "at": 1340, "budget": 4.0 },
-      { "key": "si-exit", "at": 1600, "budget": 6.0 },
-      { "key": "si-turn", "at": 1815, "budget": 9.5 },
-      { "key": "si-cta", "at": 2145, "budget": 8.0 }
+      {
+        "key": "si-open",
+        "at": 8,
+        "budget": 4.5
+      },
+      {
+        "key": "si-recA",
+        "at": 260,
+        "budget": 5.5
+      },
+      {
+        "key": "si-recB",
+        "at": 560,
+        "budget": 5.5
+      },
+      {
+        "key": "si-dave",
+        "at": 950,
+        "budget": 5.0
+      },
+      {
+        "key": "si-mess",
+        "at": 1340,
+        "budget": 4.0
+      },
+      {
+        "key": "si-exit",
+        "at": 1600,
+        "budget": 6.0
+      },
+      {
+        "key": "si-turn",
+        "at": 1815,
+        "budget": 9.5
+      },
+      {
+        "key": "si-cta",
+        "at": 2145,
+        "budget": 8.0
+      }
     ]
   },
   "referee": {
     "scenes": [
-      { "key": "open", "dur": 180 },
-      { "key": "rows", "dur": 1260 },
-      { "key": "question", "dur": 300 },
-      { "key": "punch", "dur": 300 },
-      { "key": "cta", "dur": 300 }
+      {
+        "key": "open",
+        "dur": 180
+      },
+      {
+        "key": "rows",
+        "dur": 1260
+      },
+      {
+        "key": "question",
+        "dur": 300
+      },
+      {
+        "key": "punch",
+        "dur": 300
+      },
+      {
+        "key": "cta",
+        "dur": 300
+      }
     ],
     "rowStep": 210,
     "cues": [
-      { "key": "rf-open", "at": 8, "budget": 5.0 },
-      { "key": "rf-r1", "at": 190, "budget": 5.5 },
-      { "key": "rf-r2", "at": 400, "budget": 5.5 },
-      { "key": "rf-r3", "at": 610, "budget": 5.5 },
-      { "key": "rf-r4", "at": 820, "budget": 5.5 },
-      { "key": "rf-r5", "at": 1030, "budget": 5.5 },
-      { "key": "rf-r6", "at": 1240, "budget": 6.0 },
-      { "key": "rf-q", "at": 1450, "budget": 9.0 },
-      { "key": "rf-punch", "at": 1750, "budget": 9.0 },
-      { "key": "rf-cta", "at": 2050, "budget": 9.0 }
+      {
+        "key": "rf-open",
+        "at": 8,
+        "budget": 5.0
+      },
+      {
+        "key": "rf-r1",
+        "at": 190,
+        "budget": 5.5
+      },
+      {
+        "key": "rf-r2",
+        "at": 400,
+        "budget": 5.5
+      },
+      {
+        "key": "rf-r3",
+        "at": 610,
+        "budget": 5.5
+      },
+      {
+        "key": "rf-r4",
+        "at": 820,
+        "budget": 5.5
+      },
+      {
+        "key": "rf-r5",
+        "at": 1030,
+        "budget": 5.5
+      },
+      {
+        "key": "rf-r6",
+        "at": 1240,
+        "budget": 6.0
+      },
+      {
+        "key": "rf-q",
+        "at": 1450,
+        "budget": 9.0
+      },
+      {
+        "key": "rf-punch",
+        "at": 1750,
+        "budget": 9.0
+      },
+      {
+        "key": "rf-cta",
+        "at": 2050,
+        "budget": 9.0
+      }
     ]
   },
   "boost": {
     "_comment": "CF-42H — 32.0s paid-boost conversion reel. DOPAMINE LAW: every scene carries a continuous meaningful ticker (countdown / bar drain / card cadence) so no 0.75s sample pair is static; scene boundaries are hard cuts on VO beats. cardStep = fixture slam cadence (22f ≈ 0.73s), shirtStep = pitch fill cadence.",
     "scenes": [
-      { "key": "open", "dur": 90 },
-      { "key": "fixtures", "dur": 180 },
-      { "key": "fill", "dur": 180 },
-      { "key": "squeeze", "dur": 180 },
-      { "key": "rules", "dur": 180 },
-      { "key": "cta", "dur": 150 }
+      {
+        "key": "open",
+        "dur": 90
+      },
+      {
+        "key": "fixtures",
+        "dur": 180
+      },
+      {
+        "key": "fill",
+        "dur": 180
+      },
+      {
+        "key": "squeeze",
+        "dur": 180
+      },
+      {
+        "key": "rules",
+        "dur": 180
+      },
+      {
+        "key": "cta",
+        "dur": 150
+      }
     ],
     "cardStep": 22,
     "shirtStep": 21,
     "cues": [
-      { "key": "bo-open", "at": 4, "budget": 2.8 },
-      { "key": "bo-contra", "at": 94, "budget": 5.8 },
-      { "key": "bo-fill", "at": 274, "budget": 5.8 },
-      { "key": "bo-squeeze", "at": 454, "budget": 5.8 },
-      { "key": "bo-r1", "at": 634, "budget": 1.7 },
-      { "key": "bo-r2", "at": 689, "budget": 1.7 },
-      { "key": "bo-r3", "at": 744, "budget": 2.2 },
-      { "key": "bo-cta", "at": 814, "budget": 4.8 }
+      {
+        "key": "bo-open",
+        "at": 4,
+        "budget": 2.8
+      },
+      {
+        "key": "bo-contra",
+        "at": 94,
+        "budget": 5.8
+      },
+      {
+        "key": "bo-fill",
+        "at": 274,
+        "budget": 5.8
+      },
+      {
+        "key": "bo-squeeze",
+        "at": 454,
+        "budget": 5.8
+      },
+      {
+        "key": "bo-r1",
+        "at": 634,
+        "budget": 1.7
+      },
+      {
+        "key": "bo-r2",
+        "at": 689,
+        "budget": 1.7
+      },
+      {
+        "key": "bo-r3",
+        "at": 744,
+        "budget": 2.2
+      },
+      {
+        "key": "bo-cta",
+        "at": 814,
+        "budget": 4.8
+      }
     ]
+  },
+  "five": {
+    "_comment": "CF-FIVE — 16.0s GW2 conversion reel, wknd-five. The reveal is the product: five superstars + eight board-floor picks = an exact, legal 91.0 squad. No VO; original synced SFX ship in the file and a native trending track can be added in-app. Every critical element stays inside both the 9:16 platform safe area and the central 4:5 crop. DOPAMINE LAW applies (motion-gated): name slams, live budget drain, equation pops, filler sprint, fixture ticker and pulsing CTA. nameStep/starStep/fillStep are visual and soundtrack timing truths.",
+    "scenes": [
+      {
+        "key": "names",
+        "dur": 90
+      },
+      {
+        "key": "board",
+        "dur": 90
+      },
+      {
+        "key": "squeeze",
+        "dur": 75
+      },
+      {
+        "key": "zero",
+        "dur": 75
+      },
+      {
+        "key": "rules",
+        "dur": 60
+      },
+      {
+        "key": "cta",
+        "dur": 90
+      }
+    ],
+    "nameStep": 14,
+    "starStep": 10,
+    "fillStep": 5,
+    "cues": []
   },
   "dilemma1": {
     "_comment": "DILEMMA-B1 — 20.0s, the experiment lane's second occupant. Frame 0 is the TASK already in motion: stake plate + both option cards on screen, second-drain bar draining. No countdown card, no black frame, no logo bumper. dl-hold and dl-cta are SHARED with dilemma2 (identical text, one cached take, billed once) — the runner keys the cache on cue key, so a shared key is a shared take by construction. rowStep = the detail-row reveal cadence inside a side scene.",
     "scenes": [
-      { "key": "task", "dur": 90 },
-      { "key": "sideA", "dur": 126 },
-      { "key": "sideB", "dur": 126 },
-      { "key": "count", "dur": 108 },
-      { "key": "closer", "dur": 150 }
+      {
+        "key": "task",
+        "dur": 90
+      },
+      {
+        "key": "sideA",
+        "dur": 126
+      },
+      {
+        "key": "sideB",
+        "dur": 126
+      },
+      {
+        "key": "count",
+        "dur": 108
+      },
+      {
+        "key": "closer",
+        "dur": 150
+      }
     ],
     "rowStep": 18,
     "cues": [
-      { "key": "d1-q", "at": 4, "budget": 2.8 },
-      { "key": "d1-a", "at": 94, "budget": 4.0 },
-      { "key": "d1-b", "at": 220, "budget": 4.0 },
-      { "key": "dl-hold", "at": 346, "budget": 3.4 },
-      { "key": "dl-cta", "at": 456, "budget": 4.8 }
+      {
+        "key": "d1-q",
+        "at": 4,
+        "budget": 2.8
+      },
+      {
+        "key": "d1-a",
+        "at": 94,
+        "budget": 4.0
+      },
+      {
+        "key": "d1-b",
+        "at": 220,
+        "budget": 4.0
+      },
+      {
+        "key": "dl-hold",
+        "at": 346,
+        "budget": 3.4
+      },
+      {
+        "key": "dl-cta",
+        "at": 456,
+        "budget": 4.8
+      }
     ]
   },
   "dilemma2": {
     "_comment": "DILEMMA-B1 edition 2 — same grid as dilemma1 (the format's spine is fixed; only the casting changes), so the bed generator and the composition read one shape for both.",
     "scenes": [
-      { "key": "task", "dur": 90 },
-      { "key": "sideA", "dur": 126 },
-      { "key": "sideB", "dur": 126 },
-      { "key": "count", "dur": 108 },
-      { "key": "closer", "dur": 150 }
+      {
+        "key": "task",
+        "dur": 90
+      },
+      {
+        "key": "sideA",
+        "dur": 126
+      },
+      {
+        "key": "sideB",
+        "dur": 126
+      },
+      {
+        "key": "count",
+        "dur": 108
+      },
+      {
+        "key": "closer",
+        "dur": 150
+      }
     ],
     "rowStep": 18,
     "cues": [
-      { "key": "d2-q", "at": 4, "budget": 2.8 },
-      { "key": "d2-a", "at": 94, "budget": 4.0 },
-      { "key": "d2-b", "at": 220, "budget": 4.0 },
-      { "key": "dl-hold", "at": 346, "budget": 3.4 },
-      { "key": "dl-cta", "at": 456, "budget": 4.8 }
+      {
+        "key": "d2-q",
+        "at": 4,
+        "budget": 2.8
+      },
+      {
+        "key": "d2-a",
+        "at": 94,
+        "budget": 4.0
+      },
+      {
+        "key": "d2-b",
+        "at": 220,
+        "budget": 4.0
+      },
+      {
+        "key": "dl-hold",
+        "at": 346,
+        "budget": 3.4
+      },
+      {
+        "key": "dl-cta",
+        "at": 456,
+        "budget": 4.8
+      }
+    ]
+  },
+  "dilemma3": {
+    "_comment": "DILEMMA-B1 edition 3 (GW2) — THE MARQUEE TRADE, built at last. Identical spine to dilemma1/dilemma2 (the format's shape is fixed; only the casting changes), so the bed generator and the composition read one shape for all three. Cue keys d3-q/a/b are new takes; dl-hold and dl-cta are the SHARED cached takes, billed once across every edition.",
+    "scenes": [
+      {
+        "key": "task",
+        "dur": 90
+      },
+      {
+        "key": "sideA",
+        "dur": 126
+      },
+      {
+        "key": "sideB",
+        "dur": 126
+      },
+      {
+        "key": "count",
+        "dur": 108
+      },
+      {
+        "key": "closer",
+        "dur": 150
+      }
+    ],
+    "rowStep": 18,
+    "cues": [
+      {
+        "key": "d3-q",
+        "at": 4,
+        "budget": 2.8
+      },
+      {
+        "key": "d3-a",
+        "at": 94,
+        "budget": 4.0
+      },
+      {
+        "key": "d3-b",
+        "at": 220,
+        "budget": 4.0
+      },
+      {
+        "key": "dl-hold",
+        "at": 346,
+        "budget": 3.4
+      },
+      {
+        "key": "dl-cta",
+        "at": 456,
+        "budget": 4.8
+      }
+    ]
+  },
+  "dilemma4": {
+    "_comment": "DILEMMA-B1 edition 4 (GW2, cast 2026-08-21) — EDITION 2's SHAPE, edition 3's board. Identical spine to dilemma1/2/3 (the format's shape is fixed; only the casting changes), so the bed generator and the composition read one shape for all four. Cue keys d4-q/a/b are new takes; dl-hold and dl-cta are the SHARED cached takes, billed once across every edition.",
+    "scenes": [
+      {
+        "key": "task",
+        "dur": 90
+      },
+      {
+        "key": "sideA",
+        "dur": 126
+      },
+      {
+        "key": "sideB",
+        "dur": 126
+      },
+      {
+        "key": "count",
+        "dur": 108
+      },
+      {
+        "key": "closer",
+        "dur": 150
+      }
+    ],
+    "rowStep": 18,
+    "cues": [
+      {
+        "key": "d4-q",
+        "at": 4,
+        "budget": 2.8
+      },
+      {
+        "key": "d4-a",
+        "at": 94,
+        "budget": 4.0
+      },
+      {
+        "key": "d4-b",
+        "at": 220,
+        "budget": 4.0
+      },
+      {
+        "key": "dl-hold",
+        "at": 346,
+        "budget": 3.4
+      },
+      {
+        "key": "dl-cta",
+        "at": 456,
+        "budget": 4.8
+      }
     ]
   },
   "dilemmaS": {
     "_comment": "DILEMMA-WEEKLY v2 spine (MONID-SWEEP-2 amendments) — 402f = 13.4s, inside the 10–14s target that exits the niche's 12–40s dead zone DOWNWARD. The a/b side reads are GONE: at this length the cards + subtitles carry the sides, and the voice carries only the question (with the deadline), the 3-2-1 and the CTA — the prompt-bait register the sweep validated. dilemmaS is the SMOKE edition's grid; a real v2 edition copies this block verbatim and swaps only the q cue key (d3-q, d4-q, …). Shared keys dl-hold/dl-cta keep their cached takes; their v2 budgets are tighter than v1's and reels-vo keeps the MINIMUM budget for a shared key, which both takes still fit (2.80/3.00, 3.12/3.20).",
     "scenes": [
-      { "key": "task", "dur": 72 },
-      { "key": "sideA", "dur": 72 },
-      { "key": "sideB", "dur": 72 },
-      { "key": "count", "dur": 90 },
-      { "key": "closer", "dur": 96 }
+      {
+        "key": "task",
+        "dur": 72
+      },
+      {
+        "key": "sideA",
+        "dur": 72
+      },
+      {
+        "key": "sideB",
+        "dur": 72
+      },
+      {
+        "key": "count",
+        "dur": 90
+      },
+      {
+        "key": "closer",
+        "dur": 96
+      }
     ],
     "rowStep": 18,
     "cues": [
-      { "key": "d2-q", "at": 4, "budget": 2.8 },
-      { "key": "dl-hold", "at": 216, "budget": 3.0 },
-      { "key": "dl-cta", "at": 306, "budget": 3.2 }
+      {
+        "key": "d2-q",
+        "at": 4,
+        "budget": 2.8
+      },
+      {
+        "key": "dl-hold",
+        "at": 216,
+        "budget": 3.0
+      },
+      {
+        "key": "dl-cta",
+        "at": 306,
+        "budget": 3.2
+      }
     ]
   },
   "squad": {
     "scenes": [
-      { "key": "open", "dur": 180 },
-      { "key": "stars", "dur": 840 },
-      { "key": "math", "dur": 300 },
-      { "key": "tradeoff", "dur": 420 },
-      { "key": "gems", "dur": 300 },
-      { "key": "withhold", "dur": 180 },
-      { "key": "cta", "dur": 180 }
+      {
+        "key": "open",
+        "dur": 180
+      },
+      {
+        "key": "stars",
+        "dur": 840
+      },
+      {
+        "key": "math",
+        "dur": 300
+      },
+      {
+        "key": "tradeoff",
+        "dur": 420
+      },
+      {
+        "key": "gems",
+        "dur": 300
+      },
+      {
+        "key": "withhold",
+        "dur": 180
+      },
+      {
+        "key": "cta",
+        "dur": 180
+      }
     ],
     "starStep": 210,
     "cues": [
-      { "key": "sq-open", "at": 8, "budget": 5.5 },
-      { "key": "sq-s1", "at": 190, "budget": 6.5 },
-      { "key": "sq-s2", "at": 400, "budget": 6.5 },
-      { "key": "sq-s3", "at": 610, "budget": 6.5 },
-      { "key": "sq-s4", "at": 820, "budget": 6.5 },
-      { "key": "sq-math", "at": 1030, "budget": 9.5 },
-      { "key": "sq-trade", "at": 1330, "budget": 13.5 },
-      { "key": "sq-gems", "at": 1750, "budget": 9.5 },
-      { "key": "sq-hold", "at": 2050, "budget": 5.5 },
-      { "key": "sq-cta", "at": 2230, "budget": 5.5 }
+      {
+        "key": "sq-open",
+        "at": 8,
+        "budget": 5.5
+      },
+      {
+        "key": "sq-s1",
+        "at": 190,
+        "budget": 6.5
+      },
+      {
+        "key": "sq-s2",
+        "at": 400,
+        "budget": 6.5
+      },
+      {
+        "key": "sq-s3",
+        "at": 610,
+        "budget": 6.5
+      },
+      {
+        "key": "sq-s4",
+        "at": 820,
+        "budget": 6.5
+      },
+      {
+        "key": "sq-math",
+        "at": 1030,
+        "budget": 9.5
+      },
+      {
+        "key": "sq-trade",
+        "at": 1330,
+        "budget": 13.5
+      },
+      {
+        "key": "sq-gems",
+        "at": 1750,
+        "budget": 9.5
+      },
+      {
+        "key": "sq-hold",
+        "at": 2050,
+        "budget": 5.5
+      },
+      {
+        "key": "sq-cta",
+        "at": 2230,
+        "budget": 5.5
+      }
     ]
   }
 }

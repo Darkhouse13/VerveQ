@@ -22,7 +22,13 @@ const OUT = path.join(dir, "..", "public", "promo");
 const FPS = GRID.fps;
 
 const buildOne = (ed) => {
-  const g = GRID[ed.id === "d1" ? "dilemma1" : "dilemma2"];
+  // edition id d1/d2/d3 → grid key dilemma1/dilemma2/dilemma3. Keyed by the
+  // id rather than a ternary chain so adding an edition is a facts+grid change
+  // and nothing else — an id with no grid block throws here rather than
+  // silently seeding the bed from the wrong edition's shape.
+  const gridKey = `dilemma${ed.id.slice(1)}`;
+  const g = GRID[gridKey];
+  if (!g) throw new Error(`dilemma-audio: no grid "${gridKey}" for edition ${ed.slug}`);
   const START = {};
   let acc = 0;
   for (const s of g.scenes) {

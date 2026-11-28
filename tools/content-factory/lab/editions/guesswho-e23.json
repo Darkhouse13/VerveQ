@@ -1,0 +1,75 @@
+{
+ "edition": "e23",
+ "secret": "Gerard Piqué",
+ "board": [
+  [
+   "Kylian Mbappé",
+   "MBAPPÉ"
+  ],
+  [
+   "Zinedine Zidane",
+   "ZIDANE"
+  ],
+  [
+   "Alan Shearer",
+   "SHEARER"
+  ],
+  [
+   "Michael Owen",
+   "OWEN"
+  ],
+  [
+   "Gerard Piqué",
+   "PIQUÉ"
+  ],
+  [
+   "Ousmane Dembélé",
+   "DEMBÉLÉ"
+  ],
+  [
+   "Yaya Touré",
+   "TOURÉ"
+  ],
+  [
+   "Marc-André ter Stegen",
+   "TER STEGEN"
+  ],
+  [
+   "Pepe Reina",
+   "REINA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR NEWCASTLE?",
+   "kind": "club",
+   "arg": "newcastle"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "IS HE GERMAN?",
+   "kind": "nation",
+   "arg": "Germany"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool",
+   "withheld": true
+  }
+ ]
+}

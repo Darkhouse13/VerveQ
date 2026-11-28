@@ -1,86 +1,62 @@
 {
  "_doc": "MISSING LETTERS — spelling = Wikidata label = enwiki title; nation clue = Wikidata P1532. Built by lab/letters-facts.mjs.",
- "edition": "e4",
+ "edition": "e132",
  "rounds": [
   {
    "n": 1,
    "tier": "EASY",
-   "name": "Robert Lewandowski",
-   "nation": "Poland",
-   "qid": "Q151269",
-   "ref": "https://www.wikidata.org/wiki/Q151269#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Robert_Lewandowski",
-   "fameRank": 18,
+   "name": "Andrea Pirlo",
+   "nation": "Italy",
+   "qid": "Q43926",
+   "ref": "https://www.wikidata.org/wiki/Q43926#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Andrea_Pirlo",
+   "fameRank": 79,
    "words": [
     [
      {
-      "c": "R",
-      "hide": false
-     },
-     {
-      "c": "O",
-      "hide": true
-     },
-     {
-      "c": "B",
-      "hide": true
-     },
-     {
-      "c": "E",
-      "hide": false
-     },
-     {
-      "c": "R",
-      "hide": true
-     },
-     {
-      "c": "T",
-      "hide": false
-     }
-    ],
-    [
-     {
-      "c": "L",
-      "hide": false
-     },
-     {
-      "c": "E",
-      "hide": false
-     },
-     {
-      "c": "W",
-      "hide": false
-     },
-     {
       "c": "A",
-      "hide": true
+      "hide": false
      },
      {
       "c": "N",
-      "hide": false
+      "hide": true
      },
      {
       "c": "D",
       "hide": false
      },
      {
-      "c": "O",
+      "c": "R",
       "hide": false
      },
      {
-      "c": "W",
+      "c": "E",
       "hide": true
      },
      {
-      "c": "S",
-      "hide": true
-     },
+      "c": "A",
+      "hide": false
+     }
+    ],
+    [
      {
-      "c": "K",
+      "c": "P",
       "hide": false
      },
      {
       "c": "I",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": true
+     },
+     {
+      "c": "L",
+      "hide": true
+     },
+     {
+      "c": "O",
       "hide": false
      }
     ]
@@ -89,66 +65,40 @@
   {
    "n": 2,
    "tier": "EASY",
-   "name": "Diego Maradona",
-   "nation": "Argentina",
-   "qid": "Q17515",
-   "ref": "https://www.wikidata.org/wiki/Q17515#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Diego_Maradona",
-   "fameRank": 4,
+   "name": "Eusébio",
+   "nation": "Portugal",
+   "qid": "Q162043",
+   "ref": "https://www.wikidata.org/wiki/Q162043#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Eus%C3%A9bio",
+   "fameRank": 34,
    "words": [
     [
-     {
-      "c": "D",
-      "hide": false
-     },
-     {
-      "c": "I",
-      "hide": true
-     },
      {
       "c": "E",
       "hide": false
      },
      {
-      "c": "G",
+      "c": "U",
+      "hide": false
+     },
+     {
+      "c": "S",
+      "hide": false
+     },
+     {
+      "c": "É",
+      "hide": true
+     },
+     {
+      "c": "B",
+      "hide": true
+     },
+     {
+      "c": "I",
       "hide": false
      },
      {
       "c": "O",
-      "hide": true
-     }
-    ],
-    [
-     {
-      "c": "M",
-      "hide": false
-     },
-     {
-      "c": "A",
-      "hide": false
-     },
-     {
-      "c": "R",
-      "hide": true
-     },
-     {
-      "c": "A",
-      "hide": true
-     },
-     {
-      "c": "D",
-      "hide": false
-     },
-     {
-      "c": "O",
-      "hide": false
-     },
-     {
-      "c": "N",
-      "hide": false
-     },
-     {
-      "c": "A",
       "hide": false
      }
     ]
@@ -157,13 +107,53 @@
   {
    "n": 3,
    "tier": "EASY",
-   "name": "Steven Gerrard",
-   "nation": "England",
-   "qid": "Q459830",
-   "ref": "https://www.wikidata.org/wiki/Q459830#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Steven_Gerrard",
-   "fameRank": 33,
+   "name": "Alfredo Di Stéfano",
+   "nation": "Spain",
+   "qid": "Q164546",
+   "ref": "https://www.wikidata.org/wiki/Q164546#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Alfredo_Di_St%C3%A9fano",
+   "fameRank": 55,
    "words": [
+    [
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "L",
+      "hide": true
+     },
+     {
+      "c": "F",
+      "hide": true
+     },
+     {
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "D",
+      "hide": true
+     },
+     {
+      "c": "O",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "D",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": false
+     }
+    ],
     [
      {
       "c": "S",
@@ -174,50 +164,24 @@
       "hide": false
      },
      {
-      "c": "E",
+      "c": "É",
       "hide": false
      },
      {
-      "c": "V",
+      "c": "F",
       "hide": false
      },
      {
-      "c": "E",
-      "hide": true
+      "c": "A",
+      "hide": false
      },
      {
       "c": "N",
       "hide": false
-     }
-    ],
-    [
-     {
-      "c": "G",
-      "hide": false
      },
      {
-      "c": "E",
-      "hide": false
-     },
-     {
-      "c": "R",
-      "hide": false
-     },
-     {
-      "c": "R",
+      "c": "O",
       "hide": true
-     },
-     {
-      "c": "A",
-      "hide": true
-     },
-     {
-      "c": "R",
-      "hide": true
-     },
-     {
-      "c": "D",
-      "hide": false
      }
     ]
    ]
@@ -225,20 +189,46 @@
   {
    "n": 4,
    "tier": "MEDIUM",
-   "name": "Gareth Bale",
-   "nation": "Wales",
-   "qid": "Q184586",
-   "ref": "https://www.wikidata.org/wiki/Q184586#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Gareth_Bale",
-   "fameRank": 37,
+   "name": "Riyad Mahrez",
+   "nation": "Algeria",
+   "qid": "Q8338725",
+   "ref": "https://www.wikidata.org/wiki/Q8338725#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Riyad_Mahrez",
+   "fameRank": 103,
    "words": [
     [
      {
-      "c": "G",
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "Y",
+      "hide": true
+     },
+     {
+      "c": "A",
+      "hide": false
+     },
+     {
+      "c": "D",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "M",
       "hide": false
      },
      {
       "c": "A",
+      "hide": false
+     },
+     {
+      "c": "H",
       "hide": true
      },
      {
@@ -250,30 +240,8 @@
       "hide": true
      },
      {
-      "c": "T",
+      "c": "Z",
       "hide": false
-     },
-     {
-      "c": "H",
-      "hide": false
-     }
-    ],
-    [
-     {
-      "c": "B",
-      "hide": false
-     },
-     {
-      "c": "A",
-      "hide": true
-     },
-     {
-      "c": "L",
-      "hide": false
-     },
-     {
-      "c": "E",
-      "hide": true
      }
     ]
    ]
@@ -281,12 +249,12 @@
   {
    "n": 5,
    "tier": "MEDIUM",
-   "name": "Roberto Carlos",
-   "nation": "Brazil",
-   "qid": "Q429039",
-   "ref": "https://www.wikidata.org/wiki/Q429039#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Roberto_Carlos",
-   "fameRank": 78,
+   "name": "Raheem Sterling",
+   "nation": "England",
+   "qid": "Q312157",
+   "ref": "https://www.wikidata.org/wiki/Q312157#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Raheem_Sterling",
+   "fameRank": 129,
    "words": [
     [
      {
@@ -294,11 +262,11 @@
       "hide": false
      },
      {
-      "c": "O",
+      "c": "A",
       "hide": true
      },
      {
-      "c": "B",
+      "c": "H",
       "hide": true
      },
      {
@@ -306,7 +274,17 @@
       "hide": false
      },
      {
-      "c": "R",
+      "c": "E",
+      "hide": false
+     },
+     {
+      "c": "M",
+      "hide": false
+     }
+    ],
+    [
+     {
+      "c": "S",
       "hide": false
      },
      {
@@ -314,18 +292,8 @@
       "hide": false
      },
      {
-      "c": "O",
-      "hide": false
-     }
-    ],
-    [
-     {
-      "c": "C",
-      "hide": false
-     },
-     {
-      "c": "A",
-      "hide": false
+      "c": "E",
+      "hide": true
      },
      {
       "c": "R",
@@ -333,14 +301,18 @@
      },
      {
       "c": "L",
+      "hide": false
+     },
+     {
+      "c": "I",
       "hide": true
      },
      {
-      "c": "O",
+      "c": "N",
       "hide": true
      },
      {
-      "c": "S",
+      "c": "G",
       "hide": true
      }
     ]
@@ -349,24 +321,32 @@
   {
    "n": 6,
    "tier": "MEDIUM",
-   "name": "Michel Platini",
-   "nation": "France",
-   "qid": "Q4261",
-   "ref": "https://www.wikidata.org/wiki/Q4261#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Michel_Platini",
-   "fameRank": 22,
+   "name": "Robinho",
+   "nation": "Brazil",
+   "qid": "Q58441",
+   "ref": "https://www.wikidata.org/wiki/Q58441#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Robinho",
+   "fameRank": 112,
    "words": [
     [
      {
-      "c": "M",
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "O",
+      "hide": false
+     },
+     {
+      "c": "B",
       "hide": false
      },
      {
       "c": "I",
-      "hide": true
+      "hide": false
      },
      {
-      "c": "C",
+      "c": "N",
       "hide": true
      },
      {
@@ -374,21 +354,55 @@
       "hide": true
      },
      {
+      "c": "O",
+      "hide": true
+     }
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "tier": "HARD",
+   "name": "Gennaro Gattuso",
+   "nation": "Italy",
+   "qid": "Q116980",
+   "ref": "https://www.wikidata.org/wiki/Q116980#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gennaro_Gattuso",
+   "fameRank": 228,
+   "words": [
+    [
+     {
+      "c": "G",
+      "hide": false
+     },
+     {
       "c": "E",
       "hide": true
      },
      {
-      "c": "L",
-      "hide": false
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "N",
+      "hide": true
+     },
+     {
+      "c": "A",
+      "hide": true
+     },
+     {
+      "c": "R",
+      "hide": true
+     },
+     {
+      "c": "O",
+      "hide": true
      }
     ],
     [
      {
-      "c": "P",
-      "hide": false
-     },
-     {
-      "c": "L",
+      "c": "G",
       "hide": false
      },
      {
@@ -400,84 +414,20 @@
       "hide": false
      },
      {
-      "c": "I",
-      "hide": false
-     },
-     {
-      "c": "N",
-      "hide": false
-     },
-     {
-      "c": "I",
+      "c": "T",
       "hide": true
-     }
-    ]
-   ]
-  },
-  {
-   "n": 7,
-   "tier": "HARD",
-   "name": "Lukas Podolski",
-   "nation": "Germany",
-   "qid": "Q134976",
-   "ref": "https://www.wikidata.org/wiki/Q134976#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Lukas_Podolski",
-   "fameRank": 47,
-   "words": [
-    [
-     {
-      "c": "L",
-      "hide": false
      },
      {
       "c": "U",
-      "hide": true
-     },
-     {
-      "c": "K",
-      "hide": true
-     },
-     {
-      "c": "A",
-      "hide": true
+      "hide": false
      },
      {
       "c": "S",
       "hide": false
-     }
-    ],
-    [
-     {
-      "c": "P",
-      "hide": false
      },
      {
       "c": "O",
-      "hide": true
-     },
-     {
-      "c": "D",
       "hide": false
-     },
-     {
-      "c": "O",
-      "hide": true
-     },
-     {
-      "c": "L",
-      "hide": true
-     },
-     {
-      "c": "S",
-      "hide": true
-     },
-     {
-      "c": "K",
-      "hide": false
-     },
-     {
-      "c": "I",
-      "hide": true
      }
     ]
    ]
@@ -485,73 +435,47 @@
   {
    "n": 8,
    "tier": "HARD",
-   "name": "Robin van Persie",
+   "name": "Dirk Kuyt",
    "nation": "Netherlands",
-   "qid": "Q2339",
-   "ref": "https://www.wikidata.org/wiki/Q2339#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Robin_van_Persie",
-   "fameRank": 31,
+   "qid": "Q294214",
+   "ref": "https://www.wikidata.org/wiki/Q294214#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Dirk_Kuyt",
+   "fameRank": 210,
    "words": [
     [
      {
-      "c": "R",
+      "c": "D",
       "hide": false
-     },
-     {
-      "c": "O",
-      "hide": true
-     },
-     {
-      "c": "B",
-      "hide": true
      },
      {
       "c": "I",
-      "hide": true
-     },
-     {
-      "c": "N",
-      "hide": true
-     }
-    ],
-    [
-     {
-      "c": "V",
       "hide": false
-     },
-     {
-      "c": "A",
-      "hide": true
-     },
-     {
-      "c": "N",
-      "hide": false
-     }
-    ],
-    [
-     {
-      "c": "P",
-      "hide": false
-     },
-     {
-      "c": "E",
-      "hide": true
      },
      {
       "c": "R",
       "hide": true
      },
      {
-      "c": "S",
+      "c": "K",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "K",
       "hide": false
      },
      {
-      "c": "I",
+      "c": "U",
       "hide": true
      },
      {
-      "c": "E",
-      "hide": false
+      "c": "Y",
+      "hide": true
+     },
+     {
+      "c": "T",
+      "hide": true
      }
     ]
    ]
@@ -559,29 +483,39 @@
   {
    "n": 9,
    "tier": "HARD",
-   "name": "Virgil van Dijk",
-   "nation": "Netherlands",
-   "qid": "Q133903",
-   "ref": "https://www.wikidata.org/wiki/Q133903#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Virgil_van_Dijk",
-   "fameRank": 145,
+   "name": "Tim Cahill",
+   "nation": "Australia",
+   "qid": "Q187238",
+   "ref": "https://www.wikidata.org/wiki/Q187238#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Tim_Cahill",
+   "fameRank": 237,
    "words": [
     [
      {
-      "c": "V",
+      "c": "T",
       "hide": false
      },
      {
       "c": "I",
+      "hide": false
+     },
+     {
+      "c": "M",
+      "hide": true
+     }
+    ],
+    [
+     {
+      "c": "C",
+      "hide": false
+     },
+     {
+      "c": "A",
       "hide": true
      },
      {
-      "c": "R",
-      "hide": true
-     },
-     {
-      "c": "G",
-      "hide": true
+      "c": "H",
+      "hide": false
      },
      {
       "c": "I",
@@ -590,37 +524,9 @@
      {
       "c": "L",
       "hide": true
-     }
-    ],
-    [
-     {
-      "c": "V",
-      "hide": false
      },
      {
-      "c": "A",
-      "hide": true
-     },
-     {
-      "c": "N",
-      "hide": false
-     }
-    ],
-    [
-     {
-      "c": "D",
-      "hide": false
-     },
-     {
-      "c": "I",
-      "hide": true
-     },
-     {
-      "c": "J",
-      "hide": false
-     },
-     {
-      "c": "K",
+      "c": "L",
       "hide": true
      }
     ]
@@ -629,71 +535,71 @@
   {
    "n": 10,
    "tier": "IMPOSSIBLE",
-   "name": "Wesley Sneijder",
-   "nation": "Netherlands",
-   "qid": "Q124086",
-   "ref": "https://www.wikidata.org/wiki/Q124086#P569",
-   "wikipedia": "https://en.wikipedia.org/wiki/Wesley_Sneijder",
-   "fameRank": 104,
+   "name": "Michael Carrick",
+   "nation": "England",
+   "qid": "Q29566",
+   "ref": "https://www.wikidata.org/wiki/Q29566#P569",
+   "wikipedia": "https://en.wikipedia.org/wiki/Michael_Carrick",
+   "fameRank": 201,
    "words": [
     [
      {
-      "c": "W",
+      "c": "M",
+      "hide": true
+     },
+     {
+      "c": "I",
+      "hide": true
+     },
+     {
+      "c": "C",
+      "hide": false
+     },
+     {
+      "c": "H",
+      "hide": true
+     },
+     {
+      "c": "A",
       "hide": true
      },
      {
       "c": "E",
-      "hide": true
-     },
-     {
-      "c": "S",
       "hide": true
      },
      {
       "c": "L",
       "hide": true
-     },
-     {
-      "c": "E",
-      "hide": false
-     },
-     {
-      "c": "Y",
-      "hide": false
      }
     ],
     [
      {
-      "c": "S",
-      "hide": false
-     },
-     {
-      "c": "N",
+      "c": "C",
       "hide": true
      },
      {
-      "c": "E",
-      "hide": true
-     },
-     {
-      "c": "I",
-      "hide": false
-     },
-     {
-      "c": "J",
-      "hide": true
-     },
-     {
-      "c": "D",
-      "hide": true
-     },
-     {
-      "c": "E",
+      "c": "A",
       "hide": true
      },
      {
       "c": "R",
+      "hide": false
+     },
+     {
+      "c": "R",
+      "hide": false
+     },
+     {
+      "c": "I",
       "hide": true
+     },
+     {
+      "c": "C",
+      "hide": true
+     },
+     {
+      "c": "K",
+      "hide": false
      }
     ]
    ]

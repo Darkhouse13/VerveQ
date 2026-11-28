@@ -1,0 +1,75 @@
+{
+ "edition": "e10",
+ "secret": "Andrea Pirlo",
+ "board": [
+  [
+   "Robert Lewandowski",
+   "LEWANDOWSKI"
+  ],
+  [
+   "Alan Shearer",
+   "SHEARER"
+  ],
+  [
+   "Michael Owen",
+   "OWEN"
+  ],
+  [
+   "Hernán Crespo",
+   "CRESPO"
+  ],
+  [
+   "Rivaldo",
+   "RIVALDO"
+  ],
+  [
+   "Andriy Shevchenko",
+   "SHEVCHENKO"
+  ],
+  [
+   "Mario Balotelli",
+   "BALOTELLI"
+  ],
+  [
+   "Andrea Pirlo",
+   "PIRLO"
+  ],
+  [
+   "Johan Cruyff",
+   "CRUYFF"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR NEWCASTLE?",
+   "kind": "club",
+   "arg": "newcastle"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "IS HE ARGENTINIAN?",
+   "kind": "nation",
+   "arg": "Argentina"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "IS HE ITALIAN?",
+   "kind": "nation",
+   "arg": "Italy"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool",
+   "withheld": true
+  }
+ ]
+}

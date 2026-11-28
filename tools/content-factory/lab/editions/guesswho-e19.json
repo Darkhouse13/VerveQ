@@ -1,0 +1,75 @@
+{
+ "edition": "e19",
+ "secret": "Romelu Lukaku",
+ "board": [
+  [
+   "David Beckham",
+   "BECKHAM"
+  ],
+  [
+   "Zinedine Zidane",
+   "ZIDANE"
+  ],
+  [
+   "Frank Lampard",
+   "LAMPARD"
+  ],
+  [
+   "Nicolas Anelka",
+   "ANELKA"
+  ],
+  [
+   "Romelu Lukaku",
+   "LUKAKU"
+  ],
+  [
+   "Mohamed Salah",
+   "SALAH"
+  ],
+  [
+   "Son Heung-min",
+   "SON"
+  ],
+  [
+   "Thibaut Courtois",
+   "COURTOIS"
+  ],
+  [
+   "Hugo Lloris",
+   "LLORIS"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "IS HE ENGLISH?",
+   "kind": "nation",
+   "arg": "England"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg"
+  },
+  {
+   "text": "IS HE BELGIAN?",
+   "kind": "nation",
+   "arg": "Belgium"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd",
+   "withheld": true
+  }
+ ]
+}

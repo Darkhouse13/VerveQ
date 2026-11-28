@@ -1,0 +1,75 @@
+{
+ "edition": "e22",
+ "secret": "Dani Alves",
+ "board": [
+  [
+   "Mohamed Salah",
+   "SALAH"
+  ],
+  [
+   "Pelé",
+   "PELÉ"
+  ],
+  [
+   "Dani Alves",
+   "ALVES"
+  ],
+  [
+   "Rivaldo",
+   "RIVALDO"
+  ],
+  [
+   "Cristiano Ronaldo",
+   "RONALDO"
+  ],
+  [
+   "David Beckham",
+   "BECKHAM"
+  ],
+  [
+   "Mario Balotelli",
+   "BALOTELLI"
+  ],
+  [
+   "Kevin De Bruyne",
+   "DE BRUYNE"
+  ],
+  [
+   "Harry Kane",
+   "KANE"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE ENGLISH?",
+   "kind": "nation",
+   "arg": "England"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan",
+   "withheld": true
+  }
+ ]
+}

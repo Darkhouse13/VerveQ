@@ -1,0 +1,75 @@
+{
+ "edition": "e29",
+ "secret": "Iker Casillas",
+ "board": [
+  [
+   "Iker Casillas",
+   "CASILLAS"
+  ],
+  [
+   "Christian Eriksen",
+   "ERIKSEN"
+  ],
+  [
+   "Kylian Mbappé",
+   "MBAPPÉ"
+  ],
+  [
+   "Son Heung-min",
+   "SON"
+  ],
+  [
+   "David Beckham",
+   "BECKHAM"
+  ],
+  [
+   "Xabi Alonso",
+   "XABI ALONSO"
+  ],
+  [
+   "Luis Enrique",
+   "LUIS ENRIQUE"
+  ],
+  [
+   "Wayne Rooney",
+   "ROONEY"
+  ],
+  [
+   "Johan Cruyff",
+   "CRUYFF"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE ENGLISH?",
+   "kind": "nation",
+   "arg": "England"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool",
+   "withheld": true
+  }
+ ]
+}

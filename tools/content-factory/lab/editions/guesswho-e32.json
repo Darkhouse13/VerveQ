@@ -1,0 +1,75 @@
+{
+ "edition": "e32",
+ "secret": "Thibaut Courtois",
+ "board": [
+  [
+   "Emmanuel Adebayor",
+   "ADEBAYOR"
+  ],
+  [
+   "Robert Lewandowski",
+   "LEWANDOWSKI"
+  ],
+  [
+   "Nicolas Anelka",
+   "ANELKA"
+  ],
+  [
+   "Klaas-Jan Huntelaar",
+   "HUNTELAAR"
+  ],
+  [
+   "Gianluigi Buffon",
+   "BUFFON"
+  ],
+  [
+   "Karim Benzema",
+   "BENZEMA"
+  ],
+  [
+   "Sergio Busquets",
+   "BUSQUETS"
+  ],
+  [
+   "Xavi",
+   "XAVI"
+  ],
+  [
+   "Thibaut Courtois",
+   "COURTOIS"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE DUTCH?",
+   "kind": "nation",
+   "arg": "Netherlands"
+  },
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity",
+   "withheld": true
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "edition": "e14",
+ "secret": "Kylian Mbappé",
+ "board": [
+  [
+   "Roberto Baggio",
+   "BAGGIO"
+  ],
+  [
+   "Nicolas Anelka",
+   "ANELKA"
+  ],
+  [
+   "Kylian Mbappé",
+   "MBAPPÉ"
+  ],
+  [
+   "Romelu Lukaku",
+   "LUKAKU"
+  ],
+  [
+   "Ferenc Puskás",
+   "PUSKÁS"
+  ],
+  [
+   "Johan Cruyff",
+   "CRUYFF"
+  ],
+  [
+   "Thibaut Courtois",
+   "COURTOIS"
+  ],
+  [
+   "Jürgen Klinsmann",
+   "KLINSMANN"
+  ],
+  [
+   "Gianluigi Buffon",
+   "BUFFON"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE ITALIAN?",
+   "kind": "nation",
+   "arg": "Italy"
+  },
+  {
+   "text": "IS HE BELGIAN?",
+   "kind": "nation",
+   "arg": "Belgium"
+  },
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea",
+   "withheld": true
+  }
+ ]
+}

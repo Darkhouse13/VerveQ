@@ -1,0 +1,75 @@
+{
+ "edition": "e21",
+ "secret": "Ousmane Dembélé",
+ "board": [
+  [
+   "Patrick Vieira",
+   "VIEIRA"
+  ],
+  [
+   "Jérôme Boateng",
+   "BOATENG"
+  ],
+  [
+   "Olivier Giroud",
+   "GIROUD"
+  ],
+  [
+   "Frank Lampard",
+   "LAMPARD"
+  ],
+  [
+   "Ousmane Dembélé",
+   "DEMBÉLÉ"
+  ],
+  [
+   "Michael Owen",
+   "OWEN"
+  ],
+  [
+   "Edinson Cavani",
+   "CAVANI"
+  ],
+  [
+   "Mesut Özil",
+   "ÖZIL"
+  ],
+  [
+   "Neymar",
+   "NEYMAR"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "PLAYED FOR NEWCASTLE?",
+   "kind": "club",
+   "arg": "newcastle"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil",
+   "withheld": true
+  }
+ ]
+}

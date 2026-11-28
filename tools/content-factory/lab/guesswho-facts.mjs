@@ -263,7 +263,9 @@ const main = async () => {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
     const usedList = existsSync(USED) ? JSON.parse(readFileSync(USED, "utf8")) : [];
-    const used = new Set(usedList.map((u) => u.secret));
+    // secrets rest for 30 editions, then may return (2026-11-27: the daily
+    // rotation would otherwise exhaust the fame ≤ 80 secret pool)
+    const used = new Set(usedList.slice(-30).map((u) => u.secret));
     const rest = new Set(usedList.at(-1)?.board ?? []);
     const banned = new Set(existsSync(BANNED) ? JSON.parse(readFileSync(BANNED, "utf8")) : []);
     for (let round = 1; ; round++) {

@@ -1,0 +1,75 @@
+{
+ "edition": "e34",
+ "secret": "Marco van Basten",
+ "board": [
+  [
+   "Pelé",
+   "PELÉ"
+  ],
+  [
+   "Zlatan Ibrahimović",
+   "IBRAHIMOVIĆ"
+  ],
+  [
+   "Ruud Gullit",
+   "GULLIT"
+  ],
+  [
+   "Johan Cruyff",
+   "CRUYFF"
+  ],
+  [
+   "Robin van Persie",
+   "VAN PERSIE"
+  ],
+  [
+   "Marco van Basten",
+   "VAN BASTEN"
+  ],
+  [
+   "Lukas Podolski",
+   "PODOLSKI"
+  ],
+  [
+   "Rivaldo",
+   "RIVALDO"
+  ],
+  [
+   "Arjen Robben",
+   "ROBBEN"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil"
+  },
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal"
+  },
+  {
+   "text": "IS HE DUTCH?",
+   "kind": "nation",
+   "arg": "Netherlands"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea",
+   "withheld": true
+  }
+ ]
+}

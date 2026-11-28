@@ -1,6 +1,6 @@
 // Take scheduled posts back out of VerveQ's Postiz.
 //
-//   node unschedule.mjs <date>:<slot> [<date>:<slot> …] [--forget] [--dry-run]
+//   node unschedule.mjs <date>:<slot> [<date>:<slot> …] [--forget] [--dry-run] [--platforms youtube,facebook]
 //
 // Runs on the box inside the social-runner container, next to publish.mjs
 // (queue.mjs `unschedule` copies it there and calls it). For each date:slot it
@@ -19,7 +19,11 @@ const API_KEY = process.env.POSTIZ_API_KEY || "";
 const argv = process.argv.slice(2);
 const dryRun = argv.includes("--dry-run");
 const forget = argv.includes("--forget");
-const targets = argv.filter((a) => !a.startsWith("--"));
+const pi = argv.indexOf("--platforms");
+// --platforms limits the delete to some channels and then KEEPS the queue
+// folder (the other platforms still post from it)
+const only = pi >= 0 ? argv[pi + 1].split(",") : null;
+const targets = argv.filter((a, i) => !a.startsWith("--") && !(pi >= 0 && i === pi + 1));
 if (!targets.length || targets.some((t) => !/^\d{4}-\d{2}-\d{2}:[a-z0-9-]+$/.test(t))) throw new Error("usage: unschedule.mjs <YYYY-MM-DD>:<slot> … [--forget] [--dry-run]");
 if (!API_KEY && !dryRun) throw new Error("POSTIZ_API_KEY is required for a live run");
 
@@ -35,7 +39,7 @@ async function del(id) {
 let failed = 0;
 for (const t of targets) {
   const [date, slot] = t.split(":");
-  for (const platform of ["instagram", "facebook"]) {
+  for (const platform of only || ["instagram", "facebook", "youtube"]) {
     const key = `${date}:${platform}:${slot}`;
     const entry = store[key];
     if (!entry) { console.log(`${key}  not in posted-keys — nothing scheduled`); continue; }
@@ -54,6 +58,6 @@ for (const t of targets) {
     }
   }
   const dir = join(QUEUE_DIR, date, slot);
-  if (!dryRun && existsSync(dir)) rmSync(dir, { recursive: true, force: true });
+  if (!dryRun && !only && existsSync(dir)) rmSync(dir, { recursive: true, force: true });
 }
 process.exit(failed ? 1 : 0);

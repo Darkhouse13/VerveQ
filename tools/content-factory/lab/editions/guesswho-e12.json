@@ -1,0 +1,75 @@
+{
+ "edition": "e12",
+ "secret": "Andriy Shevchenko",
+ "board": [
+  [
+   "Andriy Shevchenko",
+   "SHEVCHENKO"
+  ],
+  [
+   "Eusébio",
+   "EUSÉBIO"
+  ],
+  [
+   "Gonzalo Higuaín",
+   "HIGUAÍN"
+  ],
+  [
+   "Marco van Basten",
+   "VAN BASTEN"
+  ],
+  [
+   "Álvaro Morata",
+   "MORATA"
+  ],
+  [
+   "Frank Lampard",
+   "LAMPARD"
+  ],
+  [
+   "Jérôme Boateng",
+   "BOATENG"
+  ],
+  [
+   "Ángel Di María",
+   "DI MARÍA"
+  ],
+  [
+   "Andrés Iniesta",
+   "INIESTA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "IS HE ARGENTINIAN?",
+   "kind": "nation",
+   "arg": "Argentina"
+  },
+  {
+   "text": "IS HE PORTUGUESE?",
+   "kind": "nation",
+   "arg": "Portugal"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "PLAYED FOR CHELSEA?",
+   "kind": "club",
+   "arg": "chelsea"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid",
+   "withheld": true
+  }
+ ]
+}

@@ -23,10 +23,24 @@
 //   12:30        WHO'S OLDER (lab/older-generate.mjs → lab/concept-render.mjs)
 //   17:30        a new-concept TEST, least-tested family first
 //                (out/concepts/test-*/ not yet queued; Who's Older if none)
+// 2026-10-31 (per-platform roster, owner gave a free hand): YouTube showed
+// only ONE Short a day getting pushed (identical titles, 4 uploads/day on a
+// 2-subscriber channel), so reel4 skips YouTube and every Short gets its own
+// title (dress()). The test slot rotates new short formats built for
+// Shorts/FB as well as IG: FIND HIM (15s), STOP ON HIM (8s loop), CAREER PATH.
+// The FB-only daily card ends with its 2-week test (0–1 views per card).
+// 2026-11-27 (owner, the "lighter" plan): THREE reels a day. The 20:30
+// letters reel is dropped (08:30 letters beat it on 32 of 45 days); FIND HIM
+// and STOP ON HIM are retired (5–8 s watch time); the 17:30 slot alternates
+// GUESS WHO and CAREER PATH, both generated fresh like letters/older so the
+// slot never runs dry; Who's Older skips YouTube (Shorts median ~9 views).
+// The queue runs 28 days ahead so the desktop only needs to be on now and then.
+//   08:30  MISSING LETTERS   12:30  WHO'S OLDER (IG + FB)
+//   17:30  GUESS WHO / CAREER PATH, alternating by day
 // Every step is idempotent: a filled slot is never refilled, so a missed day
 // (machine off) is simply caught up on the next run.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -54,6 +68,41 @@ const must = (cmd, args, cwd) => {
 };
 
 const ledger = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, "utf8")) : {};
+// per-platform dressing of a queued post: a unique YouTube title, and which
+// platforms carry the slot
+const TITLES = {
+  letters: [
+    (n) => `Name these 10 footballers from missing letters 🔤 #${n}`,
+    (n) => `Missing letters: can you get 10/10 footballers? #${n}`,
+    (n) => `Guess the footballer from the missing letters ⚽ (No. ${n})`,
+  ],
+  older: [
+    (n) => `Who's older? 10 footballer duels, the gap shrinks every round #${n}`,
+    (n) => `Who's older? Can you get a 10/10 streak? ⚽ #${n}`,
+    (n) => `Footballer age quiz: pick the older one (No. ${n})`,
+  ],
+  guesswho: [
+    (n) => `Guess Who? Football edition — 9 players, 6 questions (No. ${n})`,
+    (n) => `Guess the footballer in 6 yes/no questions ⚽ (No. ${n})`,
+  ],
+  careerpath: [
+    (n) => `Name the footballer from his career path ⚽ 6 rounds, loans included (No. ${n})`,
+    (n) => `Career path quiz: name all 6 footballers 🧭 (No. ${n})`,
+  ],
+};
+const PLATFORMS = { reel2: ["instagram", "facebook"], reel4: ["instagram", "facebook"] };
+const dress = (date, slot, concept, ed, dir) => {
+  if (dry) return;
+  const f = join(QUEUE, date, slot, "post.json");
+  if (!existsSync(f)) return;
+  const meta = JSON.parse(readFileSync(f, "utf8"));
+  const n = Number(String(ed || "").replace(/^e/, "")) || 0;
+  const tt = dir && join(CONCEPTS, dir, "youtube-title.txt");
+  if (tt && existsSync(tt)) meta.youtubeTitle = `${readFileSync(tt, "utf8").trim()} #shorts`.slice(0, 100);
+  else if (TITLES[concept]) meta.youtubeTitle = `${TITLES[concept][n % TITLES[concept].length](n)} #shorts`.slice(0, 100);
+  if (PLATFORMS[slot]) meta.platforms = PLATFORMS[slot];
+  writeFileSync(f, JSON.stringify(meta, null, 2) + "\n");
+};
 const saveLedger = () => !dry && writeFileSync(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
 
 // which folders fill each reel time (legacy names still count)
@@ -76,6 +125,20 @@ const FORMATS = {
     slug: "lab-letters",
     editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-letters-e(\d+)$/)?.[1]),
   },
+  guesswho: {
+    gen: (ed, seed) => ["lab/guesswho-facts.mjs", "--edition", ed, "--seed", seed],
+    render: (ed) => ["lab/guesswho-render.mjs", ed],
+    dir: (ed) => `test-guesswho-${ed}`,
+    slug: "lab-guesswho",
+    editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-guesswho-e(\d+)$/)?.[1]),
+  },
+  careerpath: {
+    gen: (ed, seed) => ["lab/careerpath-facts.mjs", "--edition", ed, "--seed", seed],
+    render: (ed) => ["lab/careerpath-render.mjs", ed],
+    dir: (ed) => `test-careerpath-${ed}`,
+    slug: "lab-careerpath",
+    editions: () => readdirSync(CONCEPTS).map((d) => d.match(/^test-careerpath-e(\d+)$/)?.[1]),
+  },
 };
 const nextEdition = (concept) => `e${Math.max(3, ...FORMATS[concept].editions().filter(Boolean).map(Number)) + 1}`;
 const queuedDirs = () => new Set(Object.values(ledger).map((v) => v.dir ?? (v.edition && FORMATS[v.concept]?.dir(v.edition))).filter(Boolean));
@@ -83,24 +146,8 @@ const rendered = (dir, slug) => {
   const mp4 = join(CONCEPTS, dir, `${slug}.mp4`);
   return existsSync(mp4) && existsSync(mp4.replace(/\.mp4$/, ".txt")) ? { mp4, txt: mp4.replace(/\.mp4$/, ".txt") } : null;
 };
-// letters graduated to the main rotation; clubolder lost its test (owner, 2026-10-13)
-const RETIRED_TESTS = new Set(["letters", "clubolder"]);
-const freeTest = () => {
-  if (!existsSync(CONCEPTS)) return null;
-  const used = queuedDirs();
-  // alternate formats: the least-tested family goes next (test-letters-e2 is family "letters")
-  const family = (d) => d.replace(/^test-/, "").replace(/-e\d+$/, "");
-  const runs = {};
-  for (const d of used) runs[family(d)] = (runs[family(d)] ?? 0) + 1;
-  const dirs = readdirSync(CONCEPTS)
-    .filter((d) => d.startsWith("test-") && !used.has(d) && !RETIRED_TESTS.has(family(d)))
-    .sort((a, b) => (runs[family(a)] ?? 0) - (runs[family(b)] ?? 0) || a.localeCompare(b));
-  for (const d of dirs) {
-    const mp4 = readdirSync(join(CONCEPTS, d)).find((f) => f.endsWith(".mp4"));
-    if (mp4 && existsSync(join(CONCEPTS, d, mp4.replace(/\.mp4$/, ".txt")))) return { dir: d, mp4: join(CONCEPTS, d, mp4), txt: join(CONCEPTS, d, mp4.replace(/\.mp4$/, ".txt")) };
-  }
-  return null;
-};
+// Find Him / Stop On Him self-refill and the least-tested-family test picker
+// were removed 2026-11-27: the test slot is now GUESS WHO / CAREER PATH.
 
 // one fresh edition: generate (gate runs inside), render (gate + verify again).
 // A rendered edition nobody has queued yet goes first.
@@ -124,26 +171,26 @@ const days = Array.from({ length: DAYS }, (_, i) => iso(Date.parse(today) + (i +
 log(`filling ${days[0]} … ${days[days.length - 1]}`);
 
 for (const date of days) {
-  for (const slot of ["reel1", "reel2", "reel3", "reel4"]) {
+  for (const slot of ["reel1", "reel2", "reel3"]) {
     if (filled(date, slot)) continue;
     const key = `${date}:${slot}`;
-    let concept = slot === "reel1" || slot === "reel4" ? "letters" : "older";
-    if (slot === "reel3") {
-      const t = freeTest();
-      if (t) {
-        must("node", ["tools/social/queue.mjs", "add-reel", date, slot, t.mp4, t.txt], REPO);
-        ledger[key] = { concept: "test", dir: t.dir };
-        saveLedger();
-        continue;
-      }
-      log(`${key}: WARNING no unused concept test in out/concepts/test-* — build one; Who's Older takes the slot`);
+    const third = Math.floor(Date.parse(date) / DAY) % 2 ? "guesswho" : "careerpath";
+    // a format that fails to build falls back to the other, then Who's Older
+    const order = slot === "reel1" ? ["letters"] : slot === "reel2" ? ["older"] : [third, third === "guesswho" ? "careerpath" : "guesswho", "older"];
+    let reel = null;
+    let concept = order[0];
+    for (const c of order) {
+      concept = c;
+      reel = dry ? { ed: "(dry)", mp4: "", txt: "" } : freshReel(c);
+      if (reel) break;
+      log(`${key}: WARNING could not build a ${c} edition`);
     }
-    const reel = dry ? { ed: "(dry)", mp4: "", txt: "" } : freshReel(concept);
     if (!reel) {
-      log(`${key}: WARNING could not build a ${concept} edition — slot left empty`);
+      log(`${key}: WARNING slot left empty`);
       continue;
     }
     if (!dry) must("node", ["tools/social/queue.mjs", "add-reel", date, slot, reel.mp4, reel.txt], REPO);
+    dress(date, slot, concept, reel.ed, null);
     ledger[key] = { concept, edition: reel.ed, dir: reel.dir };
     saveLedger();
   }
@@ -153,6 +200,7 @@ for (const date of days) {
 // pair as an image whose caption links to that day's game — a format Facebook
 // can carry and Instagram can't. The reels keep going to both platforms.
 for (const date of days) {
+  if (date > "2026-11-05") continue; // test over: 0–1 views per card vs ~250 per FB reel
   if (existsSync(join(QUEUE, date, "fbdaily", "post.json"))) continue;
   must("node", ["app/scripts/fbDailyCard.mjs", "--date", date, "--out", join(QUEUE, date, "fbdaily")], REPO);
 }

@@ -1,0 +1,75 @@
+{
+ "slug": "riddle-vardy",
+ "name": "JAMIE VARDY",
+ "hook": {
+  "text": "HE PLAYED WITH AN ELECTRONIC TAG ON HIS ANKLE",
+  "say": "[intrigued] He played matches with an electronic tag on his ankle, [whispers] and got subbed off to make his curfew.",
+  "em": [
+   "ELECTRONIC",
+   "TAG",
+   "CURFEW"
+  ],
+  "prop": "tag",
+  "sources": [
+   "https://inside.fifa.com/news/aspin-remembers-his-16-000-vardy-gamble-2855748",
+   "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer",
+   "https://fanbanter.co.uk/upset-non-league-club-to-remove-jamie-vardys-name-from-stand/"
+  ]
+ },
+ "clues": [
+  {
+   "text": "RELEASED AS A TEEN. THEN, A FACTORY.",
+   "say": "Four points. His boyhood club let him go as a teenager. He ended up in a factory, making medical splints.",
+   "chip": "MEDICAL SPLINTS",
+   "prop": "timecard",
+   "sources": [
+    "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer",
+    "https://en.wikipedia.org/wiki/Jamie_Vardy"
+   ]
+  },
+  {
+   "text": "NON-LEAGUE'S FIRST £1 MILLION MAN",
+   "say": "Three points. Twenty twelve. A non-league club sells him for a million pounds. A record.",
+   "chip": "2012",
+   "prop": "cheque",
+   "sources": [
+    "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer",
+    "https://www.tntsports.co.uk/football/premier-league/2015-2016/jamie-vardy-breaks-premier-league-record-by-scoring-in-11th-game-in-a-row_sto5007433/story.shtml"
+   ]
+  },
+  {
+   "text": "11 PREMIER LEAGUE GAMES IN A ROW",
+   "say": "Two points. November twenty fifteen. He scores in eleven straight Premier League games. [excited] Nobody had ever done that.",
+   "chip": "NOV 2015",
+   "prop": "boot",
+   "sources": [
+    "https://www.skysports.com/football/news/30385/10083015/jamie-vardy-scores-for-an-11th-consecutive-premier-league-game",
+    "https://www.tntsports.co.uk/football/premier-league/2015-2016/jamie-vardy-breaks-premier-league-record-by-scoring-in-11th-game-in-a-row_sto5007433/story.shtml"
+   ]
+  },
+  {
+   "text": "LEICESTER. 5,000 TO 1. CHAMPIONS.",
+   "say": "[serious] Last chance. One point. Leicester. Five thousand to one. Premier League champions.",
+   "chip": "2016",
+   "prop": "trophy",
+   "sources": [
+    "https://www.aljazeera.com/sports/2016/5/3/leicester-city-crowned-english-premier-league-champions",
+    "https://www.arabnews.com/node/2598315/amp"
+   ]
+  }
+ ],
+ "reveal": {
+  "nation": "ENGLAND",
+  "oneLine": "FROM THE FACTORY TO THE TITLE",
+  "say": "It's Jamie Vardy. [warmly] From the factory floor to the title.",
+  "sources": [
+   "https://www.dawn.com/news/1222687/jamie-vardy-from-factory-worker-to-premier-leagues-top-goal-scorer",
+   "https://www.aljazeera.com/sports/2016/5/3/leicester-city-crowned-english-premier-league-champions"
+  ]
+ },
+ "notes": "Release age 15 vs 16 → 'as a teenager'. Curfew 18:30 vs 18:00 → no time. 11 straight = a Premier League record (Sky: broke Van Nistelrooy's 10), so 'nobody had ever done that' is said of the Premier League.",
+ "shared": {
+  "lock": "[whispers] Lock it in.",
+  "closer": "How many points did you get? [playfully] Be honest. Comments."
+ }
+}

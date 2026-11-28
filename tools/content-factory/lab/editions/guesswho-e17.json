@@ -1,0 +1,75 @@
+{
+ "edition": "e17",
+ "secret": "Mario Balotelli",
+ "board": [
+  [
+   "Gareth Bale",
+   "BALE"
+  ],
+  [
+   "Emmanuel Adebayor",
+   "ADEBAYOR"
+  ],
+  [
+   "Raheem Sterling",
+   "STERLING"
+  ],
+  [
+   "Gerard Piqué",
+   "PIQUÉ"
+  ],
+  [
+   "Mario Balotelli",
+   "BALOTELLI"
+  ],
+  [
+   "Pelé",
+   "PELÉ"
+  ],
+  [
+   "Javier Mascherano",
+   "MASCHERANO"
+  ],
+  [
+   "Erling Haaland",
+   "HAALAND"
+  ],
+  [
+   "Cristiano Ronaldo",
+   "RONALDO"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "PLAYED FOR TOTTENHAM?",
+   "kind": "club",
+   "arg": "tottenham"
+  },
+  {
+   "text": "IS HE ARGENTINIAN?",
+   "kind": "nation",
+   "arg": "Argentina"
+  },
+  {
+   "text": "PLAYED FOR MAN CITY?",
+   "kind": "club",
+   "arg": "mancity"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan",
+   "withheld": true
+  }
+ ]
+}

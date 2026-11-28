@@ -83,7 +83,17 @@ export const Pips: React.FC<{ n: number; done: number; current?: number; color?:
 
 // standard lab closer: the single comment ask, then the brand — never a
 // product pitch (standalone promo is retired; the payoff frame is the ask)
-export const Closer: React.FC<{ line1: string; line2: string; sub?: string; accent?: string; ground?: string; fg?: string }> = ({ line1, line2, sub, accent = COLORS.lime, ground = COLORS.ink, fg = COLORS.cream }) => {
+// the play-it-yourself line: most viewers leave around 20s, long before the
+// closer, so the game's address rides along from round 2 (2026-10-31)
+export const PlayLine: React.FC<{ url: string; accent?: string }> = ({ url, accent = COLORS.lime }) => (
+  <div style={{ textAlign: "center" }}>
+    <div style={{ display: "inline-block", border: `3px solid ${accent}`, borderRadius: 999, padding: "10px 26px", fontFamily: FONTS.mono, fontWeight: 700, fontSize: 25, letterSpacing: 2, color: COLORS.cream }}>
+      <span style={{ color: accent }}>▶ PLAY FREE</span> · {url}
+    </div>
+  </div>
+);
+
+export const Closer: React.FC<{ line1: string; line2: string; sub?: string; accent?: string; ground?: string; fg?: string; url?: string; tagline?: string }> = ({ line1, line2, sub, accent = COLORS.lime, ground = COLORS.ink, fg = COLORS.cream, url, tagline = "A NEW TEN EVERY DAY. FREE." }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const flash = interpolate(frame, [0, 6], [1, 0], { extrapolateRight: "clamp" });
@@ -116,7 +126,14 @@ export const Closer: React.FC<{ line1: string; line2: string; sub?: string; acce
           </div>
         </Middle>
         <Bottom>
-          <div style={{ textAlign: "center", opacity: Math.min(1, c * 2), fontFamily: FONTS.mono, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: fg }}>VERVEQ.COM</div>
+          {url ? (
+            <div style={{ textAlign: "center", opacity: Math.min(1, c * 2) }}>
+              <div style={{ fontFamily: FONTS.mono, fontWeight: 700, fontSize: 24, letterSpacing: 4, color: fg, opacity: 0.72, marginBottom: 14 }}>{tagline}</div>
+              <div style={{ display: "inline-block", background: COLORS.cream, color: COLORS.ink, border: `5px solid ${COLORS.ink}`, borderRadius: 16, boxShadow: neoShadow(8), padding: "14px 30px", fontFamily: FONTS.head, fontWeight: 700, fontSize: 46, letterSpacing: -1 }}>{url}</div>
+            </div>
+          ) : (
+            <div style={{ textAlign: "center", opacity: Math.min(1, c * 2), fontFamily: FONTS.mono, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: fg }}>VERVEQ.COM</div>
+          )}
         </Bottom>
       </Stage>
     </>

@@ -128,6 +128,32 @@ export const LINES = [
   { key: "d2-a", text: "Aubameyang of Deportivo at home to Elche on Monday night." },
   { key: "d2-b", text: "Or Budimir of Osasuna away at Celta on Sunday." },
 
+  // Edition 3 (GW2) — THE MARQUEE TRADE. Same three-line shape as edition 1,
+  // same withhold: both sides get name, club and price, and neither line
+  // carries a lean. What changed is only what the board changed — in GW1 the
+  // "most expensive player playing" was Febas at 9.5 because Yamal had no
+  // fixture; in GW2 it is Yamal at 13.0, and dilemma-live.mjs re-asserts that
+  // superlative on every render. Comma-free by construction, one terminal
+  // boundary each, per the batch-1 lesson above.
+  { key: "d3-q", text: "Thirteen on one player or two?" },
+  { key: "d3-a", text: "Yamal of Barcelona is the most expensive player playing." },
+  { key: "d3-b", text: "Or De Bruyne and Dybala at six and a half each." },
+
+  // Edition 4 (GW2, cast 2026-08-21) — EDITION 2's SHAPE with the board's two
+  // biggest equal-priced attackers. Deliberately the d2-* line shape and not
+  // the d1/d3 one-vs-two shape: edition 2 is the only creative on the account
+  // with a measured conversion receipt, so the copy follows it beat for beat —
+  // stake and position in the question, then name / club / venue / lock day per
+  // side, no lean either way. Comma-free, one terminal boundary each.
+  { key: "d4-q", text: "Two strikers at ten and a half for one slot." },
+  // Both clubs came OUT of the voice after d4-a measured 4.08s in a 4.00s slot.
+  // The fit law is shorten the line, and the batch-2 rule says which words go:
+  // the cards carry MAN CITY and REAL MADRID as chips from frame 0, so voicing
+  // them was duplication. Dropped from BOTH sides rather than only the one that
+  // overran — an asymmetric read is the one thing this format cannot ship.
+  { key: "d4-a", text: "Haaland at home to Bournemouth on Sunday." },
+  { key: "d4-b", text: "Or Vinicius away at Espanyol on Saturday." },
+
   // SHARED by both editions (one key = one take = billed once). The 3-2-1 is
   // voiced because this lane is paced by the voice, and the beats line up with
   // the composition's 36f numeral step.

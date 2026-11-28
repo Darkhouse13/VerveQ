@@ -1,0 +1,75 @@
+{
+ "edition": "e18",
+ "secret": "Karim Benzema",
+ "board": [
+  [
+   "David Luiz",
+   "LUIZ"
+  ],
+  [
+   "Didier Deschamps",
+   "DESCHAMPS"
+  ],
+  [
+   "Gianluigi Buffon",
+   "BUFFON"
+  ],
+  [
+   "Kylian Mbappé",
+   "MBAPPÉ"
+  ],
+  [
+   "Wayne Rooney",
+   "ROONEY"
+  ],
+  [
+   "Roberto Baggio",
+   "BAGGIO"
+  ],
+  [
+   "Petr Čech",
+   "ČECH"
+  ],
+  [
+   "Johan Cruyff",
+   "CRUYFF"
+  ],
+  [
+   "Karim Benzema",
+   "BENZEMA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR ARSENAL?",
+   "kind": "club",
+   "arg": "arsenal"
+  },
+  {
+   "text": "IS HE ITALIAN?",
+   "kind": "nation",
+   "arg": "Italy"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "IS HE FRENCH?",
+   "kind": "nation",
+   "arg": "France"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg",
+   "withheld": true
+  }
+ ]
+}

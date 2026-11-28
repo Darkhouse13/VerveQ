@@ -1,0 +1,19 @@
+{
+ "_comment": "STORY lane timing truths (frames @30). Composition, sound bed, VO budgets and the verifier read this file — re-time here, never in two places. zlatan: 11 chapters × 6.0s (chapter 1 is the cold open — on screen at frame 0) + 8.0s payoff + 5.0s closer = 79.0s. VO budget per chapter = chapter − voPad; payoff gets two cues.",
+ "fps": 30,
+ "zlatan": {
+  "chapter": 180,
+  "payoff": 240,
+  "closer": 150,
+  "voPad": 18,
+  "cardAt": 6,
+  "headAt": 22,
+  "chipAt": 44,
+  "counterAt": 70,
+  "strikeAt": 118,
+  "payoffCues": [
+   { "key": "pay-a", "at": 0, "budget": 3.9 },
+   { "key": "pay-b", "at": 120, "budget": 3.9 }
+  ]
+ }
+}

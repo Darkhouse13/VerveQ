@@ -1,0 +1,199 @@
+{
+ "slug": "riddle-modric",
+ "name": "LUKA MODRIĆ",
+ "hookText": "Spanish readers voted him the worst signing of the season. Six years later, he won the Ballon d'Or.",
+ "segments": [
+  {
+   "say": "[curious] Readers of a Spanish sports paper | voted him the worst signing of the season. | Six years later, | he won the Ballon d'Or.",
+   "scene": {
+    "at": {
+     "city": "MADRID",
+     "lat": 40.4531,
+     "lon": -3.6883,
+     "label": "MADRID, 2012",
+     "alt": 0.9
+    }
+   },
+   "sources": [
+    "https://www.planetfootball.com/nostalgia/luka-modric-real-madrid-la-liga-worst-signing-2012-marca-alex-song-mourinho",
+    "https://www.goal.com/de/meldungen/real-madrid-luka-modric-ftr-schlechtester-neuzugang-primera/bltba344e42bb4c2b84",
+    "https://www.onmanorama.com/sports/football/2018/12/04/modric-wins-2018-ballon-dor-breaks-messi-ronaldo.html"
+   ]
+  },
+  {
+   "say": "Okay. | Rewind.",
+   "scene": {
+    "rewind": true
+   }
+  },
+  {
+   "say": "December nineteen ninety-one. | The hills near Obrovac, Croatia. | The war reaches his family. | His grandfather, | the man he was named after, | is killed. | He's six.",
+   "scene": {
+    "at": {
+     "city": "OBROVAC",
+     "lat": 44.2,
+     "lon": 15.68,
+     "label": "CROATIA, 1991",
+     "alt": 0.05
+    },
+    "card": {
+     "kind": "line",
+     "text": "He's six."
+    }
+   },
+   "sources": [
+    "https://www.goal.com/story/goal502018modricen/index.html",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/",
+    "https://www.espn.com/soccer/story/_/id/37339454/modric-basic-beginning"
+   ]
+  },
+  {
+   "say": "The family become refugees. | For seven years | they live in a hotel in Zadar, | and its car park | becomes his pitch.",
+   "scene": {
+    "at": {
+     "city": "ZADAR",
+     "lat": 44.1194,
+     "lon": 15.2314,
+     "label": "HOTEL KOLOVARE",
+     "alt": 0.035
+    },
+    "card": {
+     "kind": "stat",
+     "value": "7",
+     "unit": "YEARS",
+     "text": "IN A REFUGEE HOTEL"
+    }
+   },
+   "sources": [
+    "https://www.goal.com/story/goal502018modricen/index.html",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/",
+    "https://www.espn.com/soccer/story/_/id/37339454/modric-basic-beginning"
+   ]
+  },
+  {
+   "say": "The club he supports, | Hajduk Split, | says he's too small.",
+   "scene": {
+    "at": {
+     "city": "SPLIT",
+     "lat": 43.5081,
+     "lon": 16.4402,
+     "label": "HAJDUK SPLIT",
+     "alt": 0.04
+    },
+    "card": {
+     "kind": "line",
+     "text": "Too small."
+    }
+   },
+   "sources": [
+    "https://www.goal.com/story/goal502018modricen/index.html",
+    "https://www.espn.com/soccer/story/_/id/37339454/modric-basic-beginning",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/"
+   ]
+  },
+  {
+   "say": "So at eighteen, | he's loaned to a brutal league in Bosnia, | where an opponent's studs | go straight through his shin guard. | He's voted the league's player of the year.",
+   "scene": {
+    "at": {
+     "city": "MOSTAR",
+     "lat": 43.3438,
+     "lon": 17.8078,
+     "label": "ZRINJSKI MOSTAR",
+     "alt": 0.04
+    },
+    "card": {
+     "kind": "line",
+     "text": "Player of the year. At 18."
+    }
+   },
+   "sources": [
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/",
+    "https://www.goal.com/story/goal502018modricen/index.html",
+    "https://www.index.hr/sport/clanak/modric-u-trebinju-su-stradali-moji-najdrazi-stitnici-s-likom-ronalda/2130874.aspx",
+    "https://www.kurir.rs/sport/fudbal/3357097/luku-modrica-smo-tukli-cime-smo-stigli-hrvatski-fudbaler-zauvek-ce-pamtiti-kosmar-u-republici-srpskoj-umalo-je-ostao-bez-noge-u-trebinju"
+   ]
+  },
+  {
+   "say": "Tottenham. | Then, in twenty twelve, | Real Madrid. | And by Christmas, | Marca's readers | vote him the worst signing of the season.",
+   "scene": {
+    "at": {
+     "city": "MADRID",
+     "lat": 40.4531,
+     "lon": -3.6883,
+     "label": "REAL MADRID",
+     "alt": 0.08
+    },
+    "card": {
+     "kind": "stat",
+     "value": "32.2%",
+     "unit": "",
+     "text": "VOTED HIM THE WORST SIGNING"
+    }
+   },
+   "sources": [
+    "https://www.planetfootball.com/nostalgia/luka-modric-real-madrid-la-liga-worst-signing-2012-marca-alex-song-mourinho",
+    "https://thesefootballtimes.co/2017/10/09/the-making-of-luka-modric-from-war-torn-croatia-to-the-worlds-best-midfielder/",
+    "https://www.goal.com/de/meldungen/real-madrid-luka-modric-ftr-schlechtester-neuzugang-primera/bltba344e42bb4c2b84"
+   ]
+  },
+  {
+   "say": "[serious] Twenty eighteen. | He takes Croatia to a World Cup final. | They lose to France, | but he's named the best player of the tournament.",
+   "scene": {
+    "at": {
+     "city": "MOSCOW",
+     "lat": 55.7158,
+     "lon": 37.5537,
+     "label": "WORLD CUP FINAL",
+     "alt": 0.12
+    },
+    "card": {
+     "kind": "score",
+     "home": "FRANCE",
+     "away": "CROATIA",
+     "hs": "4",
+     "as": "2",
+     "minute": "FT",
+     "note": "GOLDEN BALL: HIM"
+    }
+   },
+   "sources": [
+    "https://www.cbssports.com/soccer/world-cup/news/2018-world-cup-awards-modric-wins-golden-ball-mbappe-named-best-young-player-golden-glove-to-courtois",
+    "https://www.thedailystar.net/fifa-world-cup-2018/modric-wins-golden-ball-best-player-the-2018-world-cup-1606165"
+   ]
+  },
+  {
+   "say": "[warmly] And that December, in Paris, | he wins the Ballon d'Or. | The first player | other than Messi or Ronaldo | in ten years.",
+   "scene": {
+    "at": {
+     "city": "PARIS",
+     "lat": 48.8661,
+     "lon": 2.3125,
+     "label": "BALLON D'OR 2018",
+     "alt": 0.06
+    },
+    "card": {
+     "kind": "line",
+     "text": "Not Messi. Not Ronaldo."
+    }
+   },
+   "sources": [
+    "https://www.onmanorama.com/sports/football/2018/12/04/modric-wins-2018-ballon-dor-breaks-messi-ronaldo.html",
+    "https://www.freemalaysiatoday.com/category/sports/2018/12/04/modric-wins-2018-ballon-dor-breaks-messi-ronaldo-dominance",
+    "https://www.tntsports.co.uk/football-news-luka-modric-wins-ballon-dor-to-end-lionel-messi-and-cristiano-ronaldo-dominance_sto7037792/story.shtml"
+   ]
+  },
+  {
+   "say": "The worst signing of the season. | Luka Modrić.",
+   "scene": {
+    "reveal": true,
+    "at": {
+     "city": "ZADAR",
+     "lat": 44.1194,
+     "lon": 15.2314,
+     "alt": 0.7
+    }
+   }
+  }
+ ],
+ "notes": "Grandfather: 18 vs 8 December → 'December 1991'; never 'witnessed'. Hajduk age (12 vs early teens) → no age. Zrinjski stats disagree → unused. Fee undisclosed → unused. Poll = 32.2% (TFT, Goal.de). 'Takes Croatia to a final' (captaincy not double-sourced)."
+}

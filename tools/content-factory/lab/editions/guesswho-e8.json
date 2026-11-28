@@ -1,0 +1,75 @@
+{
+ "edition": "e8",
+ "secret": "Sergio Ramos",
+ "board": [
+  [
+   "Eden Hazard",
+   "HAZARD"
+  ],
+  [
+   "Sergio Ramos",
+   "RAMOS"
+  ],
+  [
+   "Robert Lewandowski",
+   "LEWANDOWSKI"
+  ],
+  [
+   "Iker Casillas",
+   "CASILLAS"
+  ],
+  [
+   "Luis Enrique",
+   "LUIS ENRIQUE"
+  ],
+  [
+   "Andrés Iniesta",
+   "INIESTA"
+  ],
+  [
+   "Kaká",
+   "KAKÁ"
+  ],
+  [
+   "Ronaldo Nazário",
+   "RONALDO"
+  ],
+  [
+   "David Beckham",
+   "BECKHAM"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "IS HE BRAZILIAN?",
+   "kind": "nation",
+   "arg": "Brazil"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR AC MILAN?",
+   "kind": "club",
+   "arg": "milan"
+  },
+  {
+   "text": "IS HE SPANISH?",
+   "kind": "nation",
+   "arg": "Spain"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg",
+   "withheld": true
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "edition": "e26",
+ "secret": "Ángel Di María",
+ "board": [
+  [
+   "Xavi",
+   "XAVI"
+  ],
+  [
+   "Pelé",
+   "PELÉ"
+  ],
+  [
+   "Andrés Iniesta",
+   "INIESTA"
+  ],
+  [
+   "Marcus Rashford",
+   "RASHFORD"
+  ],
+  [
+   "Raheem Sterling",
+   "STERLING"
+  ],
+  [
+   "Ferenc Puskás",
+   "PUSKÁS"
+  ],
+  [
+   "Nicolas Anelka",
+   "ANELKA"
+  ],
+  [
+   "Javier Hernández",
+   "HERNÁNDEZ"
+  ],
+  [
+   "Ángel Di María",
+   "DI MARÍA"
+  ]
+ ],
+ "questions": [
+  {
+   "text": "IS HE ENGLISH?",
+   "kind": "nation",
+   "arg": "England"
+  },
+  {
+   "text": "PLAYED FOR BARCELONA?",
+   "kind": "club",
+   "arg": "barcelona"
+  },
+  {
+   "text": "PLAYED FOR REAL MADRID?",
+   "kind": "club",
+   "arg": "realmadrid"
+  },
+  {
+   "text": "PLAYED FOR LIVERPOOL?",
+   "kind": "club",
+   "arg": "liverpool"
+  },
+  {
+   "text": "PLAYED FOR MAN UNITED?",
+   "kind": "club",
+   "arg": "manutd"
+  },
+  {
+   "text": "PLAYED FOR PSG?",
+   "kind": "club",
+   "arg": "psg",
+   "withheld": true
+  }
+ ]
+}
