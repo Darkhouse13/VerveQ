@@ -10,7 +10,6 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ink } }}
     >
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="weekend" />
       <Tabs.Screen name="ranks" />
       <Tabs.Screen name="profile" />
     </Tabs>

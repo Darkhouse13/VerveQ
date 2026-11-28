@@ -20,7 +20,7 @@ crons.daily("draw-daily-board", { hourUTC: 0, minuteUTC: 2 }, internal.drawBoard
 // THE WEEKEND (fantasy) ended 2026-11-27: its 12 crons (fixture sync, locks,
 // scoring, settlement, court, transfers, squad reconcile, season stats,
 // availability, draft rooms, club catalog) and the API-Football plan behind
-// them are gone. The fantasy* modules and tables stay until the cleanup pass.
+// them are gone; its code and tables were deleted 2026-11-28.
 // Who's Older email reminders ended the same day (zero sign-ups ever).
 
 export default crons;

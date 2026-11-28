@@ -19,12 +19,6 @@ describe("football-only scope", () => {
     expect(modal).not.toContain("Football · Basketball · Tennis");
   });
 
-  it("the leaderboard is football-only", () => {
-    const screen = read("../pages/shell/ShellLeaderboardScreen.tsx");
-    expect(screen).toContain('const sportParam = "football"');
-    expect(screen).not.toContain("Tennis");
-  });
-
   it("the shell profile shows no achievements at all (trimmed 2026-11-27)", () => {
     const screen = read("../pages/shell/ShellProfileScreen.tsx");
     expect(screen).not.toContain("achievements");

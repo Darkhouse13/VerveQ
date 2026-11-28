@@ -22,7 +22,6 @@ const RUNS = runsIdx >= 0 ? Number(args[runsIdx + 1]) : 2;
 const ROUTES = [
   { name: "Who's Older", path: "/older", ready: '[data-testid^="whos-older-card-"]', contentMs: 2500, cls: 0.05 },
   { name: "Missing Letters", path: "/letters", ready: '[data-testid="missing-letters-board"]', contentMs: 2500, cls: 0.05 },
-  { name: "THE WEEKEND", path: "/weekend", ready: '[data-testid="matchday-hero"]', contentMs: 3000, cls: 0.1 },
 ];
 
 const UA =

@@ -48,7 +48,7 @@ export const ENTRY_CARDS = [
     image: `/og/${OG_VERSION}/weekend.png`,
     ogTitle: "The Weekend has ended — VerveQ",
     ogDescription: "The Weekend has ended. The daily games are still here.",
-    imageAlt: "The Weekend: pick a squad, this weekend's real matches score it.",
+    imageAlt: "The Weekend has ended.",
   },
   {
     id: "draw",

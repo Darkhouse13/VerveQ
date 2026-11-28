@@ -95,8 +95,8 @@ export function scrubPath(pathname: string): string {
 }
 
 /** Keep only attribution params; everything else (next=, codes) is dropped.
- *  `entry` is the short-link landing tag (weekendDeepLink.ts, WKND-ENTRY) —
- *  attribution, not payload, so pageviews may carry it. */
+ *  `entry` is a short-link landing tag — attribution, not payload, so
+ *  pageviews may carry it. */
 export function scrubSearch(search: string): string {
   const params = new URLSearchParams(search);
   const kept = new URLSearchParams();

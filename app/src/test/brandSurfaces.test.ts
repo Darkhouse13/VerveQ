@@ -1,6 +1,6 @@
 /**
  * VerveQ ONE P4.4 — the brand off the app's own screens: app icons, the
- * WEEKEND receipt PNG, the duel share card, the reminder email and the SEO
+ * the duel share card, the reminder email and the SEO
  * pages' header all carry the mark and read their colors from the tokens.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -9,7 +9,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import tokens from "@/styles/tokens.json";
 import { brandColor } from "@/lib/brandTokens";
-import { RECEIPT_COLORS } from "@/lib/receiptImage";
 import {
   buildShareCardSvg,
   buildShareCardTexts,
@@ -69,17 +68,6 @@ describe("app icons (scripts/generatePwaIcons.mjs)", () => {
     for (const p of ["public/terms/index.html", "public/privacy/index.html"]) {
       expect(read(p)).toContain('href="/favicon.svg?v=2"');
     }
-  });
-});
-
-describe("WEEKEND receipt PNG", () => {
-  it("paints in the brand tokens, not literal colors", () => {
-    expect(RECEIPT_COLORS.ground).toBe(brandColor("ink"));
-    expect(RECEIPT_COLORS.text).toBe(brandColor("cream"));
-    expect(RECEIPT_COLORS.accent).toBe(brandColor("lime"));
-    const src = read("src/lib/receiptImage.ts");
-    expect(src).not.toMatch(/"#[0-9a-f]{3,8}"/i);
-    expect(src).toContain("drawBrandLockup(");
   });
 });
 

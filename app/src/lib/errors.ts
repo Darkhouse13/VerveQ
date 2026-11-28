@@ -154,18 +154,6 @@ const ERROR_RULES: ErrorRule[] = [
     key: "rateLimited",
   },
 
-  // — Weekend fantasy (fantasySquads / fantasySquadRules) —
-  // These modules throw CURATED user-facing copy: the budget message carries
-  // the exact totals, the cap message names the club, the lock messages say
-  // which rule bit. Swallowing them into a generic fallback would delete the
-  // validation feedback BUDGET_MODE's build surface owes the player, so they
-  // pass through verbatim (matched on their distinctive phrasings only).
-  {
-    test: /of a .* budget|players from one club|match has (already )?kicked off|no editorial price|already have a squad for this gameweek|gameweek is no longer open|squad belongs to another|created by the draft|set by the draft|finisher|formation must|may not occupy two slots/i,
-    key: "",
-    passthrough: true,
-  },
-
   // — Out of sync / locked state —
   {
     test: /out of order|is not active|is locked|already (completed|finished|answered)|must be answered|not your turn|out of range/i,

@@ -24,9 +24,7 @@ export function prefetchEntryRoute(pathname: string): void {
         ? () => import("@/pages/shell/play/MissingLettersPlayScreen")
         : /^\/draw(\/|$)/.test(pathname)
           ? () => import("@/pages/draw/DrawScreen")
-          : /^\/weekend\/?$/.test(pathname)
-            ? () => import("@/pages/shell/weekend/WeekendHubScreen")
-            : null;
+          : null;
   // Failures are harmless: the real navigation retries through lazyWithRetry.
   if (load) void load().catch(() => {});
 }

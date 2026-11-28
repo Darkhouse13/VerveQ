@@ -1,5 +1,7 @@
 # VerveQ — Comprehensive App Overview
 
+> **2026-11-28: THE WEEKEND (fantasy) is gone.** It ended 2026-11-27 and its code, crons, 32 `fantasy*` tables (emptied on prod), `API_FOOTBALL_KEY` and mobile screens were deleted 2026-11-28. `/weekend` URLs show a closing screen. Everything below about the Weekend is history. Final data export: `~/verveq-backups/weekend-final-2026-11-28.zip` on the owner desktop.
+
 > **Read this first.** The **v2 shell** is the only shell (the
 > `VITE_V2_SHELL_ENABLED` flag was removed 2026-10). The hub this document's
 > Screen Inventory and User Flow were written around — `LoginScreen` as the

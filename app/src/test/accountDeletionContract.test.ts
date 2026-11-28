@@ -104,7 +104,6 @@ function seed(): Record<string, Row[]> {
       { _id: "rem3", email: "other@example.com" },
     ],
     duels: [{ _id: "duel1", challengerId: "user_2", opponentId: "user_1", opponentUsernameSnapshot: "zidane" }],
-    fantasyCrewMembers: [{ _id: "cm1", userId: "user_1", nameSnapshot: "zidane" }],
     arenas: [
       {
         _id: "arena1",
@@ -115,8 +114,6 @@ function seed(): Record<string, Row[]> {
         ],
       },
     ],
-    fantasyDraftRooms: [{ _id: "room1", seats: [{ userId: "user_1", nameSnapshot: "zidane" }] }],
-    fantasyDraftLog: [{ _id: "log1", userId: "user_1", seats: [{ userId: "user_1", nameSnapshot: "zidane" }] }],
   };
 }
 
@@ -167,11 +164,8 @@ describe("account deletion", () => {
     expect(tables.whosOlderReminders.map((r) => r._id)).toEqual(["rem3"]);
     expect(tables.duels[0].opponentUsernameSnapshot).toBeUndefined();
     expect(tables.duels[0].opponentId).toBe("user_1"); // the other player's history stays
-    expect(tables.fantasyCrewMembers[0].nameSnapshot).toBe("Deleted player");
     const players = tables.arenas[0].players as Array<{ nameSnapshot: string }>;
     expect(players.map((p) => p.nameSnapshot)).toEqual(["pirlo", "Deleted player"]);
-    expect((tables.fantasyDraftRooms[0].seats as Array<{ nameSnapshot: string }>)[0].nameSnapshot).toBe("Deleted player");
-    expect((tables.fantasyDraftLog[0].seats as Array<{ nameSnapshot: string }>)[0].nameSnapshot).toBe("Deleted player");
     expect(JSON.stringify(tables)).not.toContain("zidane");
     expect(JSON.stringify(tables)).not.toContain("z@example.com");
 

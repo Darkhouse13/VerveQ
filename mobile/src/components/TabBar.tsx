@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 import type { Icon } from "phosphor-react-native";
 import { GameController } from "phosphor-react-native/src/icons/GameController";
 import { Ranking } from "phosphor-react-native/src/icons/Ranking";
-import { SoccerBall } from "phosphor-react-native/src/icons/SoccerBall";
 import { UserCircle } from "phosphor-react-native/src/icons/UserCircle";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +14,6 @@ type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tab
 
 const TABS: Record<string, { label: string; icon: Icon }> = {
   index: { label: "Play", icon: GameController },
-  weekend: { label: "Weekend", icon: SoccerBall },
   ranks: { label: "Ranks", icon: Ranking },
   profile: { label: "Profile", icon: UserCircle },
 };

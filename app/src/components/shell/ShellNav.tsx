@@ -5,8 +5,6 @@ import { useTranslation } from "react-i18next";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/button";
-import { track } from "@/lib/analytics";
-import { readColdSource } from "@/lib/coldSession";
 import { SHELL_TABS, activeTabKey, type ShellTab } from "@/lib/shellTabs";
 
 function useTabs() {
@@ -27,18 +25,7 @@ function useTabs() {
   const isActive = (tab: ShellTab) =>
     pendingPath !== null ? tab.path === pendingPath : isCurrent(tab);
   const go = (tab: ShellTab) => {
-    if (!isCurrent(tab)) {
-      setPendingPath(tab.path);
-      // The Weekend tab is the mode's entry point now that Play carries no
-      // Weekend card, so it reports the same funnel event the card did (a
-      // real tap, per ANALYTICS.md), with its own placement.
-      if (tab.key === "weekend") {
-        track("weekend_entry_clicked", {
-          source: readColdSource() ?? "nav_tab",
-          placement: "nav_tab",
-        });
-      }
-    }
+    if (!isCurrent(tab)) setPendingPath(tab.path);
     navigate(tab.path);
   };
   return { t, tabs: SHELL_TABS, isActive, go };

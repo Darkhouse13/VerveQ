@@ -8,7 +8,7 @@
  *  - replaces the user doc with an empty tombstone ({ deletedAt } and the
  *    anonymous flags): no name, email, streaks or settings remain. The doc is
  *    kept, not deleted, so shared records other players see (duels,
- *    rivalries, Weekend crews and votes) keep a valid id; every reader of
+ *    rivalries) keep a valid id; every reader of
  *    those already falls back to "Unknown"/"Opponent" with no username.
  *  - schedules purgeUserData, which deletes the player's own data in batches
  *    and replaces the name snapshots stored in shared records.
@@ -59,20 +59,17 @@ const OWN_ROWS: ReadonlyArray<readonly [TableNames, string, string]> = [
   ["funnelDefeatMarks", "by_user", "userId"],
   ["anonymousOnboardingAttempts", "by_user_time", "userId"],
   ["seasonHistory", "by_user", "userId"],
-  ["fantasyWaitlist", "by_userId", "userId"],
-  ["fantasyCrowdRaterStats", "by_user", "userId"],
 ];
 
 /** Shared tables whose rows embed the player's name: scanned, name replaced. */
-const SNAPSHOT_SCANS = ["arenas", "fantasyDraftRooms", "fantasyDraftLog"] as const;
+const SNAPSHOT_SCANS = ["arenas"] as const;
 type ScanTable = (typeof SNAPSHOT_SCANS)[number];
 
 // Purge steps, in order: own rows, reminders by email, indexed name
 // snapshots, then the scans.
 const STEP_EMAIL = OWN_ROWS.length;
 const STEP_DUELS = STEP_EMAIL + 1;
-const STEP_CREWS = STEP_DUELS + 1;
-const STEP_SCANS = STEP_CREWS + 1;
+const STEP_SCANS = STEP_DUELS + 1;
 const STEP_DONE = STEP_SCANS + SNAPSHOT_SCANS.length;
 
 // Index ranges built from a field name are typed loosely on purpose: the
@@ -156,50 +153,9 @@ async function scrubScanPage(
           players: arena.players.map((p) => (p.userId === userId ? { ...p, nameSnapshot: DELETED_NAME } : p)),
         } as never);
       }
-    } else if (table === "fantasyDraftRooms") {
-      const room = doc as { _id: Id<"fantasyDraftRooms">; seats: Array<{ userId: Id<"users">; nameSnapshot: string }> };
-      if (room.seats.some((s) => s.userId === userId && s.nameSnapshot !== DELETED_NAME)) {
-        await ctx.db.patch(room._id, {
-          seats: room.seats.map((s) => (s.userId === userId ? { ...s, nameSnapshot: DELETED_NAME } : s)),
-        } as never);
-      }
-    } else {
-      const entry = doc as { _id: Id<"fantasyDraftLog"> } & Record<string, unknown>;
-      const scrubbed = scrubNames(entry, userId);
-      if (scrubbed.changed) await ctx.db.replace(entry._id, scrubbed.value as never);
     }
   }
   return page;
-}
-
-/** Replaces nameSnapshot in any object (at any depth) that carries this userId. */
-function scrubNames(value: unknown, userId: Id<"users">): { value: unknown; changed: boolean } {
-  if (Array.isArray(value)) {
-    let changed = false;
-    const out = value.map((item) => {
-      const r = scrubNames(item, userId);
-      changed ||= r.changed;
-      return r.value;
-    });
-    return { value: out, changed };
-  }
-  if (value && typeof value === "object") {
-    const obj = value as Record<string, unknown>;
-    let changed = false;
-    const out: Record<string, unknown> = {};
-    for (const [k, v2] of Object.entries(obj)) {
-      if (k === "_id" || k === "_creationTime") continue;
-      const r = scrubNames(v2, userId);
-      changed ||= r.changed;
-      out[k] = r.value;
-    }
-    if (obj.userId === userId && typeof obj.nameSnapshot === "string" && obj.nameSnapshot !== DELETED_NAME) {
-      out.nameSnapshot = DELETED_NAME;
-      changed = true;
-    }
-    return { value: out, changed };
-  }
-  return { value, changed: false };
 }
 
 export const purgeUserData = internalMutation({
@@ -260,18 +216,6 @@ export const purgeUserData = internalMutation({
         }
       }
       await next(page.isDone ? { step: step + 1 } : { step, cursor: page.continueCursor });
-      return;
-    }
-
-    if (step === STEP_CREWS) {
-      const members = await ctx.db
-        .query("fantasyCrewMembers")
-        .withIndex("by_user", (q) => q.eq("userId", userId))
-        .collect();
-      for (const m of members) {
-        if (m.nameSnapshot !== DELETED_NAME) await ctx.db.patch(m._id, { nameSnapshot: DELETED_NAME });
-      }
-      await next({ step: step + 1 });
       return;
     }
 

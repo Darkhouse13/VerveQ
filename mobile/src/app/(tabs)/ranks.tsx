@@ -1,12 +1,10 @@
 import { useQuery } from "convex/react";
 import { router } from "expo-router";
 import { ArrowRight } from "phosphor-react-native/src/icons/ArrowRight";
-import { CaretRight } from "phosphor-react-native/src/icons/CaretRight";
 import { Hourglass } from "phosphor-react-native/src/icons/Hourglass";
 import { Info } from "phosphor-react-native/src/icons/Info";
 import { Lock } from "phosphor-react-native/src/icons/Lock";
 import { Play } from "phosphor-react-native/src/icons/Play";
-import { SoccerBall } from "phosphor-react-native/src/icons/SoccerBall";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -397,28 +395,6 @@ function Board({ userId, isFull }: { userId: string | undefined; isFull: boolean
         </View>
       </Section>
 
-      <Section style={{ marginTop: space.xxl }}>
-        <Pressable accessibilityRole="button"
-          onPress={() => router.navigate("/weekend")}
-          style={({ pressed }) => ({
-            minHeight: size.buttonPrimary,
-            borderRadius: radius.input,
-            borderWidth: 1,
-            borderColor: color.lime,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: space.l,
-            opacity: pressed ? 0.8 : 1,
-          })}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.m }}>
-            <SoccerBall size={20} weight="bold" color={color.lime} />
-            <Txt v="rowTitle">Weekend table</Txt>
-          </View>
-          <CaretRight size={20} weight="bold" color={color.cream} />
-        </Pressable>
-      </Section>
     </>
   );
 }

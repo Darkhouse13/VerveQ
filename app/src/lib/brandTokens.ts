@@ -1,7 +1,6 @@
 /**
  * The VerveQ ONE brand colors as HSL triples, for surfaces CSS can't reach —
- * the 1080×1920 story PNG (lib/dailyShare.ts) and the WEEKEND receipt PNG
- * (lib/receiptImage.ts), both painted on a canvas.
+ * the 1080×1920 story PNG (lib/dailyShare.ts), painted on a canvas.
  *
  * The source of truth is `src/index.css` (`:root`); `brandTokens.test.ts`
  * reads that file and fails when a value here drifts from it.

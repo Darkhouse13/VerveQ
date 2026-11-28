@@ -28,7 +28,6 @@ import {
   playShortLinkTarget,
   whosOlderShortLinkTarget,
 } from "@/lib/playShortLink";
-import { hasWeekendStart, weekendShortLinkTarget } from "@/lib/weekendDeepLink";
 import { useAuth } from "@/contexts/AuthContext";
 import LoginScreen from "@/pages/LoginScreen";
 
@@ -77,26 +76,23 @@ export function PlayShortLinkRoute() {
  * A short link that is also (or points at) a real page.
  *
  * Without children (`/older`, `/letters`) it always redirects to `target`.
- * Wrapping the page it names (`/whos-older`, `/missing-letters`, `/weekend`)
+ * Wrapping the page it names (`/whos-older`, `/missing-letters`)
  * it redirects only on a COLD landing — the document's first route, which
  * react-router keys "default", or a `/v2` hop from it — so a caption or bio
  * visitor still gets the `ref=` tag while an in-app tap on the same page
  * keeps a clean URL.
- * `force` redirects on any visit (WEEKEND's paid `?start=budget`).
  */
 function ShortLink({
   target,
-  force,
   children,
 }: {
   target: (search: string) => string;
-  force?: (search: string) => boolean;
   children?: ReactNode;
 }) {
   const location = useLocation();
   const { pathname, search } = location;
   if (!children) return <Navigate to={target(search)} replace />;
-  if (isColdLanding(location) || force?.(search)) {
+  if (isColdLanding(location)) {
     const to = target(search);
     if (to !== `${pathname}${search}`) return <Navigate to={to} replace />;
   }
@@ -115,13 +111,3 @@ export function MissingLettersShortLinkRoute({ children }: { children?: ReactNod
   return <ShortLink target={missingLettersShortLinkTarget}>{children}</ShortLink>;
 }
 
-/** `/weekend` — the WEEKEND hub, and the short link for reel captions and the
- * bio link: a cold landing gets ref=weekend, and a paid `?start=budget` link
- * goes straight into the budget-squad builder. See lib/weekendDeepLink.ts. */
-export function WeekendShortLinkRoute({ children }: { children?: ReactNode }) {
-  return (
-    <ShortLink target={weekendShortLinkTarget} force={hasWeekendStart}>
-      {children}
-    </ShortLink>
-  );
-}

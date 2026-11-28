@@ -91,35 +91,6 @@ export const SHELL_ROUTES = {
   missingLettersPlay: "/missing-letters",
   /** `/arena/:code` */
   arenaPlay: (code: string) => `/arena/${code}`,
-  /** THE WEEKEND hub (FW-GO) — the mode's public front door: budget squad,
-   *  crews, the vote stack and the court, one screen each. */
-  weekend: "/weekend",
-  /** THE WEEKEND crew draft rooms (FW-3). Hub: my crews, create, join. */
-  weekendCrews: "/weekend/crews",
-  /** `/weekend/crew/:code` — shared competition, record and results. */
-  weekendCrew: (code: string) => `/weekend/crew/${code}`,
-  /** Creator-only administration for a Weekend crew. */
-  weekendCrewCommand: (code: string) => `/weekend/crew/${code}/command`,
-  /** `/weekend/draft/:roomId` — one gameweek's draft room. */
-  weekendDraft: (roomId: string) => `/weekend/draft/${roomId}`,
-  /** THE WEEKEND budget squad — build a fresh 13 under budget (O1). */
-  weekendSquad: "/weekend/squad",
-  /** THE WEEKEND crowd voting stack (O2). */
-  weekendVote: "/weekend/vote",
-  /** THE WEEKEND reclamation court (O3). */
-  weekendCourt: "/weekend/court",
-  /** `/weekend/sheet/:roomId` — a drafter's crew team sheet (O5). */
-  weekendSheet: (roomId: string) => `/weekend/sheet/${roomId}`,
-  /** THE WEEKEND rules screen (FW-EXPAND U3) — public, like the hub. */
-  weekendHowToPlay: "/weekend/how-to-play",
-  /** THE WEEKEND fixtures (FW-IMMERSE A3) — public, read-only matchday list. */
-  weekendFixtures: "/weekend/fixtures",
-  /** THE WEEKEND global gameweek table — budget squads only, live + provisional. */
-  weekendLeaderboard: "/weekend/leaderboard",
-  /** `/weekend/receipt/:gameweekId` — a settled gameweek's receipt
-   *  (FW-RECEIPT); `?room=<roomId>` addresses a crew sheet's receipt. */
-  weekendReceipt: (gameweekId: string, roomId?: string) =>
-    `/weekend/receipt/${gameweekId}${roomId === undefined ? "" : `?room=${roomId}`}`,
 } as const;
 
 /** Route patterns registered in App.tsx (params un-filled). */

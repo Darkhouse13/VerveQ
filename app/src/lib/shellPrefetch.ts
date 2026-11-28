@@ -1,4 +1,4 @@
-// Idle-time prefetch of the four bottom-tab screens. Route chunks load lazily,
+// Idle-time prefetch of the bottom-tab screens. Route chunks load lazily,
 // and the router's startTransition keeps the OLD screen painted while a chunk
 // downloads — so an unfetched tab reads as a dead tap on a slow connection.
 // Warming the chunks right after the shell first paints makes tab switches
@@ -7,9 +7,7 @@
 
 const TAB_SCREEN_IMPORTS: Array<() => Promise<unknown>> = [
   () => import("@/pages/shell/ShellHomeScreen"),
-  // The four tabs of decision 10: Play · Weekend · Ranks · Profile.
-  () => import("@/pages/shell/weekend/WeekendHubScreen"),
-  () => import("@/pages/shell/RanksScreen"),
+  // The two tabs since 2026-11-27: Play · Profile.
   () => import("@/pages/shell/ShellProfileScreen"),
 ];
 

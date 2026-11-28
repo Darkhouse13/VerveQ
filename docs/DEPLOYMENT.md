@@ -1,5 +1,7 @@
 # VerveQ Deployment Runbook
 
+> **2026-11-28: THE WEEKEND (fantasy) is gone.** It ended 2026-11-27 and its code, crons, 32 `fantasy*` tables (emptied on prod), `API_FOOTBALL_KEY` and mobile screens were deleted 2026-11-28. `/weekend` URLs show a closing screen. Everything below about the Weekend is history. Final data export: `~/verveq-backups/weekend-final-2026-11-28.zip` on the owner desktop.
+
 > **Merging to `master` is a FRONTEND production release.** It republishes
 > the SPA bundle to the host, with no confirmation step. The Convex backend
 > (functions *and* schema, prod `different-lynx-153`) is **never deployed by

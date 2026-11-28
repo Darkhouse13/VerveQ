@@ -1,5 +1,7 @@
 # Analytics
 
+> **2026-11-28: THE WEEKEND (fantasy) is gone.** It ended 2026-11-27 and its code, crons, 32 `fantasy*` tables (emptied on prod), `API_FOOTBALL_KEY` and mobile screens were deleted 2026-11-28. `/weekend` URLs show a closing screen. Everything below about the Weekend is history. Final data export: `~/verveq-backups/weekend-final-2026-11-28.zip` on the owner desktop.
+
 Product analytics run on PostHog (EU cloud, project `218670`). This document is
 the contract: what fires, when, with which properties, how identity is stitched,
 and how synthetic verification data is kept out of real analysis.

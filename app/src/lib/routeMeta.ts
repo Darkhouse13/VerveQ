@@ -100,11 +100,6 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Where you stand in VerveQ football trivia: global ratings, the top players in each ranked mode and who is just ahead of you.",
   },
-  "/weekend/leaderboard": {
-    title: "The Weekend — Live Table | VerveQ",
-    description:
-      "Live global standings for The Weekend fantasy game: provisional budget-squad points update as each fixture is scored.",
-  },
 };
 
 /**
@@ -126,7 +121,6 @@ export const ROUTE_META_KEYS: Record<string, string> = {
   "/arena": "arena",
   "/duels": "duels",
   "/leaderboard": "ranks",
-  "/weekend/leaderboard": "weekendTable",
 };
 
 type MetaT = (key: string, options: { defaultValue: string }) => string;
