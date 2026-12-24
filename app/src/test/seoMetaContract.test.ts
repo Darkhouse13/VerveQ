@@ -325,6 +325,35 @@ describe("entry-path link previews", () => {
   });
 });
 
+describe("players of two clubs, in French and Spanish", () => {
+  const lists = () => pages.filter((p) => /^\/(fr\/joueurs|es\/jugadores)\/./.test(p));
+  const names = (p: string) => [...html(p).matchAll(/<td><strong>(.*?)<\/strong><\/td>/g)].map((m) => m[1]);
+
+  it("lists each player once, with years at both clubs, and says as many as it shows", () => {
+    expect(lists().length).toBeGreaterThan(60);
+    for (const p of lists()) {
+      const own = names(p);
+      expect(own.length, p).toBeGreaterThanOrEqual(8);
+      expect(new Set(own).size, p).toBe(own.length);
+      expect(html(p), p).not.toMatch(/<td><\/td>|undefined|NaN|<span class="seo-keep"><\/span>/);
+      expect(html(p), p).toMatch(new RegExp(`<h2>L[eo]s ${own.length} (joueurs|jugadores)</h2>`));
+    }
+  });
+
+  it("keeps out players one source gets wrong", () => {
+    // Wikidata alone has him at Boca Juniors, where he never played.
+    expect(names("/es/jugadores/boca-y-river/").join()).not.toContain("Di Stéfano");
+    expect(names("/es/jugadores/boca-y-river/")).toContain("Claudio Caniggia");
+    expect(names("/fr/joueurs/psg-marseille/")).toContain("George Weah");
+  });
+
+  it("speaks its language", () => {
+    expect(title(html("/es/jugadores/river-y-independiente/"))).toContain("River e Independiente");
+    expect(title(html("/fr/joueurs/psg-marseille/"))).toContain("par le PSG et Marseille");
+    for (const p of lists()) expect(description(html(p)), p).toMatch(/\.$/);
+  });
+});
+
 describe("SPA route metadata", () => {
   it("keeps every title and description within the SERP budget", () => {
     for (const [p, meta] of Object.entries(ROUTE_META)) {

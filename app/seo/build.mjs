@@ -27,6 +27,7 @@ import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
 import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
 import { buildQuizArchive } from "./pages/quizArchive.mjs";
 import { buildIntlQuizArchive } from "./pages/quizArchiveIntl.mjs";
+import { buildPairPages } from "./pages/pairs.mjs";
 import { buildPlayerPages } from "./pages/players.mjs";
 import { buildHome } from "./pages/home.mjs";
 import { buildAbout } from "./pages/about.mjs";
@@ -268,7 +269,7 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const dailyPages = buildDailyPages(editions, { en: otherGamesEn, fr: (key) => otherGames("fr", key), es: (key) => otherGames("es", key) });
   const frQuiz = buildIntlQuizArchive(archive, "fr");
   const esQuiz = buildIntlQuizArchive(archive, "es");
-  const pages = [...gamePages, ...dailyPages, ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
+  const pages = [...gamePages, ...dailyPages, ...buildPairPages(), ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
   attachAlternates([home, ...pages], [...frQuiz.groups, ...esQuiz.groups]);
 
   // Preview cards: one per game (EN/FR/ES) and one per content section.

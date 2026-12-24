@@ -58,6 +58,11 @@ export function uiFor(lang) {
   return UI[lang] ?? null;
 }
 
+const PAIR_HUBS = {
+  fr: { path: "/fr/joueurs/", text: "Joueurs passés par deux clubs : PSG et Marseille, Lens et Auxerre, Lyon et Saint-Étienne" },
+  es: { path: "/es/jugadores/", text: "Jugadores de dos clubes: Boca y River, Chivas y América, Real Madrid y Barcelona" },
+};
+
 const GAMES = {
   fr: [
     ...DAILY_LINKS.fr,
@@ -112,7 +117,7 @@ function page(lang, key, { name, title, description, body, faqs }) {
     description,
     breadcrumbs: crumbs,
     jsonLd: [...(key === "hub" ? [] : [appLd(lang, name, path, description)]), breadcrumbLd(crumbs), faqLd(faqs)],
-    body: `${body}\n${key === "hub" ? "" : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
+    body: `${body}\n${key === "hub" ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
   };
 }
 
@@ -198,7 +203,7 @@ ${cta("/verve-grid?ref=seo_grid_fr", "Jouer à la grille")}
 <li><strong>Pas de doublon.</strong> Garde les grands voyageurs pour les cases difficiles.</li>
 </ol>
 <h2>Astuce</h2>
-<p>Commence par la case la plus dure (petit club × petite nation) tant que tu as tous tes essais. Les cases faciles le resteront. Besoin d'aide ? Nos pages <a href="/who-played-for/">qui a joué pour les deux clubs</a> listent les joueurs des intersections les plus courantes.</p>`,
+<p>Commence par la case la plus dure (petit club × petite nation) tant que tu as tous tes essais. Les cases faciles le resteront. Besoin d'aide ? Nos pages <a href="/fr/joueurs/">joueurs passés par deux clubs</a> listent les joueurs des intersections les plus courantes.</p>`,
     faqs: [
       { q: "C'est quoi un morpion foot ?", a: "Une grille de 3×3, aussi appelée tic tac toe football : chaque ligne et chaque colonne est un club, un pays ou un poste, et tu remplis chaque case avec un joueur qui correspond aux deux." },
       { q: "Peut-on jouer plusieurs grilles par jour ?", a: "Oui, une nouvelle grille est générée à chaque partie. C'est illimité." },
@@ -371,7 +376,7 @@ ${cta("/verve-grid?ref=seo_grid_es", "Jugar al grid")}
 <li><strong>Sin repetir.</strong> Guarda a los trotamundos para las casillas difíciles.</li>
 </ol>
 <p>Cada país lo llama a su manera: tres en raya en España, tateti en Argentina y Uruguay, gato en México, triqui en Colombia, michi en Perú. El juego es el mismo.</p>
-<p>¿Atascado? Nuestras páginas <a href="/who-played-for/">quién jugó en ambos clubes</a> listan jugadores para los cruces más habituales.</p>`,
+<p>¿Atascado? Nuestras páginas <a href="/es/jugadores/">jugadores de dos clubes</a> listan jugadores para los cruces más habituales.</p>`,
     faqs: [
       { q: "¿Qué es un grid de fútbol?", a: "Un tres en raya futbolero: cada fila y columna es un club, país o posición, y rellenas cada casilla con un jugador que cumpla ambos." },
       { q: "¿Puedo jugar más de un grid al día?", a: "Sí, se genera un grid nuevo en cada partida." },
