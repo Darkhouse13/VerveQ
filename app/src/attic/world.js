@@ -134,11 +134,12 @@ export async function createWorld(canvas,progress){
   cat(t){return cat?cat.scene(t,{hero,ball,keep,roll,st,lit,strung,oB,arg,B0,HX,HZ,from,now:now_,phase,seat}):{p:[0,2,18],l:[0,2,0],f:45}},
   // ---------- team photo ----------
   team(t){lit({lamp:1,moon:.9,wake:.75,wa:oA,wb:oB,fill:1.05,string:1});strung(1,oA,oB,t);st.goalBulbs(30,t,true,oA,oB);leave(t);cheer(1,.5*seg(t,.2,.9),seg(t,.1,1.4)*4,[0,0,-6]);if(t>.5)drop(easeOut(seg(t,.5,1.3)),t-1.3);st.board(arg.score);if(t>1.2)party(t-1.2,arg.score>=18?1:arg.score>=8?.5:.15,arg.score>=18?.4:0);
-   const F=[hero,...men],X=[-1.62,0,1.62,-.80,.82],Z=[8.4,8.1,8.4,9.7,9.7];F.forEach((f,i)=>{const m=arg.list[i];if(!m||i===3&&t<.45&&from?.hero)return;f.show(true);const d=Math.max(0,t-.45-.1*i),fall=Math.max(0,8*(1-(d/.36)**2));f.root.rotation.z=0;
+   const F=[hero,...men],X=[-1.86,0,1.98,-.90,.74],Z=[8.4,8.1,8.4,9.7,9.7];F.forEach((f,i)=>{const m=arg.list[i];if(!m||i===3&&t<.45&&from?.hero)return;f.show(true);const d=Math.max(0,t-.45-.1*i),fall=Math.max(0,8*(1-(d/.36)**2));f.root.rotation.z=0;
     if(m.kit){f.pose([{c:'photo_'+(i+1),t:-9,x:X[i],z:Z[i],y:fall,r:-X[i]*.10,f:0}],0);if(f.base)f.base.visible=false;f.full();f.morph({grin:i%2?1:.8,blink:clamp(blink(t+i*1.7)),shout:i===1?.5:0})}
     else{f.pose([{c:'idle_grey',t:-9,x:X[i],z:Z[i],y:fall,r:0,f:0}],0);f.stand(X[i],Z[i],fall);if(f.base)f.base.rotation.z=0;f.grey()}});
-   ball.visible=t>.3;roll([0,.17+Math.max(0,7*(1-((t-.3)/.4)**2)),10.9]);keep(t,null,0,0);if(cat){const b=from?.cat?.[0]==='big';if(b&&t<.55)cat.duck(t+phase,t/.5,from.cat[1]);else cat.window(t+phase,b?1-ss(seg(t,.8,1.4)):0)}
-   return arg.snap?{p:[.15,1.75,16.4],l:[0,1.88,6],f:35.5,foc:7.6,ap:.16}:{p:[Math.sin(t*.4)*.35,2.0,19.6],l:[0,2.75,6],f:45,foc:10.6,ap:.17}}};
+   ball.visible=t>.3;roll([0,.17+Math.max(0,7*(1-((t-.3)/.4)**2)),10.35]);keep(t,null,0,0);if(cat){const b=from?.cat?.[0]==='big';if(b&&t<.55)cat.duck(t+phase,t/.5,from.cat[1]);else cat.window(t+phase,b?1-ss(seg(t,.8,1.4)):0)}
+   if(arg.snap)banner.mesh.visible=false; // half a banner looks like a mistake: the photo shows the scoreboard instead
+   return arg.snap?{p:[.1,2.0,17.6],l:[0,2.06,6],f:37.6,foc:8.7,ap:.14}:{p:[.08+Math.sin(t*.4)*.3,2.0,19.9],l:[.08,2.8,6],f:47,foc:10.6,ap:.17}}};
 
  // ---------- cameras for the five goals ----------
  // the camera follows the ball in and stays on it: it hits the net, drops, and lies still
