@@ -34,9 +34,16 @@ export function makeCat(st){if(!st.cg)return null;const x=st.tex,E={k:{value:0},
  const CAM=[[0,[.42,1.35,20.2],[.06,4.6,3],58,9],[1.35,[.70,.80,18.6],[.15,4.7,0],56,28],[A+.25,[.70,.80,18.6],[.15,4.7,0],56,28],[HIT,[.80,.85,18.9],[.45,4.4,1],57,7.2],[HIT+.75,[1.7,1.0,18.9],[2.5,4.0,0],57,8.8],[LIFT+.25,[1.6,1.05,18.9],[2.4,4.4,0],57,9.2],[L-.2,[1.6,6.4,16.4],[.9,11.4,-12],47,29],[L+2.2,[1.0,8.6,14.4],[.35,12.3,-12],46,27],[99,[1.0,8.6,14.4],[.35,12.3,-12],46,27]];
  return{rig,E,flush:()=>rig.flush(),show(v){rig.show(v);E.k.value=0;far.value=0},end:4.95,
   // sitting in the round window, black against the moon; y 1 = below the sill
-  window(t,y=0){if(y>=1)return;far.value=1;place(3.5,42.4-24*y,-122,[{c:'sit_idle',t:-20,loop:1,r:-.12}],t);E.slit.value=.7;eyes(.30*(1-y),4.5)},
+  window(t,y=0,end=1){if(y>=end)return;far.value=1;place(3.5,42.4-24*y,-122,[{c:'sit_idle',t:-20,loop:1,r:-.12}],t);E.slit.value=.7;eyes(.30*(1-y),4.5)},
   // under ten seconds left: two eyes come up behind the scoreboard
   lurk(t,k){if(k<=0)return;const s=ss(k);place(...O,[{c:'rise',t:0,w:()=>mix(0,1.33,s),r:0}],t);watch(t,s);E.slit.value=.75;eyes((.35+.65*s)*Math.min(1,k*3),6)},
+  // the front page: he sits over the scoreboard and his head goes where your finger goes. k 1 = all of him, 0 = gone
+  greet(t,k,gx,gy,glow=1){if(k<=0)return;place(...O,k>=1?[{c:'stare',t:-1,loop:1,r:0,f:0}]:[{c:'stare',t:-1,w:()=>t%4,r:0,f:0},{c:'rise',t:-1,w:()=>mix(0,2.4,k),r:0,f:.2}],k>=1?t:0);
+   for(const n of['neck','head'])turned.push([rig.bones[n],rig.bones[n].quaternion.clone()]);rig.bones.neck.rotateY(.20*gx*k);rig.bones.head.rotateY(.30*gx*k);rig.bones.head.rotateX(.16*gy*k);rig.root.updateMatrixWorld(true);E.slit.value=.45+.25*Math.sin(t*.7);eyes(glow*Math.min(1,k*2),7)},
+  // looks over something other than the scoreboard: x,y,z is where he sits
+  peek(t,k,x,y,z){if(k<=0)return;const s=ss(k);place(x,y,z,[{c:'rise',t:0,w:()=>mix(0,1.75,s),r:0}],t);watch(t,s*.6);E.slit.value=.5;eyes((.4+.6*s)*Math.min(1,k*3),6)},
+  // you got it wrong: he washes a paw as if he had known all along
+  smug(t,s){place(...O,[{c:'stare',t:-1,w:()=>t%4,r:0,f:0},{c:'lick',t:.15,f:.3}],s);E.slit.value=.25;eyes(1,7)},
   // done washing: sinks out of sight behind the scoreboard
   duck(t,k,at=0){k=Math.min(1,k);place(...O,[{c:'stare',t:-1,w:()=>at%4,r:0,f:0},{c:'rise',t:0,w:()=>mix(2.4,.0,k*(.4+.6*k)),r:0,f:.2}],k);eyes(.5*(1-k),6)},
   cues:[[.0,'lamp_die'],[.35,'cat_purr',.8],[1.55,'cat_meow_low',.8],[HIT+.02,'cat_swipe'],[HIT+.1,'whoosh_ball',.7],[PR,'step_3'],[LIFT+.7,'cat_bell',.8],[L+.6,'cat_purr',.6]],

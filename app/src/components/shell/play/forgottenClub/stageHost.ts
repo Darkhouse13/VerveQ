@@ -9,7 +9,7 @@ export class StageHost {
   /** The stage on show; null until one is. */
   stage: Stage | null = null;
   private shown: HTMLCanvasElement | null = null;
-  private waiting: { stage: Stage; canvas: HTMLCanvasElement } | null = null;
+  private waiting: { stage: Stage; hang: (host: HTMLElement) => () => void } | null = null;
   private loading: Promise<boolean> | null = null;
   private dead = false;
   /** The player chose the flat stage, or the phone cannot keep the other. */
@@ -53,7 +53,6 @@ export class StageHost {
 
   private drop() {
     this.waiting?.stage.dispose();
-    this.waiting?.canvas.remove();
     this.waiting = null;
   }
 
@@ -61,27 +60,18 @@ export class StageHost {
   load(): Promise<boolean> {
     if (this.settled) return Promise.resolve(false);
     this.loading ??= (async () => {
-      const c = this.canvas();
-      this.el.prepend(c);
-      try {
-        const stage = await loadWorldStage(
-          c,
-          this.lines,
-          (k) => !this.dead && !this.settled && this.on.progress(k),
-          () => this.lost(),
-        );
-        if (this.dead || this.settled) {
-          stage.dispose();
-          c.remove();
-          return false;
-        }
-        this.waiting = { stage, canvas: c };
-        return true;
-      } catch (err) {
-        c.remove();
-        if (!this.dead) console.error("3D stadium failed:", err);
+      const made = await loadWorldStage(
+        this.lines,
+        (k) => !this.dead && !this.settled && this.on.progress(k),
+        () => this.lost(),
+      );
+      if (!made) return false;
+      if (this.dead || this.settled) {
+        made.stage.dispose();
         return false;
       }
+      this.waiting = made;
+      return true;
     })();
     return this.loading;
   }
@@ -89,9 +79,15 @@ export class StageHost {
   /** Puts the loaded 3D stadium on show, if there is one waiting. */
   adopt(): boolean {
     if (!this.waiting || this.dead) return false;
-    const { stage, canvas } = this.waiting;
+    const { stage, hang } = this.waiting;
     this.waiting = null;
-    this.show(stage, canvas);
+    this.stage?.dispose();
+    this.shown?.remove();
+    this.shown = null;
+    hang(this.el);
+    this.stage = stage;
+    stage.calm(this.still);
+    stage.size(this.w, this.h);
     return true;
   }
 

@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { HighView } from "@/components/shell/play/attic/HighView";
 import { StageScore } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
@@ -479,6 +480,20 @@ export default function HigherLowerPlayScreen() {
 
   return (
     <PlayStage
+      atticState={feedback ? "told" : "ask"}
+      atticView={
+        <HighView
+          a={{ name: playerAName, value: playerAValue }}
+          b={playerBName}
+          stat={formatStatKey(statKey)}
+          context={[displayLabel, seasonDisplay].filter(Boolean).join(", ")}
+          before={preRun ? <TierControl value={difficulty} onChange={pickTier} disabled={loading} className="at-tier" /> : undefined}
+          told={feedback}
+          pending={pendingGuess}
+          busy={animating}
+          onGuess={(guess) => void handleGuess(guess)}
+        />
+      }
       mode="higher-lower"
       title={t("higherLower.title")}
       subtitle={t("higherLower.subtitle")}

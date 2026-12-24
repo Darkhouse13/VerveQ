@@ -23,6 +23,8 @@ import { StageScore, StepDots } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { GridRunPanel, GridPickLogPanel } from "@/components/shell/play/ambient/grid";
 import type { GridRunStats, GridPickItem } from "@/components/shell/play/ambient/grid";
+import { useAtticHold } from "@/lib/attic";
+import { GridView } from "../attic/GridView";
 import { GridBoard } from "./GridBoard";
 import { GridSearchSheet } from "./GridSearchSheet";
 import { GridResult } from "./GridResult";
@@ -38,6 +40,9 @@ interface GridStageProps {
    */
   header?: ReactNode;
 }
+
+/** How long the last pick stands in the 3D cabinet before the result. */
+const LANDING_3D_MS = 1700;
 
 /** True below the md breakpoint — drives the board's compact sizing, live on resize. */
 function useIsCompact(): boolean {
@@ -99,11 +104,29 @@ export function GridStage({ vm, subtitle, onExit, header }: GridStageProps) {
         }
       : undefined;
 
-  const showResult = vm.gameOver && !reviewing;
+  // In 3D the last pick lands in the cabinet before the result comes up.
+  const landing = useAtticHold(vm.gameOver && vm.lastVerdict !== null, LANDING_3D_MS);
+  const showResult = vm.gameOver && !reviewing && !landing;
   const verdict = vm.lastVerdict;
 
   return (
     <PlayStage
+      atticView={
+        showResult ? undefined : (
+          <GridView
+            vm={vm}
+            before={header}
+            after={
+              vm.gameOver && !landing ? (
+                <Button variant="secondary" size="md" onClick={() => setReviewing(false)} data-testid="grid-see-result">
+                  <Trophy size={18} aria-hidden="true" />
+                  {t("grid.seeResult")}
+                </Button>
+              ) : undefined
+            }
+          />
+        )
+      }
       mode="grid"
       title={t("verveGrid.title")}
       subtitle={subtitle}
@@ -180,6 +203,7 @@ export function GridStage({ vm, subtitle, onExit, header }: GridStageProps) {
         </div>
       )}
 
+      {/* The 3D view brings its own search; this one belongs to the flat board. */}
       <GridSearchSheet
         open={vm.searchOpen}
         criteria={vm.activeCriteria}

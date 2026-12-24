@@ -4,13 +4,11 @@
  * phone that cannot run it, loses it half way, or whose player will not wait.
  * The screen talks to either through this one interface and never asks which.
  */
-import type { AtticCue, AtticWorld } from "@/attic/world.js";
+import type { AtticCue } from "@/attic/world.js";
+import { attic } from "@/lib/attic";
 import { brandColor } from "@/lib/brandTokens";
 import { BARE_KIT, drawShirt } from "./shirt";
 import type { Club, Kit, Player, Reveal } from "./types";
-
-/** Versioned: nginx caches it for a year, so changed files ship under the next number. */
-export const ATTIC_BASE = "/attic/v1/";
 
 export interface Stage {
   readonly flat: boolean;
@@ -38,30 +36,28 @@ export interface Stage {
   dispose(): void;
 }
 
-/** `lines`: the game's name as the two rows of the banner in the stadium. */
+/** `lines`: the game's name as the two rows of the banner in the stadium. The world itself is shared (lib/attic). */
 export async function loadWorldStage(
-  canvas: HTMLCanvasElement,
   lines: string[],
   onProgress: (k: number) => void,
   onLost: () => void,
-): Promise<Stage> {
-  const { createWorld } = await import("@/attic/world.js");
+): Promise<{ stage: Stage; hang: (host: HTMLElement) => () => void } | null> {
   let gone = false;
-  const lost = (e: Event) => {
-    e.preventDefault();
-    if (!gone) onLost();
+  const tell = () => {
+    if (gone) return;
+    if (attic.status() === "loading") onProgress(attic.progress());
   };
-  canvas.addEventListener("webglcontextlost", lost);
-  // The banner, the scoreboard and the shirts are painted with the page's fonts.
-  await Promise.allSettled([
-    document.fonts?.load("40px 'Bowlby One'"),
-    document.fonts?.load("40px 'Bowlby One'", "ćğ"),
-  ]);
-  const world: AtticWorld = await createWorld(canvas, onProgress, { base: ATTIC_BASE });
+  const stopProgress = attic.subscribe(tell);
+  const ok = await attic.load();
+  stopProgress();
+  const world = attic.world();
+  if (!ok || !world) return null;
+  const stopLost = attic.subscribe(() => {
+    if (!gone && attic.status() === "off") onLost();
+  });
   const banner = lines.map((l) => l.toUpperCase());
-  world.size(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
-  await world.warm(banner);
-  return {
+  let unhang: (() => void) | null = null;
+  const stage: Stage = {
     flat: false,
     title: () => world.title(banner),
     score: (goals) => world.score(goals),
@@ -83,10 +79,11 @@ export async function loadWorldStage(
     size: (w, h) => world.size(w, h),
     dispose: () => {
       gone = true;
-      canvas.removeEventListener("webglcontextlost", lost);
-      world.dispose?.();
+      stopLost();
+      unhang?.();
     },
   };
+  return { stage, hang: (host) => (unhang = attic.hang(host, "fc-canvas")) };
 }
 
 // ── The flat stage ──────────────────────────────────────────────────────────

@@ -35,6 +35,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { LettersView } from "@/components/shell/play/attic/LettersView";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
@@ -804,6 +805,36 @@ export default function MissingLettersPlayScreen() {
 
   return (
     <PlayStage
+      atticState={reveal ? "told" : "ask"}
+      atticView={
+        <>
+          {challengeHere && <div className="at-banner"><ChallengeBanner game="letters" challenge={challengeHere} /></div>}
+          <LettersView
+            boardKey={`${view.sessionId}-${shownIndex}`}
+            round={shownIndex}
+            tiles={reveal ? board.tiles.map((c, i) => (blankSlot.has(i) ? null : c)) : board.tiles}
+            blanks={board.blanks}
+            tier={t(`missingLetters.tier.${board.tier}`)}
+            nation={board.nation}
+            hint={view.history.length === 0 ? t("missingLetters.oneTry") : undefined}
+            typed={typed}
+            cursor={cursor}
+            nudge={nudgeEmpty}
+            told={
+              reveal && verdict
+                ? { name: reveal.name, blanks: reveal.hidden, guess: reveal.hidden.map((_, i) => reveal.guess?.[i] ?? null), correct: reveal.correct, verdict: verdict.label }
+                : null
+            }
+            busy={busy}
+            onLetter={typeLetter}
+            onDelete={backspace}
+            onCursor={setCursor}
+            onCheck={check}
+            onGiveUp={() => void submit({ forfeit: "skip" })}
+            onSkip={skipReveal}
+          />
+        </>
+      }
       mode="missing-letters"
       theme={THEME}
       title={t("missingLetters.title")}

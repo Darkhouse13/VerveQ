@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { PathView } from "@/components/shell/play/attic/PathView";
+import { useAtticHold, useAtticStatus } from "@/lib/attic";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { CareerPathClassicResult, ClubPath } from "@/components/shell/play/careerPath/CareerPathParts";
@@ -325,6 +327,11 @@ export default function CareerPathClassicGame() {
   const metrics = { score, lives: guessesRemaining };
   const exit = () => navigate(SHELL_ROUTES.home);
 
+  // In 3D he walks out in front of the moon before the result comes up. A round
+  // ended by leaving the tab names nobody, so there is nothing to walk out.
+  const in3d = useAtticStatus() === "on";
+  const revealing = useAtticHold(gameOver && !!result?.answerName, REVEAL_3D_MS);
+
   if (loading) {
     return (
       <PlayStage mode="career-path" title={t("careerPath.title")} onExit={exit} exitLabel={t("careerPath.quit")}>
@@ -380,7 +387,7 @@ export default function CareerPathClassicGame() {
   }
 
   // The finished path: the shared result screen.
-  if (gameOver && result) {
+  if (gameOver && result && !revealing) {
     return (
       <PlayStage
         mode="career-path"
@@ -415,6 +422,42 @@ export default function CareerPathClassicGame() {
 
   return (
     <PlayStage
+      atticState={revealing ? "told" : "ask"}
+      atticView={
+        <PathView
+          pathKey={sessionId ?? ""}
+          clubs={clubs}
+          tier={t(`careerPath.tiers.${difficulty}`, { defaultValue: difficulty })}
+          lead={<span className="at-lead">{t("careerPath.clubsHeading")}</span>}
+          guessesLeft={guessesRemaining}
+          guessesTotal={maxGuesses}
+          wrong={wrongGuessCount}
+          missed={guessHistory.filter((g) => !g.correct).map((g) => g.guessName)}
+          note={
+            notice?.kind === "close"
+              ? t("careerPath.closeTryAgain")
+              : notice?.kind === "miss"
+                ? t("careerPath.wrongGuessesLeft", { count: notice.left })
+                : ""
+          }
+          close={closeCallShake}
+          guess={guess}
+          onGuessChange={setGuess}
+          onGuess={() => void handleSubmitGuess()}
+          busy={submitting || gameOver}
+          sending={submitting}
+          inputRef={inputRef}
+          told={
+            result && revealing
+              ? {
+                  correct: result.correct,
+                  verdict: result.correct ? t("careerPath.resultCorrect") : t("careerPath.resultWrong"),
+                  lines: [result.answerName ?? "", ...(result.typoAccepted ? [t("careerPath.typoAccepted")] : [])],
+                }
+              : null
+          }
+        />
+      }
       mode="career-path"
       title={t("careerPath.title")}
       subtitle={t("careerPath.classicModeTitle")}
@@ -429,7 +472,7 @@ export default function CareerPathClassicGame() {
       }
       // The guesses, as the one progress row: a red dot per miss.
       progress={
-        <StepDots
+        in3d ? undefined : <StepDots
           total={maxGuesses}
           results={guessHistory.filter((g) => !g.correct).map(() => false)}
           current={wrongGuessCount}
@@ -514,6 +557,9 @@ export default function CareerPathClassicGame() {
     </PlayStage>
   );
 }
+
+/** How long the 3D reveal stands before the result. */
+const REVEAL_3D_MS = 2600;
 
 /** The served difficulty, as the four-pip tier tag. */
 const TIER_LEVEL: Record<string, 0 | 1 | 2 | 3> = { easy: 0, medium: 1, hard: 2, impossible: 3 };

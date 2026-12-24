@@ -57,6 +57,7 @@
     "backToCompete": "Back",
     "tabSwitchEnded": "Run ended — you switched tabs",
     "tabSwitchWarning": "Don't switch tabs — your run will end",
+    "ask": "Higher or lower than {{value}}?",
     "higher": "Higher",
     "lower": "Lower",
     "correct": "Correct",
@@ -318,7 +319,11 @@
     "wrong": "Wrong",
     "nextUp": "Next up in a moment…"
   },
+  "attic": {
+    "typeName": "Type a name"
+  },
   "grid": {
+    "ask": "Tap a box. Name someone who fits both.",
     "quit": "Quit",
     "quitConfirm": {
       "title": "Quit this grid?",

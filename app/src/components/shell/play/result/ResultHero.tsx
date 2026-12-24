@@ -44,7 +44,7 @@ export function ResultHero({
   testId,
 }: ResultHeroProps) {
   return (
-    <Card tone="mode" elevation="lifted" padding="lg" className={cn("text-center", className)} data-testid={testId}>
+    <Card tone="mode" elevation="lifted" padding="lg" className={cn("text-center", className)} data-testid={testId} data-hero="">
       <p className="font-mono text-eyebrow font-bold uppercase">{eyebrow}</p>
       <p className="mt-2 font-mono font-bold text-score tabular-nums" data-testid="result-score">
         {score}

@@ -23,6 +23,7 @@ import { AnswerOption } from "@/components/shell/play/AnswerOption";
 import { answerState } from "@/components/shell/play/answerState";
 import { MetricsPanel, ProgressPanel } from "@/components/shell/play/ambient";
 import type { SoloQuizState } from "@/hooks/useSoloQuiz";
+import { QuizView } from "@/components/shell/play/attic/QuizView";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -58,8 +59,42 @@ export function QuizPlayView({ q, title, mode, onExit, exitLabel, loadingLabel }
     );
   }
 
+  const question = q.question;
   return (
     <PlayStage
+      atticState={q.revealed ? "told" : "ask"}
+      atticView={
+        question && (
+          <QuizView
+            questionKey={`${q.questionNum}:${question.checksum}`}
+            round={q.questionNum - 1}
+            question={question.question}
+            options={question.options}
+            states={question.options.map((_, idx) => answerState(idx, q))}
+            disabled={q.revealed || q.checking}
+            told={
+              q.revealed
+                ? {
+                    correct: q.checkResult?.correct ?? q.selected === q.correctIdx,
+                    answer: question.options[q.correctIdx] ?? "",
+                    why: q.checkResult?.explanation,
+                  }
+                : null
+            }
+            image={
+              question.imageUrl
+                ? {
+                    url: question.imageUrl,
+                    alt: t("quizView.imageAlt", { question: question.question }),
+                    zoomed: !!q.zoomImage,
+                    onZoom: (open) => q.setZoomImage(open ? question.imageUrl! : null),
+                  }
+                : undefined
+            }
+            onPick={q.onOption}
+          />
+        )
+      }
       mode={mode}
       title={title}
       subtitle={t("quizView.questionProgress", { current: q.questionNum, total: q.maxQuestions })}

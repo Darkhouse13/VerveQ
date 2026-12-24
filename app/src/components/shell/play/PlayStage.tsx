@@ -31,6 +31,9 @@ import { ThemeScope } from "@/components/ui/theme-scope";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
 import { useTabRule } from "@/lib/tabRule";
+import { useAtticStatus } from "@/lib/attic";
+import type { AtticGame } from "@/attic/world.js";
+import { AtticFrame } from "./attic/AtticFrame";
 
 /** Modes whose frame carries a mode accent (`--mode-accent`). */
 export type StageMode =
@@ -72,6 +75,21 @@ const HEADER_TEXTURE: CSSProperties = {
   backgroundImage: "repeating-linear-gradient(45deg, hsl(var(--lime) / 0.06) 0 2px, transparent 2px 22px)",
 };
 
+/** Each mode's place in the 3D attic (lib/attic); the draw has none. */
+const MODE_SCENE: Partial<Record<StageMode, AtticGame>> = {
+  "whos-older": "older",
+  "missing-letters": "letters",
+  "career-path": "path",
+  grid: "grid",
+  "higher-lower": "high",
+  arena: "arena",
+  quiz: "quiz",
+  survival: "survival",
+  "daily-quiz": "quiz",
+  "daily-survival": "survival",
+  blitz: "blitz",
+};
+
 export interface StageFrameProps {
   /** Game title shown in the fixed header. */
   title?: string;
@@ -109,6 +127,14 @@ export interface StageFrameProps {
    * stage byte-identical for every in-game caller.
    */
   wide?: boolean;
+  /**
+   * The round in 3D. When this phone runs the attic (lib/attic), a mode with a
+   * place in it (MODE_SCENE) is played there: this view, or without one (a
+   * result, a retry card) `children` on a sheet over the scene. Otherwise
+   * nothing changes: `children` in the flat frame below.
+   */
+  atticView?: ReactNode;
+  atticState?: "ask" | "told";
   /** Centered answering column. */
   children: ReactNode;
 }
@@ -132,6 +158,8 @@ export function StageFrame({
   strip,
   theme,
   wide = false,
+  atticView,
+  atticState,
   children,
 }: StageFrameProps) {
   const { t } = useTranslation("play");
@@ -140,6 +168,32 @@ export function StageFrame({
   // The live game's tab rule (lib/tabRule): one quiet line under the header,
   // so it can never cover a question the way a toast did.
   const tabRule = useTabRule();
+  const attic = useAtticStatus();
+  const scene = mode && MODE_SCENE[mode];
+  if (scene && attic === "on") {
+    return (
+      <ThemeScope theme={theme}>
+        <div data-mode={mode} style={accent} className={theme}>
+          <AtticFrame
+            scene={scene}
+            title={title}
+            onExit={onExit}
+            exitLabel={resolvedExitLabel}
+            exitDisabled={exitDisabled}
+            exitConfirm={exitConfirm}
+            progress={progress}
+            score={score}
+            headerRight={headerRight}
+            tabRule={tabRule}
+            view={atticView}
+            state={atticState}
+          >
+            {children}
+          </AtticFrame>
+        </div>
+      </ThemeScope>
+    );
+  }
   return (
     <ThemeScope theme={theme}>
     <div

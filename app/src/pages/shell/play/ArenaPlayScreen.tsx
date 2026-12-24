@@ -50,6 +50,8 @@ import {
   useTick,
 } from "@/lib/arena";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { ArenaScene, ArenaView, type ArenaFigure } from "@/components/shell/play/attic/ArenaView";
+import { Typing } from "@/components/shell/play/attic/Typing";
 import { StageScore, StepDots } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, StageTimer, VerdictBadge } from "@/components/shell/play/StageSignals";
 import { cn } from "@/lib/utils";
@@ -179,6 +181,7 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
   const offset = useClockOffset(room?.timer?.serverNow ?? null);
   const tick = useTick(150);
   useImagePreload(room?.upcomingImageUrls);
+  const shownScores = useRef<{ key: string; of: Record<string, number> }>({ key: "", of: {} });
 
   // Presence (docs/OPEN_BUGS.md #4): beat while the room is open and the tab
   // is visible, so the lobby can show who has left the app.
@@ -381,6 +384,24 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
       center = <CenteredMessage>{t("arena.loading")}</CenteredMessage>;
   }
 
+  // The room on the 3D pitch, me first. Scores stand as they were when the
+  // question opened: a number moving mid-question would tell who has it right.
+  const questionKey = phase === "question" ? `${room.currentRound}:${room.currentQuestionIndex}` : phase;
+  if (shownScores.current.key !== questionKey) {
+    shownScores.current = { key: questionKey, of: Object.fromEntries(active.map((p) => [p.userId, p.totalScore])) };
+  }
+  const figures: ArenaFigure[] = [...active]
+    .sort((a, b) => Number(b.userId === userId) - Number(a.userId === userId))
+    .map((p) => ({
+      id: String(p.userId),
+      name: p.nameSnapshot,
+      isMe: p.userId === userId,
+      team: p.team,
+      detail: String(shownScores.current.of[p.userId] ?? p.totalScore),
+    }));
+  const ranks =
+    phase === "final" ? figures.map((f) => 1 + active.filter((p) => p.totalScore > (active.find((x) => String(x.userId) === f.id)?.totalScore ?? 0)).length) : undefined;
+
   // Mid-game, leaving drops you out of a game the others are still playing.
   const midGame = phase === "countdown" || phase === "question" || phase === "reveal" || phase === "round_break";
   const exitConfirm = midGame
@@ -394,6 +415,8 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
 
   return (
     <PlayStage
+      atticState={phase === "reveal" ? "told" : "ask"}
+      atticView={isInGame ? <ArenaRound room={room} figures={figures} timer={timer} /> : undefined}
       mode="arena"
       title={room.code}
       subtitle={`${arenaModeLabel(room.mode)} · ${
@@ -438,22 +461,16 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
       // takes the wide column to use the viewport and fit laptop heights.
       wide={phase === "lobby"}
     >
+      {!isInGame && <ArenaScene players={figures} ranks={ranks} />}
       {center}
     </PlayStage>
   );
 }
 
-// ───────────────────────── QUESTION (answering column only) ─────────────────────────
+// ───────────────────────── ANSWERING ─────────────────────────
 
-function ArenaQuestionColumn({
-  room,
-  userId,
-  timer,
-}: {
-  room: Room;
-  userId: Id<"users"> | undefined;
-  timer: { seconds: number; fraction: number } | null;
-}) {
+/** One player's answer to the question on screen, for the flat column and the 3D round alike. */
+function useArenaAnswer(room: Room) {
   const { t } = useTranslation("play");
   const submitAnswer = useMutation(api.challengeArenas.submitAnswer);
   const question = room.currentQuestion;
@@ -477,41 +494,20 @@ function ArenaQuestionColumn({
     }
   }, [qKey]);
 
-  const timerRow = timer ? (
-    <StageTimer
-      seconds={timer.seconds}
-      fraction={timer.fraction}
-      label={t("ambient.seconds", { seconds: timer.seconds })}
-    />
-  ) : null;
-
-  if (!question) {
-    return (
-      <div className="space-y-3">
-        {timerRow}
-        <Card className="text-center py-8">
-          <p className="font-heading font-bold animate-pulse motion-reduce:animate-none">{t("arena.loadingQuestion")}</p>
-        </Card>
-      </div>
-    );
-  }
-
-  const isLogoText = question.kind === "logo_text";
+  const isLogoText = question?.kind === "logo_text";
   const isCameFirst =
-    question.kind === "which_came_first" || question.category === "which_came_first";
-  const isLogo = !!question.imageUrl;
+    question?.kind === "which_came_first" || question?.category === "which_came_first";
+  const isLogo = !!question?.imageUrl;
   const locked = myAnswered !== null;
   const selected = pending ?? myAnswered;
   const options =
-    "options" in question && Array.isArray(question.options) ? question.options : [];
+    question && "options" in question && Array.isArray(question.options) ? question.options : [];
   // Canonical English values (same order) — submitted/compared so grading and
   // selection stay canonical even when `options` are localized labels.
   const optionValues =
-    "optionValues" in question && Array.isArray(question.optionValues)
+    question && "optionValues" in question && Array.isArray(question.optionValues)
       ? question.optionValues
       : options;
-  const letters = ["A", "B", "C", "D"];
-
   const handleSelect = async (opt: string) => {
     if (locked || submitting) return;
     setPending(opt);
@@ -528,8 +524,7 @@ function ArenaQuestionColumn({
     }
   };
 
-  const handleLogoSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const sendLogo = async () => {
     const guess = logoGuess.trim();
     if (locked || submitting || !guess) return;
     setSubmitting(true);
@@ -552,6 +547,161 @@ function ArenaQuestionColumn({
       }
     }
   };
+
+  const handleLogoSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    return sendLogo();
+  };
+
+  return {
+    question, isLogoText, isCameFirst, isLogo, locked, selected, options, optionValues, myAnswered, submitting,
+    logoGuess, setLogoGuess, logoFeedback, setLogoFeedback, logoInputRef, handleSelect, handleLogoSubmit, sendLogo,
+  };
+}
+
+// ───────────────────────── THE ROUND IN 3D ─────────────────────────
+
+/** Question and reveal on one pitch: the same view, so the figures never leave it in between. */
+function ArenaRound({
+  room,
+  figures,
+  timer,
+}: {
+  room: Room;
+  figures: ArenaFigure[];
+  timer: { seconds: number; fraction: number } | null;
+}) {
+  const { t } = useTranslation("play");
+  const a = useArenaAnswer(room);
+  const told = room.phase === "reveal";
+  const q = a.question;
+  const rightAnswer = told && q && "correctAnswer" in q && typeof q.correctAnswer === "string" ? q.correctAnswer : null;
+  const answerOf = (id: string) => room.revealAnswers.find((r) => r.userId === id);
+  const mine = answerOf(figures[0]?.id ?? "");
+  const states = a.optionValues.map((value, idx) => {
+    const v = value ?? a.options[idx];
+    if (told) return v === rightAnswer ? "right" : v === (mine?.answer ?? a.selected) ? "wrong" : "dim";
+    return a.selected === v ? "pending" : "idle";
+  });
+  const text = q && "question" in q && typeof q.question === "string" ? q.question : null;
+  const seen = figures.map((f) => {
+    const got = told ? answerOf(f.id) : undefined;
+    return told ? { ...f, detail: got?.correct ? t("arena.pointsGained", { points: got.points }) : got ? t("arena.wrong") : t("arena.missed") } : f;
+  });
+  return (
+    <ArenaView
+      questionKey={`${room.currentRound}:${room.currentQuestionIndex}`}
+      number={room.currentQuestionIndex}
+      total={room.config.perRound}
+      players={seen}
+      question={a.isLogoText ? null : (text ?? t("arena.loadingQuestion"))}
+      eyebrow={a.isCameFirst ? t("arena.whichCameFirst") : undefined}
+      image={
+        q?.imageUrl
+          ? { url: q.imageUrl, alt: a.isLogoText ? t("arena.logoImageAlt") : t("arena.questionImageAlt", { question: text ?? "" }) }
+          : undefined
+      }
+      timer={
+        timer && !told ? (
+          <StageTimer seconds={timer.seconds} fraction={timer.fraction} label={t("ambient.seconds", { seconds: timer.seconds })} />
+        ) : null
+      }
+      options={a.options}
+      states={states}
+      picks={
+        told
+          ? a.optionValues.map((v) => figures.filter((f) => answerOf(f.id)?.answer === v).map((f) => f.name).join(", "))
+          : undefined
+      }
+      typing={
+        !a.isLogoText ? undefined : told ? (
+          <></>
+        ) : (
+          <Typing
+            value={a.locked ? (a.myAnswered ?? "") : a.logoGuess}
+            onChange={(value) => {
+              a.setLogoGuess(value);
+              if (a.logoFeedback) a.setLogoFeedback(null);
+            }}
+            onSubmit={() => void a.sendLogo()}
+            label={t("arena.logoPlaceholder")}
+            go={t("careerPath.guess")}
+            busy={a.locked || a.submitting}
+            autoFocus
+            inputRef={a.logoInputRef}
+          />
+        )
+      }
+      disabled={told || a.locked || a.submitting}
+      onPick={(idx) => void a.handleSelect(a.optionValues[idx] ?? a.options[idx])}
+      note={
+        told
+          ? t("arena.nextUp")
+          : a.isLogoText
+            ? a.locked
+              ? t("arena.gotIt")
+              : a.logoFeedback === "close"
+                ? t("arena.feedbackClose")
+                : a.logoFeedback === "wrong"
+                  ? t("arena.feedbackWrong")
+                  : t("arena.logoHint")
+            : a.locked
+              ? t("arena.lockedWaiting")
+              : t("arena.tapToLock")
+      }
+      locked={a.locked}
+      right={told ? figures.map((f) => answerOf(f.id)?.correct === true) : null}
+      verdict={
+        told
+          ? {
+              correct: mine?.correct === true,
+              verdict: mine ? (mine.correct ? t("arena.correct") : t("arena.wrong")) : t("arena.missed"),
+              // The lit key already says which answer was right.
+              lines: a.isLogoText && rightAnswer ? [localizeArenaAnswer(q, rightAnswer)] : [],
+            }
+          : null
+      }
+    />
+  );
+}
+
+// ───────────────────────── QUESTION (answering column only) ─────────────────────────
+
+function ArenaQuestionColumn({
+  room,
+  userId,
+  timer,
+}: {
+  room: Room;
+  userId: Id<"users"> | undefined;
+  timer: { seconds: number; fraction: number } | null;
+}) {
+  const { t } = useTranslation("play");
+  const {
+    question, isLogoText, isCameFirst, isLogo, locked, selected, options, optionValues, myAnswered, submitting,
+    logoGuess, setLogoGuess, logoFeedback, setLogoFeedback, logoInputRef, handleSelect, handleLogoSubmit,
+  } = useArenaAnswer(room);
+
+  const timerRow = timer ? (
+    <StageTimer
+      seconds={timer.seconds}
+      fraction={timer.fraction}
+      label={t("ambient.seconds", { seconds: timer.seconds })}
+    />
+  ) : null;
+
+  if (!question) {
+    return (
+      <div className="space-y-3">
+        {timerRow}
+        <Card className="text-center py-8">
+          <p className="font-heading font-bold animate-pulse motion-reduce:animate-none">{t("arena.loadingQuestion")}</p>
+        </Card>
+      </div>
+    );
+  }
+
+  const letters = ["A", "B", "C", "D"];
 
   return (
     <div className="space-y-3">

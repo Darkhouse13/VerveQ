@@ -34,6 +34,8 @@ import { Badge } from "@/components/ui/badge";
 import { NeoButton } from "@/components/neo/NeoButton";
 import { NeoInput } from "@/components/neo/NeoInput";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { SurvivalView } from "@/components/shell/play/attic/SurvivalView";
+import { attic } from "@/lib/attic";
 import { StageScore } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { MetricsPanel } from "@/components/shell/play/ambient";
@@ -86,6 +88,8 @@ interface ClueI18n {
 }
 
 const MASK_CHAR = "•";
+/** How long a verdict stands on the 3D board before what follows it. */
+const VERDICT_3D_MS = 2100;
 
 /** The masked name as tappable-looking letter boxes, word by word. */
 function MaskedName({ maskedName }: { maskedName: string }) {
@@ -420,7 +424,7 @@ function SurvivalRun({
   );
 
   const finished = useRef(false);
-  const goToResults = async (finalScore: number, finalRound: number, forfeited = false) => {
+  const goToResults = async (finalScore: number, finalRound: number, forfeited = false, afterGuess = false) => {
     // One ending per run, however many paths race to it.
     if (finished.current) return;
     finished.current = true;
@@ -432,9 +436,14 @@ function SurvivalRun({
     // (unmounting it), so the unmount finds the run already ended; daily is
     // included even though it never reaches completeSurvival.
     completeRun(sessionId, { score: finalScore });
+    // In 3D the last guess is turned over on the board before the result.
+    const shown = new Promise<void>((resolve) =>
+      window.setTimeout(resolve, afterGuess && attic.status() === "on" ? VERDICT_3D_MS : 0),
+    );
     // Daily runs end on the daily result (share copy included) and never call
     // completeSurvival — the server rejects daily sessions there.
     if (daily) {
+      if (afterGuess) await shown;
       onFinish({
         score: finalScore,
         rounds: finalRound,
@@ -459,6 +468,7 @@ function SurvivalRun({
         /* continue */
       }
     }
+    if (afterGuess) await shown;
     onFinish({
       score: finalScore,
       rounds: finalRound,
@@ -526,13 +536,13 @@ function SurvivalRun({
       }
 
       if (res.gameOver) {
-        goToResults(res.score, res.round);
+        void goToResults(res.score, res.round, false, true);
       } else if (res.nextChallenge) {
         const next = res.nextChallenge;
         setTimeout(() => {
           applyChallenge(next);
           setVerdict(null);
-        }, 1500);
+        }, !res.correct && attic.status() === "on" ? VERDICT_3D_MS : 1500);
       }
     } catch {
       notify.error(t("survival.failedToSubmit"));
@@ -617,8 +627,123 @@ function SurvivalRun({
 
   const initials = challenge?.initials.split("") || [];
 
+  const helpLabel = helpLoading
+    ? t("survival.gettingHelp")
+    : helpExhausted
+      ? t("survival.nothingToReveal")
+      : helpStage < clueStages
+        ? t("survival.helpClue")
+        : t("survival.helpLetter");
+  const clueText = (h: ClueI18n) =>
+    t(
+      `survival.hintBody.${h.key}`,
+      // `sport` is the only var that localizes (small closed enum);
+      // all other vars are canonical proper nouns, passed through.
+      "sport" in h.vars ? { ...h.vars, sport: t(`survival.sportName.${h.vars.sport}`) } : h.vars,
+    );
+  /* Daily runs are one a day, so cashing out asks first. */
+  const dialogs = (
+    <>
+      <ConfirmDialog
+        open={confirmCashOut}
+        onOpenChange={setConfirmCashOut}
+        title={t("survival.cashOutConfirmTitle")}
+        description={t("survival.cashOutConfirmBody")}
+        confirmLabel={t("survival.cashOutConfirmYes")}
+        cancelLabel={t("survival.cashOutConfirmNo")}
+        stacked
+        onConfirm={() => {
+          setConfirmCashOut(false);
+          void handleCashOut();
+        }}
+      />
+
+      {/* Anti-cheat modal: warning (pot floored) vs penalty (life lost) */}
+      <Dialog
+        open={cheatModal !== null}
+        onOpenChange={(open) => !open && setCheatModal(null)}
+      >
+        <DialogContent className="neo-border neo-shadow-lg max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-title-sm text-center">
+              {cheatModal === "warning"
+                ? `⚠️ ${t("survival.tabSwitchCaughtTitle")} ⚠️`
+                : `\u{1F6A8} ${t("survival.cheatingDetected")} \u{1F6A8}`}
+            </DialogTitle>
+            <DialogDescription className="text-center text-body-sm mt-2">
+              {cheatModal === "warning"
+                ? t("survival.tabSwitchWarningDescription")
+                : t("survival.cheatingDescription")}
+            </DialogDescription>
+          </DialogHeader>
+          <NeoButton
+            variant="secondary"
+            size="full"
+            onClick={() => setCheatModal(null)}
+            className="mt-2"
+          >
+            {t("survival.iUnderstand")}
+          </NeoButton>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+  const graded = verdict && verdict.kind !== "close" ? verdict : null;
+
   return (
+    <>
     <PlayStage
+      atticState={graded ? "told" : "ask"}
+      atticView={
+        <SurvivalView
+          challenge={challenge}
+          round={round}
+          lives={lives}
+          pot={t("survival.pot", { points: potValue })}
+          masked={helpStage > 0 ? maskedName : null}
+          note={
+            verdict?.kind === "close"
+              ? verdict.message
+              : clues.length > 0
+                ? clues.map(clueText).join(" · ")
+                : helpStage > 0
+                  ? ""
+                  : t("survival.anyPlayerCounts")
+          }
+          close={closeCallShake}
+          guess={guess}
+          onGuessChange={setGuess}
+          onGuess={() => void handleGuess()}
+          busy={submitting || graded !== null}
+          sending={submitting}
+          help={{ label: helpLabel, off: helpLoading || helpExhausted, onPress: () => void handleHelp() }}
+          skip={{
+            label: skipsLeft > 0 ? t("survival.skip", { count: skipsLeft }) : t("survival.noSkipsLeft"),
+            off: skipsLeft <= 0,
+            onPress: () => void handleSkip(),
+          }}
+          cashOut={{
+            label: endingRun ? t("survival.cashingOut") : t("survival.cashOut"),
+            off: endingRun,
+            onPress: daily ? () => setConfirmCashOut(true) : () => void handleCashOut(),
+          }}
+          told={
+            graded && {
+              correct: graded.kind === "right",
+              name: graded.answer,
+              verdict: graded.kind === "right" ? t("result.right") : t("result.wrong"),
+              lines:
+                graded.kind === "right"
+                  ? [
+                      t("result.pts", { score: `+${graded.points}` }),
+                      ...graded.notes,
+                      ...(isOnFire ? [t("survival.onFire")] : speedStreak >= 2 ? [t("survival.streak", { count: speedStreak })] : []),
+                    ]
+                  : [t("survival.livesDetail", { count: lives })],
+            }
+          }
+        />
+      }
       title={daily ? t("survival.daily.title") : t("survival.title")}
       subtitle={
         daily
@@ -725,14 +850,7 @@ function SurvivalRun({
               >
                 <p className="text-body-sm font-body">
                   <strong>{t("survival.clueLabel", { number: i + 1 })}</strong>{" "}
-                  {t(
-                    `survival.hintBody.${h.key}`,
-                    // `sport` is the only var that localizes (small closed enum);
-                    // all other vars are canonical proper nouns, passed through.
-                    "sport" in h.vars
-                      ? { ...h.vars, sport: t(`survival.sportName.${h.vars.sport}`) }
-                      : h.vars,
-                  )}
+                  {clueText(h)}
                 </p>
               </Card>
             ))}
@@ -769,13 +887,7 @@ function SurvivalRun({
             onClick={handleHelp}
             disabled={helpLoading || helpExhausted}
           >
-            {helpLoading
-              ? t("survival.gettingHelp")
-              : helpExhausted
-                ? t("survival.nothingToReveal")
-                : helpStage < clueStages
-                  ? t("survival.helpClue")
-                  : t("survival.helpLetter")}
+            {helpLabel}
           </NeoButton>
           <NeoButton
             variant="secondary"
@@ -799,50 +911,9 @@ function SurvivalRun({
         </div>
       </div>
 
-      {/* Daily runs are one a day, so cashing out asks first. */}
-      <ConfirmDialog
-        open={confirmCashOut}
-        onOpenChange={setConfirmCashOut}
-        title={t("survival.cashOutConfirmTitle")}
-        description={t("survival.cashOutConfirmBody")}
-        confirmLabel={t("survival.cashOutConfirmYes")}
-        cancelLabel={t("survival.cashOutConfirmNo")}
-        stacked
-        onConfirm={() => {
-          setConfirmCashOut(false);
-          void handleCashOut();
-        }}
-      />
-
-      {/* Anti-cheat modal: warning (pot floored) vs penalty (life lost) */}
-      <Dialog
-        open={cheatModal !== null}
-        onOpenChange={(open) => !open && setCheatModal(null)}
-      >
-        <DialogContent className="neo-border neo-shadow-lg max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="font-heading text-title-sm text-center">
-              {cheatModal === "warning"
-                ? `⚠️ ${t("survival.tabSwitchCaughtTitle")} ⚠️`
-                : `\u{1F6A8} ${t("survival.cheatingDetected")} \u{1F6A8}`}
-            </DialogTitle>
-            <DialogDescription className="text-center text-body-sm mt-2">
-              {cheatModal === "warning"
-                ? t("survival.tabSwitchWarningDescription")
-                : t("survival.cheatingDescription")}
-            </DialogDescription>
-          </DialogHeader>
-          <NeoButton
-            variant="secondary"
-            size="full"
-            onClick={() => setCheatModal(null)}
-            className="mt-2"
-          >
-            {t("survival.iUnderstand")}
-          </NeoButton>
-        </DialogContent>
-      </Dialog>
     </PlayStage>
+      {dialogs}
+    </>
   );
 }
 

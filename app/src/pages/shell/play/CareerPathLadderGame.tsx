@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { PathView } from "@/components/shell/play/attic/PathView";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, StageTimer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { CareerPathLadderResult, ClubPath } from "@/components/shell/play/careerPath/CareerPathParts";
@@ -428,6 +429,56 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
 
   return (
     <PlayStage
+      atticState={result ? "told" : "ask"}
+      atticView={
+        <PathView
+          pathKey={sessionId ?? ""}
+          clubs={clubs}
+          tier={t(`careerPath.tiers.${difficulty}`)}
+          lead={
+            <StageTimer
+              className="at-lead"
+              seconds={secondsLeft}
+              fraction={secondsLeft / 30}
+              label={t("ambient.seconds", { seconds: secondsLeft })}
+            />
+          }
+          guessesLeft={guessesRemaining}
+          guessesTotal={maxGuesses}
+          wrong={wrongGuessCount}
+          missed={guessHistory.filter((g) => !g.correct).map((g) => g.guessName)}
+          note={
+            notice?.kind === "close"
+              ? t("careerPath.closeTryAgain")
+              : notice?.kind === "miss"
+                ? t("careerPath.wrongGuessesLeft", { count: notice.left })
+                : ""
+          }
+          close={closeCallShake}
+          guess={guess}
+          onGuessChange={setGuess}
+          onGuess={() => void handleSubmitGuess()}
+          busy={pendingAction !== null || result !== null}
+          sending={pendingAction === "guess"}
+          inputRef={inputRef}
+          onSkip={() => void resolveWithoutGuess("skipped")}
+          told={
+            result
+              ? {
+                  correct: result.correct,
+                  verdict: result.correct
+                    ? t("careerPath.resultCorrect")
+                    : result.resolution === "timed_out"
+                      ? t("careerPath.timeUp")
+                      : result.resolution === "skipped"
+                        ? t("careerPath.skipped")
+                        : t("careerPath.resultWrong"),
+                  lines: result.answerName ? [result.answerName] : [],
+                }
+              : null
+          }
+        />
+      }
       mode="career-path"
       title={t("careerPath.title")}
       subtitle={t("careerPath.ladderModeTitle")}

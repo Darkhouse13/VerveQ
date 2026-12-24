@@ -57,6 +57,7 @@
     "backToCompete": "Retour",
     "tabSwitchEnded": "Partie terminée — tu as changé d'onglet",
     "tabSwitchWarning": "Ne change pas d'onglet — ta partie va se terminer",
+    "ask": "Plus ou moins que {{value}} ?",
     "higher": "Plus",
     "lower": "Moins",
     "correct": "Correct",
@@ -318,7 +319,11 @@
     "wrong": "Faux",
     "nextUp": "Suite dans un instant…"
   },
+  "attic": {
+    "typeName": "Tape un nom"
+  },
   "grid": {
+    "ask": "Touche une case. Nomme un joueur qui va avec les deux.",
     "quit": "Quitter",
     "quitConfirm": {
       "title": "Quitter cette grille ?",

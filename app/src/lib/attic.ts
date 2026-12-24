@@ -1,0 +1,208 @@
+/**
+ * The attic: one 3D world for the whole app. It is loaded once, by the first
+ * screen that wants it, and moves from screen to screen after that, so going
+ * from one game to the next never loads, compiles or allocates it again.
+ *
+ * `status` says whether to play in it:
+ *   idle     nobody has asked for it yet
+ *   loading  on its way
+ *   on       ready
+ *   off      this phone cannot run it, lost it, or the player will not wait:
+ *            every game falls back to its flat screen, and stays there
+ */
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { AtticCue, AtticWorld } from "@/attic/world.js";
+
+/** Versioned: nginx caches it for a year, so changed files ship under the next number. */
+export const ATTIC_BASE = "/attic/v1/";
+
+export type AtticStatus = "idle" | "loading" | "on" | "off";
+type SoundModule = typeof import("@/attic/sound.js");
+
+const SOUND = "vq.forgotten.sound";
+
+let status: AtticStatus = "idle";
+let progress = 0;
+let world: AtticWorld | null = null;
+let canvas: HTMLCanvasElement | null = null;
+let loading: Promise<boolean> | null = null;
+let sound: SoundModule | null = null;
+let soundOn = false;
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const l of [...listeners]) l();
+}
+
+function set(next: AtticStatus) {
+  if (status === next) return;
+  status = next;
+  emit();
+}
+
+/** A connection that said so itself: do not make it ask for eight megabytes. */
+export function slowConnection(): boolean {
+  const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
+}
+
+export const reducedMotion = (): boolean => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/** Gives the phone its memory back, for good. */
+function drop(next: "off") {
+  const w = world;
+  world = null;
+  canvas?.remove();
+  canvas = null;
+  set(next);
+  w?.dispose?.();
+}
+
+async function build(): Promise<boolean> {
+  const c = document.createElement("canvas");
+  c.setAttribute("aria-hidden", "true");
+  c.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    if (canvas === c) drop("off");
+  });
+  canvas = c;
+  try {
+    const { createWorld } = await import("@/attic/world.js");
+    // The banner, the flaps, the scoreboard and the shirts are painted with the page's fonts.
+    await Promise.allSettled([
+      document.fonts?.load("40px 'Bowlby One'"),
+      document.fonts?.load("40px 'Bowlby One'", "ćğ"),
+    ]);
+    const made = await createWorld(
+      c,
+      (k) => {
+        progress = k;
+        if (status === "loading") emit();
+      },
+      { base: ATTIC_BASE },
+    );
+    made.calm(reducedMotion());
+    made.size(window.innerWidth, window.innerHeight);
+    await made.warm(["FORGOTTEN", "CLUB"]);
+    if (canvas !== c) {
+      made.dispose?.();
+      return false;
+    }
+    world = made;
+    made.pause(!c.isConnected);
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => world?.calm(reducedMotion()));
+    set("on");
+    return true;
+  } catch (err) {
+    console.error("3D attic failed:", err);
+    if (canvas === c) drop("off");
+    return false;
+  }
+}
+
+export const attic = {
+  status: () => status,
+  progress: () => progress,
+  world: () => world,
+
+  /** Loads it once. False when this phone cannot show it. */
+  load(): Promise<boolean> {
+    if (status === "off") return Promise.resolve(false);
+    if (!loading) {
+      set("loading");
+      loading = build();
+    }
+    return loading;
+  },
+
+  /** The player will not wait, or chose the plain screens. */
+  giveUp() {
+    if (status !== "on") drop("off");
+  },
+
+  /** Puts the picture inside `host`, behind everything. The returned function takes it out again. */
+  hang(host: HTMLElement, className: string): () => void {
+    const c = canvas;
+    if (!c || !world) return () => undefined;
+    c.className = className;
+    host.prepend(c);
+    world.pause(false);
+    return () => {
+      // The next screen may already have taken it.
+      if (c.parentNode !== host) return;
+      c.remove();
+      world?.pads.use(null);
+      world?.pause(true);
+    };
+  },
+
+  subscribe(l: () => void): () => void {
+    listeners.add(l);
+    return () => {
+      listeners.delete(l);
+    };
+  },
+
+  // ---- sound: off until asked for, then remembered on this device ----
+  soundOn: () => soundOn,
+  soundWanted(): boolean {
+    try {
+      return localStorage.getItem(SOUND) === "1";
+    } catch {
+      return false;
+    }
+  },
+  /** Must start inside a tap: browsers only let a tap make sound. */
+  async switchSound(on: boolean, remember = false): Promise<void> {
+    if (remember) {
+      try {
+        localStorage.setItem(SOUND, on ? "1" : "0");
+      } catch {
+        // Storage blocked.
+      }
+    }
+    soundOn = on;
+    emit();
+    try {
+      sound ??= await import("@/attic/sound.js");
+      if (soundOn === on) await sound.sound(on);
+    } catch (err) {
+      console.warn("Sound failed:", err);
+    }
+  },
+  loadSound(): void {
+    void import("@/attic/sound.js").then((m) => (sound = m)).catch(() => undefined);
+  },
+  play: (name: string, gain?: number) => sound?.play(name, gain),
+  cues: (list: AtticCue[]) => {
+    if (list.length) sound?.cues(list);
+  },
+  bed: (list: Record<string, number>) => sound?.bed(list),
+  hush: () => sound?.hush(),
+};
+
+export function useAtticStatus(): AtticStatus {
+  return useSyncExternalStore(attic.subscribe, attic.status, attic.status);
+}
+export function useAtticProgress(): number {
+  return useSyncExternalStore(attic.subscribe, attic.progress, attic.progress);
+}
+export function useAtticSound(): boolean {
+  return useSyncExternalStore(attic.subscribe, attic.soundOn, attic.soundOn);
+}
+
+/** A verdict is played out in the scene for `ms` before what follows it: true while it is. Never in the flat screens. */
+export function useAtticHold(active: boolean, ms: number): boolean {
+  const on = useAtticStatus() === "on";
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setOver(false);
+      return;
+    }
+    if (!on) return;
+    const id = window.setTimeout(() => setOver(true), ms);
+    return () => window.clearTimeout(id);
+  }, [active, on, ms]);
+  return on && active && !over;
+}

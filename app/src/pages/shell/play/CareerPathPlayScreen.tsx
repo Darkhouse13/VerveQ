@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { PathModesView } from "@/components/shell/play/attic/PathModesView";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import CareerPathClassicGame from "./CareerPathClassicGame";
 import CareerPathLadderGame from "./CareerPathLadderGame";
@@ -28,6 +29,7 @@ export default function CareerPathPlayScreen() {
 
   return (
     <PlayStage
+      atticView={<PathModesView onClassic={() => setMode("classic")} onLadder={() => setMode("ladder")} />}
       mode="career-path"
       title={t("careerPath.title")}
       subtitle={t("careerPath.modePickerSubtitle")}

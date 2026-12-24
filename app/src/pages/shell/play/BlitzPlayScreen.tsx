@@ -25,6 +25,7 @@ import { MetricsPanel } from "@/components/shell/play/ambient";
 import { BlitzResult, type BlitzResultData } from "@/components/shell/play/result/ModeResults";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useSoloBlitz } from "@/hooks/useSoloBlitz";
+import { BlitzView } from "@/components/shell/play/attic/BlitzView";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -44,8 +45,36 @@ function BlitzRun({ onFinish, onExit }: { onFinish: (result: BlitzResultData) =>
     );
   }
 
+  const question = b.question;
   return (
     <PlayStage
+      atticState={b.revealed ? "told" : "ask"}
+      atticView={
+        question && (
+          <BlitzView
+            questionKey={question.checksum}
+            question={question.question}
+            options={question.options}
+            states={question.options.map((_, idx) => answerState(idx, b))}
+            disabled={b.revealed || b.checking}
+            told={b.revealed ? { correct: b.selected === b.correctIdx } : null}
+            endTimeMs={b.endTimeMs}
+            penalty={b.penaltyFlash}
+            image={
+              question.imageUrl
+                ? {
+                    url: question.imageUrl,
+                    alt: t("blitz.imageAlt", { question: question.question }),
+                    zoomed: !!b.zoomImage,
+                    onZoom: (open) => b.setZoomImage(open ? question.imageUrl! : null),
+                  }
+                : undefined
+            }
+            onPick={(idx) => void b.onOption(idx)}
+            onExpired={b.onExpired}
+          />
+        )
+      }
       mode="blitz"
       title={t("blitz.title")}
       subtitle={t("blitz.subtitle")}

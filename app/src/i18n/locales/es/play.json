@@ -57,6 +57,7 @@
     "backToCompete": "Volver",
     "tabSwitchEnded": "Racha terminada — cambiaste de pestaña",
     "tabSwitchWarning": "No cambies de pestaña — tu racha terminará",
+    "ask": "¿Más o menos que {{value}}?",
     "higher": "Más",
     "lower": "Menos",
     "correct": "Correcto",
@@ -318,7 +319,11 @@
     "wrong": "Incorrecto",
     "nextUp": "Siguiente en un momento…"
   },
+  "attic": {
+    "typeName": "Escribe un nombre"
+  },
   "grid": {
+    "ask": "Toca una casilla. Di un jugador que encaje en las dos.",
     "quit": "Salir",
     "quitConfirm": {
       "title": "¿Dejar esta cuadrícula?",

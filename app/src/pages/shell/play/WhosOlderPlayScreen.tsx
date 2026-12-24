@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { OlderView } from "@/components/shell/play/attic/OlderView";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
@@ -716,6 +717,33 @@ export default function WhosOlderPlayScreen() {
 
   return (
     <PlayStage
+      atticState={reveal ? "told" : "ask"}
+      atticView={
+        <>
+          {challengeHere && <div className="at-banner"><ChallengeBanner challenge={challengeHere} /></div>}
+          <OlderView
+            round={shownIndex}
+            names={names}
+            tier={t(`whosOlder.tier.${tier}`)}
+            prompt={t("whosOlder.prompt")}
+            picked={pendingPick}
+            told={
+              reveal && verdict
+                ? {
+                    older: reveal.older,
+                    correct: reveal.correct,
+                    guess: reveal.guess,
+                    dates: { a: formatDob(reveal.a.dob), b: formatDob(reveal.b.dob) },
+                    verdict: verdict.label,
+                    gap: `${t("whosOlder.gapLabel")} ${formatGap(reveal.gapDays)}`,
+                  }
+                : null
+            }
+            busy={busy}
+            onTap={(side) => (reveal ? skipReveal() : void answer(side))}
+          />
+        </>
+      }
       mode="whos-older"
       theme={THEME}
       title={t("whosOlder.title")}

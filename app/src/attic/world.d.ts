@@ -4,6 +4,12 @@ export type AtticLook = { skin: number; hair: number; style: string };
 /** [seconds, sound, gain?, rate?] */
 export type AtticCue = [number, string, number?, number?];
 
+/** Plain wood, for a player whose looks we do not know. */
+export type AtticToy = { skin: number; hair: number; h: string[]; wood: 1 };
+export type AtticGame = "older" | "letters" | "quiz" | "blitz" | "high" | "path" | "grid" | "survival" | "arena";
+export type AtticMark = { x: number; y: number; w: number; h: number };
+export type AtticMarks = Record<string, AtticMark | undefined>;
+
 export interface AtticWorld {
   /** Compiles every shader and buffer the scenes use, then starts the frame loop. */
   warm(lines: string[]): Promise<void>;
@@ -27,7 +33,30 @@ export interface AtticWorld {
   after(): void;
   calm(v: boolean): void;
   size(w: number, h: number): void;
-  icon(i: number, kit: AtticKit, no: number, look: AtticLook): HTMLCanvasElement;
+  icon(i: number, kit: AtticKit, no: number, look: AtticLook | AtticToy): HTMLCanvasElement;
+  /** Another game: go to its place in the attic. */
+  open(name: AtticGame): void;
+  /** What just happened in it; returns the sounds that go with it. */
+  tell(what: string, facts?: Record<string, unknown>): AtticCue[];
+  /** Where its things are on the page, in px (with `lift`/`near`: where they would be). */
+  marks(lift?: number, near?: number): AtticMarks;
+  /** Seconds since the camera arrived. */
+  when(): number;
+  /** Moves the scene sideways, for answers beside it. */
+  side(k: number): void;
+  /** Camera distance: 1 is normal, less is closer. */
+  close(k: number): void;
+  /** Stops drawing while no page shows it. */
+  pause(v: boolean): void;
+  pads: {
+    /** The part of the page whose `data-pad` elements get a solid body. */
+    use(root: HTMLElement | null): void;
+    /** Something moved without the page's structure changing. */
+    touch(): void;
+    press(el: Element | null): void;
+    /** What stands in hole `i` of the cabinet. */
+    picture(i: number, canvas: HTMLCanvasElement | null): void;
+  };
   dispose?(): void;
 }
 
