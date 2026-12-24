@@ -80,6 +80,11 @@
 .at-banner { position: absolute; z-index: 2; top: 54px; left: 12px; right: 12px; pointer-events: none; display: grid; justify-items: center; --border: 228 14% 24%; }
 .at-frame:has(.at-banner) .at-ask.at-top { top: 98px; }
 .at-frame:has(.at-banner) .at-hint { display: none; }
+/* An endless run shows its count above the tab rule, a taller header than the daily's dots. */
+@media (max-aspect-ratio: 1/1) {
+  .at-frame:has(.at-mid > [data-testid="stage-score"] + .at-rule) .at-hint { top: 68px; }
+  .at-frame:has(.at-mid > [data-testid="stage-score"] + .at-rule) .at-play .at-ask.at-top { top: 68px; }
+}
 
 /* a question's picture: on the TV, or on the card */
 .at-shot { font: inherit; border: 0; padding: 0; background: none; width: 100%; height: 100%; pointer-events: auto; cursor: zoom-in; --border: var(--at-night); }

@@ -55,6 +55,9 @@ const MODE_BY_GAME_SLUG: Record<string, string> = {
   "higher-or-lower": "higher-lower",
   "football-grid": "verve-grid",
   "football-duels": "duel",
+  "forgotten-club": "forgotten-club",
+  "whos-older": "whos-older",
+  "missing-letters": "missing-letters",
   "60-second-football-quiz": "blitz",
 };
 
@@ -67,6 +70,10 @@ const MODE_BY_ROUTE: Record<string, string> = {
   "/daily-survival": "survival",
   "/blitz": "blitz",
   "/duels": "duel",
+  "/arena": "duel",
+  "/forgotten-club": "forgotten-club",
+  "/whos-older": "whos-older",
+  "/missing-letters": "missing-letters",
 };
 
 export function seoModeFor(pathname: string): string | null {

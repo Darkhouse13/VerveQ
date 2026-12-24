@@ -149,6 +149,40 @@ describe("generated static surface", () => {
     for (const p of pages.filter((x) => x !== "/")) expect(isSeoPath(p), p).toBe(true);
   });
 
+  it("gives each daily reel game a page per language, linked by hreflang, with last week's answers", () => {
+    const groups = [
+      ["/games/forgotten-club/", "/fr/jeux/club-oublie/", "/es/juegos/club-olvidado/"],
+      ["/games/whos-older/", "/fr/jeux/qui-est-le-plus-age/", "/es/juegos/quien-es-mayor/"],
+      ["/games/missing-letters/", "/fr/jeux/lettres-manquantes/", "/es/juegos/letras-perdidas/"],
+    ];
+    for (const group of groups) {
+      for (const p of group) {
+        const h = html(p);
+        for (const other of group) expect(h, p).toContain(`href="https://verveq.com${other}" />`);
+        expect(h).not.toContain("undefined");
+        expect(h).not.toContain("NaN");
+      }
+    }
+    expect(html("/games/whos-older/")).toMatch(/href="\/whos-older\?day=\d{4}-\d{2}-\d{2}&amp;ref=/);
+    expect(html("/games/missing-letters/")).toContain('href="/missing-letters?mode=endless&amp;');
+  });
+
+  it("keeps short answer lists out of search", () => {
+    const lists = pages.filter((p) => /^\/who-played-for\/.+-and-/.test(p));
+    for (const p of lists) {
+      const h = html(p);
+      const rows = (h.match(/<tr><td>/g) ?? []).length;
+      if (rows < 8) expect(h, p).toContain('content="noindex, follow"');
+    }
+    expect(lists.filter((p) => !html(p).includes("noindex")).length).toBeGreaterThan(100);
+  });
+
+  it("dates only the pages whose content has a date", () => {
+    const xml = read(path.join(dist, "sitemap.xml"));
+    expect(xml).not.toMatch(/who-played-for[^<]*<\/loc>\s*<lastmod>/);
+    expect(xml).toMatch(/games\/whos-older\/<\/loc>\s*<lastmod>/);
+  });
+
   it("never publishes today's daily quiz", () => {
     const today = new Date().toISOString().slice(0, 10);
     expect(pages).not.toContain(`/football-quiz/${today}/`);

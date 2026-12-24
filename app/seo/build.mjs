@@ -23,13 +23,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ORIGIN, esc, renderBody, renderHead } from "./lib.mjs";
-import { buildGamePages } from "./pages/games.mjs";
+import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
+import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
 import { buildQuizArchive } from "./pages/quizArchive.mjs";
 import { buildIntlQuizArchive } from "./pages/quizArchiveIntl.mjs";
 import { buildPlayerPages } from "./pages/players.mjs";
 import { buildHome } from "./pages/home.mjs";
 import { buildAbout } from "./pages/about.mjs";
-import { buildIntlGamePages, LANG_GROUPS } from "./pages/gamesIntl.mjs";
+import { buildIntlGamePages, otherGames, LANG_GROUPS } from "./pages/gamesIntl.mjs";
 import { loadPlayers } from "./data.mjs";
 import { CARDS, cardFor, renderCards } from "./og.mjs";
 import { ENTRY_CARDS, HOME_CARD } from "./entries.mjs";
@@ -37,24 +38,26 @@ import { ENTRY_CARDS, HOME_CARD } from "./entries.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(HERE, "snapshots", "daily-quiz-archive.json");
 
+const EDITIONS_SNAPSHOT = path.join(HERE, "snapshots", "daily-editions.json");
+
 const HEAD_RE = /<!--seo:head:start-->[\s\S]*?<!--seo:head:end-->\n?/;
 const BODY_MARK = "<!--seo:body-->";
 
-async function fetchArchive(convexUrl) {
+async function fetchQuery(convexUrl, name, ok) {
   const url = `${convexUrl.replace(/\/$/, "")}/api/query`;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: "seoArchive:dailyQuizArchive", args: {}, format: "json" }),
+        body: JSON.stringify({ path: `seoArchive:${name}`, args: {}, format: "json" }),
         signal: AbortSignal.timeout(20000),
       });
       const json = await res.json();
-      if (json.status === "success" && Array.isArray(json.value?.days)) return json.value;
+      if (json.status === "success" && ok(json.value)) return json.value;
       throw new Error(`bad response: ${JSON.stringify(json).slice(0, 200)}`);
     } catch (err) {
-      console.warn(`[seo] archive fetch attempt ${attempt} failed: ${err.message}`);
+      console.warn(`[seo] ${name} fetch attempt ${attempt} failed: ${err.message}`);
       await new Promise((r) => setTimeout(r, 1000 * attempt));
     }
   }
@@ -64,7 +67,7 @@ async function fetchArchive(convexUrl) {
 async function loadArchive({ refreshSnapshot }) {
   const convexUrl = process.env.VITE_CONVEX_URL;
   // DEV deployments are a clone and can drift; only prod is the archive of record.
-  const live = convexUrl && /different-lynx-153/.test(convexUrl) ? await fetchArchive(convexUrl) : null;
+  const live = convexUrl && /different-lynx-153/.test(convexUrl) ? await fetchQuery(convexUrl, "dailyQuizArchive", (v) => Array.isArray(v?.days)) : null;
   if (live) {
     if (refreshSnapshot) {
       mkdirSync(path.dirname(SNAPSHOT), { recursive: true });
@@ -75,6 +78,17 @@ async function loadArchive({ refreshSnapshot }) {
   }
   if (existsSync(SNAPSHOT)) return { archive: JSON.parse(readFileSync(SNAPSHOT, "utf8")), source: "snapshot" };
   return { archive: { days: [] }, source: "none" };
+}
+
+/** Last week's closed editions of the daily reel games, same source and fallback as the archive. */
+async function loadEditions({ refreshSnapshot }) {
+  const convexUrl = process.env.VITE_CONVEX_URL;
+  const live =
+    convexUrl && /different-lynx-153/.test(convexUrl)
+      ? await fetchQuery(convexUrl, "dailyEditions", (v) => Array.isArray(v?.older) && Array.isArray(v?.letters) && Array.isArray(v?.forgotten))
+      : null;
+  if (live && refreshSnapshot) writeFileSync(EDITIONS_SNAPSHOT, JSON.stringify(live));
+  return live ?? JSON.parse(readFileSync(EDITIONS_SNAPSHOT, "utf8"));
 }
 
 // ── Samples for the game pages ───────────────────────────────────────────────
@@ -180,7 +194,7 @@ function appShell(template, card = HOME_CARD) {
   const url = card.paths ? `${ORIGIN}${card.paths[0]}` : null;
   const head = [
     `<title>VerveQ — Football Trivia Games</title>`,
-    `<meta name="description" content="Free football trivia games: daily quiz, career path, football grid, higher or lower and duels." />`,
+    `<meta name="description" content="Free football trivia games: Forgotten Club, Who's Older, Missing Letters, career path, a daily quiz and more." />`,
     // The SPA's routes are not the indexable surface — the static pages are.
     `<meta name="robots" content="noindex, follow" />`,
     `<meta property="og:site_name" content="VerveQ" />`,
@@ -234,7 +248,7 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const template = readFileSync(templatePath, "utf8").replace(/\n?    <!--seo:block-->[\s\S]*?<!--\/seo:block-->\n?/, "\n");
   if (!HEAD_RE.test(template)) throw new Error("app shell is missing the <!--seo:head:start/end--> markers");
 
-  const { archive, source } = await loadArchive({ refreshSnapshot });
+  const [{ archive, source }, editions] = await Promise.all([loadArchive({ refreshSnapshot }), loadEditions({ refreshSnapshot })]);
   const { players, careerPaths } = loadPlayers();
   const quiz = buildQuizArchive(archive);
   const uniqueQuestions = [...new Map(archive.days.flatMap((d) => d.questions).filter((q) => !q.imageUrl).map((q) => [q.question, q])).values()];
@@ -251,9 +265,10 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const home = buildHome(ctx);
   const gamePages = buildGamePages(ctx);
   const intlPages = buildIntlGamePages(ctx);
+  const dailyPages = buildDailyPages(editions, { en: otherGamesEn, fr: (key) => otherGames("fr", key), es: (key) => otherGames("es", key) });
   const frQuiz = buildIntlQuizArchive(archive, "fr");
   const esQuiz = buildIntlQuizArchive(archive, "es");
-  const pages = [...gamePages, ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
+  const pages = [...gamePages, ...dailyPages, ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
   attachAlternates([home, ...pages], [...frQuiz.groups, ...esQuiz.groups]);
 
   // Preview cards: one per game (EN/FR/ES) and one per content section.
@@ -263,7 +278,7 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
     for (const lang of ["fr", "es"]) intlCard.set(group[lang], `${lang}-${key}`);
   }
   for (const p of pages) {
-    const id = intlCard.get(p.path) ?? cardFor(p.path);
+    const id = dailyCard(p.path) ?? intlCard.get(p.path) ?? cardFor(p.path);
     if (id && cardUrls[id]) p.ogImage = cardUrls[id];
   }
 
@@ -287,10 +302,11 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   }
   writeFileSync(templatePath, toHtml(template, home, { deferAppCss: false }));
 
-  const today = new Date().toISOString().slice(0, 10);
   const entries = [home, ...pages].filter((p) => !p.noSitemap).map((p) => {
     const day = p.path.match(/^\/football-quiz\/(\d{4}-\d{2}-\d{2})\/$/);
-    return { path: p.path, lastmod: day ? day[1] : today };
+    // Only a date we can stand behind: search engines stop trusting a sitemap
+    // that says everything changed today.
+    return { path: p.path, lastmod: day ? day[1] : (p.lastmod ?? null) };
   });
   entries.push({ path: "/privacy", lastmod: null }, { path: "/terms", lastmod: null });
   writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml(entries));

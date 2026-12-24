@@ -126,6 +126,7 @@ export default function MissingLettersPlayScreen() {
   const challengeParam = searchParams.get("c");
   // `?day=2026-12-20`: that date's edition, played late.
   const dayParam = searchParams.get("day");
+  const endlessParam = searchParams.get("mode") === "endless";
 
   const startDailyMut = useMutation(api.missingLetters.startDaily);
   const startEndlessMut = useMutation(api.missingLetters.startEndless);
@@ -236,6 +237,29 @@ export default function MissingLettersPlayScreen() {
     [loadDaily],
   );
 
+  const startEndless = useCallback(async () => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      const res = await startEndlessMut({});
+      startRun(res.session.sessionId, "missing-letters-endless", {
+        accountState: accountStateRef.current,
+        startTrigger: "user_action",
+      });
+      setView(res.session);
+      setReveal(null);
+      return true;
+    } catch (err) {
+      console.error("Endless failed to start:", err);
+      notify.error(t("missingLetters.startFailedMessage"));
+      return false;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }, [startEndlessMut, t]);
+
   // One provision per arrival — a re-created closure (locale switch) is not a
   // new game. A challenge link waits for its challenge to resolve: a past
   // date plays the sender's boards, anything else plays today's daily.
@@ -250,8 +274,11 @@ export default function MissingLettersPlayScreen() {
     }
     if (challenge && !challenge.isToday) void loadPast(() => startChallengeMut({ challengeId: challenge.challengeId }));
     else if (dayParam && !challengeParam) void loadPast(() => startPastMut({ dateKey: dayParam }));
-    else void loadDaily();
-  }, [challengeParam, challengeInfo, challenge, dayParam, loadPast, startChallengeMut, startPastMut, loadDaily, streakLinkSettled, reminderLinkSettled]);
+    // "Play unlimited" on the search pages: straight to endless, the daily if it won't start.
+    else if (endlessParam && !challengeParam) {
+      void startEndless().then((ok) => (ok ? setStatus("ready") : loadDaily()));
+    } else void loadDaily();
+  }, [challengeParam, challengeInfo, challenge, dayParam, endlessParam, startEndless, loadPast, startChallengeMut, startPastMut, loadDaily, streakLinkSettled, reminderLinkSettled]);
 
   // File a finished run of the challenge's date against it (the server reads
   // the score from the session). A player who already had an answer on file
@@ -290,27 +317,6 @@ export default function MissingLettersPlayScreen() {
     setTyped(blanks.map(() => null));
     setCursor(0);
   }, [boardKey, blanks]);
-
-  const startEndless = async () => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
-    try {
-      const res = await startEndlessMut({});
-      startRun(res.session.sessionId, "missing-letters-endless", {
-        accountState: accountStateRef.current,
-        startTrigger: "user_action",
-      });
-      setView(res.session);
-      setReveal(null);
-    } catch (err) {
-      console.error("Endless failed to start:", err);
-      notify.error(t("missingLetters.startFailedMessage"));
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
-    }
-  };
 
   const submit = useCallback(
     async (answer: { letters: string } | { forfeit: "skip" | "timeout" }) => {
@@ -599,7 +605,7 @@ export default function MissingLettersPlayScreen() {
                         {
                           label: t("missingLetters.playEndless"),
                           icon: <InfinityIcon size={18} aria-hidden="true" />,
-                          onClick: startEndless,
+                          onClick: () => void startEndless(),
                           disabled: busy,
                           testId: "missing-letters-endless",
                         },
@@ -691,12 +697,15 @@ export default function MissingLettersPlayScreen() {
               primary={{
                 label: t("missingLetters.playAgain"),
                 icon: <InfinityIcon size={18} aria-hidden="true" />,
-                onClick: startEndless,
+                onClick: () => void startEndless(),
                 disabled: busy,
               }}
               secondary={[
                 {
-                  label: t("missingLetters.backToDaily"),
+                  label:
+                    today?.daily?.status === "completed"
+                      ? t("missingLetters.backToDaily")
+                      : t("missingLetters.playToday", { n: today?.edition ?? "" }),
                   icon: <CalendarDays size={18} aria-hidden="true" />,
                   onClick: loadDaily,
                 },

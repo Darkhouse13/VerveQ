@@ -8,9 +8,11 @@
  * foot", "adivina el futbolista"), not translated word for word.
  */
 import { clubStop, cta, esc, faqLd, faqSection, breadcrumbLd, linkGrid, ORIGIN } from "../lib.mjs";
+import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 
 /** key -> path per language. x-default is the English page. */
 export const LANG_GROUPS = {
+  ...DAILY_GROUPS,
   hub: { en: "/games/", fr: "/fr/jeux/", es: "/es/juegos/" },
   daily: { en: "/games/daily-football-quiz/", fr: "/fr/jeux/quiz-foot-du-jour/", es: "/es/juegos/quiz-de-futbol-diario/" },
   grid: { en: "/games/football-grid/", fr: "/fr/jeux/grille-foot/", es: "/es/juegos/grid-de-futbol/" },
@@ -44,7 +46,7 @@ const UI = {
     free: "Gratis, sin registro, directamente en el navegador.",
     nav: [
       { href: "/es/juegos/", label: "Juegos de fútbol" },
-      { href: "/es/quiz-futbol/", label: "Preguntas de fútbol" },
+      { href: "/es/quiz-futbol/", label: "Preguntas" },
       { href: "/games/", label: "English" },
       { href: "/fr/jeux/", label: "Français" },
     ],
@@ -58,18 +60,20 @@ export function uiFor(lang) {
 
 const GAMES = {
   fr: [
+    ...DAILY_LINKS.fr,
     { key: "daily", label: "Quiz foot du jour", note: "10 questions, les mêmes pour tout le monde" },
-    { key: "career", label: "Deviner le joueur", note: "Son parcours de clubs, à toi de trouver" },
-    { key: "grid", label: "Grille foot", note: "Le morpion club × pays" },
+    { key: "career", label: "Devine le joueur", note: "Avec son parcours en clubs" },
+    { key: "grid", label: "Morpion foot", note: "La grille 3×3 club × pays" },
     { key: "hol", label: "Plus ou moins", note: "Vraies stats de championnat" },
     { key: "survival", label: "Quiz des initiales", note: "Deux initiales, un joueur" },
     { key: "blitz", label: "Quiz foot 60 secondes", note: "Contre la montre" },
     { key: "duels", label: "Quiz foot entre amis", note: "Salles en direct, mêmes questions" },
   ],
   es: [
+    ...DAILY_LINKS.es,
     { key: "daily", label: "Quiz de fútbol diario", note: "10 preguntas, las mismas para todos" },
-    { key: "career", label: "Adivina el futbolista", note: "Por su trayectoria de clubes" },
-    { key: "grid", label: "Grid de fútbol", note: "El tres en raya club × país" },
+    { key: "career", label: "Adivina el jugador", note: "Por su trayectoria de clubes" },
+    { key: "grid", label: "Tic tac toe de fútbol", note: "El tres en raya club × país" },
     { key: "hol", label: "Mayor o menor", note: "Estadísticas reales de liga" },
     { key: "survival", label: "Quiz de iniciales", note: "Dos iniciales, un jugador" },
     { key: "blitz", label: "Quiz de 60 segundos", note: "Contra el reloj" },
@@ -100,7 +104,7 @@ function page(lang, key, { name, title, description, body, faqs }) {
   const path = LANG_GROUPS[key][lang];
   const hubPath = LANG_GROUPS.hub[lang];
   const crumbs = key === "hub" ? [{ name: ui.home, path: "/" }, { name: ui.hub, path: hubPath }] : [{ name: ui.home, path: "/" }, { name: ui.hub, path: hubPath }, { name, path }];
-  const others = GAMES[lang].filter((g) => g.key !== key).map((g) => ({ href: LANG_GROUPS[g.key][lang], label: g.label, note: g.note }));
+  const others = otherGames(lang, key);
   return {
     path,
     lang,
@@ -110,6 +114,11 @@ function page(lang, key, { name, title, description, body, faqs }) {
     jsonLd: [...(key === "hub" ? [] : [appLd(lang, name, path, description)]), breadcrumbLd(crumbs), faqLd(faqs)],
     body: `${body}\n${key === "hub" ? "" : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
   };
+}
+
+/** The other games' pages, for a game's "more games" list. */
+export function otherGames(lang, key) {
+  return GAMES[lang].filter((g) => g.key !== key).map((g) => ({ href: LANG_GROUPS[g.key][lang], label: g.label, note: g.note }));
 }
 
 export function buildIntlGamePages(ctx) {
@@ -125,7 +134,7 @@ export function buildIntlGamePages(ctx) {
   const fr = (key, def) => out.push(page("fr", key, def));
   fr("daily", {
     name: "Quiz foot du jour",
-    title: "Quiz Foot du Jour — 10 Questions Chaque Jour | VerveQ",
+    title: "Quiz foot du jour : 10 questions et réponses | VerveQ",
     description: "Un quiz foot gratuit chaque jour : 10 questions, les mêmes pour tous les joueurs du monde, une seule tentative. Nouveau quiz à minuit UTC.",
     body: `<div class="seo-hero"><span class="seo-tag">Nouveau quiz à minuit UTC</span>
 <h1>Quiz foot du jour</h1>
@@ -150,10 +159,10 @@ ${cta("/daily?ref=seo_daily_fr", "Jouer au quiz du jour")}
   });
   fr("career", {
     name: "Deviner le joueur de foot par sa carrière",
-    title: "Deviner le Joueur de Foot par sa Carrière — Quiz | VerveQ",
-    description: "Jeu foot gratuit : on te montre le parcours d'un joueur club par club, tu dois deviner qui c'est. 3 essais, plus de 1 300 carrières vérifiées.",
+    title: "Devine le joueur de foot avec son parcours | VerveQ",
+    description: "Jeu foot gratuit : on te montre le parcours d'un joueur club par club, tu dois deviner qui c'est. 3 essais, plus de 1 300 carrières.",
     body: `<div class="seo-hero"><span class="seo-tag">Le jeu le plus joué</span>
-<h1>Devine le joueur grâce à sa carrière</h1>
+<h1>Devine le joueur de foot avec son parcours en clubs</h1>
 <p class="seo-lede">La liste des clubs d'un joueur, dans l'ordre. À toi de trouver qui a vécu cette carrière. Certains parcours sont évidents, d'autres sont des tours d'Europe qui séparent les fans des encyclopédies vivantes.</p>
 ${cta("/career-path?ref=seo_career_fr", "Jouer au parcours carrière")}
 <p class="seo-note">${UI.fr.free}</p></div>
@@ -168,16 +177,16 @@ ${cp.replace(/\{\{REVEAL\}\}/g, "Voir le joueur").replace(/\{\{LOAN\}\}/g, "prê
 </ul>`,
     faqs: [
       { q: "Comment jouer au quiz parcours carrière ?", a: "Tu vois les clubs d'un footballeur dans l'ordre chronologique et tu dois trouver son nom. Tu as trois essais par joueur." },
-      { q: "Combien de joueurs y a-t-il ?", a: "Plus de 1 300 carrières vérifiées, des Ballons d'or aux joueurs cultes, transferts récents compris." },
+      { q: "Combien de joueurs y a-t-il ?", a: "Plus de 1 300 carrières, des Ballons d'or aux joueurs cultes, transferts récents compris." },
       { q: "Faut-il écrire le nom parfaitement ?", a: "Non, les petites fautes sont acceptées. Mais il n'y a pas d'autocomplétion : il faut vraiment connaître le joueur." },
     ],
   });
   fr("grid", {
     name: "Grille foot",
-    title: "Grille Foot — Le Morpion Football Club × Pays | VerveQ",
-    description: "Jeu de grille foot gratuit : trouve un joueur qui correspond à la ligne et à la colonne (club, pays, poste). 9 cases, 9 essais, grilles illimitées.",
+    title: "Morpion foot en ligne : la grille 3×3, illimité | VerveQ",
+    description: "Morpion foot gratuit : trouve un joueur qui correspond à la ligne et à la colonne (club, pays, poste). 9 cases, 9 essais, grilles illimitées.",
     body: `<div class="seo-hero"><span class="seo-tag">Défi 3×3</span>
-<h1>Grille foot</h1>
+<h1>Morpion foot : la grille 3×3</h1>
 <p class="seo-lede">Trois lignes, trois colonnes, neuf intersections. <strong>Chaque case attend un joueur qui colle aux deux en-têtes</strong> : il a joué dans ce club ET il a cette nationalité, ou il occupe ce poste. Neuf essais pour neuf cases, et chaque joueur ne sert qu'une fois.</p>
 ${cta("/verve-grid?ref=seo_grid_fr", "Jouer à la grille")}
 <p class="seo-note">Grilles faciles, moyennes et difficiles. Une nouvelle grille à chaque partie.</p></div>
@@ -191,17 +200,17 @@ ${cta("/verve-grid?ref=seo_grid_fr", "Jouer à la grille")}
 <h2>Astuce</h2>
 <p>Commence par la case la plus dure (petit club × petite nation) tant que tu as tous tes essais. Les cases faciles le resteront. Besoin d'aide ? Nos pages <a href="/who-played-for/">qui a joué pour les deux clubs</a> listent les joueurs des intersections les plus courantes.</p>`,
     faqs: [
-      { q: "C'est quoi une grille foot ?", a: "Un morpion football : chaque ligne et chaque colonne est un club, un pays ou un poste, et tu remplis chaque case avec un joueur qui correspond aux deux." },
+      { q: "C'est quoi un morpion foot ?", a: "Une grille de 3×3, aussi appelée tic tac toe football : chaque ligne et chaque colonne est un club, un pays ou un poste, et tu remplis chaque case avec un joueur qui correspond aux deux." },
       { q: "Peut-on jouer plusieurs grilles par jour ?", a: "Oui, une nouvelle grille est générée à chaque partie. C'est illimité." },
       { q: "C'est gratuit ?", a: "Oui, totalement gratuit et sans inscription." },
     ],
   });
   fr("hol", {
     name: "Plus ou moins foot",
-    title: "Plus ou Moins Foot — Le Jeu de Stats | VerveQ",
+    title: "Higher or Lower football : le jeu en français | VerveQ",
     description: "Jeu plus ou moins foot gratuit : la stat suivante est-elle plus haute ou plus basse ? Vraies stats de championnat par saison. Une erreur et c'est fini.",
     body: `<div class="seo-hero"><span class="seo-tag">Jeu de série</span>
-<h1>Plus ou moins : foot</h1>
+<h1>Higher or Lower football : plus ou moins ?</h1>
 <p class="seo-lede">Une stat est révélée, la suivante est cachée. Plus ou moins ? Bonne réponse, ta série grimpe. Mauvaise réponse, c'est terminé : pas de vies, pas de seconde chance.</p>
 ${cta("/higher-lower?ref=seo_hol_fr", "Jouer à plus ou moins")}
 <p class="seo-note">${UI.fr.free}</p></div>
@@ -259,10 +268,10 @@ ${cta("/blitz?ref=seo_blitz_fr", "Lancer le chrono")}
   });
   fr("duels", {
     name: "Quiz foot entre amis",
-    title: "Quiz Foot Entre Amis — Salles en Direct | VerveQ",
+    title: "Quiz foot multijoueur en ligne entre amis | VerveQ",
     description: "Joue à un quiz foot entre amis : ouvre une salle, partage le code, tout le monde répond aux mêmes questions en direct. Gratuit.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijoueur</span>
-<h1>Quiz foot entre amis</h1>
+<h1>Quiz foot multijoueur entre amis</h1>
 <p class="seo-lede">Dans chaque groupe il y a celui qui est sûr d'en savoir plus que toi. Ouvre une salle, partage le code, et vous affrontez <strong>exactement les mêmes questions en même temps</strong>.</p>
 ${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
 <h2>Comment ça marche</h2>
@@ -281,10 +290,10 @@ ${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
     page("fr", "hub", {
       name: "Jeux",
       title: "Jeux de Foot Gratuits en Ligne — Quiz Foot | VerveQ",
-      description: "Jeux de foot gratuits dans le navigateur : quiz foot du jour, deviner le joueur par sa carrière, grille foot, plus ou moins, quiz entre amis.",
+      description: "Dix jeux de foot gratuits dans le navigateur : Club oublié, Qui est le plus âgé ?, Lettres manquantes, parcours, morpion foot, quiz du jour.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratuit · sans téléchargement</span>
 <h1>Jeux de foot gratuits</h1>
-<p class="seo-lede">Sept jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
+<p class="seo-lede">Dix jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
 ${cta("/career-path?ref=seo_games_fr", "Jouer au jeu le plus populaire")}</div>
 <h2>Tous les jeux</h2>
 ${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, note: g.note })))}`,
@@ -299,7 +308,7 @@ ${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, n
   const es = (key, def) => out.push(page("es", key, def));
   es("daily", {
     name: "Quiz de fútbol diario",
-    title: "Quiz de Fútbol Diario — 10 Preguntas Cada Día | VerveQ",
+    title: "Quiz de fútbol diario: 10 preguntas y respuestas | VerveQ",
     description: "Un quiz de fútbol gratis cada día: 10 preguntas, las mismas para todos los jugadores del mundo, un solo intento. Nuevo quiz a medianoche UTC.",
     body: `<div class="seo-hero"><span class="seo-tag">Nuevo quiz a medianoche UTC</span>
 <h1>Quiz de fútbol diario</h1>
@@ -324,10 +333,10 @@ ${cta("/daily?ref=seo_daily_es", "Jugar el quiz de hoy")}
   });
   es("career", {
     name: "Adivina el futbolista por su trayectoria",
-    title: "Adivina el Futbolista por su Trayectoria — Quiz | VerveQ",
-    description: "Juego de fútbol gratis: ves los clubes de un jugador en orden y tienes que adivinar quién es. Tres intentos y más de 1.300 trayectorias verificadas.",
+    title: "Adivina el jugador por su trayectoria de clubes | VerveQ",
+    description: "Juego de fútbol gratis: ves los clubes de un jugador en orden y tienes que adivinar quién es. Tres intentos y más de 1.300 trayectorias.",
     body: `<div class="seo-hero"><span class="seo-tag">El juego más jugado</span>
-<h1>Adivina el futbolista por su trayectoria</h1>
+<h1>Adivina el jugador por su trayectoria</h1>
 <p class="seo-lede">La lista de clubes de un jugador, en orden cronológico. Tú dices quién es. Algunas trayectorias son regalos; otras son vueltas por media Europa que separan a los aficionados de las enciclopedias.</p>
 ${cta("/career-path?ref=seo_career_es", "Jugar a adivinar el jugador")}
 <p class="seo-note">${UI.es.free}</p></div>
@@ -342,15 +351,15 @@ ${cp.replace(/\{\{REVEAL\}\}/g, "Ver el jugador").replace(/\{\{LOAN\}\}/g, "cedi
 </ul>`,
     faqs: [
       { q: "¿Cómo se juega a adivinar el futbolista por su trayectoria?", a: "Ves los clubes de un futbolista en orden y tienes tres intentos para decir su nombre." },
-      { q: "¿Cuántos jugadores hay?", a: "Más de 1.300 trayectorias verificadas, con los fichajes recientes incluidos." },
+      { q: "¿Cuántos jugadores hay?", a: "Más de 1.300 trayectorias, con los fichajes recientes incluidos." },
     ],
   });
   es("grid", {
     name: "Grid de fútbol",
-    title: "Grid de Fútbol — Tres en Raya Club × País | VerveQ",
-    description: "Juego de grid de fútbol gratis: nombra un jugador que encaje en la fila y la columna (club, país o posición). 9 casillas, 9 intentos, ilimitado.",
+    title: "Tic tac toe de fútbol: tres en raya 3×3 gratis | VerveQ",
+    description: "Tic tac toe de fútbol gratis: nombra un jugador que encaje en la fila y la columna (club, país o posición). 9 casillas, 9 intentos, ilimitado.",
     body: `<div class="seo-hero"><span class="seo-tag">Reto 3×3</span>
-<h1>Grid de fútbol</h1>
+<h1>Tic tac toe de fútbol: el tres en raya 3×3</h1>
 <p class="seo-lede">Tres filas, tres columnas, nueve cruces. <strong>Cada casilla necesita un jugador que cumpla los dos encabezados</strong>: jugó en ese club Y tiene esa nacionalidad, o juega en esa posición. Nueve intentos para nueve casillas, sin repetir jugadores.</p>
 ${cta("/verve-grid?ref=seo_grid_es", "Jugar al grid")}
 <p class="seo-note">Grids fáciles, medios y difíciles. Uno nuevo en cada partida.</p></div>
@@ -361,6 +370,7 @@ ${cta("/verve-grid?ref=seo_grid_es", "Jugar al grid")}
 <li><strong>Nueve intentos en total.</strong> Un fallo gasta un intento.</li>
 <li><strong>Sin repetir.</strong> Guarda a los trotamundos para las casillas difíciles.</li>
 </ol>
+<p>Cada país lo llama a su manera: tres en raya en España, tateti en Argentina y Uruguay, gato en México, triqui en Colombia, michi en Perú. El juego es el mismo.</p>
 <p>¿Atascado? Nuestras páginas <a href="/who-played-for/">quién jugó en ambos clubes</a> listan jugadores para los cruces más habituales.</p>`,
     faqs: [
       { q: "¿Qué es un grid de fútbol?", a: "Un tres en raya futbolero: cada fila y columna es un club, país o posición, y rellenas cada casilla con un jugador que cumpla ambos." },
@@ -424,10 +434,10 @@ ${cta("/blitz?ref=seo_blitz_es", "Empezar el reto")}
   });
   es("duels", {
     name: "Quiz de fútbol con amigos",
-    title: "Quiz de Fútbol con Amigos — Salas en Directo | VerveQ",
+    title: "Quiz de fútbol 1v1 online: juega con amigos | VerveQ",
     description: "Juega un quiz de fútbol con amigos online: abre una sala, comparte el código y todos respondéis las mismas preguntas en directo. Gratis.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijugador</span>
-<h1>Quiz de fútbol con amigos</h1>
+<h1>Quiz de fútbol 1v1 o en grupo, con amigos</h1>
 <p class="seo-lede">En cada grupo hay uno que está seguro de saber más de fútbol que tú. Abre una sala, comparte el código y os enfrentáis a <strong>las mismas preguntas a la vez</strong>.</p>
 ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
 <h2>Cómo funciona</h2>
@@ -446,10 +456,10 @@ ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
     page("es", "hub", {
       name: "Juegos",
       title: "Juegos de Fútbol Gratis Online — Quiz de Fútbol | VerveQ",
-      description: "Juegos de fútbol gratis en el navegador: quiz diario, adivina el futbolista por su trayectoria, grid de fútbol, mayor o menor y quiz con amigos.",
+      description: "Diez juegos de fútbol gratis en el navegador: Club olvidado, ¿Quién es mayor?, Letras perdidas, trayectorias, grid, quiz diario y salas con amigos.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratis · sin descargas</span>
 <h1>Juegos de fútbol gratis</h1>
-<p class="seo-lede">Siete juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>
+<p class="seo-lede">Diez juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>
 ${cta("/career-path?ref=seo_games_es", "Jugar al más popular")}</div>
 <h2>Todos los juegos</h2>
 ${linkGrid(GAMES.es.map((g) => ({ href: LANG_GROUPS[g.key].es, label: g.label, note: g.note })))}`,

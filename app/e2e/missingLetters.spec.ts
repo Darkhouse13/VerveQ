@@ -1,35 +1,18 @@
 /**
- * MISSING LETTERS — the daily, the end game (streak, reminder, challenge) and
- * endless, end to end against the DEV Convex deployment. Not part of
- * `npm run check` (same rule as the other e2e specs): run on demand with the
- * anonymous-first flag:
+ * MISSING LETTERS: the daily, the challenge and endless, end to end on a phone
+ * viewport. Not part of `npm run check`: run on demand
+ * (`npx playwright test e2e/missingLetters.spec.ts`).
  *
- *   VITE_ANONYMOUS_FIRST_ENABLED=true \
- *     npx playwright test e2e/missingLetters.spec.ts
- *
- * Three cold visitors, each a fresh context (= a fresh anonymous account):
- *   A gives up round one and guesses the rest blind (mostly wrong) → sees the
- *     streak, shares a CHALLENGE, signs up for the reminder (pending);
- *   B opens A's challenge link and — knowing the names from A's result card —
+ * Cold visitors, each a fresh context (= a fresh anonymous account):
+ *   A gives up round one and guesses the rest blind (mostly wrong), sees the
+ *     streak and shares a CHALLENGE;
+ *   B opens A's challenge link and, knowing the names from A's result card,
  *     types every blank right on a physical keyboard: 10/10, head-to-head won,
- *     A's card lists B; then B plays ENDLESS until a miss;
- *   C opens the CONFIRMATION link in another browser → reminders on.
- * Then the hourly sender's due-list is read for TOMORROW morning (a Missing
- * Letters row, streak 1, one friend) and the one-click unsubscribe names the
- * game. The address is Resend's test sink: no real inbox gets mail.
+ *     A's card lists B; then B plays ENDLESS until a miss.
  */
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SHOTS = "e2e/artifacts/missing-letters";
-const DEV_SITE = "https://admired-warthog-495.eu-west-1.convex.site";
-
-function convex(args: string[]): string {
-  return execFileSync("npx", ["convex", ...args], { cwd: APP_DIR, encoding: "utf8" });
-}
 
 /** A fresh visitor whose `navigator.share` records what it was handed. */
 async function visitor(browser: Browser, viewport = { width: 390, height: 844 }, userAgent?: string): Promise<Page> {
@@ -88,7 +71,7 @@ async function blanksFor(page: Page, name: string): Promise<string> {
   return kinds.flatMap((blank, i) => (blank ? [letters[i]] : [])).join("");
 }
 
-test("daily, challenge, reminder and endless", async ({ browser }) => {
+test("daily, challenge and endless", async ({ browser }) => {
   test.setTimeout(240_000);
   const runId = Date.now().toString(36);
   const email = `delivered+ml${runId}@resend.dev`;
@@ -115,11 +98,8 @@ test("daily, challenge, reminder and endless", async ({ browser }) => {
   }
   expect(rounds).toBe(10);
   await expect(a.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 15_000 });
-  // The email reminder starts as one line (RETURN_LOOP).
-  await expect(a.getByTestId("missing-letters-reminder-expand")).toBeVisible();
-  await expect(a.getByTestId("missing-letters-reminder-form")).toHaveCount(0);
   await a.screenshot({ path: `${SHOTS}/a-result.png`, fullPage: true });
-  const names = (await a.getByTestId("missing-letters-answers").locator("li").allInnerTexts()).map(
+  const names = (await a.getByTestId("missing-letters-answers").locator("li").allTextContents()).map(
     (t) => t.split("·")[0].trim(),
   );
   expect(names).toHaveLength(10);
@@ -142,12 +122,6 @@ test("daily, challenge, reminder and endless", async ({ browser }) => {
   await a.screenshot({ path: `${SHOTS}/a-story-sheet.png` });
   await a.getByRole("button", { name: "Close" }).click();
   const challengePath = new URL(shared.url!).pathname + new URL(shared.url!).search;
-
-  // ── A: reminder sign-up (pending until confirmed) ──
-  await a.getByTestId("missing-letters-reminder-expand").click();
-  await a.getByPlaceholder("you@email.com").fill(email);
-  await a.getByRole("button", { name: "Remind me" }).click();
-  await expect(a.getByTestId("missing-letters-reminder-pending")).toContainText("@resend.dev");
 
   // ── B: the challenge link, every blank right, on a real keyboard ──
   const b = await visitor(browser, { width: 1280, height: 800 });
@@ -184,46 +158,6 @@ test("daily, challenge, reminder and endless", async ({ browser }) => {
   await expect(b.getByText("Run over")).toBeVisible({ timeout: 15_000 });
   await expect(b.getByText(/^It was /)).toBeVisible();
   await b.screenshot({ path: `${SHOTS}/b-endless-over.png` });
-
-  // ── C: the confirmation link, opened in another browser ──
-  const rows = convex(["data", "whosOlderReminders", "--limit", "500", "--format", "jsonLines"])
-    .trim()
-    .split("\n")
-    .map((l) => JSON.parse(l) as { email: string; token: string; game?: string; confirmedAt?: number });
-  const row = rows.find((r) => r.email === email);
-  expect(row, "reminder row stored").toBeTruthy();
-  expect(row!.game).toBe("letters");
-  expect(row!.confirmedAt, "nothing is on before confirmation").toBeUndefined();
-
-  const c = await visitor(browser);
-  await c.goto(`/letters?rt=${row!.token}&confirm=1&utm_source=email&utm_medium=confirm`);
-  await expect(c.getByText("Reminders on. See you tomorrow 🔥")).toBeVisible({ timeout: 30_000 });
-  expect(c.url()).not.toContain("rt=");
-  await expect(a.getByTestId("missing-letters-reminder-on")).toBeVisible({ timeout: 15_000 });
-
-  // ── The hourly sender, as it will run tomorrow at 10:00 UTC ──
-  const now = new Date();
-  const tomorrow10 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 10);
-  const due = JSON.parse(convex(["run", "whosOlderReminders:dueReminders", JSON.stringify({ nowMs: tomorrow10 })])) as {
-    due: Array<{ email: string; game: string; streak: number; friends: number }>;
-  };
-  const mine = due.due.find((d) => d.email === email);
-  expect(mine, "due tomorrow morning").toBeTruthy();
-  expect(mine!.game).toBe("letters");
-  expect(mine!.streak).toBe(1);
-  expect(mine!.friends).toBe(1);
-  const today = JSON.parse(convex(["run", "whosOlderReminders:dueReminders", JSON.stringify({ nowMs: Date.now() })])) as {
-    due: Array<{ email: string }>;
-  };
-  expect(today.due.some((d) => d.email === email)).toBe(false);
-
-  // ── One-click unsubscribe names the game ──
-  const res = await fetch(`${DEV_SITE}/whos-older/unsubscribe?t=${row!.token}`);
-  expect(res.status).toBe(200);
-  const page = await res.text();
-  expect(page).toContain("You're unsubscribed.");
-  expect(page).toContain("No more Missing Letters reminders");
-  expect(page).toContain("https://verveq.com/letters");
 });
 
 /** Instagram's in-app browser on an iPhone, as PostHog records it. */
@@ -234,24 +168,21 @@ const INSTAGRAM_UA =
 // player to their phone's own browser through a copied link.
 test("streak link carries the streak to another browser", async ({ browser }) => {
   test.setTimeout(180_000);
-  const startedAt = Date.now();
 
   // ── A: the daily, inside Instagram's in-app browser ──
   const a = await visitor(browser, undefined, INSTAGRAM_UA);
-  await a.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: "http://localhost:5173" });
   await a.goto("/letters?utm_source=ig&utm_medium=bio");
   await expect(board(a)).toBeVisible({ timeout: 30_000 });
   while (await nextBoard(a)) await guessBlind(a);
   await expect(a.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 15_000 });
   await expect(a.getByTestId("missing-letters-follow")).toBeVisible();
-  await expect(a.getByTestId("missing-letters-streak-link")).toBeVisible();
+  // One tap leaves Instagram; if it is swallowed, the card then shows the link to copy.
+  const card = a.getByTestId("missing-letters-open-in-browser");
+  await expect(card).toBeVisible();
   await a.screenshot({ path: `${SHOTS}/streak-link-offer.png`, fullPage: true });
-
-  await a.getByTestId("missing-letters-streak-link-copy").click();
-  const linkBox = a.getByTestId("missing-letters-streak-link-url");
-  await expect(linkBox).toBeVisible({ timeout: 15_000 });
-  const link = await linkBox.inputValue();
-  expect(link).toMatch(/\/letters\?st=[a-f0-9]{64}&ref=streak_link$/);
+  await a.getByTestId("missing-letters-open-in-browser-cta").click();
+  const link = await card.getByRole("textbox").inputValue({ timeout: 15_000 });
+  expect(link).toMatch(/\/letters\?.*st=[a-f0-9]{64}/);
   await a.screenshot({ path: `${SHOTS}/streak-link-copied.png` });
 
   // ── B: the phone's own browser opens it ──
@@ -261,17 +192,6 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   await expect(b.getByText("Streak connected. It follows you here now.")).toBeVisible({ timeout: 30_000 });
   await expect(b).not.toHaveURL(/st=/);
   await b.screenshot({ path: `${SHOTS}/streak-link-claimed.png` });
-
-  // The two browsers are now one streak group.
-  const rows = convex(["data", "dailyStreakLinks", "--limit", "200", "--format", "jsonLines"])
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .map((l) => JSON.parse(l) as { groupId: string; userId: string; createdAt: number })
-    .filter((r) => r.createdAt >= startedAt);
-  const groups = new Map<string, string[]>();
-  for (const r of rows) groups.set(r.groupId, [...(groups.get(r.groupId) ?? []), r.userId]);
-  expect([...groups.values()].some((members) => members.length === 2)).toBe(true);
 
   // ── B: today's daily is already done in A — B opens on that result, not a new board ──
   await expect(b.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 30_000 });

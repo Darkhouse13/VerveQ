@@ -147,15 +147,17 @@ export function renderHead(page) {
 const NAV = {
   en: [
     { href: "/games/", label: "Games" },
-    { href: "/football-quiz/", label: "Quiz archive" },
-    { href: "/career-path-quiz/", label: "Career path quiz" },
-    { href: "/who-played-for/", label: "Who played for" },
+    { href: "/football-quiz/", label: "Quizzes" },
+    { href: "/who-played-for/", label: "Grid answers" },
     { href: "/fr/jeux/", label: "FR" },
     { href: "/es/juegos/", label: "ES" },
   ],
 };
 
 const FOOTER_LINKS = [
+  { href: "/games/forgotten-club/", label: "Forgotten Club" },
+  { href: "/games/whos-older/", label: "Who's Older?" },
+  { href: "/games/missing-letters/", label: "Missing Letters" },
   { href: "/games/daily-football-quiz/", label: "Daily football quiz" },
   { href: "/games/football-grid/", label: "Football grid" },
   { href: "/games/career-path/", label: "Guess the footballer" },
@@ -290,6 +292,7 @@ html,body{margin:0;background:#FFF7F0}
 #seo table{width:100%;border-collapse:collapse;margin:8px 0 18px;background:#fff;border:2px solid var(--ink);font-size:15px}
 #seo th,#seo td{text-align:left;padding:8px 10px;border-bottom:1px solid #ddd;vertical-align:top}
 #seo th{background:var(--ink);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600}
+#seo .seo-fit{table-layout:auto;overflow-wrap:break-word}#seo .seo-fit code{font-size:14px;letter-spacing:.06em}@media (max-width:420px){#seo .seo-fit{font-size:14px}#seo .seo-fit th,#seo .seo-fit td{padding:8px}}
 #seo .seo-path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 #seo .seo-loan{font-family:var(--mono,monospace);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
 #seo .seo-club{border:2px solid var(--ink);border-radius:8px;background:#fff;padding:3px 9px;font-weight:600;font-size:14px}

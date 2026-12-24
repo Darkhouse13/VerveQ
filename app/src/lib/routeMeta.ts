@@ -28,7 +28,7 @@ export interface RouteMeta {
 export const DEFAULT_META: RouteMeta = {
   title: "Football Trivia & Quiz Games — Play Free | VerveQ",
   description:
-    "Free daily football games: Who's Older, Missing Letters, guess the footballer by career path and a daily quiz. Live rooms with friends. No sign-up needed.",
+    "Free daily football games: Forgotten Club, Who's Older, Missing Letters, guess the footballer and a daily quiz. Play in your browser, no sign-up.",
 };
 
 /** Origin for self-referencing canonicals. Non-www — nginx 301s the www host. */
@@ -43,7 +43,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   "/compete": {
     title: "Play Football Quiz Games — Ranked & Casual | VerveQ",
     description:
-      "Every VerveQ football game in one place: ranked quiz and survival, daily quizzes, duels and arena rooms with friends. Free, no download.",
+      "Every VerveQ football game in one place: ranked quiz and survival, daily games and live rooms with friends. Free, no download.",
   },
   "/daily": {
     title: "Daily Quiz — Today's 10 Football Questions | VerveQ",
@@ -178,6 +178,10 @@ export const CANONICAL_OVERRIDES: Record<string, string> = {
   "/higher-lower": "/games/higher-or-lower/",
   "/verve-grid": "/games/football-grid/",
   "/duels": "/games/football-duels/",
+  "/arena": "/games/football-duels/",
+  "/forgotten-club": "/games/forgotten-club/",
+  "/whos-older": "/games/whos-older/",
+  "/missing-letters": "/games/missing-letters/",
   "/blitz": "/games/60-second-football-quiz/",
 };
 

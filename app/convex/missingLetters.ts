@@ -241,7 +241,10 @@ export const startDaily = mutation({
   },
 });
 
-/** Endless run — unlocked by finishing today's daily. */
+/**
+ * Endless run. The app offers it after the daily; the search pages link straight to it
+ * (`?mode=endless`), and its end screen then leads to the daily.
+ */
 export const startEndless = mutation({
   args: {},
   handler: async (ctx) => {
@@ -250,10 +253,6 @@ export const startEndless = mutation({
     await assertSessionUser(ctx, userId);
 
     const dateKey = getTodayUTC();
-    const daily = await findPlayerDaily(ctx, userId, dateKey);
-    if (daily?.status !== "completed") {
-      throw new Error("Finish today's Missing Letters to unlock endless");
-    }
 
     const board = pickEndlessBoard(POOL, endlessTierFor(0, Math.random), new Set(), Math.random);
     if (!board) throw new Error("Missing Letters pool is empty");

@@ -119,6 +119,7 @@ export default function WhosOlderPlayScreen() {
   const challengeParam = searchParams.get("c");
   // `?day=2026-12-20`: that date's edition, played late.
   const dayParam = searchParams.get("day");
+  const endlessParam = searchParams.get("mode") === "endless";
 
   const startDailyMut = useMutation(api.whosOlder.startDaily);
   const startEndlessMut = useMutation(api.whosOlder.startEndless);
@@ -246,6 +247,29 @@ export default function WhosOlderPlayScreen() {
     [loadDaily],
   );
 
+  const startEndless = useCallback(async () => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      const res = await startEndlessMut({});
+      startRun(res.session.sessionId, "whos-older-endless", {
+        accountState: accountStateRef.current,
+        startTrigger: "user_action",
+      });
+      setView(res.session);
+      setReveal(null);
+      return true;
+    } catch (err) {
+      console.error("Endless failed to start:", err);
+      notify.error(t("whosOlder.startFailedMessage"));
+      return false;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }, [startEndlessMut, t]);
+
   // One provision per arrival — a re-created closure (locale switch) is not a
   // new game. A challenge link waits for its challenge to resolve: a past
   // date plays the sender's pairs, anything else plays today's daily.
@@ -260,8 +284,11 @@ export default function WhosOlderPlayScreen() {
     }
     if (challenge && !challenge.isToday) void loadPast(() => startChallengeMut({ challengeId: challenge.challengeId }));
     else if (dayParam && !challengeParam) void loadPast(() => startPastMut({ dateKey: dayParam }));
-    else void loadDaily();
-  }, [challengeParam, challengeInfo, challenge, dayParam, loadPast, startChallengeMut, startPastMut, loadDaily, streakLinkSettled, reminderLinkSettled]);
+    // "Play unlimited" on the search pages: straight to endless, the daily if it won't start.
+    else if (endlessParam && !challengeParam) {
+      void startEndless().then((ok) => (ok ? setStatus("ready") : loadDaily()));
+    } else void loadDaily();
+  }, [challengeParam, challengeInfo, challenge, dayParam, endlessParam, startEndless, loadPast, startChallengeMut, startPastMut, loadDaily, streakLinkSettled, reminderLinkSettled]);
 
   // File a finished run of the challenge's date against it (the server reads
   // the score from the session). A player who already had an answer on file
@@ -287,27 +314,6 @@ export default function WhosOlderPlayScreen() {
   const liveSessionRef = useRef<string | null>(null);
   liveSessionRef.current = view?.status === "active" ? view.sessionId : null;
   useEffect(() => () => abandonRun(liveSessionRef.current), []);
-
-  const startEndless = async () => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
-    try {
-      const res = await startEndlessMut({});
-      startRun(res.session.sessionId, "whos-older-endless", {
-        accountState: accountStateRef.current,
-        startTrigger: "user_action",
-      });
-      setView(res.session);
-      setReveal(null);
-    } catch (err) {
-      console.error("Endless failed to start:", err);
-      notify.error(t("whosOlder.startFailedMessage"));
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
-    }
-  };
 
   const answer = useCallback(
     async (pick: Side | "timeout") => {
@@ -521,7 +527,7 @@ export default function WhosOlderPlayScreen() {
                         {
                           label: t("whosOlder.playEndless"),
                           icon: <InfinityIcon size={18} aria-hidden="true" />,
-                          onClick: startEndless,
+                          onClick: () => void startEndless(),
                           disabled: busy,
                           testId: "whos-older-endless",
                         },
@@ -612,12 +618,15 @@ export default function WhosOlderPlayScreen() {
               primary={{
                 label: t("whosOlder.playAgain"),
                 icon: <InfinityIcon size={18} aria-hidden="true" />,
-                onClick: startEndless,
+                onClick: () => void startEndless(),
                 disabled: busy,
               }}
               secondary={[
                 {
-                  label: t("whosOlder.backToDaily"),
+                  label:
+                    today?.daily?.status === "completed"
+                      ? t("whosOlder.backToDaily")
+                      : t("whosOlder.playToday", { n: today?.edition ?? "" }),
                   icon: <CalendarDays size={18} aria-hidden="true" />,
                   onClick: loadDaily,
                 },

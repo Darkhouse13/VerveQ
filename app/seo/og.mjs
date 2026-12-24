@@ -17,7 +17,7 @@ import path from "node:path";
 import { APP, CREAM, INK, LIME, loadResvg, markSvg, stripedGroundSvg, wordmarkSvg } from "../scripts/lib/brand.mjs";
 
 /** Where the cards are written under dist/, and served from. */
-export const OG_DIR = "og/pages-v2";
+export const OG_DIR = "og/pages-v3";
 
 const W = 1200;
 const H = 630;
@@ -142,8 +142,8 @@ export const CARDS = {
   "game-hol": { tag: "Higher or lower", headline: "Higher or Lower?", subline: "Real league stats. One wrong call ends it.", bar: EN },
   "game-survival": { tag: "Initials quiz", headline: "Two initials.", subline: "Name any footballer who fits. Three lives.", bar: EN },
   "game-blitz": { tag: "60 seconds", headline: "Beat the clock.", subline: "As many football questions as you can.", bar: EN },
-  "game-duels": { tag: "Duels", headline: "Settle it 1v1.", subline: "Send a link. Same questions. Who knows more?", bar: EN },
-  "games-hub": { tag: "All games", headline: "Free Football Games", subline: "Quiz, grid, career path, higher or lower.", bar: EN },
+  "game-duels": { tag: "With friends", headline: "One room.", subline: "Same questions, live. Who knows more?", bar: EN },
+  "games-hub": { tag: "All games", headline: "Free Football Games", subline: "Rare clubs, ages, careers, grids and a quiz.", bar: EN },
   "section-quiz": { tag: "Quiz archive", headline: "Football Quiz Q&A", subline: "Every daily quiz, with the answers.", bar: EN },
   "section-grid": { tag: "Grid answers", headline: "Who played for both?", subline: "Football grid answers, club by club.", bar: EN },
   "section-career": { tag: "Career path quiz", headline: "Guess the Player", subline: "Ten careers. Clubs in order. Answers hidden.", bar: EN },
@@ -153,16 +153,25 @@ export const CARDS = {
   "fr-hol": { tag: "Plus ou moins", headline: "Plus ou moins ?", subline: "Vraies stats. Une erreur et c'est fini.", bar: FR },
   "fr-survival": { tag: "Initiales", headline: "Deux initiales.", subline: "Cite un joueur qui colle. Trois vies.", bar: FR },
   "fr-blitz": { tag: "60 secondes", headline: "Contre la montre.", subline: "Un max de questions foot en une minute.", bar: FR },
-  "fr-duels": { tag: "Duel", headline: "Règle ça en 1v1.", subline: "Un lien. Les mêmes questions.", bar: FR },
-  "fr-hub": { tag: "Tous les jeux", headline: "Jeux de foot gratuits", subline: "Quiz, grille, parcours, plus ou moins.", bar: FR },
+  "fr-duels": { tag: "Entre amis", headline: "Une salle.", subline: "Les mêmes questions, en direct.", bar: FR },
+  "fr-hub": { tag: "Tous les jeux", headline: "Jeux de foot gratuits", subline: "Clubs oubliés, âges, parcours, quiz.", bar: FR },
   "es-daily": { tag: "Quiz diario", headline: "Quiz de Fútbol Diario", subline: "10 preguntas. Las mismas para todos.", bar: ES },
   "es-grid": { tag: "Grid de fútbol", headline: "9 casillas. 9 intentos.", subline: "El jugador que encaja en club y país.", bar: ES },
   "es-career": { tag: "Trayectoria", headline: "Adivina el futbolista", subline: "Sus clubes en orden. ¿Quién es?", bar: ES },
   "es-hol": { tag: "Mayor o menor", headline: "¿Mayor o menor?", subline: "Estadísticas reales. Un fallo y se acabó.", bar: ES },
   "es-survival": { tag: "Iniciales", headline: "Dos iniciales.", subline: "Nombra un futbolista que encaje.", bar: ES },
   "es-blitz": { tag: "60 segundos", headline: "Contra el reloj.", subline: "Todas las preguntas que puedas.", bar: ES },
-  "es-duels": { tag: "Duelo", headline: "Resuélvelo 1v1.", subline: "Un enlace. Las mismas preguntas.", bar: ES },
-  "es-hub": { tag: "Todos los juegos", headline: "Juegos de fútbol gratis", subline: "Quiz, grid, trayectorias y más.", bar: ES },
+  "es-duels": { tag: "Con amigos", headline: "Una sala.", subline: "Las mismas preguntas, en directo.", bar: ES },
+  "es-hub": { tag: "Todos los juegos", headline: "Juegos de fútbol gratis", subline: "Clubes olvidados, edades, quiz y más.", bar: ES },
+  "en-forgotten": { tag: "Rarest answer", headline: "Forgotten Club", subline: "Name the club nobody remembers.", bar: EN },
+  "en-older": { tag: "Age quiz", headline: "Who's Older?", subline: "Two footballers. Tap the older one.", bar: EN },
+  "en-letters": { tag: "Name puzzle", headline: "Missing Letters", subline: "Fill the gaps. Name the footballer.", bar: EN },
+  "fr-forgotten": { tag: "Réponse rare", headline: "Club oublié", subline: "Le club dont personne ne se souvient.", bar: FR },
+  "fr-older": { tag: "Quiz âge", headline: "Qui est le plus âgé ?", subline: "Deux joueurs. Touche le plus âgé.", bar: FR },
+  "fr-letters": { tag: "Nom à trous", headline: "Lettres manquantes", subline: "Remplis les trous, trouve le joueur.", bar: FR },
+  "es-forgotten": { tag: "Respuesta rara", headline: "Club olvidado", subline: "El club que nadie recuerda.", bar: ES },
+  "es-older": { tag: "Quiz de edad", headline: "¿Quién es mayor?", subline: "Dos futbolistas. Toca al mayor.", bar: ES },
+  "es-letters": { tag: "Nombre incompleto", headline: "Letras perdidas", subline: "Rellena los huecos, di quién es.", bar: ES },
 };
 
 /** Card id for a page path. */

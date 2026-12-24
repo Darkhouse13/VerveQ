@@ -21,7 +21,7 @@ export const HOME_CARD = {
   id: "home",
   image: `/og/${OG_VERSION}/home.png`,
   ogTitle: "VerveQ — daily football games. Can you beat it?",
-  ogDescription: "Who's Older, Missing Letters, Career Path and more. Free, no sign-up.",
+  ogDescription: "Forgotten Club, Who's Older, Missing Letters and more. Free, no sign-up.",
   imageAlt: "VerveQ — daily football games. Can you beat it?",
 };
 

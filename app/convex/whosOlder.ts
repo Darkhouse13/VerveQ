@@ -246,7 +246,10 @@ export const startDaily = mutation({
   },
 });
 
-/** Endless streak run — unlocked by finishing today's daily. */
+/**
+ * Endless streak run. The app offers it after the daily; the search pages link straight to it
+ * (`?mode=endless`), and its end screen then leads to the daily.
+ */
 export const startEndless = mutation({
   args: {},
   handler: async (ctx) => {
@@ -255,10 +258,6 @@ export const startEndless = mutation({
     await assertSessionUser(ctx, userId);
 
     const dateKey = getTodayUTC();
-    const daily = await findPlayerDaily(ctx, userId, dateKey);
-    if (daily?.status !== "completed") {
-      throw new Error("Finish today's Who's Older to unlock endless");
-    }
 
     const pair = pickPair(POOL, endlessBandFor(0, Math.random), new Set(), Math.random);
     if (!pair) throw new Error("Who's Older pool is empty");

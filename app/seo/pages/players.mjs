@@ -18,6 +18,12 @@ const CPQ = { name: "Career path quiz", path: "/career-path-quiz/" };
 export const PAIR_MIN = 6;
 export const NATION_MIN = 5;
 const CLUB_HUB_MIN = 25;
+/**
+ * Shorter lists stay on the site for grid players but out of search: a page
+ * that names six of many adds little, and hundreds of them weigh on the rest.
+ */
+const INDEX_MIN = 8;
+const thin = { robots: "noindex, follow", noSitemap: true };
 
 /**
  * Moves straight from one club to the other: a spell at the second club starts
@@ -131,6 +137,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
         description: `Players who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
         breadcrumbs: crumbs,
         ogType: "article",
+        ...(n < INDEX_MIN ? thin : {}),
         jsonLd: [
           breadcrumbLd(crumbs),
           {
@@ -205,6 +212,8 @@ ${faqSection(faqs)}
           description: `${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
           breadcrumbs: crumbs,
           ogType: "article",
+          // Home players: "English players at Arsenal" would be hundreds, not ours.
+          ...(n < INDEX_MIN || n > club.players.length * 0.35 ? thin : {}),
           jsonLd: [
             breadcrumbLd(crumbs),
             {

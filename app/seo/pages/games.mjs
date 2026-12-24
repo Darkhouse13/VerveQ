@@ -16,6 +16,7 @@ import {
   linkGrid,
   ORIGIN,
 } from "../lib.mjs";
+import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 
 const GAMES_CRUMB = { name: "Games", path: "/games/" };
 const HOME_CRUMB = { name: "VerveQ", path: "/" };
@@ -54,6 +55,7 @@ function gamePage({ slug, title, description, ogTitle, ogDescription, name, genr
 }
 
 const MORE_GAMES = [
+  ...DAILY_LINKS.en.map((g) => ({ href: DAILY_GROUPS[g.key].en, label: g.label, note: g.note })),
   { href: "/games/daily-football-quiz/", label: "Daily Football Quiz", note: "10 new questions every day" },
   { href: "/games/career-path/", label: "Guess the Footballer", note: "Name the player from his clubs" },
   { href: "/games/football-grid/", label: "Football Grid", note: "3×3 club and country puzzle" },
@@ -62,6 +64,9 @@ const MORE_GAMES = [
   { href: "/games/60-second-football-quiz/", label: "60-Second Football Quiz", note: "Beat the clock" },
   { href: "/games/football-duels/", label: "Football Quiz With Friends", note: "Live rooms, same questions" },
 ];
+
+/** The other games' pages, for a daily page's "more games" list. */
+export const otherGamesEn = (key) => MORE_GAMES.filter((g) => g.href !== DAILY_GROUPS[key].en);
 
 function moreGames(exceptSlug) {
   return `<section><h2>More free football games</h2>${linkGrid(
@@ -380,16 +385,16 @@ ${moreGames("football-duels")}`,
   const hubCrumbs = [HOME_CRUMB, GAMES_CRUMB];
   const hubFaqs = [
     { q: "Are VerveQ's football games free?", a: "Yes. Every game is free to play in your browser, and most need no account at all." },
-    { q: "Which football game should I start with?", a: 'Career Path is the most played: you see a player\'s clubs and name him. If you want one quick daily habit, play the <a href="/games/daily-football-quiz/">daily football quiz</a>.' },
+    { q: "Which football game should I start with?", a: 'Start with a daily one: <a href="/games/forgotten-club/">Forgotten Club</a> takes five players and <a href="/games/whos-older/">Who\'s Older?</a> ten taps. Career Path is the most played: you see a player\'s clubs and name him.' },
     { q: "Do the games work on mobile?", a: "Yes. Every game is built for phones first and also works on desktop." },
   ];
   pages.push({
     path: "/games/",
     title: "Free Football Quiz Games Online — Play in Browser | VerveQ",
     description:
-      "Free football games in your browser: Who's Older, Missing Letters, career path, a daily quiz, an initials quiz and live rooms with friends.",
+      "Free football games in your browser: Forgotten Club, Who's Older, Missing Letters, career path, a daily quiz, a football grid and rooms with friends.",
     ogTitle: "Free football games — pick one and play",
-    ogDescription: "Who's Older, Missing Letters, Career Path and a daily quiz. Free, no download.",
+    ogDescription: "Forgotten Club, Who's Older, Missing Letters, Career Path and more. Free, no download.",
     breadcrumbs: hubCrumbs,
     jsonLd: [
       {
@@ -403,7 +408,7 @@ ${moreGames("football-duels")}`,
     ],
     body: `<div class="seo-hero"><span class="seo-tag">Free · no download</span>
 <h1>Free Football Games</h1>
-<p class="seo-lede">Seven football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download, and most need no account.</p>
+<p class="seo-lede">Ten football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download, and most need no account.</p>
 ${cta("/career-path?ref=seo_games", "Play the most popular game")}</div>
 <h2>All games</h2>
 ${linkGrid(MORE_GAMES)}

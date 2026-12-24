@@ -104,7 +104,7 @@ export function LettersView(p: LettersViewProps) {
       )}
       <div className="at-deck at-keys">
         <p className="at-ask">
-          <em>{p.tier}</em>
+          <em data-testid="missing-letters-tier">{p.tier}</em>
           <span>{t("missingLetters.clue")}</span>
           <em data-testid="missing-letters-clue">{p.nation}</em>
         </p>
