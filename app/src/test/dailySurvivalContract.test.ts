@@ -113,20 +113,20 @@ describe("Daily Survival contract", () => {
     }
   });
 
-  it("is actually rendered on Play's TODAY, not just present in tile data", () => {
+  it("is actually rendered on the home page, not just present in tile data", () => {
     // Regression pin: the tile existed in COMPETE_MODE_TILES while the screen
     // rendered from its own key lists, so the mode shipped with no visible
     // entry point. The screen must look the tile up AND print its copy.
     //
-    // Decision 10 merged Home and Compete into Play, so the pin follows the
-    // one TODAY list: the key is in PLAY_TODAY_KEYS, the Play screen resolves
-    // that list through the real tile config, and each tile prints its own
-    // i18n copy.
+    // On the home page it stands under More games since 2026-12-24: the shelf
+    // holds the five games the 3D camera flies to.
     const tiles = readFileSync("src/pages/shell/competeModeTiles.ts", "utf8");
-    const screen = readFileSync("src/pages/shell/ShellHomeScreen.tsx", "utf8");
-    expect(tiles).toMatch(/PLAY_TODAY_KEYS\s*=\s*\[[^\]]*"dailySurvival"/);
-    expect(screen).toContain("tilesByKeys(PLAY_TODAY_KEYS)");
-    expect(screen).toContain("modes.${tile.key}.desc");
+    const games = readFileSync("src/components/shell/home/frontGames.ts", "utf8");
+    const page = readFileSync("src/components/shell/home/HomeFront.tsx", "utf8");
+    expect(tiles).toMatch(/PLAY_MORE_KEYS\s*=\s*\[[^\]]*"dailySurvival"/);
+    expect(games).toContain("tilesByKeys(PLAY_MORE_KEYS)");
+    expect(page).toContain("{MORE.map(");
+    expect(page).toContain("modes.${g.key}.desc");
   });
 
   // FR-1B: identity tier, not username tier. Daily Survival never writes ELO

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { missingKeys, unusedKeys } from "../../scripts/i18nKeys.mjs";
 import { DEFAULT_META, ROUTE_META, ROUTE_META_KEYS } from "@/lib/routeMeta";
 import { ERROR_COPY } from "@/lib/errors";
-import { TASTE_QUESTION_POOL } from "@/lib/tasteRound";
 import enShell from "@/i18n/locales/en/shell.json";
 
 // VerveQ ONE P4.6: every literal t("…") key the code calls must exist in en —
@@ -34,17 +33,5 @@ describe("English sources stay in step with the en locale", () => {
 
   it("mirrors every curated error message", () => {
     expect((enShell as { errors: Record<string, string> }).errors).toEqual(ERROR_COPY);
-  });
-
-  it("mirrors the taste-round questions", () => {
-    const taste = (enShell as { taste: Record<string, Record<string, string>> }).taste;
-    for (const q of TASTE_QUESTION_POOL) {
-      expect(taste[q.id]?.question, q.id).toBe(q.question);
-      expect(taste[q.id]?.explanation, q.id).toBe(q.explanation);
-      for (const [i, option] of q.options.entries()) {
-        const localized = taste[q.id]?.[`o${i}`];
-        if (localized !== undefined) expect(localized, `${q.id}.o${i}`).toBe(option);
-      }
-    }
   });
 });

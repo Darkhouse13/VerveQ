@@ -27,7 +27,6 @@ import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import { LegacyRedirect } from "@/components/LegacyRedirect";
 import {
   COMPETE_MODE_TILES,
-  PLAY_FEATURED_KEYS,
   PLAY_FRIEND_KEYS,
   PLAY_MORE_KEYS,
   PLAY_TODAY_KEYS,
@@ -95,7 +94,6 @@ describe("Compete URLs land on Play (decision 10)", () => {
 describe("Play's sections hold every live mode exactly once", () => {
   const sections: Record<string, string[]> = {
     today: [...PLAY_TODAY_KEYS],
-    featured: [...PLAY_FEATURED_KEYS],
     friends: [...PLAY_FRIEND_KEYS],
     more: [...PLAY_MORE_KEYS],
   };
@@ -109,13 +107,13 @@ describe("Play's sections hold every live mode exactly once", () => {
     expect([...placed].sort()).toEqual(COMPETE_MODE_TILES.map((t) => t.key).sort());
   });
 
-  it("matches decision 10's order", () => {
-    expect(sections.today).toEqual(["whosOlder", "missingLetters", "forgottenClub", "daily", "dailySurvival"]);
-    expect(sections.featured).toEqual(["careerPath"]);
-    // Lighter plan 2026-11-27: Arena is the one friends entry; More games
-    // keeps only the three arcade modes.
+  it("keeps the shelf in the order of the 3D camera's stops", () => {
+    // world.visit(1..5) flies to these five places in this order (attic/world.js):
+    // reordering the list alone would show one game and play another.
+    expect(sections.today).toEqual(["forgottenClub", "missingLetters", "whosOlder", "daily", "careerPath"]);
+    // Arena is the one friends entry.
     expect(sections.friends).toEqual(["arena"]);
-    expect(sections.more).toEqual(["verveGrid", "higherLower", "blitz"]);
+    expect(sections.more).toEqual(["verveGrid", "higherLower", "blitz", "dailySurvival"]);
   });
 
   it("no tile is ranked any more (ranked modes retired 2026-11-27)", () => {
@@ -132,7 +130,7 @@ describe("Play tile targets (real config)", () => {
 
   it("the friends card opens an Arena room", () => {
     expect(tileTarget("arena")).toBe(SHELL_ROUTES.arena);
-    const play = readFileSync("src/pages/shell/ShellHomeScreen.tsx", "utf8");
+    const play = readFileSync("src/components/shell/home/HomeFront.tsx", "utf8");
     expect(play).toContain("navigate(SHELL_ROUTES.arena)");
     expect(play).not.toContain("navigate(SHELL_ROUTES.duels)");
   });

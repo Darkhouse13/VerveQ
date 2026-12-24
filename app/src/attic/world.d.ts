@@ -34,6 +34,13 @@ export interface AtticWorld {
   calm(v: boolean): void;
   size(w: number, h: number): void;
   icon(i: number, kit: AtticKit, no: number, look: AtticLook | AtticToy): HTMLCanvasElement;
+  /** The home page: the banner's two lines and what the scoreboard says. */
+  home(lines: string[], board: string): void;
+  board(text: string): void;
+  /** Flies to stop `n` (0 the cat, 1 to 5 the shelf's games, 6 the moon); `now`: be there already. */
+  visit(n: number, now?: boolean): void;
+  /** Where the finger is, -1 to 1: the cat looks at it. */
+  gaze(x: number, y: number): void;
   /** Another game: go to its place in the attic. */
   open(name: AtticGame): void;
   /** What just happened in it; returns the sounds that go with it. */

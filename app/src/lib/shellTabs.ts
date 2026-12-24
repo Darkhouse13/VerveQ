@@ -1,8 +1,9 @@
-import { Gamepad2, User } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { LayoutGrid, User, type LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
+import { CatFace } from "@/components/shell/home/CatFace";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 
-export type ShellTabKey = "play" | "profile";
+export type ShellTabKey = "play" | "games" | "profile";
 
 export interface ShellTab {
   key: ShellTabKey;
@@ -15,16 +16,17 @@ export interface ShellTab {
   /** Exact matches only (Play lights on `/home` itself, not its hash targets' sub-paths). */
   exact?: boolean;
   labelKey: string;
-  icon: LucideIcon;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }> | LucideIcon;
 }
 
 /**
- * Two tabs since 2026-11-27 (the "lighter" plan): Play · Profile. THE WEEKEND
- * and Ranks are gone. Before that, the four tabs (VerveQ ONE decision 10)
- * were Play · Weekend · Ranks · Profile.
+ * Play · More games · Profile, the same three as on the home page
+ * (components/shell/home). More games is a place on that page, so no path of
+ * its own ever lights it.
  */
 export const SHELL_TABS: readonly ShellTab[] = [
-  { key: "play", path: SHELL_ROUTES.play, match: [SHELL_ROUTES.play], exact: true, labelKey: "nav.play", icon: Gamepad2 },
+  { key: "play", path: SHELL_ROUTES.play, match: [SHELL_ROUTES.play], exact: true, labelKey: "nav.play", icon: CatFace },
+  { key: "games", path: SHELL_ROUTES.moreGames, match: [], labelKey: "nav.games", icon: LayoutGrid },
   // Settings opens from Profile, so it keeps the Profile tab lit.
   { key: "profile", path: SHELL_ROUTES.profile, match: [SHELL_ROUTES.profile, SHELL_ROUTES.settings], labelKey: "nav.profile", icon: User },
 ];

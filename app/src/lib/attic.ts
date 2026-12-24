@@ -10,7 +10,7 @@
  *   off      this phone cannot run it, lost it, or the player will not wait:
  *            every game falls back to its flat screen, and stays there
  */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticWorld } from "@/attic/world.js";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
@@ -23,6 +23,7 @@ const SOUND = "vq.forgotten.sound";
 
 let status: AtticStatus = "idle";
 let progress = 0;
+let startedAt = 0;
 let world: AtticWorld | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let loading: Promise<boolean> | null = null;
@@ -103,12 +104,15 @@ async function build(): Promise<boolean> {
 export const attic = {
   status: () => status,
   progress: () => progress,
+  /** Roughly how many more ms it will take, at the speed so far. */
+  eta: () => (progress > 0.01 ? ((performance.now() - startedAt) / progress) * (1 - progress) : Infinity),
   world: () => world,
 
   /** Loads it once. False when this phone cannot show it. */
   load(): Promise<boolean> {
     if (status === "off") return Promise.resolve(false);
     if (!loading) {
+      startedAt = performance.now();
       set("loading");
       loading = build();
     }
@@ -184,6 +188,13 @@ export const attic = {
 export function useAtticStatus(): AtticStatus {
   return useSyncExternalStore(attic.subscribe, attic.status, attic.status);
 }
+/** This visit to a game is played flat although the attic may still arrive: nothing changes under a player's hands (AtticGate). */
+export const AtticFlat = createContext(false);
+/** Whether the screen that asks is played in 3D. */
+export function useIn3d(): boolean {
+  const flat = useContext(AtticFlat);
+  return useAtticStatus() === "on" && !flat;
+}
 export function useAtticProgress(): number {
   return useSyncExternalStore(attic.subscribe, attic.progress, attic.progress);
 }
@@ -193,7 +204,7 @@ export function useAtticSound(): boolean {
 
 /** A verdict is played out in the scene for `ms` before what follows it: true while it is. Never in the flat screens. */
 export function useAtticHold(active: boolean, ms: number): boolean {
-  const on = useAtticStatus() === "on";
+  const on = useIn3d();
   const [over, setOver] = useState(false);
   useEffect(() => {
     if (!active) {
@@ -205,4 +216,19 @@ export function useAtticHold(active: boolean, ms: number): boolean {
     return () => window.clearTimeout(id);
   }, [active, on, ms]);
   return on && active && !over;
+}
+
+const BED = { attic_loop: 1, crowd_murmur: 0.5 };
+/** The speaker button: only a tap may start sound. */
+export function toggleAtticSound(): void {
+  void attic.switchSound(!attic.soundOn(), true).then(() => attic.soundOn() && attic.bed(BED));
+}
+/** Sound that was on last time comes back with the first tap. */
+export function useAtticSoundBack(): void {
+  useEffect(() => {
+    if (!attic.soundWanted() || attic.soundOn()) return;
+    const on = () => void attic.switchSound(true).then(() => attic.bed(BED));
+    window.addEventListener("pointerdown", on, { once: true });
+    return () => window.removeEventListener("pointerdown", on);
+  }, []);
 }

@@ -10,38 +10,12 @@
   },
   "nav": {
     "play": "Play",
+    "games": "More games",
     "profile": "Profile"
   },
   "auth": {
     "signIn": "Sign in",
     "haveAccount": "Already have an account?"
-  },
-  "landing": {
-    "eyebrow": "Daily football games",
-    "headline": "Can you beat it?",
-    "subline": "New football puzzles every day — Who's Older, Missing Letters, the Daily Quiz and more. Two minutes a game.",
-    "play": "Play now",
-    "freeNote": "Free · no sign-up — play first, claim a name after.",
-    "haveAccount": "Already on VerveQ?",
-    "signIn": "Sign in",
-    "roundBadge": "Taste round",
-    "progress": "Q {{current}} / {{total}}",
-    "score": "Score: {{score}}",
-    "speedHint": "Fast answers score more",
-    "correct": "Correct · +{{points}} pts",
-    "wrong": "Wrong · no points",
-    "next": "Next question",
-    "seeScore": "See my score",
-    "resultTough": "Tough round",
-    "resultOk": "Not bad",
-    "resultGreat": "Great round",
-    "resultPerfect": "Perfect round",
-    "resultCorrect": "{{correct}} / {{total}} correct",
-    "claimTitle": "Claim a username",
-    "claimBody": "Put your name on your scores and challenge a friend — no email, no password.",
-    "claimCta": "Claim a username",
-    "notNow": "Not now",
-    "careerPathCta": "Try Career Path — name the player from his clubs"
   },
   "account": {
     "title": "How do you want to play?",
@@ -52,35 +26,91 @@
     "pickName": "Keep playing — just pick a name",
     "guestNote": "Guests just pick a name — no email, no password. You can create an account any time."
   },
+  "front": {
+    "title": "Can you beat the cat?",
+    "line": "New football games every day. Every answer you miss, he keeps.",
+    "play": "Play",
+    "playNamed": "Play {{name}}",
+    "resume": "Finish your game",
+    "answers": "See your answers",
+    "tally": "You {{you}}, cat {{cat}}",
+    "left_one": "One game left today. New ones tomorrow.",
+    "left_other": "{{count}} games left today. New ones tomorrow.",
+    "allDone": "That's all of today's games. New ones tomorrow.",
+    "result": {
+      "you": "{{score}}/{{total}}. You beat the cat.",
+      "cat": "{{score}}/{{total}}. The cat won this one.",
+      "draw": "{{score}}/{{total}}. You and the cat are level.",
+      "played": "You've played today's. A new one comes tomorrow."
+    },
+    "today": "Today's games",
+    "reset": "New ones in {{h}}h {{m}}",
+    "games": {
+      "forgottenClub": {
+        "line": "Name a club he played for. The rarer the club, the better his goal.",
+        "go": "Play today's five"
+      },
+      "missingLetters": {
+        "line": "Some letters fell off the board. Whose name is it?",
+        "go": "Play ten names"
+      },
+      "whosOlder": {
+        "line": "Two players side by side. Tap the one born first.",
+        "go": "Play ten pairs"
+      },
+      "daily": {
+        "line": "Ten questions, the same ten for everyone today.",
+        "go": "Play the quiz"
+      },
+      "careerPath": {
+        "line": "You see the clubs he played for, in order. Who is he?",
+        "go": "Guess the player"
+      }
+    },
+    "friends": "Play with friends",
+    "friendsLine": "Open a live room and send them the code.",
+    "openRoom": "Open a room",
+    "code": "Room code",
+    "join": "Join",
+    "how": {
+      "title": "How to beat him",
+      "0": {
+        "bold": "Type a club",
+        "rest": "he played for"
+      },
+      "1": {
+        "bold": "Rare club,",
+        "rest": "better goal"
+      },
+      "2": {
+        "bold": "No answer?",
+        "rest": "The cat takes him"
+      }
+    },
+    "save": "Keep your streak on every phone",
+    "saveLine": "Make a free account",
+    "coffee": "Buy us a coffee",
+    "coffeeWhy": "VerveQ is free to play. This helps us keep it that way.",
+    "menu": "Menu",
+    "close": "Close",
+    "sound": "Sound",
+    "nav": "Main",
+    "signInOrMake": "Sign in or make an account",
+    "freeNote": "Free, and you can play without one",
+    "yourProfile": "Your profile",
+    "settings": "Settings",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
   "home": {
     "more": {
-      "eyebrow": "More games",
-      "title": "{{count}} more games"
-    },
-    "friends": {
-      "eyebrow": "With friends",
-      "title": "Challenge a friend",
-      "line": "Open a live room and play together",
-      "room": "Live room"
-    },
-    "featured": {
-      "eyebrow": "Featured"
-    },
-    "today": {
-      "eyebrow": "Today's games — same for everyone",
-      "score": "{{score}}/{{total}} today",
-      "inProgress": "In progress"
+      "eyebrow": "More games"
     },
     "guestChip": "Guest",
-    "hooks": {
-      "resetsIn": "New games in {{time}}",
-      "played": "Played ✓"
-    },
     "stats": {
       "streak": "Streak"
-    },
-    "supportCoffeePrefix": "Enjoying VerveQ?",
-    "supportCoffeeLink": "Buy us a coffee ☕"
+    }
   },
   "compete": {
     "title": "Compete"
@@ -153,8 +183,6 @@
   },
   "ranks": {
     "title": "Ranks",
-    "rankedChip": "Ranked",
-    "accountChip": "Account",
     "progressTo": "{{elo}} / {{next}} to reach {{tier}}",
     "locked": {
       "title": "Ranked is waiting"
@@ -239,17 +267,7 @@
     "usernameCta": "Create account"
   },
   "weekend": {
-    "onClock": "{{name}} is on the clock",
-    "onTrial": "On trial",
-    "orderReveal": "The order",
-    "ownership": "In {{pct}}% of this gameweek's squads ({{inSquads}}/{{totalSquads}})",
-    "you": "you",
-    "openCrewCommand": "Open crew settings",
-    "openDraftFailed": "Could not open the draft room.",
-    "openNextFromCommand": "Open the next one from Crew Command.",
-    "ownershipLabel": "Ownership:",
-    "ownershipTitle": "Ownership",
-    "openDraftRoom": "Open the draft room"
+    "you": "you"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -340,88 +358,6 @@
       "cta": "Install",
       "dismiss": "Dismiss install prompt",
       "androidMenu": "Then open the ⋮ menu → Add to Home screen"
-    }
-  },
-  "taste": {
-    "wc-most-titles": {
-      "question": "Which country has won the most FIFA World Cups?",
-      "explanation": "Brazil have five titles — 1958, 1962, 1970, 1994 and 2002.",
-      "o0": "Brazil",
-      "o1": "Germany",
-      "o2": "Italy",
-      "o3": "Argentina"
-    },
-    "messi-club": {
-      "question": "Lionel Messi spent most of his career at which club?",
-      "explanation": "Messi came through La Masia and played 17 seasons for Barça."
-    },
-    "wc-2022-winner": {
-      "question": "Who won the 2022 World Cup in Qatar?",
-      "explanation": "Argentina beat France on penalties after a 3–3 final.",
-      "o0": "Argentina",
-      "o1": "France",
-      "o2": "Brazil",
-      "o3": "Croatia"
-    },
-    "red-devils": {
-      "question": "Which English club is nicknamed 'The Red Devils'?",
-      "explanation": "Old Trafford's Manchester United carry the Red Devils name."
-    },
-    "ucl-most-titles": {
-      "question": "Which club has won the most European Cup / Champions League titles?",
-      "explanation": "Real Madrid lead Europe by a distance — AC Milan are next."
-    },
-    "el-clasico": {
-      "question": "'El Clásico' is Real Madrid against which club?",
-      "explanation": "Real Madrid vs Barcelona — Spain's defining rivalry."
-    },
-    "hand-of-god": {
-      "question": "Maradona's 'Hand of God' goal came at which World Cup?",
-      "explanation": "Mexico 1986, against England — minutes before his solo masterpiece."
-    },
-    "wc-1966": {
-      "question": "Which country hosted AND won the 1966 World Cup?",
-      "explanation": "England's only World Cup — 4–2 over West Germany at Wembley.",
-      "o0": "England",
-      "o1": "West Germany",
-      "o2": "Brazil",
-      "o3": "Italy"
-    },
-    "ronaldo-sporting": {
-      "question": "Cristiano Ronaldo left which Portuguese club for Manchester United?",
-      "explanation": "United signed the 18-year-old from Sporting CP in 2003."
-    },
-    "henry-arsenal": {
-      "question": "Thierry Henry is the all-time top scorer of which club?",
-      "explanation": "228 goals for Arsenal — no one has scored more for the club."
-    },
-    "pele-santos": {
-      "question": "Pelé played most of his career for which Brazilian club?",
-      "explanation": "Pelé spent nearly two decades at Santos before New York Cosmos."
-    },
-    "old-lady": {
-      "question": "Which Italian club in black and white stripes is 'The Old Lady'?",
-      "explanation": "Juventus — 'La Vecchia Signora' of Turin.",
-      "o0": "Juventus",
-      "o1": "Inter Milan",
-      "o2": "AC Milan",
-      "o3": "Napoli"
-    },
-    "players-per-side": {
-      "question": "How many players does each team field at kick-off?",
-      "explanation": "Eleven a side — ten outfielders and a goalkeeper."
-    },
-    "ballon-dor": {
-      "question": "The Ballon d'Or is awarded to…",
-      "explanation": "France Football's award for the best player in the world.",
-      "o0": "The world's best player",
-      "o1": "The season's top scorer",
-      "o2": "The best goalkeeper",
-      "o3": "The best young player"
-    },
-    "invincibles": {
-      "question": "Which club went unbeaten through the 2003–04 Premier League?",
-      "explanation": "Arsène Wenger's 'Invincibles' — 26 wins, 12 draws, 0 losses."
     }
   },
   "ended": {

@@ -31,6 +31,7 @@ vi.mock("@/lib/flags", () => ({
 
 // Passthrough i18n: the button label is the raw key, which is all we assert on.
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({ t: (k: string) => k, i18n: {} }),
 }));
 

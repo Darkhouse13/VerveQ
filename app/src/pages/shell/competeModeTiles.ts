@@ -74,27 +74,18 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
 // 2026-11-27 (lighter plan). Their question pools stay: Arena's default room
 // mix draws on them.
 
-// ── PLAY's sections (decision 10) ─────────────────────────────────────────
+// ── The home page's sections ──────────────────────────────────────────────
 //
-// Play replaced BOTH Home and Compete: 12 of Compete's 15 entries duplicated
-// Home. One surface, four sections, in this order:
+//   TODAY      the shelf, always in view. Its order is the order of the 3D
+//              camera's stops (attic/world.js visit), so the two change together.
+//              Career Path closes it: no daily, but the most-played mode.
+//   FRIENDS    Arena, a live room.
+//   MORE GAMES one short scroll down.
 //
-//   TODAY      the dailies — the reel visitor's next game (owner decision 10:
-//              Today leads for everyone). THE DRAW joins as its own card when
-//              its gates allow (components/draw/HomeDrawCard).
-//   FEATURED   Career Path — the most-played mode (73 people in 45 days).
-//   FRIENDS    Arena (a live room). Duels left Play on 2026-11-27 (0 of 29
-//              async duels finished in 30 days; Arena finished 49 rooms).
-//   MORE GAMES collapsed by default: Verve Grid, Higher or Lower, Blitz.
-//              Ranked Quiz/Survival and the knowledge quizzes left Play on
-//              2026-11-27 (the "lighter" plan); their tiles stay in the
-//              catalogue for Ranks' deep links until that tab goes too.
-//
-// Every live mode sits in exactly one section (playSectionsContract).
-export const PLAY_TODAY_KEYS = ["whosOlder", "missingLetters", "forgottenClub", "daily", "dailySurvival"] as const;
-export const PLAY_FEATURED_KEYS = ["careerPath"] as const;
+// Every live mode sits in exactly one section (competeCollapseContract).
+export const PLAY_TODAY_KEYS = ["forgottenClub", "missingLetters", "whosOlder", "daily", "careerPath"] as const;
 export const PLAY_FRIEND_KEYS = ["arena"] as const;
-export const PLAY_MORE_KEYS = ["verveGrid", "higherLower", "blitz"] as const;
+export const PLAY_MORE_KEYS = ["verveGrid", "higherLower", "blitz", "dailySurvival"] as const;
 
 /** The tiles for a key list, in the list's order (unknown keys dropped). */
 export function tilesByKeys(keys: readonly string[], from: ModeTile[] = COMPETE_MODE_TILES): ModeTile[] {

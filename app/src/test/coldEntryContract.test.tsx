@@ -1,16 +1,12 @@
 /**
- * Cold-entry landing contract.
+ * The home page for a visitor who is not signed in (a bare verveq.com).
  *
- * A signed-out visitor with no context (bare verveq.com) must be able to:
- *  - orient in one glance (positioning headline + one-liner + Play CTA);
- *  - play a full taste round with NO signup wall and NO navigation away;
- *  - only AFTER the round, see the deferred username claim that routes into
- *    the existing /welcome username-only onboarding with ?next= threaded;
- *  - decline the name ("Not now") and land on the games (Home) — never in
- *    another taste round, which only dealt them repeats.
+ *  - every game is on it and one tap away, with no signup wall;
+ *  - picking a game changes the card, its Play button leaves for the game;
+ *  - signing in, making an account and the coffee are always in reach;
+ *  - the first Play is counted once, with where the visitor came from.
  *
- * i18n is passthrough-mocked (labels are raw keys) and navigation is spied so
- * the test asserts the flow and routing, not visual internals.
+ * i18n is passthrough-mocked (labels are raw keys) and navigation is spied.
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
@@ -30,6 +26,7 @@ vi.mock("react-router-dom", async () => {
 });
 
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string) => key,
     i18n: {},
@@ -44,12 +41,15 @@ const recordTasteRoundSpy = vi.hoisted(() =>
     Promise.resolve({ ok: true, recorded: true }),
   ),
 );
+// The card asks who is playing.
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, hasUsername: false, accountState: "loggedOut" }) }));
 vi.mock("convex/react", () => ({
   useMutation: () => recordTasteRoundSpy,
+  // THE DRAW's card asks for its board; there is none here.
+  useConvex: () => ({ query: () => Promise.reject(new Error("no backend in this contract")) }),
 }));
 
 import ColdEntryScreen from "@/pages/shell/ColdEntryScreen";
-import { TASTE_ROUND_SIZE } from "@/lib/tasteRound";
 
 afterEach(() => {
   cleanup();
@@ -66,128 +66,65 @@ function renderColdEntry() {
   );
 }
 
-/** Answer every question of the current round and land on the result card. */
-function playThroughRound() {
-  for (let i = 0; i < TASTE_ROUND_SIZE; i += 1) {
-    fireEvent.click(screen.getAllByTestId("taste-option")[0]);
-    const last = i === TASTE_ROUND_SIZE - 1;
-    fireEvent.click(
-      screen.getByText(last ? "landing.seeScore" : "landing.next"),
-    );
-  }
-}
+describe("home page, signed out", () => {
+  const play = () => screen.getByTestId("home-play");
 
-describe("cold-entry landing", () => {
-  it("orients in one glance and offers sign-in for returning users", () => {
+  it("says what it is and plays Forgotten Club at one tap", () => {
     renderColdEntry();
-    expect(screen.getByText("landing.headline")).toBeTruthy();
-    expect(screen.getByText("landing.subline")).toBeTruthy();
-    expect(screen.getByText("landing.play")).toBeTruthy();
-    expect(screen.queryByTestId("taste-option")).toBeNull();
-
-    fireEvent.click(screen.getByText("landing.signIn"));
-    expect(navigateSpy).toHaveBeenLastCalledWith("/?mode=signin");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("front.title");
+    fireEvent.click(play());
+    expect(navigateSpy).toHaveBeenLastCalledWith("/forgotten-club");
   });
 
-  it("Play drops straight into a question — no navigation, no signup wall", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-
-    expect(navigateSpy).not.toHaveBeenCalled();
-    expect(screen.getAllByTestId("taste-option")).toHaveLength(4);
-    expect(screen.getByText("landing.progress")).toBeTruthy();
-    // The username ask is DEFERRED — nothing about claiming during play.
-    expect(screen.queryByText("landing.claimTitle")).toBeNull();
-  });
-
-  it("an answer reveals feedback before advancing", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-
-    fireEvent.click(screen.getAllByTestId("taste-option")[0]);
-    // One of the two verdicts (correct/wrong) must be visible post-pick.
-    const verdict =
-      screen.queryByText("landing.correct") ?? screen.getByText("landing.wrong");
-    expect(verdict).toBeTruthy();
-  });
-
-  it("the claim prompt appears only AFTER the round and routes to /welcome with next", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-    playThroughRound();
-
-    expect(screen.getByText("landing.claimTitle")).toBeTruthy();
-    fireEvent.click(screen.getByText("landing.claimCta"));
-    expect(navigateSpy).toHaveBeenLastCalledWith("/welcome?next=%2Fhome");
-  });
-
-  it("'Not now' goes to the games (Home), never another taste round", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-    playThroughRound();
-
-    expect(screen.queryByText("landing.maybeLater")).toBeNull();
-    fireEvent.click(screen.getByText("landing.notNow"));
-    expect(navigateSpy).toHaveBeenLastCalledWith("/home");
-  });
-
-  it("offers exactly one primary and one secondary choice on the result", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-    playThroughRound();
-
-    expect(screen.getByText("landing.claimCta")).toBeTruthy();
-    expect(screen.getByText("landing.careerPathCta")).toBeTruthy();
-    expect(screen.queryByText("landing.explore")).toBeNull();
-  });
-
-  it("fires taste_round_started on Play and taste_round_completed at the end — once each", () => {
-    renderColdEntry();
-    expect(recordTasteRoundSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByText("landing.play"));
-    expect(recordTasteRoundSpy).toHaveBeenCalledTimes(1);
-    expect(recordTasteRoundSpy.mock.calls[0][0]).toMatchObject({
-      stage: "started",
-    });
-
-    playThroughRound();
-    const stages = recordTasteRoundSpy.mock.calls.map((c) => c[0].stage);
-    expect(stages.filter((s) => s === "started")).toHaveLength(1);
-    expect(stages.filter((s) => s === "completed")).toHaveLength(1);
-  });
-
-  it("the result card offers the sign-in escape", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-    playThroughRound();
-
-    fireEvent.click(screen.getByText("landing.signIn"));
-    expect(navigateSpy).toHaveBeenLastCalledWith("/?mode=signin");
-  });
-
-  it("the result card cross-sells Career Path with taste attribution", () => {
-    renderColdEntry();
-    fireEvent.click(screen.getByText("landing.play"));
-    playThroughRound();
-
-    // Guest-playable marketed mode — the hop carries ?ref=taste so it stays
-    // separable from promo/short-link traffic in funnel.careerPathMetrics.
-    fireEvent.click(screen.getByText("landing.careerPathCta"));
-    expect(navigateSpy).toHaveBeenLastCalledWith("/career-path?ref=taste");
-  });
-});
-
-describe("taste-round result headline", () => {
   it.each([
-    [0, "landing.resultTough"],
-    [1, "landing.resultTough"],
-    [2, "landing.resultOk"],
-    [3, "landing.resultOk"],
-    [4, "landing.resultGreat"],
-    [5, "landing.resultPerfect"],
-  ])("%i/5 correct reads %s", async (correct, key) => {
-    const { resultHeadlineKey } = await import("@/lib/tasteRound");
-    expect(resultHeadlineKey(correct, 5)).toBe(key);
+    ["home-forgotten-club-card", "forgottenClub", "/forgotten-club"],
+    ["home-missing-letters-card", "missingLetters", "/missing-letters"],
+    ["home-whos-older-card", "whosOlder", "/whos-older"],
+    ["home-daily-card", "daily", "/daily?sport=football"],
+    ["home-career-path-card", "careerPath", "/career-path?sport=football"],
+  ])("%s puts its own Play button on the card", (tile, key, to) => {
+    renderColdEntry();
+    fireEvent.click(screen.getByTestId(tile));
+    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(screen.getByTestId(tile).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(`modes.${key}.name`);
+    expect(play().textContent).toBe(`front.games.${key}.go`);
+    fireEvent.click(play());
+    expect(navigateSpy).toHaveBeenLastCalledWith(to);
+  });
+
+  it("a second tap on the picked game goes back to the cat", () => {
+    renderColdEntry();
+    fireEvent.click(screen.getByTestId("home-daily-card"));
+    fireEvent.click(screen.getByTestId("home-daily-card"));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("front.title");
+  });
+
+  it("offers sign in, an account and the coffee, and shows no result nobody played", () => {
+    const { container } = renderColdEntry();
+    fireEvent.click(screen.getByText("auth.signIn"));
+    expect(navigateSpy).toHaveBeenLastCalledWith("/?mode=signin");
+    fireEvent.click(screen.getByTestId("home-save"));
+    expect(navigateSpy).toHaveBeenLastCalledWith("/account?next=%2Fhome");
+    expect(screen.getByTestId("home-coffee").getAttribute("href")).toBe("https://buymeacoffee.com/verveq");
+    expect(container.querySelector(".hf-tiles em")).toBeNull();
+  });
+
+  it("joins a friend's room by its code", () => {
+    renderColdEntry();
+    const input = screen.getByLabelText("front.code");
+    fireEvent.change(input, { target: { value: " ab3x " } });
+    fireEvent.submit(input.closest("form")!);
+    expect(navigateSpy).toHaveBeenLastCalledWith("/arena/AB3X");
+  });
+
+  it("counts the first Play once, never a look around", () => {
+    renderColdEntry();
+    fireEvent.click(screen.getByTestId("home-daily-card"));
+    expect(recordTasteRoundSpy).not.toHaveBeenCalled();
+    fireEvent.click(play());
+    fireEvent.click(play());
+    expect(recordTasteRoundSpy).toHaveBeenCalledTimes(1);
+    expect(recordTasteRoundSpy.mock.calls[0][0]).toMatchObject({ stage: "started" });
   });
 });

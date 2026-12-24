@@ -63,7 +63,7 @@ export function ShellNav() {
               variant="ghost"
               onClick={() => go(tab)}
               className={cn(
-                "relative flex-1 flex-col gap-0.5 min-h-0 rounded-none border-0 px-0 pt-2.5 pb-0 transition-colors hover:bg-transparent active:is-dimmed",
+                "relative flex-1 flex-col gap-0.5 min-h-0 rounded-none border-0 px-0 pt-2.5 pb-0 normal-case transition-colors hover:bg-transparent active:is-dimmed",
                 // On near-black: lime for the active tab (the brand accent —
                 // the orange primary muddies against this surface), and the
                 // established muted-cream-on-dark tint for the rest. Brand
@@ -73,12 +73,9 @@ export function ShellNav() {
                   : "text-cream/60",
               )}
             >
-              {active && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] bg-lime rounded-b-full" />
-              )}
-              <tab.icon size={22} strokeWidth={2.5} />
-              {/* 12px: the floor for any text (design floors); 10px failed it. */}
-              <span className="text-eyebrow tracking-normal font-heading font-bold uppercase">
+              {/* The home page's own bar (home/front.css): moving between the two must not show. */}
+              <tab.icon size={24} strokeWidth={2.3} />
+              <span className="text-meta leading-tight tracking-normal font-heading font-bold">
                 {t(tab.labelKey)}
               </span>
             </Button>

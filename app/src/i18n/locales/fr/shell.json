@@ -10,38 +10,12 @@
   },
   "nav": {
     "play": "Jouer",
+    "games": "Plus de jeux",
     "profile": "Profil"
   },
   "auth": {
     "signIn": "Se connecter",
     "haveAccount": "Tu as déjà un compte ?"
-  },
-  "landing": {
-    "eyebrow": "Jeux de foot quotidiens",
-    "headline": "Tu peux le battre ?",
-    "subline": "De nouveaux jeux de foot chaque jour — Qui est le plus âgé ?, Lettres manquantes, le Quiz du jour et plus encore. Deux minutes par partie.",
-    "play": "Jouer maintenant",
-    "freeNote": "Gratuit · sans inscription — joue d'abord, choisis un pseudo après.",
-    "haveAccount": "Déjà sur VerveQ ?",
-    "signIn": "Se connecter",
-    "roundBadge": "Manche découverte",
-    "progress": "Q {{current}} / {{total}}",
-    "score": "Score : {{score}}",
-    "speedHint": "Plus tu réponds vite, plus tu marques",
-    "correct": "Correct · +{{points}} pts",
-    "wrong": "Faux · aucun point",
-    "next": "Question suivante",
-    "seeScore": "Voir mon score",
-    "resultTough": "Manche difficile",
-    "resultOk": "Pas mal",
-    "resultGreat": "Belle manche",
-    "resultPerfect": "Sans faute",
-    "resultCorrect": "{{correct}} / {{total}} correctes",
-    "claimTitle": "Choisis un pseudo",
-    "claimBody": "Mets ton nom sur tes scores et défie un ami — sans e-mail ni mot de passe.",
-    "claimCta": "Choisir un pseudo",
-    "notNow": "Pas maintenant",
-    "careerPathCta": "Essaie Career Path — retrouve le joueur à partir de ses clubs"
   },
   "account": {
     "title": "Comment veux-tu jouer ?",
@@ -52,35 +26,91 @@
     "guestNote": "Les invités choisissent juste un pseudo — sans e-mail, sans mot de passe. Tu peux créer un compte quand tu veux.",
     "pickName": "Continuer — choisis juste un pseudo"
   },
+  "front": {
+    "title": "Tu peux battre le chat ?",
+    "line": "De nouveaux jeux de foot chaque jour. Chaque réponse ratée, il la garde.",
+    "play": "Jouer",
+    "playNamed": "Jouer : {{name}}",
+    "resume": "Finir ta partie",
+    "answers": "Voir tes réponses",
+    "tally": "Toi {{you}}, le chat {{cat}}",
+    "left_one": "Encore un jeu aujourd'hui. De nouveaux demain.",
+    "left_other": "Encore {{count}} jeux aujourd'hui. De nouveaux demain.",
+    "allDone": "Tu as fait tous les jeux du jour. De nouveaux demain.",
+    "result": {
+      "you": "{{score}}/{{total}}. Tu as battu le chat.",
+      "cat": "{{score}}/{{total}}. Le chat a gagné celui-ci.",
+      "draw": "{{score}}/{{total}}. Égalité avec le chat.",
+      "played": "Tu as déjà joué celui du jour. Le prochain arrive demain."
+    },
+    "today": "Jeux du jour",
+    "reset": "Nouveaux dans {{h}}h{{m}}",
+    "games": {
+      "forgottenClub": {
+        "line": "Nomme un club où il a joué. Plus le club est rare, plus le but est beau.",
+        "go": "Jouer les cinq du jour"
+      },
+      "missingLetters": {
+        "line": "Des lettres sont tombées du tableau. Qui est-ce ?",
+        "go": "Jouer dix noms"
+      },
+      "whosOlder": {
+        "line": "Deux joueurs côte à côte. Touche celui qui est né en premier.",
+        "go": "Jouer dix duels"
+      },
+      "daily": {
+        "line": "Dix questions, les mêmes pour tout le monde.",
+        "go": "Jouer le quiz"
+      },
+      "careerPath": {
+        "line": "Tu vois ses clubs, dans l'ordre. Qui est-ce ?",
+        "go": "Trouver le joueur"
+      }
+    },
+    "friends": "Joue avec tes amis",
+    "friendsLine": "Ouvre une salle en direct et envoie-leur le code.",
+    "openRoom": "Ouvrir une salle",
+    "code": "Code de la salle",
+    "join": "Entrer",
+    "how": {
+      "title": "Comment le battre",
+      "0": {
+        "bold": "Écris un club",
+        "rest": "où il a joué"
+      },
+      "1": {
+        "bold": "Club rare,",
+        "rest": "plus beau but"
+      },
+      "2": {
+        "bold": "Pas de réponse ?",
+        "rest": "Le chat l'emporte"
+      }
+    },
+    "save": "Garde ta série sur tous tes téléphones",
+    "saveLine": "Crée un compte gratuit",
+    "coffee": "Offre-nous un café",
+    "coffeeWhy": "VerveQ est gratuit. Ça nous aide à ce qu'il le reste.",
+    "menu": "Menu",
+    "close": "Fermer",
+    "sound": "Son",
+    "nav": "Principal",
+    "signInOrMake": "Se connecter ou créer un compte",
+    "freeNote": "C'est gratuit, et tu peux jouer sans",
+    "yourProfile": "Ton profil",
+    "settings": "Réglages",
+    "contact": "Contact",
+    "privacy": "Confidentialité",
+    "terms": "Conditions"
+  },
   "home": {
     "more": {
-      "eyebrow": "Plus de jeux",
-      "title": "{{count}} autres jeux"
-    },
-    "friends": {
-      "eyebrow": "Entre amis",
-      "title": "Défie un ami",
-      "line": "Ouvre une salle en direct et jouez ensemble",
-      "room": "Salle en direct"
-    },
-    "featured": {
-      "eyebrow": "À la une"
-    },
-    "today": {
-      "eyebrow": "Jeux du jour — les mêmes pour tous",
-      "score": "{{score}}/{{total}} aujourd'hui",
-      "inProgress": "En cours"
+      "eyebrow": "Plus de jeux"
     },
     "guestChip": "Invité",
-    "hooks": {
-      "resetsIn": "Nouveaux jeux dans {{time}}",
-      "played": "Joué ✓"
-    },
     "stats": {
       "streak": "Série"
-    },
-    "supportCoffeePrefix": "Vous aimez VerveQ ?",
-    "supportCoffeeLink": "Offrez-nous un café ☕"
+    }
   },
   "compete": {
     "title": "Affronter"
@@ -153,8 +183,6 @@
   },
   "ranks": {
     "title": "Classement",
-    "rankedChip": "Classé",
-    "accountChip": "Compte",
     "progressTo": "{{elo}} / {{next}} pour atteindre {{tier}}",
     "locked": {
       "title": "Le classé t'attend"
@@ -239,17 +267,7 @@
     "altSurvival": "Jouer à la Survie du jour à la place"
   },
   "weekend": {
-    "onClock": "{{name}} est au compteur",
-    "onTrial": "En procès",
-    "orderReveal": "La commande",
-    "ownership": "Dans {{pct}} % des équipes de cette semaine de jeu ({{inSquads}}/{{totalSquads}})",
-    "you": "toi",
-    "openCrewCommand": "Ouvrir les réglages du groupe",
-    "openDraftFailed": "Impossible d’ouvrir la salle de draft.",
-    "openNextFromCommand": "Ouvrez le suivant depuis Crew Command.",
-    "ownershipLabel": "Possession:",
-    "ownershipTitle": "Possession",
-    "openDraftRoom": "Ouvrir la salle de draft"
+    "you": "toi"
   },
   "errors": {
     "generic": "Un problème est survenu. Réessaie.",
@@ -340,88 +358,6 @@
       "cta": "Installer",
       "dismiss": "Fermer la proposition d'installation",
       "androidMenu": "Puis menu ⋮ → Ajouter à l'écran d'accueil"
-    }
-  },
-  "taste": {
-    "wc-most-titles": {
-      "question": "Quel pays a remporté le plus de Coupes du monde ?",
-      "explanation": "Le Brésil compte cinq titres — 1958, 1962, 1970, 1994 et 2002.",
-      "o0": "Brésil",
-      "o1": "Allemagne",
-      "o2": "Italie",
-      "o3": "Argentine"
-    },
-    "messi-club": {
-      "question": "Dans quel club Lionel Messi a-t-il passé la majeure partie de sa carrière ?",
-      "explanation": "Formé à la Masia, Messi a joué 17 saisons au Barça."
-    },
-    "wc-2022-winner": {
-      "question": "Qui a gagné la Coupe du monde 2022 au Qatar ?",
-      "explanation": "L'Argentine a battu la France aux tirs au but après une finale à 3–3.",
-      "o0": "Argentine",
-      "o1": "France",
-      "o2": "Brésil",
-      "o3": "Croatie"
-    },
-    "red-devils": {
-      "question": "Quel club anglais est surnommé « les Diables rouges » ?",
-      "explanation": "Manchester United, le club d'Old Trafford, porte le surnom de Red Devils."
-    },
-    "ucl-most-titles": {
-      "question": "Quel club a remporté le plus de Coupes des clubs champions / Ligues des champions ?",
-      "explanation": "Le Real Madrid domine l'Europe de loin — l'AC Milan suit."
-    },
-    "el-clasico": {
-      "question": "« El Clásico » oppose le Real Madrid à quel club ?",
-      "explanation": "Real Madrid contre Barcelone — la grande rivalité du football espagnol."
-    },
-    "hand-of-god": {
-      "question": "La « main de Dieu » de Maradona, c'était lors de quelle Coupe du monde ?",
-      "explanation": "Mexique 1986, contre l'Angleterre — quelques minutes avant son chef-d'œuvre en solo."
-    },
-    "wc-1966": {
-      "question": "Quel pays a organisé ET remporté la Coupe du monde 1966 ?",
-      "explanation": "La seule Coupe du monde de l'Angleterre — 4–2 contre la RFA à Wembley.",
-      "o0": "Angleterre",
-      "o1": "RFA",
-      "o2": "Brésil",
-      "o3": "Italie"
-    },
-    "ronaldo-sporting": {
-      "question": "Cristiano Ronaldo a quitté quel club portugais pour Manchester United ?",
-      "explanation": "United l'a recruté au Sporting CP en 2003, à 18 ans."
-    },
-    "henry-arsenal": {
-      "question": "Thierry Henry est le meilleur buteur de l’histoire de quel club ?",
-      "explanation": "228 buts pour Arsenal — personne n'a marqué plus pour le club."
-    },
-    "pele-santos": {
-      "question": "Pour quel club brésilien Pelé a-t-il joué la majeure partie de sa carrière ?",
-      "explanation": "Pelé a passé près de vingt ans à Santos avant le New York Cosmos."
-    },
-    "old-lady": {
-      "question": "Quel club italien aux rayures noires et blanches est « la Vieille Dame » ?",
-      "explanation": "La Juventus — « la Vecchia Signora » de Turin.",
-      "o0": "Juventus",
-      "o1": "Inter Milan",
-      "o2": "AC Milan",
-      "o3": "Naples"
-    },
-    "players-per-side": {
-      "question": "Combien de joueurs chaque équipe aligne-t-elle au coup d'envoi ?",
-      "explanation": "Onze par équipe — dix joueurs de champ et un gardien."
-    },
-    "ballon-dor": {
-      "question": "Le Ballon d'Or récompense…",
-      "explanation": "Le trophée de France Football pour le meilleur joueur du monde.",
-      "o0": "Le meilleur joueur du monde",
-      "o1": "Le meilleur buteur de la saison",
-      "o2": "Le meilleur gardien",
-      "o3": "Le meilleur jeune joueur"
-    },
-    "invincibles": {
-      "question": "Quel club a terminé la Premier League 2003–04 invaincu ?",
-      "explanation": "Les « Invincibles » d'Arsène Wenger — 26 victoires, 12 nuls, 0 défaite."
     }
   },
   "ended": {

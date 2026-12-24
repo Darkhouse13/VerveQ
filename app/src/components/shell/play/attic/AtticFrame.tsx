@@ -7,12 +7,12 @@
  * visible, so nothing hides under the keyboard or the browser's bars, and the
  * camera makes way until everything in the scene stands clear of the answers.
  */
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Volume2, VolumeX, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { AtticGame } from "@/attic/world.js";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
-import { attic, reducedMotion, useAtticSound } from "@/lib/attic";
+import { attic, reducedMotion, toggleAtticSound, useAtticSound, useAtticSoundBack } from "@/lib/attic";
 import { StageContext, type AtticStage, type SceneSpec } from "./stage";
 import "./attic.css";
 
@@ -252,13 +252,7 @@ export function AtticFrame({
     };
   }, [scene]);
 
-  // Sound that was on last time comes back with the first tap: only a tap may start it.
-  useEffect(() => {
-    if (!attic.soundWanted() || attic.soundOn()) return;
-    const on = () => void attic.switchSound(true).then(() => attic.bed({ attic_loop: 1, crowd_murmur: 0.5 }));
-    window.addEventListener("pointerdown", on, { once: true });
-    return () => window.removeEventListener("pointerdown", on);
-  }, []);
+  useAtticSoundBack();
 
   return (
     <div ref={frame} className="at-frame" data-attic="on" data-playing={playing}>
@@ -290,7 +284,7 @@ export function AtticFrame({
           className="at-round"
           aria-label={t("forgottenClub.sound")}
           aria-pressed={soundOn}
-          onClick={() => void attic.switchSound(!soundOn, true).then(() => attic.soundOn() && attic.bed({ attic_loop: 1, crowd_murmur: 0.5 }))}
+          onClick={toggleAtticSound}
         >
           {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
         </button>

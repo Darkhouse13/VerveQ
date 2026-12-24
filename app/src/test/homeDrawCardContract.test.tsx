@@ -50,6 +50,7 @@ vi.mock("convex/react", () => ({
 // Passthrough i18n (key echo) — same pattern as onboardedHomeContract, and it
 // keeps the Home snapshot free of the wall-clock countdown interpolation.
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (k: string, opts?: { name?: string }) =>
       opts?.name ? `${k}:${opts.name}` : k,

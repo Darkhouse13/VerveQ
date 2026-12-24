@@ -27,7 +27,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PlayStage } from "@/components/shell/play/PlayStage";
 import { PathView } from "@/components/shell/play/attic/PathView";
-import { useAtticHold, useAtticStatus } from "@/lib/attic";
+import { useAtticHold, useIn3d } from "@/lib/attic";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { CareerPathClassicResult, ClubPath } from "@/components/shell/play/careerPath/CareerPathParts";
@@ -329,7 +329,7 @@ export default function CareerPathClassicGame() {
 
   // In 3D he walks out in front of the moon before the result comes up. A round
   // ended by leaving the tab names nobody, so there is nothing to walk out.
-  const in3d = useAtticStatus() === "on";
+  const in3d = useIn3d();
   const revealing = useAtticHold(gameOver && !!result?.answerName, REVEAL_3D_MS);
 
   if (loading) {

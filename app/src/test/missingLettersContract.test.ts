@@ -150,11 +150,11 @@ describe("Missing Letters wiring", () => {
     expect(read("src/App.tsx")).toContain('path="/missing-letters"');
     expect(read("src/App.tsx")).toContain('path="/letters"');
     // Decision 10 merged Home and Compete into Play: one TODAY list, in the
-    // catalogue module, rendered by the Play screen.
+    // catalogue module, rendered by the home page.
     const tiles = read("src/pages/shell/competeModeTiles.ts");
     expect(tiles).toMatch(/PLAY_TODAY_KEYS\s*=\s*\[[^\]]*"missingLetters"/);
     expect(tiles).toMatch(/key: "missingLetters",[^\n]*SHELL_ROUTES\.missingLettersPlay/);
-    expect(read("src/pages/shell/ShellHomeScreen.tsx")).toContain("tilesByKeys(PLAY_TODAY_KEYS)");
+    expect(read("src/components/shell/home/frontGames.ts")).toContain("tilesByKeys(PLAY_TODAY_KEYS)");
     expect(read("../deploy/nginx.conf")).toMatch(/\|letters\|missing-letters\|/);
     expect(missingLettersShortLinkTarget("")).toBe("/missing-letters?ref=letters");
     expect(missingLettersShortLinkTarget("?ref=ig_bio")).toBe("/missing-letters?ref=ig_bio");

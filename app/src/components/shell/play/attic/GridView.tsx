@@ -9,10 +9,12 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { VerveGridViewModel } from "@/hooks/useVerveGrid";
+import { brandColor } from "@/lib/brandTokens";
 import { clubKit } from "./clubKit";
 import { fitText, inkOn, useStage } from "./stage";
 
-const WOOD = { p: "plain", a: "#c9a66b", b: "#c9a66b", s: "#c9a66b", k: "#c9a66b" };
+const PLAIN = "#c9a66b";
+const WOOD = { p: "plain", a: PLAIN, b: PLAIN, s: PLAIN, k: PLAIN };
 const TIER_KEY = { rare: "grid.tierRare", uncommon: "grid.tierUncommon", common: "grid.tierCommon" } as const;
 
 /** The name a crowd would shout: the last word, unless that is too short to tell. */
@@ -82,7 +84,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   const plate = (label: string, axis: "row" | "col", i: number) => {
     const kit = clubKit(label);
     return (
-      <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={inkOn(kit?.a ?? "#fff7f0")}>
+      <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={inkOn(kit?.a ?? brandColor("cream"))}>
         <span>{label}</span>
       </div>
     );

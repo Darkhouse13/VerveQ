@@ -12,6 +12,8 @@
 export const SHELL_ROUTES = {
   /** The Play tab (decision 10): Today, Featured, With friends, More games. */
   play: "/home",
+  /** The home page, scrolled to More games. */
+  moreGames: "/home#more",
   /** Historical name for `play`, kept because every game exits "home". */
   home: "/home",
   /**

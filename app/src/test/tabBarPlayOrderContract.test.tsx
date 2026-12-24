@@ -5,8 +5,8 @@
  * deleted 2026-11-28, so the short-link and builder-entry halves went with it.
  * What this suite still locks:
  *
- *  1. The tab bar is Play · Profile on the mobile bar and the desktop strip.
- *  2. TODAY leads Play, THE DRAW joins it, no Weekend card exists, and old
+ *  1. The tab bar is Play · More games · Profile on the mobile bar and the desktop strip.
+ *  2. TODAY leads Play, THE DRAW follows it, no Weekend card exists, and old
  *     `?w=1` links still cannot reorder anything.
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
@@ -39,6 +39,7 @@ vi.mock("@/lib/flags", () => ({
   ANONYMOUS_FIRST_ENABLED: true,
 }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({ t: (k: string) => k, i18n: {} }),
 }));
 vi.mock("@/lib/analytics", () => ({
@@ -111,17 +112,16 @@ describe("The tab bar", () => {
     );
   }
 
-  // Lighter plan 2026-11-27: THE WEEKEND ended and Ranks went with the
-  // ranked modes, so the bar is Play · Profile.
+  // The same three as on the home page's own bar, so moving between the two never shows.
   it.each([
     ["mobile bar", ShellNav],
     ["desktop strip", ShellTopNav],
-  ] as const)("the %s offers exactly Play · Profile", (_name, Nav) => {
+  ] as const)("the %s offers exactly Play · More games · Profile", (_name, Nav) => {
     const { container } = renderNav(Nav);
     const labels = [...container.querySelectorAll("nav button")]
       .map((b) => b.textContent)
       .filter((label) => label !== "VerveQ");
-    expect(labels).toEqual(["nav.play", "nav.profile"]);
+    expect(labels).toEqual(["nav.play", "nav.games", "nav.profile"]);
   });
 });
 
@@ -141,7 +141,7 @@ describe("Play order", () => {
       today: html.indexOf('data-testid="home-whos-older-card"'),
       weekend: html.indexOf('data-testid="home-weekend-card"'),
       draw: html.indexOf('data-testid="home-draw-card"'),
-      featured: html.indexOf('data-testid="home-career-path-card"'),
+      more: html.indexOf('data-testid="home-more-games"'),
     };
   }
 
@@ -149,22 +149,22 @@ describe("Play order", () => {
   // unconditionally" (2026-08: the most revisited surface, the destination of
   // every converting ad); owner decision 10 (VerveQ ONE, 2026-10) put the
   // dailies first, and then gave THE WEEKEND its own tab, so the Play card is
-  // gone. THE DRAW joins Today ("Today's Draw"), ahead of Featured. The `?w=1`
+  // gone. THE DRAW opens what lies below the shelf, ahead of More games. The `?w=1`
   // case stays as a REGRESSION GUARD: old short links still carry the param,
   // and it must not be able to reorder anything.
-  it("leads with TODAY, THE DRAW joins it, and no Weekend card remains", async () => {
-    const { today, weekend, draw, featured } = await renderPlayAt("/home");
+  it("leads with TODAY, THE DRAW follows it, and no Weekend card remains", async () => {
+    const { today, weekend, draw, more } = await renderPlayAt("/home");
     expect(today).toBeGreaterThanOrEqual(0);
     expect(draw).toBeGreaterThan(today);
-    expect(featured).toBeGreaterThan(draw);
+    expect(more).toBeGreaterThan(draw);
     expect(weekend).toBe(-1);
   });
 
   it("keeps the same order on a ?w=1 visit (old links are a no-op for order)", async () => {
-    const { today, weekend, draw, featured } = await renderPlayAt("/home?w=1");
+    const { today, weekend, draw, more } = await renderPlayAt("/home?w=1");
     expect(today).toBeGreaterThanOrEqual(0);
     expect(draw).toBeGreaterThan(today);
-    expect(featured).toBeGreaterThan(draw);
+    expect(more).toBeGreaterThan(draw);
     expect(weekend).toBe(-1);
   });
 });

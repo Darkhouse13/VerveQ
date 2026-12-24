@@ -35,7 +35,7 @@ import { NeoButton } from "@/components/neo/NeoButton";
 import { NeoInput } from "@/components/neo/NeoInput";
 import { PlayStage } from "@/components/shell/play/PlayStage";
 import { SurvivalView } from "@/components/shell/play/attic/SurvivalView";
-import { attic } from "@/lib/attic";
+import { useIn3d } from "@/lib/attic";
 import { StageScore } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { MetricsPanel } from "@/components/shell/play/ambient";
@@ -423,6 +423,7 @@ function SurvivalRun({
     { warningMessage: t("survival.tabSwitchWarning") },
   );
 
+  const in3d = useIn3d();
   const finished = useRef(false);
   const goToResults = async (finalScore: number, finalRound: number, forfeited = false, afterGuess = false) => {
     // One ending per run, however many paths race to it.
@@ -438,7 +439,7 @@ function SurvivalRun({
     completeRun(sessionId, { score: finalScore });
     // In 3D the last guess is turned over on the board before the result.
     const shown = new Promise<void>((resolve) =>
-      window.setTimeout(resolve, afterGuess && attic.status() === "on" ? VERDICT_3D_MS : 0),
+      window.setTimeout(resolve, afterGuess && in3d ? VERDICT_3D_MS : 0),
     );
     // Daily runs end on the daily result (share copy included) and never call
     // completeSurvival — the server rejects daily sessions there.
@@ -542,7 +543,7 @@ function SurvivalRun({
         setTimeout(() => {
           applyChallenge(next);
           setVerdict(null);
-        }, !res.correct && attic.status() === "on" ? VERDICT_3D_MS : 1500);
+        }, !res.correct && in3d ? VERDICT_3D_MS : 1500);
       }
     } catch {
       notify.error(t("survival.failedToSubmit"));

@@ -3,777 +3,803 @@
 exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home renders unchanged (snapshot) and fires no draw query 1`] = `
 <div>
   <div
-    class="w-full bg-background text-foreground shell-canvas-bg fixed inset-0 z-frame h-[100dvh] overflow-hidden flex flex-col safe-pt"
+    class="hf"
+    data-3d="false"
+    data-down="false"
   >
-    <nav
-      class="hidden md:block shrink-0 border-b-[3px] border-border bg-background"
+    <div
+      aria-hidden="true"
+      class="hf-room"
     >
-      <div
-        class="mx-auto w-full max-w-6xl flex items-center gap-2 px-8 py-3"
+      <picture
+        class="hf-still"
       >
-        <button
-          class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press border-transparent bg-transparent text-foreground text-body-sm cursor-pointer mr-4 min-h-0 border-0 p-0 hover:bg-transparent"
-          type="button"
+        <source
+          media="(min-aspect-ratio: 1/1)"
+          srcset="/src/components/shell/home/img/front-wide.webp"
+        />
+        <img
+          alt=""
+          src="/src/components/shell/home/img/front-tall.webp"
+        />
+      </picture>
+    </div>
+    <header
+      class="hf-head"
+    >
+      <svg
+        aria-label="VerveQ"
+        class="shrink-0 w-10 h-10"
+        focusable="false"
+        role="img"
+        viewBox="0 0 64 64"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g
+          transform="rotate(-4 32 32)"
         >
-          <span
-            class="inline-flex items-center gap-2.5"
+          <rect
+            class="fill-ink"
+            height="56"
+            rx="12"
+            width="56"
+            x="4"
+            y="4"
+          />
+          <rect
+            class="fill-none stroke-border"
+            height="54.5"
+            rx="11.25"
+            stroke-opacity="0.2"
+            stroke-width="1.5"
+            width="54.5"
+            x="4.75"
+            y="4.75"
+          />
+          <g
+            class="fill-lime"
+            transform="translate(12.192 42.2) scale(0.032)"
           >
-            <svg
-              aria-hidden="true"
-              class="shrink-0 w-10 h-10"
-              focusable="false"
-              viewBox="0 0 64 64"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <g
-                transform="rotate(-4 32 32)"
-              >
-                <rect
-                  class="fill-ink"
-                  height="56"
-                  rx="12"
-                  width="56"
-                  x="4"
-                  y="4"
-                />
-                <rect
-                  class="fill-none stroke-border"
-                  height="54.5"
-                  rx="11.25"
-                  stroke-opacity="0.2"
-                  stroke-width="1.5"
-                  width="54.5"
-                  x="4.75"
-                  y="4.75"
-                />
-                <g
-                  class="fill-lime"
-                  transform="translate(12.192 42.2) scale(0.032)"
-                >
-                  <path
-                    d="M196 0 18 -700H154L302 -85H316L464 -700H600L422 0Z"
-                    transform="translate(0 0)"
-                  />
-                  <path
-                    d="M338 14Q206 14 128 -58.5Q50 -131 50 -266V-434Q50 -569 128 -641.5Q206 -714 338 -714Q470 -714 548 -641.5Q626 -569 626 -434V-266Q626 -131 548 -58.5Q470 14 338 14ZM338 -104Q412 -104 453 -147Q494 -190 494 -262V-438Q494 -510 453 -553Q412 -596 338 -596Q265 -596 223.5 -553Q182 -510 182 -438V-262Q182 -190 223.5 -147Q265 -104 338 -104ZM384 180Q335 180 304.5 149.5Q274 119 274 68V0H402V48Q402 78 430 78H489V180Z"
-                    transform="translate(594 0)"
-                  />
-                </g>
-              </g>
-            </svg>
-            <span
-              class="font-mono font-bold uppercase tracking-brand whitespace-nowrap -mr-[0.18em] text-meta"
-            >
-              VerveQ
-            </span>
+            <path
+              d="M196 0 18 -700H154L302 -85H316L464 -700H600L422 0Z"
+              transform="translate(0 0)"
+            />
+            <path
+              d="M338 14Q206 14 128 -58.5Q50 -131 50 -266V-434Q50 -569 128 -641.5Q206 -714 338 -714Q470 -714 548 -641.5Q626 -569 626 -434V-266Q626 -131 548 -58.5Q470 14 338 14ZM338 -104Q412 -104 453 -147Q494 -190 494 -262V-438Q494 -510 453 -553Q412 -596 338 -596Q265 -596 223.5 -553Q182 -510 182 -438V-262Q182 -190 223.5 -147Q265 -104 338 -104ZM384 180Q335 180 304.5 149.5Q274 119 274 68V0H402V48Q402 78 430 78H489V180Z"
+              transform="translate(594 0)"
+            />
+          </g>
+        </g>
+      </svg>
+      <div
+        class="hf-club"
+      >
+        <i />
+        <b
+          class="hf-big"
+        >
+          Midnight
+           
+          <span>
+            FC
           </span>
-        </button>
-        <div
-          class="flex items-center gap-1"
+        </b>
+      </div>
+      <a
+        class="hf-pill hf-cup"
+        href="https://buymeacoffee.com/verveq"
+        rel="noreferrer noopener"
+        target="_blank"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-coffee"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
         >
+          <path
+            d="M10 2v2"
+          />
+          <path
+            d="M14 2v2"
+          />
+          <path
+            d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+          />
+          <path
+            d="M6 2v2"
+          />
+        </svg>
+        front.coffee
+      </a>
+      <button
+        aria-label="zara"
+        class="hf-pill hf-in hf-me"
+        type="button"
+      >
+        <span>
+          zara
+        </span>
+      </button>
+      <button
+        aria-haspopup="dialog"
+        aria-label="front.menu"
+        class="hf-round"
+        data-testid="home-menu"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <line
+            x1="4"
+            x2="20"
+            y1="12"
+            y2="12"
+          />
+          <line
+            x1="4"
+            x2="20"
+            y1="6"
+            y2="6"
+          />
+          <line
+            x1="4"
+            x2="20"
+            y1="18"
+            y2="18"
+          />
+        </svg>
+      </button>
+      <button
+        aria-label="front.sound"
+        aria-pressed="false"
+        class="hf-round"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-volume-x"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"
+          />
+          <line
+            x1="22"
+            x2="16"
+            y1="9"
+            y2="15"
+          />
+          <line
+            x1="16"
+            x2="22"
+            y1="9"
+            y2="15"
+          />
+        </svg>
+      </button>
+    </header>
+    <main
+      class="hf-road"
+    >
+      <section
+        aria-labelledby="home-today"
+        class="hf-top"
+      >
+        <div
+          class="hf-scene"
+        />
+        <div
+          aria-live="polite"
+          class="hf-pick"
+          data-testid="home-pick"
+        >
+          <h1
+            class="hf-big"
+          >
+            front.title
+          </h1>
+          <p>
+            front.line
+          </p>
           <button
-            class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press border-2 border-transparent text-body-sm cursor-pointer min-h-0 px-4 py-2 uppercase tracking-wide active:is-dimmed neo-border neo-shadow bg-card text-lime hover:bg-card"
+            class="hf-go"
+            data-testid="home-play"
             type="button"
           >
-            <svg
-              class="lucide lucide-gamepad2"
-              fill="none"
-              height="18"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.5"
-              viewBox="0 0 24 24"
-              width="18"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <line
-                x1="6"
-                x2="10"
-                y1="11"
-                y2="11"
-              />
-              <line
-                x1="8"
-                x2="8"
-                y1="9"
-                y2="13"
-              />
-              <line
-                x1="15"
-                x2="15.01"
-                y1="12"
-                y2="12"
-              />
-              <line
-                x1="18"
-                x2="18.01"
-                y1="10"
-                y2="10"
-              />
-              <path
-                d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"
-              />
-            </svg>
-            nav.play
-          </button>
-          <button
-            class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press border-2 border-transparent bg-transparent text-body-sm cursor-pointer hover:bg-muted min-h-0 px-4 py-2 uppercase tracking-wide active:is-dimmed text-muted-foreground"
-            type="button"
-          >
-            <svg
-              class="lucide lucide-user"
-              fill="none"
-              height="18"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.5"
-              viewBox="0 0 24 24"
-              width="18"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
-              />
-              <circle
-                cx="12"
-                cy="7"
-                r="4"
-              />
-            </svg>
-            nav.profile
+            front.play
           </button>
         </div>
-      </div>
-    </nav>
-    <div
-      class="contents xl:flex xl:flex-col xl:w-full xl:flex-1 xl:min-h-0"
-    >
-      <main
-        class="flex-1 min-h-0 w-full mx-auto max-w-md md:max-w-none px-5 md:px-[max(2rem,calc((100%_-_72rem)/2_+_2rem))] overflow-y-auto overflow-x-hidden scrollbar-none scrollbar-shell pb-4 md:pb-6"
-      >
         <div
-          class="min-h-full md:min-h-0 flex flex-col"
+          class="hf-shelf"
         >
           <div
-            class="flex items-center justify-between md:justify-end pt-4 pb-3 md:pt-3 md:pb-1 shrink-0 md:hidden"
+            class="hf-row"
           >
-            <span
-              class="inline-flex items-center gap-2.5 md:hidden"
+            <h2
+              id="home-today"
             >
-              <svg
-                aria-hidden="true"
-                class="shrink-0 w-10 h-10"
-                focusable="false"
-                viewBox="0 0 64 64"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <g
-                  transform="rotate(-4 32 32)"
-                >
-                  <rect
-                    class="fill-ink"
-                    height="56"
-                    rx="12"
-                    width="56"
-                    x="4"
-                    y="4"
-                  />
-                  <rect
-                    class="fill-none stroke-border"
-                    height="54.5"
-                    rx="11.25"
-                    stroke-opacity="0.2"
-                    stroke-width="1.5"
-                    width="54.5"
-                    x="4.75"
-                    y="4.75"
-                  />
-                  <g
-                    class="fill-lime"
-                    transform="translate(12.192 42.2) scale(0.032)"
-                  >
-                    <path
-                      d="M196 0 18 -700H154L302 -85H316L464 -700H600L422 0Z"
-                      transform="translate(0 0)"
-                    />
-                    <path
-                      d="M338 14Q206 14 128 -58.5Q50 -131 50 -266V-434Q50 -569 128 -641.5Q206 -714 338 -714Q470 -714 548 -641.5Q626 -569 626 -434V-266Q626 -131 548 -58.5Q470 14 338 14ZM338 -104Q412 -104 453 -147Q494 -190 494 -262V-438Q494 -510 453 -553Q412 -596 338 -596Q265 -596 223.5 -553Q182 -510 182 -438V-262Q182 -190 223.5 -147Q265 -104 338 -104ZM384 180Q335 180 304.5 149.5Q274 119 274 68V0H402V48Q402 78 430 78H489V180Z"
-                      transform="translate(594 0)"
-                    />
-                  </g>
-                </g>
-              </svg>
-              <span
-                class="font-mono font-bold uppercase tracking-brand whitespace-nowrap -mr-[0.18em] text-meta"
-              >
-                VerveQ
-              </span>
+              front.today
+            </h2>
+            <span>
+              front.reset
             </span>
-            <div
-              class="flex items-center gap-2"
-            >
-              <button
-                aria-label="zara"
-                class="inline-flex shrink-0 select-none items-center justify-center transition duration-press disabled:cursor-not-allowed disabled:text-muted-foreground border-2 border-transparent bg-transparent text-foreground h-11 w-11 [&_svg]:h-[18px] [&_svg]:w-[18px] rounded-full enabled:hover:bg-transparent active:translate-x-0.5 active:translate-y-0.5 md:hidden"
-                type="button"
-              >
-                <div
-                  class="neo-border neo-shadow inline-flex shrink-0 items-center justify-center rounded-full font-heading font-bold h-8 w-8 text-eyebrow md:w-10 md:h-10 bg-hot-pink text-hot-pink-foreground"
-                >
-                  Z
-                </div>
-              </button>
-            </div>
           </div>
-          <section
-            aria-labelledby="home-today"
-            class="shrink-0 flex flex-col gap-2 pb-4 md:pb-3 md:pt-6"
+          <div
+            class="hf-tiles"
           >
-            <div
-              class="flex items-baseline justify-between gap-3"
+            <button
+              aria-pressed="false"
+              data-testid="home-forgotten-club-card"
+              type="button"
             >
-              <p
-                class="font-mono text-eyebrow uppercase text-muted-foreground font-bold"
-                id="home-today"
-              >
-                home.today.eyebrow
-              </p>
-              <span
-                class="font-mono text-eyebrow uppercase text-muted-foreground shrink-0 tabular-nums"
-              >
-                home.hooks.resetsIn
+              <i>
+                <img
+                  alt=""
+                  height="120"
+                  src="/src/components/shell/home/img/clubs.webp"
+                  width="120"
+                />
+              </i>
+              <span>
+                modes.forgottenClub.name
               </span>
-            </div>
+            </button>
+            <button
+              aria-pressed="false"
+              data-testid="home-missing-letters-card"
+              type="button"
+            >
+              <i>
+                <img
+                  alt=""
+                  height="120"
+                  src="/src/components/shell/home/img/letters.webp"
+                  width="120"
+                />
+              </i>
+              <span>
+                modes.missingLetters.name
+              </span>
+            </button>
+            <button
+              aria-pressed="false"
+              data-testid="home-whos-older-card"
+              type="button"
+            >
+              <i>
+                <img
+                  alt=""
+                  height="120"
+                  src="/src/components/shell/home/img/older.webp"
+                  width="120"
+                />
+              </i>
+              <span>
+                modes.whosOlder.name
+              </span>
+            </button>
+            <button
+              aria-pressed="false"
+              data-testid="home-daily-card"
+              type="button"
+            >
+              <i>
+                <img
+                  alt=""
+                  height="120"
+                  src="/src/components/shell/home/img/quiz.webp"
+                  width="120"
+                />
+              </i>
+              <span>
+                modes.daily.name
+              </span>
+            </button>
+            <button
+              aria-pressed="false"
+              data-testid="home-career-path-card"
+              type="button"
+            >
+              <i>
+                <img
+                  alt=""
+                  height="120"
+                  src="/src/components/shell/home/img/path.webp"
+                  width="120"
+                />
+              </i>
+              <span>
+                modes.careerPath.name
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section
+        class="hf-rest"
+      >
+        <div
+          class="hf-wrap"
+        >
+          <div
+            class="hf-col"
+          >
+            <h2
+              class="hf-big"
+              id="home-more"
+            >
+              home.more.eyebrow
+            </h2>
             <div
-              class="grid grid-cols-2 md:grid-cols-5 gap-3"
+              class="hf-grid"
+              data-testid="home-more-games"
             >
               <button
-                class="neo-border rounded-lg neo-shadow p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed bg-electric-blue text-ink on-fill flex flex-col gap-1.5 min-h-[132px]"
-                data-testid="home-whos-older-card"
                 type="button"
               >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-hourglass shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M5 22h14"
-                  />
-                  <path
-                    d="M5 2h14"
-                  />
-                  <path
-                    d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"
-                  />
-                  <path
-                    d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"
-                  />
-                </svg>
-                <span
-                  class="mt-auto flex min-w-0 flex-col gap-1"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
-                    modes.whosOlder.name
-                  </span>
-                  <span
-                    class="text-meta leading-snug text-muted-foreground"
-                  >
-                    modes.whosOlder.desc
-                  </span>
+                <img
+                  alt=""
+                  height="120"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/grid.webp"
+                  width="120"
+                />
+                <span>
+                  <b>
+                    modes.verveGrid.name
+                  </b>
+                  modes.verveGrid.desc
                 </span>
               </button>
               <button
-                class="neo-border rounded-lg neo-shadow p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed bg-hot-pink text-ink on-fill flex flex-col gap-1.5 min-h-[132px]"
-                data-testid="home-missing-letters-card"
                 type="button"
               >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-type shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <polyline
-                    points="4 7 4 4 20 4 20 7"
-                  />
-                  <line
-                    x1="9"
-                    x2="15"
-                    y1="20"
-                    y2="20"
-                  />
-                  <line
-                    x1="12"
-                    x2="12"
-                    y1="4"
-                    y2="20"
-                  />
-                </svg>
-                <span
-                  class="mt-auto flex min-w-0 flex-col gap-1"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
-                    modes.missingLetters.name
-                  </span>
-                  <span
-                    class="text-meta leading-snug text-muted-foreground"
-                  >
-                    modes.missingLetters.desc
-                  </span>
+                <img
+                  alt=""
+                  height="120"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/higher.webp"
+                  width="120"
+                />
+                <span>
+                  <b>
+                    modes.higherLower.name
+                  </b>
+                  modes.higherLower.desc
                 </span>
               </button>
               <button
-                class="neo-border rounded-lg neo-shadow p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed bg-orange text-ink on-fill flex flex-col gap-1.5 min-h-[132px] max-md:col-span-2"
-                data-testid="home-forgotten-club-card"
                 type="button"
               >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-shirt shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"
-                  />
-                </svg>
-                <span
-                  class="mt-auto flex min-w-0 flex-col gap-1"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
-                    modes.forgottenClub.name
-                  </span>
-                  <span
-                    class="text-meta leading-snug text-muted-foreground"
-                  >
-                    modes.forgottenClub.desc
-                  </span>
+                <img
+                  alt=""
+                  height="120"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/blitz.webp"
+                  width="120"
+                />
+                <span>
+                  <b>
+                    modes.blitz.name
+                  </b>
+                  modes.blitz.desc
                 </span>
               </button>
               <button
-                class="neo-border rounded-lg neo-shadow p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed bg-yellow text-ink on-fill flex flex-col gap-1.5 min-h-[132px]"
-                data-testid="home-daily-card"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-timer shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <line
-                    x1="10"
-                    x2="14"
-                    y1="2"
-                    y2="2"
-                  />
-                  <line
-                    x1="12"
-                    x2="15"
-                    y1="14"
-                    y2="11"
-                  />
-                  <circle
-                    cx="12"
-                    cy="14"
-                    r="8"
-                  />
-                </svg>
-                <span
-                  class="mt-auto flex min-w-0 flex-col gap-1"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
-                    modes.daily.name
-                  </span>
-                  <span
-                    class="text-meta leading-snug text-muted-foreground"
-                  >
-                    modes.daily.desc
-                  </span>
-                </span>
-              </button>
-              <button
-                class="neo-border rounded-lg neo-shadow p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed bg-yellow text-ink on-fill flex flex-col gap-1.5 min-h-[132px]"
                 data-testid="home-daily-survival-card"
                 type="button"
               >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-calendar-heart shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M3 10h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"
-                  />
-                  <path
-                    d="M8 2v4"
-                  />
-                  <path
-                    d="M16 2v4"
-                  />
-                  <path
-                    d="M21.29 14.7a2.43 2.43 0 0 0-2.65-.52c-.3.12-.57.3-.8.53l-.34.34-.35-.34a2.43 2.43 0 0 0-2.65-.53c-.3.12-.56.3-.79.53-.95.94-1 2.53.2 3.74L17.5 22l3.6-3.55c1.2-1.21 1.14-2.8.19-3.74Z"
-                  />
-                </svg>
-                <span
-                  class="mt-auto flex min-w-0 flex-col gap-1"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
+                <img
+                  alt=""
+                  height="120"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/survival.webp"
+                  width="120"
+                />
+                <span>
+                  <b>
                     modes.dailySurvival.name
-                  </span>
-                  <span
-                    class="text-meta leading-snug text-muted-foreground"
-                  >
-                    modes.dailySurvival.desc
-                  </span>
+                  </b>
+                  modes.dailySurvival.desc
                 </span>
               </button>
             </div>
-          </section>
-          <div
-            class="flex flex-col gap-4 md:grid md:grid-cols-3 md:gap-x-3 md:gap-y-3 md:content-start"
-          >
-            <section
-              aria-labelledby="home-featured"
-              class="flex flex-col gap-2"
+            <div
+              class="hf-arena"
+              data-testid="home-friends-card"
             >
-              <p
-                class="font-mono text-eyebrow uppercase text-muted-foreground font-bold"
-                id="home-featured"
-              >
-                home.featured.eyebrow
-              </p>
-              <button
-                class="neo-border rounded-lg neo-shadow-lg p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed bg-orange text-ink on-fill flex flex-col gap-1.5 min-h-[120px] md:flex-1"
-                data-testid="home-career-path-card"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-route shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <circle
-                    cx="6"
-                    cy="19"
-                    r="3"
-                  />
-                  <path
-                    d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"
-                  />
-                  <circle
-                    cx="18"
-                    cy="5"
-                    r="3"
-                  />
-                </svg>
-                <span
-                  class="mt-auto flex min-w-0 flex-col gap-1"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
-                    modes.careerPath.name
-                  </span>
-                  <span
-                    class="text-meta leading-snug text-muted-foreground"
-                  >
-                    modes.careerPath.desc
-                  </span>
-                </span>
-              </button>
-            </section>
-            <section
-              aria-labelledby="home-friends"
-              class="flex flex-col gap-2"
-            >
-              <p
-                class="font-mono text-eyebrow uppercase text-muted-foreground font-bold"
-                id="home-friends"
-              >
-                home.friends.eyebrow
-              </p>
-              <div
-                class="neo-border rounded-lg neo-shadow p-4 bg-hot-pink text-ink on-fill flex flex-col gap-1.5 md:flex-1"
-                data-testid="home-friends-card"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-users shrink-0"
-                  fill="none"
-                  height="24"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
-                  />
-                  <circle
-                    cx="9"
-                    cy="7"
-                    r="4"
-                  />
-                  <path
-                    d="M22 21v-2a4 4 0 0 0-3-3.87"
-                  />
-                  <path
-                    d="M16 3.13a4 4 0 0 1 0 7.75"
-                  />
-                </svg>
-                <p
-                  class="font-heading text-title-sm font-bold leading-tight mt-auto"
-                >
-                  home.friends.title
+              <img
+                alt=""
+                height="120"
+                loading="lazy"
+                src="/src/components/shell/home/img/arena.webp"
+                width="120"
+              />
+              <div>
+                <b>
+                  front.friends
+                </b>
+                <p>
+                  front.friendsLine
                 </p>
-                <p
-                  class="text-meta leading-snug text-muted-foreground"
-                >
-                  home.friends.line
-                </p>
-                <button
-                  class="relative inline-flex select-none items-center justify-center gap-2 rounded-lg font-heading font-bold transition duration-press neo-border bg-card text-card-foreground min-h-11 px-4 py-2 text-body-sm cursor-pointer neo-shadow enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm hover:bg-muted mt-1.5"
-                  data-testid="home-friends-room"
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="lucide lucide-radio"
-                    fill="none"
-                    height="16"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2.5"
-                    viewBox="0 0 24 24"
-                    width="16"
-                    xmlns="http://www.w3.org/2000/svg"
+                <form>
+                  <button
+                    class="hf-go hf-s"
+                    data-testid="home-friends-room"
+                    type="button"
                   >
-                    <path
-                      d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"
-                    />
-                    <path
-                      d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"
-                    />
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="2"
-                    />
-                    <path
-                      d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"
-                    />
-                    <path
-                      d="M19.1 4.9C23 8.8 23 15.1 19.1 19"
-                    />
-                  </svg>
-                  home.friends.room
-                </button>
+                    front.openRoom
+                  </button>
+                  <input
+                    aria-label="front.code"
+                    autocapitalize="characters"
+                    autocomplete="off"
+                    autocorrect="off"
+                    enterkeyhint="go"
+                    id="hf-code"
+                    maxlength="8"
+                    placeholder="front.code"
+                    spellcheck="false"
+                    value=""
+                  />
+                  <button
+                    class="hf-go hf-s hf-quiet"
+                  >
+                    front.join
+                  </button>
+                </form>
               </div>
-            </section>
-            <section
-              aria-labelledby="home-more"
-              class="flex flex-col gap-2"
-            >
-              <p
-                class="font-mono text-eyebrow uppercase text-muted-foreground font-bold"
-                id="home-more"
-              >
-                home.more.eyebrow
-              </p>
-              <button
-                aria-controls="home-more-games"
-                aria-expanded="false"
-                class="neo-border rounded-lg bg-card text-card-foreground neo-shadow p-4 w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed flex items-center gap-3 md:flex-1"
-                data-testid="home-more-toggle"
-                type="button"
-              >
-                <span
-                  class="flex min-w-0 flex-1 flex-col gap-0.5"
-                >
-                  <span
-                    class="font-heading text-title-sm font-bold leading-tight"
-                  >
-                    home.more.title
-                  </span>
-                  <span
-                    class="text-meta text-muted-foreground line-clamp-2"
-                  >
-                    modes.verveGrid.name · modes.higherLower.name · modes.blitz.name
-                  </span>
-                </span>
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-chevron-down shrink-0 transition-transform duration-ui"
-                  fill="none"
-                  height="22"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.5"
-                  viewBox="0 0 24 24"
-                  width="22"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="m6 9 6 6 6-6"
-                  />
-                </svg>
-              </button>
-            </section>
+            </div>
           </div>
-          <p
-            class="shrink-0 text-center text-meta text-muted-foreground pt-4 pb-1"
+          <div
+            class="hf-col"
           >
-            home.supportCoffeePrefix
-             
+            <h2
+              class="hf-big"
+            >
+              front.how.title
+            </h2>
+            <ol
+              class="hf-how"
+            >
+              <li>
+                <img
+                  alt=""
+                  height="320"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/how1.webp"
+                  width="240"
+                />
+                <b>
+                  front.how.0.bold
+                </b>
+                front.how.0.rest
+              </li>
+              <li>
+                <img
+                  alt=""
+                  height="320"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/how2.webp"
+                  width="240"
+                />
+                <b>
+                  front.how.1.bold
+                </b>
+                front.how.1.rest
+              </li>
+              <li>
+                <img
+                  alt=""
+                  height="320"
+                  loading="lazy"
+                  src="/src/components/shell/home/img/how3.webp"
+                  width="240"
+                />
+                <b>
+                  front.how.2.bold
+                </b>
+                front.how.2.rest
+              </li>
+            </ol>
+            <button
+              class="hf-line"
+              data-testid="home-save"
+              type="button"
+            >
+              <span>
+                <b>
+                  front.save
+                </b>
+                front.saveLine
+              </span>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-right"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m9 18 6-6-6-6"
+                />
+              </svg>
+            </button>
             <a
-              class="font-bold underline underline-offset-2 transition-colors hover:text-foreground"
+              class="hf-line hf-coffee"
+              data-testid="home-coffee"
               href="https://buymeacoffee.com/verveq"
               rel="noreferrer noopener"
               target="_blank"
             >
-              home.supportCoffeeLink
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-coffee"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M10 2v2"
+                />
+                <path
+                  d="M14 2v2"
+                />
+                <path
+                  d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+                />
+                <path
+                  d="M6 2v2"
+                />
+              </svg>
+              <span>
+                <b>
+                  front.coffee
+                </b>
+                front.coffeeWhy
+              </span>
             </a>
-          </p>
+          </div>
         </div>
-      </main>
-    </div>
+        <footer>
+          <a
+            href="https://www.instagram.com/playverveq/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Instagram
+          </a>
+          <a
+            href="https://x.com/playverveq"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            X
+          </a>
+          <a
+            href="mailto:support@verveq.com"
+          >
+            front.contact
+          </a>
+          <a
+            href="/privacy"
+          >
+            front.privacy
+          </a>
+          <a
+            href="/terms"
+          >
+            front.terms
+          </a>
+        </footer>
+      </section>
+    </main>
     <nav
-      class="md:hidden shrink-0 bg-ink pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+      aria-label="front.nav"
+      class="hf-tabs"
     >
-      <div
-        class="flex max-w-md mx-auto"
+      <button
+        aria-current="page"
+        type="button"
       >
-        <button
-          class="inline-flex select-none items-center justify-center font-heading font-bold duration-press border-transparent bg-transparent py-2.5 text-body-sm cursor-pointer relative flex-1 flex-col gap-0.5 min-h-0 rounded-none border-0 px-0 pt-2.5 pb-0 transition-colors hover:bg-transparent active:is-dimmed text-lime"
-          type="button"
+        <svg
+          aria-hidden="true"
+          class="hf-cat"
+          height="24"
+          viewBox="0 0 36 36"
+          width="24"
         >
-          <div
-            class="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] bg-lime rounded-b-full"
+          <path
+            d="M6 5l7 6h10l7-6v15q0 11-12 11T6 20z"
+            fill="currentColor"
           />
-          <svg
-            class="lucide lucide-gamepad2"
-            fill="none"
-            height="22"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2.5"
-            viewBox="0 0 24 24"
-            width="22"
-            xmlns="http://www.w3.org/2000/svg"
+          <ellipse
+            class="fill-ink"
+            cx="13"
+            cy="19"
+            rx="3"
+            ry="3.5"
+          />
+          <ellipse
+            class="fill-ink"
+            cx="23"
+            cy="19"
+            rx="3"
+            ry="3.5"
+          />
+        </svg>
+        nav.play
+      </button>
+      <button
+        data-testid="home-more-toggle"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-layout-grid"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect
+            height="7"
+            rx="1"
+            width="7"
+            x="3"
+            y="3"
+          />
+          <rect
+            height="7"
+            rx="1"
+            width="7"
+            x="14"
+            y="3"
+          />
+          <rect
+            height="7"
+            rx="1"
+            width="7"
+            x="14"
+            y="14"
+          />
+          <rect
+            height="7"
+            rx="1"
+            width="7"
+            x="3"
+            y="14"
+          />
+        </svg>
+        nav.games
+      </button>
+      <button
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-user"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+          />
+          <circle
+            cx="12"
+            cy="7"
+            r="4"
+          />
+        </svg>
+        nav.profile
+      </button>
+    </nav>
+    <dialog
+      aria-label="front.menu"
+      class="hf-menu"
+    >
+      <div>
+        <div
+          class="hf-row"
+        >
+          <h2
+            class="hf-big"
           >
-            <line
-              x1="6"
-              x2="10"
-              y1="11"
-              y2="11"
-            />
-            <line
-              x1="8"
-              x2="8"
-              y1="9"
-              y2="13"
-            />
-            <line
-              x1="15"
-              x2="15.01"
-              y1="12"
-              y2="12"
-            />
-            <line
-              x1="18"
-              x2="18.01"
-              y1="10"
-              y2="10"
-            />
-            <path
-              d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"
-            />
-          </svg>
-          <span
-            class="text-eyebrow tracking-normal font-heading font-bold uppercase"
+            front.menu
+          </h2>
+          <button
+            aria-label="front.close"
+            class="inline-flex shrink-0 select-none items-center justify-center rounded-lg transition duration-press disabled:cursor-not-allowed disabled:text-muted-foreground border-2 border-transparent bg-transparent text-foreground enabled:hover:bg-muted h-11 w-11 [&_svg]:h-[18px] [&_svg]:w-[18px] hf-round"
+            type="button"
           >
-            nav.play
-          </span>
-        </button>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-x"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
         <button
-          class="inline-flex select-none items-center justify-center font-heading font-bold duration-press border-transparent bg-transparent py-2.5 text-body-sm cursor-pointer relative flex-1 flex-col gap-0.5 min-h-0 rounded-none border-0 px-0 pt-2.5 pb-0 transition-colors hover:bg-transparent active:is-dimmed text-cream/60"
+          class="hf-line"
           type="button"
         >
           <svg
+            aria-hidden="true"
             class="lucide lucide-user"
             fill="none"
-            height="22"
+            height="24"
             stroke="currentColor"
             stroke-linecap="round"
             stroke-linejoin="round"
-            stroke-width="2.5"
+            stroke-width="2"
             viewBox="0 0 24 24"
-            width="22"
+            width="24"
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
@@ -785,14 +811,110 @@ exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home re
               r="4"
             />
           </svg>
-          <span
-            class="text-eyebrow tracking-normal font-heading font-bold uppercase"
-          >
-            nav.profile
+          <span>
+            <b>
+              zara
+            </b>
+            front.yourProfile
           </span>
         </button>
+        <button
+          class="hf-line"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-settings"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+            />
+          </svg>
+          <span>
+            <b>
+              front.settings
+            </b>
+          </span>
+        </button>
+        <a
+          class="hf-line hf-coffee"
+          href="https://buymeacoffee.com/verveq"
+          rel="noreferrer noopener"
+          target="_blank"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-coffee"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10 2v2"
+            />
+            <path
+              d="M14 2v2"
+            />
+            <path
+              d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"
+            />
+            <path
+              d="M6 2v2"
+            />
+          </svg>
+          <span>
+            <b>
+              front.coffee
+            </b>
+            front.coffeeWhy
+          </span>
+        </a>
+        <div
+          aria-label="profile.language"
+          class="hf-seg"
+          role="group"
+        >
+          <button
+            aria-pressed="false"
+            type="button"
+          >
+            English
+          </button>
+          <button
+            aria-pressed="false"
+            type="button"
+          >
+            Français
+          </button>
+          <button
+            aria-pressed="false"
+            type="button"
+          >
+            Español
+          </button>
+        </div>
       </div>
-    </nav>
+    </dialog>
   </div>
 </div>
 `;

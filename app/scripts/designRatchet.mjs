@@ -67,6 +67,9 @@ const PRIMITIVE_EXEMPT = new Set(["rawButton", "radixDialog"]);
  * dodge a regex by renaming a class: add the case here, where review sees it.
  * The ratchet test also fails on an entry that no longer excuses anything.
  */
+/** The 3D attic draws the body of these; the page only writes on it (attic.css, data-pad). */
+const ATTIC = "a solid thing the 3D scene draws (data-pad); a Button would paint its own body over it";
+
 export const ALLOWLIST = [
   {
     file: "src/components/shell/play/PlayStage.tsx",
@@ -129,6 +132,102 @@ export const ALLOWLIST = [
     pattern: "rawButton",
     count: 1,
     reason: "Forgotten Club's printed props over the 3D stadium (ticket button, club slips, the skip layer), all through this one element",
+  },
+  {
+    file: "src/components/shell/play/attic/AtticFrame.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/AtticGate.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/BlitzView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/Choices.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/GridView.tsx",
+    pattern: "rawButton",
+    count: 3,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/HighView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/LettersView.tsx",
+    pattern: "rawButton",
+    count: 5,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/OlderView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/PathModesView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/PathView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/QuizView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/SurvivalView.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/Typing.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/attic/GridView.tsx",
+    pattern: "hex",
+    count: 1,
+    reason: "the plain wood of an unpainted figure, handed to WebGL as a paint",
+  },
+  {
+    file: "src/components/shell/play/attic/PathView.tsx",
+    pattern: "hex",
+    count: 1,
+    reason: "the grey wool of a club whose colours we do not know, handed to WebGL as a paint",
+  },
+  {
+    file: "src/components/shell/home/HomeFront.tsx",
+    pattern: "rawButton",
+    count: 17,
+    reason: "the home page over the 3D attic wears the attic's own look (home/front.css), not the flat screens' Button and Card",
   },
 ];
 

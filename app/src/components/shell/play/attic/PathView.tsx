@@ -3,14 +3,15 @@ import { useEffect, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { AtticKit } from "@/attic/world.js";
 import { clubsForDisplay, clubName, type CareerPathClub } from "../../../../../convex/lib/careerPathClubs";
+import { brandColor } from "@/lib/brandTokens";
 import { clubKit } from "./clubKit";
 import { inkOn, isPale, useStage } from "./stage";
 import { Typing } from "./Typing";
 import { Verdict } from "./Verdict";
 
 const UNKNOWN = "#8c8276";
-const CREAM = "#fff7f0";
-const INK = "#121212";
+const CREAM = brandColor("cream");
+const INK = brandColor("ink");
 /** More scarves than this hang closer together, and in two columns over a phone's keyboard. */
 const LONG = 7;
 
@@ -72,7 +73,7 @@ export function PathView(p: PathViewProps) {
       <ol
         key={p.pathKey}
         className={rows.length > LONG ? "at-line at-long" : "at-line"}
-        style={{ "--rows": rows.length } as React.CSSProperties}
+        style={{ "--rows": rows.length, "--half": Math.ceil(rows.length / 2) } as React.CSSProperties}
         aria-label={t("careerPath.clubsHeading")}
         data-testid="career-path-clubs"
       >
@@ -97,6 +98,8 @@ export function PathView(p: PathViewProps) {
               data-roll=""
               data-wait={i * 90}
               data-ink={inkOn(a)}
+              // Room for the whole name: a cut club is a lost clue.
+              style={{ "--len": row.name.length + (row.loan ? 7 : 0) } as React.CSSProperties}
             >
               <i>{row.position}</i>
               <span>{row.name}</span>

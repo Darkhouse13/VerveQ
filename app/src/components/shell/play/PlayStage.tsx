@@ -31,7 +31,7 @@ import { ThemeScope } from "@/components/ui/theme-scope";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
 import { useTabRule } from "@/lib/tabRule";
-import { useAtticStatus } from "@/lib/attic";
+import { useIn3d } from "@/lib/attic";
 import type { AtticGame } from "@/attic/world.js";
 import { AtticFrame } from "./attic/AtticFrame";
 
@@ -168,9 +168,9 @@ export function StageFrame({
   // The live game's tab rule (lib/tabRule): one quiet line under the header,
   // so it can never cover a question the way a toast did.
   const tabRule = useTabRule();
-  const attic = useAtticStatus();
+  const in3d = useIn3d();
   const scene = mode && MODE_SCENE[mode];
-  if (scene && attic === "on") {
+  if (scene && in3d) {
     return (
       <ThemeScope theme={theme}>
         <div data-mode={mode} style={accent} className={theme}>

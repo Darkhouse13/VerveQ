@@ -35,6 +35,7 @@ vi.mock("@/lib/flags", () => ({
 // Passthrough i18n that keeps interpolation visible: t("home.greeting",
 // {name:"zara"}) → "home.greeting:zara" so the greeting's NAME is assertable.
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (k: string, opts?: { name?: string }) =>
       opts?.name ? `${k}:${opts.name}` : k,
@@ -157,25 +158,25 @@ describe("onboarded home (username-only session)", () => {
     expect(queryMock.calls.some(([, args]) => typeof args === "object" && args !== null)).toBe(true);
   });
 
-  // Decision 10: Today · Featured · With friends · More games, in that
-  // order. THE WEEKEND card left Play for its own tab.
-  it("puts TODAY first, then Featured, With friends and More games", () => {
+  // The shelf first, then everything else on the page.
+  it("puts today's games first, then More games and the room with friends", () => {
     authMock.value = usernameOnlyAuth;
     const { container } = renderHome();
     const html = container.innerHTML;
     const at = (id: string) => html.indexOf(`data-testid="${id}"`);
-    const today = [
-      "home-whos-older-card",
+    const order = [
+      "home-forgotten-club-card",
       "home-missing-letters-card",
+      "home-whos-older-card",
       "home-daily-card",
+      "home-career-path-card",
+      "home-more-games",
       "home-daily-survival-card",
+      "home-friends-card",
+      "home-coffee",
     ].map(at);
-    const order = ["home-career-path-card", "home-friends-card", "home-more-toggle"].map(at);
-    expect(today.every((i) => i >= 0 && i < order[0])).toBe(true);
     expect(order.every((i) => i >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(at("home-weekend-card")).toBe(-1);
-    // More games is collapsed until asked for.
-    expect(at("home-more-games")).toBe(-1);
   });
 });

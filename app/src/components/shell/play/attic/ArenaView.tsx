@@ -80,8 +80,17 @@ export function ArenaView(p: ArenaViewProps) {
       [...(names.current?.children ?? [])].forEach((el, i) => {
         const r = m[`p${i}`];
         if (!r) return;
-        const w = Math.min(110, r.w);
         const e = el as HTMLElement;
+        const next = m[`p${i + 1}`] ?? m[`p${i - 1}`];
+        const gap = next ? Math.abs(next.x - r.x) : 110;
+        if (p.players.length === 2) {
+          // Two names that stand close lean away from each other, so both can be read whole.
+          const w = Math.max(gap - 6, 104);
+          e.style.width = `${w.toFixed(0)}px`;
+          moveTo(e, i === 0 ? r.x + gap / 2 - 3 - w : r.x - gap / 2 + 3, r.y);
+          return;
+        }
+        const w = Math.min(110, gap - 4);
         e.style.width = `${w.toFixed(0)}px`;
         moveTo(e, r.x - w / 2, r.y);
       });

@@ -101,7 +101,7 @@ describe("generated static surface", () => {
       expect((html(p).match(/<h1[\s>]/g) ?? []).length, p).toBe(1);
     }
     expect((html("/").match(/<h1[\s>]/g) ?? []).length).toBe(0);
-    expect((read("src/pages/shell/ColdEntryScreen.tsx").match(/<h1[\s>]/g) ?? []).length).toBe(1);
+    expect((read("src/components/shell/home/HomeFront.tsx").match(/<h1[\s>]/g) ?? []).length).toBe(1);
   });
 
   it("ships only valid JSON-LD", () => {

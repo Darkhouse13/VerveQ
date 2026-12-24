@@ -26,7 +26,7 @@ export function makePads(S,X){
    vec3 col=a*(.20+.70*d+room);col+=pow(max(0.,dot(n,h)),42.)*.12*(1.-step(.5,vK)*.6);if(n.y<-.3)col*=.55;
    col+=a*.10*smoothstep(-vH.y,vH.y,vL.y);col+=a*vC.w*(.55+.25*sin(uTime*7.));
    if(vK>1.5&&vN.z>.9){vec2 in2=vH-px*7.;vec2 p=abs(vL)-in2;if(max(p.x,p.y)<0.){ // looking into the hole: walls, back and whoever stands inside
-     vec3 r=vec3(vV.xy/-vV.z,1.);float dp=in2.x*1.15;vec2 w=(sign(r.xy)*in2-vL)/(r.xy+1e-5);float t=min(min(w.x,w.y),dp);vec3 q=vec3(vL+r.xy*t,t);bool bk=t>=dp-1e-6;float wd=wood(bk?q.xy*1.3:vec2(q.z*3.,q.y+q.x));
+     vec3 r=vec3(vV.xy/-vV.z,1.);float dp=in2.x*1.15;vec2 g=vec2(r.x<0.?-1.:1.,r.y<0.?-1.:1.);r.xy=g*max(abs(r.xy),1e-4);vec2 w=(g*in2-vL)/r.xy;float t=min(min(w.x,w.y),dp);vec3 q=vec3(vL+r.xy*t,t);bool bk=t>=dp-1e-6;float wd=wood(bk?q.xy*1.3:vec2(q.z*3.,q.y+q.x));
      vec3 lit2=toLin(vC.rgb)*wd*(bk?.40:(w.y<w.x&&r.y>0.?.16:.62))*(1.-.45*q.z/dp);lit2+=vC.rgb*vC.w*.35;col=lit2;
      if(vB.x>-.5){float zt=dp*.42;vec2 b=(vL+r.xy*zt)/in2*.5+.5;b.y+=vB.y;if(b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.){float i=floor(vB.x+.5);vec4 s=texture2D(pic,(vec2(mod(i,3.),floor(i/3.))+vec2(b.x,1.-b.y))/3.);vec2 g=b-vec2(.5,.03);col*=1.-.5*smoothstep(.45,.0,length(g*vec2(1.,3.)));col=mix(col,toLin(s.rgb/max(s.a,.01))*1.02,s.a);}}
      float ed=smoothstep(0.,-px*5.,max(p.x,p.y));col*=mix(.45,1.,ed);}}
