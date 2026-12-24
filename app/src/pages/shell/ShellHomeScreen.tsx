@@ -36,8 +36,8 @@ import {
  * catalogues and no idea which one was "the" place to start. Now there is one,
  * in four sections (membership lives in competeModeTiles.ts):
  *
- *   TODAY       Who's Older, Missing Letters, Daily Challenge, Daily Survival,
- *               each with today's state when the server knows it; THE DRAW
+ *   TODAY       Who's Older, Missing Letters, Forgotten Club, Daily Challenge,
+ *               Daily Survival, each with today's state when the server knows it; THE DRAW
  *               ("Today's Draw") joins as its own card when its gates allow.
  *               Most new players arrive from an Instagram reel into one of the
  *               dailies, play, and tap PLAY: what they need is the next daily.
@@ -94,6 +94,7 @@ const MORE_HASH = "#more";
 const TODAY_TEST_IDS: Record<string, string> = {
   whosOlder: "home-whos-older-card",
   missingLetters: "home-missing-letters-card",
+  forgottenClub: "home-forgotten-club-card",
   daily: "home-daily-card",
   dailySurvival: "home-daily-survival-card",
 };
@@ -135,6 +136,8 @@ export default function ShellHomeScreen() {
   const whosOlderToday = useQuery(api.whosOlder.getToday, hasSession ? {} : "skip");
   // Missing Letters — the twin of the reel the feed runs twice a day.
   const missingLettersToday = useQuery(api.missingLetters.getToday, hasSession ? {} : "skip");
+  // Forgotten Club — scored out of its points, not its rounds.
+  const forgottenClubToday = useQuery(api.forgottenClub.getToday, hasSession ? {} : "skip");
 
   // More games is collapsed by default; `#more` (every old /compete link)
   // opens it. Local state after that — the hash is an entry, not a binding.
@@ -164,11 +167,11 @@ export default function ShellHomeScreen() {
       ? t("home.hooks.played")
       : null;
 
-  /** Who's Older / Missing Letters share one getToday shape. */
+  /** Who's Older, Missing Letters and Forgotten Club share one getToday shape. */
   const dailyGameStatus = (
     today:
       | {
-          daily: { status: string; score: number; totalRounds: number | null } | null;
+          daily: { status: string; score: number; totalRounds: number | null; maxScore?: number } | null;
           streak: { current: number } | null;
         }
       | undefined,
@@ -176,9 +179,10 @@ export default function ShellHomeScreen() {
     const daily = today?.daily;
     const parts: string[] = [];
     if (daily?.status === "completed") {
+      const total = daily.maxScore ?? daily.totalRounds;
       parts.push(
-        daily.totalRounds
-          ? t("home.today.score", { score: daily.score, total: daily.totalRounds })
+        total
+          ? t("home.today.score", { score: daily.score, total })
           : t("home.hooks.played"),
       );
     } else if (daily?.status === "active") {
@@ -207,6 +211,7 @@ export default function ShellHomeScreen() {
   const todayStatus: Record<string, ReactNode> = {
     whosOlder: dailyGameStatus(whosOlderToday),
     missingLetters: dailyGameStatus(missingLettersToday),
+    forgottenClub: dailyGameStatus(forgottenClubToday),
     daily: dailyQuizStatus,
     dailySurvival: dailySurvivalStatusText,
   };
@@ -285,7 +290,7 @@ export default function ShellHomeScreen() {
           </div>
         </div>
 
-        {/* TODAY — the four dailies, first for everyone. */}
+        {/* TODAY — the five dailies, first for everyone. */}
         <section
           className={cn(
             "shrink-0 flex flex-col gap-2 pb-4 md:pb-3",
@@ -303,7 +308,9 @@ export default function ShellHomeScreen() {
               {t("home.hooks.resetsIn", { time: dailyResetCountdown() })}
             </Eyebrow>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {/* Five tiles: one row of five from md up; on a phone, pairs with
+              Forgotten Club across the middle so none is left alone. */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {today.map((tile) => (
               <ModeTile
                 key={tile.key}
@@ -313,7 +320,7 @@ export default function ShellHomeScreen() {
                 line={t(`modes.${tile.key}.desc`)}
                 status={todayStatus[tile.key]}
                 onClick={() => navigate(targetFor(tile.key, tile.to))}
-                className="min-h-[132px]"
+                className={cn("min-h-[132px]", tile.key === "forgottenClub" && "max-md:col-span-2")}
                 data-testid={TODAY_TEST_IDS[tile.key]}
               />
             ))}

@@ -1,6 +1,6 @@
 import {
   Zap, TrendingUp, Grid3X3, Route, Timer, Swords,
-  CalendarHeart, Hourglass, Type,
+  CalendarHeart, Hourglass, Shirt, Type,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
@@ -61,6 +61,9 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
   // Missing Letters — the reel the feed runs three times a day, as a daily
   // (ten shared boards) then endless. Football-only.
   { key: "missingLetters", icon: Type, color: "pink", to: () => SHELL_ROUTES.missingLettersPlay },
+  // Forgotten Club — five players a day: name a club each played for, the
+  // rarer the better. Football-only, no endless.
+  { key: "forgottenClub", icon: Shirt, color: "orange", to: () => SHELL_ROUTES.forgottenClubPlay },
   // Live Match is parked: nothing in the product can create a live match any
   // more (the challenge subsystem and createFromChallenge were removed), so
   // the tile would advertise a dead end. /live-match stays routable as a
@@ -88,7 +91,7 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
 //              catalogue for Ranks' deep links until that tab goes too.
 //
 // Every live mode sits in exactly one section (playSectionsContract).
-export const PLAY_TODAY_KEYS = ["whosOlder", "missingLetters", "daily", "dailySurvival"] as const;
+export const PLAY_TODAY_KEYS = ["whosOlder", "missingLetters", "forgottenClub", "daily", "dailySurvival"] as const;
 export const PLAY_FEATURED_KEYS = ["careerPath"] as const;
 export const PLAY_FRIEND_KEYS = ["arena"] as const;
 export const PLAY_MORE_KEYS = ["verveGrid", "higherLower", "blitz"] as const;

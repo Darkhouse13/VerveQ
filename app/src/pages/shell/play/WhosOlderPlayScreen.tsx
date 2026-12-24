@@ -147,6 +147,7 @@ export default function WhosOlderPlayScreen() {
   // "Next today" on the result: is today's Missing Letters already done?
   // Asked only once a run has finished.
   const lettersToday = useQuery(api.missingLetters.getToday, view?.status === "completed" ? {} : "skip");
+  const forgottenToday = useQuery(api.forgottenClub.getToday, view?.status === "completed" ? {} : "skip");
 
   const accountStateRef = useRef(accountState);
   accountStateRef.current = accountState;
@@ -437,10 +438,10 @@ export default function WhosOlderPlayScreen() {
       const standingPct = isChallengeRun ? null : visibleStandingPct(today?.standing);
       const streak = !isChallengeRun && today?.streak?.playedToday ? today.streak : null;
       const total = daily.totalRounds ?? daily.history.length;
-      const next = nextTodayTarget(
-        "older",
-        lettersToday === undefined ? undefined : lettersToday.daily?.status === "completed",
-      );
+      const next = nextTodayTarget("older", {
+        letters: lettersToday === undefined ? undefined : lettersToday.daily?.status === "completed",
+        forgotten: forgottenToday === undefined ? undefined : forgottenToday.daily?.status === "completed",
+      });
       return (
         <PlayStage mode="whos-older" theme={THEME} title={t("whosOlder.title")} subtitle={subtitle} onExit={exit} exitLabel={t("whosOlder.home")}>
           <ResultScreen

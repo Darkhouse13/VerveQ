@@ -199,18 +199,18 @@ describe("result status lines", () => {
   });
 });
 
-describe("Next today across the four dailies", () => {
+describe("Next today across the five dailies", () => {
   it("walks Home's Today row from the daily just played", () => {
     expect(nextTodayFrom("quiz", { survival: false })).toEqual({ kind: "game", game: "survival", route: "/daily-survival" });
     expect(nextTodayFrom("survival", { older: true, letters: false })).toMatchObject({ kind: "game", game: "letters" });
-    expect(nextTodayFrom("quiz", { survival: true, older: true, letters: true })).toEqual({
+    expect(nextTodayFrom("quiz", { survival: true, older: true, letters: true, forgotten: true })).toEqual({
       kind: "home",
       route: SHELL_ROUTES.home,
     });
   });
 
   it("points the solo modes at the first unfinished daily", () => {
-    expect(nextTodayFrom(null, { older: true, letters: true, quiz: false, survival: false })).toEqual({
+    expect(nextTodayFrom(null, { older: true, letters: true, forgotten: true, quiz: false, survival: false })).toEqual({
       kind: "game",
       game: "quiz",
       route: SHELL_ROUTES.dailyPlay,

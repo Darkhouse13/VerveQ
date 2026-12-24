@@ -54,7 +54,7 @@ const SHARE_ROUTE_PATTERN = /^\/s\/d\//;
 // /s/d/ is proxied away from the SPA.
 const STATIC_PAGES_PATTERN =
   /^\/(?:games|football-quiz|who-played-for|career-path-quiz|fr|es|about|privacy|terms|delete-account)(?:\/|$)/;
-const STATIC_ASSET_DIR_PATTERN = /^\/(?:og|arena-logos)\//;
+const STATIC_ASSET_DIR_PATTERN = /^\/(?:og|arena-logos|attic)\//;
 const WEBMANIFEST_PATTERN = /^\/manifest\.webmanifest$/;
 // Mirrors deploy/nginx.conf's `location ~* \.(js|css|png|...)$` rule. Catches
 // /sw.js, /workbox-*.js, /vq-logo.png, /placeholder.svg, /pwa-*.png and the
@@ -104,6 +104,14 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     sourcemap: SENTRY_UPLOAD_ENABLED ? ("hidden" as const) : false,
+    rollupOptions: {
+      output: {
+        // One named chunk for Forgotten Club's engine, so the precache below
+        // can leave it out and the bundle test can check nothing else pulls it in.
+        manualChunks: (id: string) =>
+          /\/src\/attic\/|\/node_modules\/three\//.test(id) ? "attic-engine" : undefined,
+      },
+    },
   },
   plugins: [
     react(),
@@ -152,6 +160,9 @@ export default defineConfig(({ mode }) => ({
           "pwa-*.png",
           "apple-touch-icon*.png",
         ],
+        // Forgotten Club's 3D engine (three.js + the attic) and its display
+        // face: only that game's players download them.
+        globIgnores: ["assets/attic-*", "assets/bowlby-*"],
         cleanupOutdatedCaches: true,
         // app-shell.html, not index.html: the homepage now carries its own
         // server-rendered head and content (seo/build.mjs), which every other

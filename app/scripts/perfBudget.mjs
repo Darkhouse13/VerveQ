@@ -22,6 +22,8 @@ const RUNS = runsIdx >= 0 ? Number(args[runsIdx + 1]) : 2;
 const ROUTES = [
   { name: "Who's Older", path: "/older", ready: '[data-testid^="whos-older-card-"]', contentMs: 2500, cls: 0.05 },
   { name: "Missing Letters", path: "/letters", ready: '[data-testid="missing-letters-board"]', contentMs: 2500, cls: 0.05 },
+  // The title card with its loading bar; the 3D stadium streams in behind it.
+  { name: "Forgotten Club", path: "/forgotten", ready: '[data-testid="forgotten-club-title"]', contentMs: 2500, cls: 0.05 },
 ];
 
 const UA =

@@ -124,6 +124,12 @@ export const ALLOWLIST = [
     count: 1,
     reason: "a letter blank on the word board, sized per word by the board's fit math, not a Button or Card",
   },
+  {
+    file: "src/components/shell/play/forgottenClub/PropButton.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: "Forgotten Club's printed props over the 3D stadium (ticket button, club slips, the skip layer), all through this one element",
+  },
 ];
 
 function allowlistFor(rel, name) {

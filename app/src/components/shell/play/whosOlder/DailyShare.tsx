@@ -53,6 +53,7 @@ export function ShareSheet({
   onOpenChange,
   result,
   makeLink,
+  picture,
 }: {
   game: DailyGame;
   open: boolean;
@@ -60,6 +61,12 @@ export function ShareSheet({
   result: ShareResult;
   /** Mints the challenge link (falls back to the plain link itself). Called once per open. */
   makeLink: () => Promise<string>;
+  /**
+   * Forgotten Club's own share: its team photo in place of the drawn story
+   * (sent along with the text too, where the phone takes files) and its row of
+   * points in place of the squares.
+   */
+  picture?: { blob: Blob | null; row: string };
 }) {
   const { t } = useTranslation("play");
   const ui = SHARE_UI[game];
@@ -83,6 +90,12 @@ export function ShareSheet({
     opened.current = true;
     let cancelled = false;
     makeLink().then((l) => !cancelled && setLink(l));
+    if (picture || game === "forgotten") {
+      if (picture?.blob) setStory({ blob: picture.blob, url: URL.createObjectURL(picture.blob) });
+      return () => {
+        cancelled = true;
+      };
+    }
     renderStoryImage({
       game,
       title,
@@ -112,19 +125,27 @@ export function ShareSheet({
   const shareText = () => {
     const lines = [
       t("dailyShare.text", { title, n: result.edition, score: result.score, total: result.total }),
-      tierGrid(result.history),
+      picture ? picture.row : tierGrid(result.history),
     ];
     if (standing) lines.push(standing);
     return lines.join("\n");
   };
+
+  const storyFile = () =>
+    story && new File([story.blob], `${ui.prefix}-${result.edition}.${story.blob.type === "image/jpeg" ? "jpg" : "png"}`, { type: story.blob.type });
 
   const sendToFriend = async () => {
     if (!link) return;
     const url = link;
     const text = shareText();
     if (navigator.share) {
+      const photo = picture ? storyFile() : null;
       try {
-        await navigator.share({ title, text, url });
+        if (photo && navigator.canShare?.({ files: [photo] })) {
+          await navigator.share({ files: [photo], text: `${text}\n${url}` });
+        } else {
+          await navigator.share({ title, text, url });
+        }
         sent("native");
         return;
       } catch (error) {
@@ -141,8 +162,8 @@ export function ShareSheet({
   };
 
   const postToStory = async () => {
-    if (!story) return;
-    const file = new File([story.blob], `${ui.prefix}-${result.edition}.png`, { type: "image/png" });
+    const file = storyFile();
+    if (!file) return;
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file] });
@@ -189,17 +210,19 @@ export function ShareSheet({
             <Send size={18} aria-hidden="true" />
             {t("dailyShare.friend")}
           </Button>
-          <Button
-            variant="secondary"
-            size="lg"
-            block
-            onClick={postToStory}
-            disabled={!story}
-            data-testid={`${ui.tid}-share-story`}
-          >
-            <ImageIcon size={18} aria-hidden="true" />
-            {t("dailyShare.story")}
-          </Button>
+          {(!picture || picture.blob) && (
+            <Button
+              variant="secondary"
+              size="lg"
+              block
+              onClick={postToStory}
+              disabled={!story}
+              data-testid={`${ui.tid}-share-story`}
+            >
+              <ImageIcon size={18} aria-hidden="true" />
+              {t("dailyShare.story")}
+            </Button>
+          )}
         </div>
       )}
     </Sheet>
@@ -347,10 +370,9 @@ function OpenInBrowserOffer({
 }) {
   const { t } = useTranslation("play");
   const ui = SHARE_UI[game];
-  const path = game === "letters" ? "letters" : "older";
   const create = useMutation(api.dailyStreakLinks.createTransfer);
   // undefined = minting; null = no token (the link still opens the browser, without the streak).
-  const [token, setToken] = useState<string | null | undefined>(() => readCachedToken(path) ?? undefined);
+  const [token, setToken] = useState<string | null | undefined>(() => readCachedToken(game) ?? undefined);
   const [tapped, setTapped] = useState(false);
   const shown = useRef(false);
 
@@ -359,14 +381,14 @@ function OpenInBrowserOffer({
     let cancelled = false;
     create({})
       .then(({ token: minted }) => {
-        cacheToken(path, minted);
+        cacheToken(game, minted);
         if (!cancelled) setToken(minted);
       })
       .catch(() => !cancelled && setToken(null));
     return () => {
       cancelled = true;
     };
-  }, [create, path, token]);
+  }, [create, game, token]);
 
   useEffect(() => {
     if (shown.current) return;
@@ -374,7 +396,7 @@ function OpenInBrowserOffer({
     track("open_in_browser_shown", { game, platform, streak });
   }, [game, platform, streak]);
 
-  const target = handoffTargetUrl(getShareBaseUrl(), path, token ?? null);
+  const target = handoffTargetUrl(getShareBaseUrl(), game, token ?? null);
   const browser = platform === "ios" ? "Safari" : "Chrome";
 
   return (

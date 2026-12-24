@@ -31,7 +31,7 @@ describe("compete grid advertises only startable modes", () => {
   });
 
   // Lighter plan 2026-11-27: ranked Quiz, ranked Survival and link Duels left.
-  it("still offers the nine live modes", () => {
+  it("still offers the ten live modes", () => {
     expect(COMPETE_MODE_TILES.map((t) => t.key)).toEqual([
       "arena",
       "blitz",
@@ -45,6 +45,8 @@ describe("compete grid advertises only startable modes", () => {
       "whosOlder",
       // Missing Letters shipped 2026-10: the reel format as a daily + endless.
       "missingLetters",
+      // Forgotten Club: five players a day, name the rarest club.
+      "forgottenClub",
     ]);
   });
 

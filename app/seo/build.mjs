@@ -220,7 +220,7 @@ function checkLinks(pages, extraPaths) {
       const href = m[1];
       if (known.has(href)) continue;
       // App routes (App.tsx), not static pages: the Play buttons and the footer.
-      if (/^\/(home|daily|daily-survival|career-path|verve-grid|higher-lower|blitz|duels|arena|ranks|leaderboard|compete|privacy|terms|play|weekend|older|whos-older|letters|missing-letters)(\/|$)/.test(href)) continue;
+      if (/^\/(home|daily|daily-survival|career-path|verve-grid|higher-lower|blitz|duels|arena|ranks|leaderboard|compete|privacy|terms|play|weekend|older|whos-older|letters|missing-letters|forgotten|forgotten-club)(\/|$)/.test(href)) continue;
       if (href === "/sitemap.xml") continue;
       broken.push(`${p.path} -> ${href}`);
     }

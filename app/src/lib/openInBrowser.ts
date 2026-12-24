@@ -16,6 +16,8 @@
  * browser it lands in can offer "Add to Home screen" straight away.
  */
 
+import type { DailyGame } from "../../convex/lib/dailyGames";
+
 export type HandoffPlatform = "android" | "ios";
 
 export const HANDOFF_REF = "open_in_browser";
@@ -44,7 +46,7 @@ export function handoffHref(url: string, platform: HandoffPlatform): string {
 }
 
 /** The page to open on the other side: the game, the streak token, the ref. */
-export function handoffTargetUrl(base: string, game: "older" | "letters", token: string | null): string {
+export function handoffTargetUrl(base: string, game: DailyGame, token: string | null): string {
   const u = new URL(`${base}/${game}`);
   if (token) u.searchParams.set("st", token);
   u.searchParams.set("ref", HANDOFF_REF);

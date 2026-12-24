@@ -2,7 +2,7 @@
  * Link-preview cards for the SPA entry paths people actually share
  * (VerveQ ONE P2.4).
  *
- * /older, /letters, /weekend and /draw are client-rendered routes, so a link
+ * /older, /letters, /forgotten, /weekend and /draw are client-rendered routes, so a link
  * preview (Instagram, WhatsApp, X, iMessage) only ever sees the HTML nginx
  * returns. seo/build.mjs writes one `entry/<id>.html` per card below — the app
  * shell with this card's og:/twitter: tags — and deploy/nginx.conf's
@@ -41,6 +41,14 @@ export const ENTRY_CARDS = [
     ogTitle: "Missing Letters — VerveQ",
     ogDescription: "Name the footballer from the gaps. Ten names a day. Can you beat it?",
     imageAlt: "Missing Letters: name the footballer from the gaps. Ten names a day.",
+  },
+  {
+    id: "forgotten",
+    paths: ["/forgotten", "/forgotten-club"],
+    image: `/og/${OG_VERSION}/forgotten.png`,
+    ogTitle: "Forgotten Club — VerveQ",
+    ogDescription: "Name a club he played for. The one nobody remembers scores most. Five players a day.",
+    imageAlt: "Forgotten Club: name the club nobody remembers. Five players a day.",
   },
   {
     id: "weekend",

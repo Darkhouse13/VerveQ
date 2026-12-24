@@ -239,6 +239,8 @@ describe("entry-path link previews", () => {
     "/whos-older": "older",
     "/letters": "letters",
     "/missing-letters": "letters",
+    "/forgotten": "forgotten",
+    "/forgotten-club": "forgotten",
     "/weekend": "weekend",
     "/draw": "draw",
   };
@@ -270,7 +272,7 @@ describe("entry-path link previews", () => {
   it("keeps the entry cards distinct and everything else on the default card", () => {
     const spaShell = mapBlock("spa_shell");
     const images = Object.values(ENTRY_EXPECT).map((id) => og(read(path.join(dist, `entry/${id}.html`)), "og:image"));
-    expect(new Set(images).size).toBe(4);
+    expect(new Set(images).size).toBe(5);
     for (const uri of ["/compete", "/daily", "/weekend/squad", "/olderx", "/drawing"]) {
       expect(spaShell(uri), uri).toBe("/app-shell.html");
     }

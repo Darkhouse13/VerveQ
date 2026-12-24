@@ -65,6 +65,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Name the footballer from the missing letters. Ten names a day, easy to impossible, with a nation clue. Same names for everyone, then play endless.",
   },
+  "/forgotten-club": {
+    title: "Forgotten Club — Daily Name the Club Football Game | VerveQ",
+    description:
+      "Five footballers a day, thirty seconds each. Name a club each one played for: the one nobody remembers scores most. Same five for everyone, free.",
+  },
   "/blitz": {
     title: "Blitz — 60-Second Football Quiz | VerveQ",
     description:
@@ -114,6 +119,7 @@ export const ROUTE_META_KEYS: Record<string, string> = {
   "/daily-survival": "dailySurvival",
   "/whos-older": "whosOlder",
   "/missing-letters": "missingLetters",
+  "/forgotten-club": "forgottenClub",
   "/blitz": "blitz",
   "/higher-lower": "higherLower",
   "/career-path": "careerPath",

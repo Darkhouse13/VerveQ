@@ -4,7 +4,7 @@
  * no longer picks the palette: it picks the card-shaped InkLoader over the
  * spinner, and the language prompt's reel behaviour.
  */
-const INK_ENTRY = /^\/(older|whos-older|letters|missing-letters|draw|weekend)(\/|$)/;
+const INK_ENTRY = /^\/(older|whos-older|letters|missing-letters|forgotten|forgotten-club|draw|weekend)(\/|$)/;
 
 export function isInkEntryPath(pathname: string): boolean {
   return INK_ENTRY.test(pathname);
@@ -22,6 +22,8 @@ export function prefetchEntryRoute(pathname: string): void {
       ? () => import("@/pages/shell/play/WhosOlderPlayScreen")
       : /^\/(letters|missing-letters)(\/|$)/.test(pathname)
         ? () => import("@/pages/shell/play/MissingLettersPlayScreen")
+        : /^\/(forgotten|forgotten-club)(\/|$)/.test(pathname)
+        ? () => import("@/pages/shell/play/ForgottenClubPlayScreen")
         : /^\/draw(\/|$)/.test(pathname)
           ? () => import("@/pages/draw/DrawScreen")
           : null;

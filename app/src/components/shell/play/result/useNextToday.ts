@@ -1,5 +1,5 @@
 /**
- * useNextToday — reads today's state of the four dailies (the same queries
+ * useNextToday — reads today's state of the five dailies (the same queries
  * Home's Today row reads) and resolves the "Next today" target for a result
  * screen. The daily on screen is not queried: it is the one just finished.
  */
@@ -39,11 +39,13 @@ export function useNextToday(current: TodayGame | null): NextToday {
   );
   const older = useQuery(api.whosOlder.getToday, ask("older") ? {} : "skip");
   const letters = useQuery(api.missingLetters.getToday, ask("letters") ? {} : "skip");
+  const forgotten = useQuery(api.forgottenClub.getToday, ask("forgotten") ? {} : "skip");
 
   return nextTodayFrom(current, {
     quiz: attemptDone(quiz),
     survival: attemptDone(survival),
     older: gameDone(older as GameToday),
     letters: gameDone(letters as GameToday),
+    forgotten: gameDone(forgotten as GameToday),
   });
 }

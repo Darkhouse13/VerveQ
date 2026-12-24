@@ -105,6 +105,7 @@ function setup(game: "older" | "letters", opts: { standing: { below: number; fin
   backend.queries = {
     [`${own}:getToday`]: today(opts.standing),
     [`${other}:getToday`]: today(null, opts.otherDone),
+    "forgottenClub:getToday": today(null, opts.otherDone),
   };
   const session = game === "older" ? olderSession() : lettersSession();
   backend.mutations = {
@@ -136,18 +137,20 @@ describe("visibleStandingPct (decision 7)", () => {
 });
 
 describe("nextTodayTarget", () => {
-  it("points each daily at the other one", () => {
-    expect(nextTodayTarget("older", false)).toEqual({ kind: "game", game: "letters", route: SHELL_ROUTES.missingLettersPlay });
-    expect(nextTodayTarget("letters", false)).toEqual({ kind: "game", game: "older", route: SHELL_ROUTES.whosOlderPlay });
+  it("points each reel game at the next one, in turn", () => {
+    expect(nextTodayTarget("older", {})).toEqual({ kind: "game", game: "letters", route: SHELL_ROUTES.missingLettersPlay });
+    expect(nextTodayTarget("letters", {})).toEqual({ kind: "game", game: "forgotten", route: SHELL_ROUTES.forgottenClubPlay });
+    expect(nextTodayTarget("forgotten", {})).toEqual({ kind: "game", game: "older", route: SHELL_ROUTES.whosOlderPlay });
   });
 
-  it("points at the other daily while its state is unknown", () => {
-    expect(nextTodayTarget("older", undefined)).toMatchObject({ kind: "game", game: "letters" });
+  it("skips one that is done, and points at one whose state is unknown", () => {
+    expect(nextTodayTarget("older", { letters: true })).toMatchObject({ kind: "game", game: "forgotten" });
+    expect(nextTodayTarget("older", { letters: undefined, forgotten: true })).toMatchObject({ kind: "game", game: "letters" });
   });
 
-  it("points at Home's Today row once both are done", () => {
-    expect(nextTodayTarget("older", true)).toEqual({ kind: "home", route: SHELL_ROUTES.home });
-    expect(nextTodayTarget("letters", true)).toEqual({ kind: "home", route: SHELL_ROUTES.home });
+  it("points at Home's Today row once the others are done", () => {
+    expect(nextTodayTarget("older", { letters: true, forgotten: true })).toEqual({ kind: "home", route: SHELL_ROUTES.home });
+    expect(nextTodayTarget("forgotten", { older: true, letters: true })).toEqual({ kind: "home", route: SHELL_ROUTES.home });
   });
 });
 
@@ -241,12 +244,12 @@ describe.each(["older", "letters"] as const)("%s result screen", (game) => {
     expect(result.querySelectorAll(".bg-accent, .bg-action, .bg-lime")).toHaveLength(0);
   });
 
-  it("links Next today to the other daily, then to Home once both are done", async () => {
+  it("links Next today to the next reel game, then to Home once the others are done", async () => {
     const tid = setup(game, { standing: null, otherDone: false });
     const next = await screen.findByTestId(`${tid}-next-today`);
     expect(next).toHaveAttribute(
       "href",
-      game === "older" ? SHELL_ROUTES.missingLettersPlay : SHELL_ROUTES.whosOlderPlay,
+      game === "older" ? SHELL_ROUTES.missingLettersPlay : SHELL_ROUTES.forgottenClubPlay,
     );
     cleanup();
     setup(game, { standing: null, otherDone: true });

@@ -24,6 +24,7 @@ import { InkLoader } from "@/components/shell/InkLoader";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { isColdLanding } from "@/lib/coldLanding";
 import {
+  forgottenClubShortLinkTarget,
   missingLettersShortLinkTarget,
   playShortLinkTarget,
   whosOlderShortLinkTarget,
@@ -75,7 +76,7 @@ export function PlayShortLinkRoute() {
 /**
  * A short link that is also (or points at) a real page.
  *
- * Without children (`/older`, `/letters`) it always redirects to `target`.
+ * Without children (`/older`, `/letters`, `/forgotten`) it always redirects to `target`.
  * Wrapping the page it names (`/whos-older`, `/missing-letters`)
  * it redirects only on a COLD landing — the document's first route, which
  * react-router keys "default", or a `/v2` hop from it — so a caption or bio
@@ -109,5 +110,11 @@ export function WhosOlderShortLinkRoute({ children }: { children?: ReactNode }) 
  * Letters reel-caption links. A bare hit gets ref=letters. */
 export function MissingLettersShortLinkRoute({ children }: { children?: ReactNode }) {
   return <ShortLink target={missingLettersShortLinkTarget}>{children}</ShortLink>;
+}
+
+/** `/forgotten` (always) and `/forgotten-club` (cold landings). A bare hit gets
+ * ref=forgotten. */
+export function ForgottenClubShortLinkRoute({ children }: { children?: ReactNode }) {
+  return <ShortLink target={forgottenClubShortLinkTarget}>{children}</ShortLink>;
 }
 

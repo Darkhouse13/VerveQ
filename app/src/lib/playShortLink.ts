@@ -43,3 +43,14 @@ export function missingLettersShortLinkTarget(search: string): string {
   }
   return `${SHELL_ROUTES.missingLettersPlay}?${params.toString()}`;
 }
+
+/** `/forgotten` → Forgotten Club, same attribution rule (a bare hit gets ref=forgotten). */
+export const FORGOTTEN_CLUB_SHORT_LINK_DEFAULT_REF = "forgotten";
+
+export function forgottenClubShortLinkTarget(search: string): string {
+  const params = new URLSearchParams(search);
+  if (!params.get("ref") && !params.get("utm_source")) {
+    params.set("ref", FORGOTTEN_CLUB_SHORT_LINK_DEFAULT_REF);
+  }
+  return `${SHELL_ROUTES.forgottenClubPlay}?${params.toString()}`;
+}

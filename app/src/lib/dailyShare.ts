@@ -12,7 +12,11 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
 export const SHARE_UI = {
   older: { ns: "whosOlder", tid: "whos-older", prefix: "whos_older", theme: "theme-older", path: "verveq.com/older" },
   letters: { ns: "missingLetters", tid: "missing-letters", prefix: "missing_letters", theme: "theme-letters", path: "verveq.com/letters" },
+  forgotten: { ns: "forgottenClub", tid: "forgotten-club", prefix: "forgotten_club", theme: "theme-ink", path: "verveq.com/forgotten" },
 } as const;
+
+/** The games shared as a grid and a drawn story. Forgotten Club shares its team photo instead. */
+export type StoryGame = Exclude<DailyGame, "forgotten">;
 
 /** The ramp both games share: three easy, three close, three tight, then one. */
 const TIER_BREAKS = [3, 6, 9];
@@ -64,7 +68,7 @@ const CREAM = brandColor("cream");
 const LIME = brandColor("lime");
 
 export type StoryInput = {
-  game: DailyGame;
+  game: StoryGame;
   title: string;
   edition: number;
   score: number;
@@ -230,6 +234,6 @@ export function isInstagramInAppBrowser(): boolean {
 
 /** The link that carries a streak to another browser (docs/RETURN_LOOP.md part C). */
 export function streakLinkUrl(base: string, game: DailyGame, token: string): string {
-  const path = game === "letters" ? "letters" : "older";
-  return `${base}/${path}?st=${token}&ref=streak_link`;
+  // A game's key is its short link: /older, /letters, /forgotten.
+  return `${base}/${game}?st=${token}&ref=streak_link`;
 }

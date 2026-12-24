@@ -110,7 +110,7 @@ describe("Play's sections hold every live mode exactly once", () => {
   });
 
   it("matches decision 10's order", () => {
-    expect(sections.today).toEqual(["whosOlder", "missingLetters", "daily", "dailySurvival"]);
+    expect(sections.today).toEqual(["whosOlder", "missingLetters", "forgottenClub", "daily", "dailySurvival"]);
     expect(sections.featured).toEqual(["careerPath"]);
     // Lighter plan 2026-11-27: Arena is the one friends entry; More games
     // keeps only the three arcade modes.

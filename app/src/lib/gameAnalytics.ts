@@ -41,6 +41,8 @@ export type GameMode =
   | "missing-letters"
   | "missing-letters-endless"
   | "missing-letters-challenge"
+  | "forgotten-club"
+  | "forgotten-club-challenge"
   | "arena"
   | "draw";
 

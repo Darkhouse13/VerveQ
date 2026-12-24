@@ -1,8 +1,8 @@
 /**
  * The DAILY GAMES' retention loop — the result-card pieces that give a player
  * a reason (streak), a reminder (email) and a rival (challenge) to come back
- * tomorrow. Shared by Who's Older? (the default) and Missing Letters via the
- * `game` prop, which picks the copy namespace, test ids and analytics events.
+ * tomorrow. Shared by Who's Older? (the default), Missing Letters and Forgotten
+ * Club via the `game` prop, which picks the copy namespace, test ids and analytics events.
  * Server rules: convex/lib/whosOlderRetention.ts + convex/lib/dailyGames.ts.
  *
  * Since VerveQ ONE P2.2 these sit on the shared ResultScreen
@@ -22,12 +22,16 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import type { DailyGame } from "../../../../../convex/lib/dailyGames";
 import { api } from "../../../../../convex/_generated/api";
 
-export type DailyGame = "older" | "letters";
+export type { DailyGame };
+/** Forgotten Club launched after the email reminder ended (2026-11-27): it has no reminder copy. */
+type ReminderGame = Exclude<DailyGame, "forgotten">;
 
 /** Per game: i18n namespace key, test-id prefix and analytics event names. */
 const GAME_UI = {
+  forgotten: { ns: "forgottenClub", tid: "forgotten-club" },
   older: {
     ns: "whosOlder",
     tid: "whos-older",
@@ -91,13 +95,13 @@ export function ReminderCard({
   collapsed = false,
 }: {
   reminder: ReminderState;
-  game?: DailyGame;
+  game?: ReminderGame;
   collapsed?: boolean;
 }) {
   const { t } = useTranslation("play");
   const { ns, tid, events } = GAME_UI[game];
   // Who's Older's calls stay exactly as they were: no `game` means "older".
-  const gameArg = game === "letters" ? { game } : {};
+  const gameArg = game === "older" ? {} : { game };
   const subscribe = useMutation(api.whosOlderReminders.subscribe);
   const turnOff = useMutation(api.whosOlderReminders.unsubscribeMine);
   const [email, setEmail] = useState("");

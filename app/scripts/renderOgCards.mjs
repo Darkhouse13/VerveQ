@@ -1,7 +1,7 @@
 /**
  * Renders the link-preview cards (1200×630) on the ink brand (VerveQ ONE
  * P2.4): the default/home card and one per shared entry path (Who's Older,
- * Missing Letters, THE WEEKEND, THE DRAW). Run from `app/`:
+ * Missing Letters, Forgotten Club, THE WEEKEND, THE DRAW). Run from `app/`:
  *
  *   node scripts/renderOgCards.mjs
  *
@@ -53,6 +53,7 @@ const LIME = token("lime");
 const RAISED = "#1F1F1F"; // ink card on the ink ground (--card in .theme-ink)
 const BLUE = "#0084FF"; // Who's Older
 const PINK = "#FF3DC5"; // Missing Letters
+const ORANGE = token("orange"); // Forgotten Club
 
 const HEAD = "Space Grotesk";
 const MONO = "JetBrains Mono";
@@ -239,6 +240,23 @@ function heroLetters() {
   return box + tiles + clue;
 }
 
+function heroForgotten() {
+  // A snapshot of the attic stadium: the toy who lost his paint, waiting for a club.
+  const photo = readFileSync(path.join(APP, "scripts/og/attic.jpg")).toString("base64");
+  const x = 742;
+  const y = 56;
+  const w = 380;
+  const h = 452;
+  return (
+    `<g transform="rotate(3 ${x + w / 2} ${y + h / 2})">` +
+    `<rect x="${x + 12}" y="${y + 12}" width="${w}" height="${h}" rx="6" fill="${ORANGE}"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${CREAM}" stroke="${INK}" stroke-width="6"/>` +
+    `<image x="${x + 20}" y="${y + 20}" width="${w - 40}" height="${h - 88}" preserveAspectRatio="xMidYMax slice" href="data:image/jpeg;base64,${photo}"/>` +
+    text(x + w / 2, y + h - 22, "WHICH CLUB?", { family: MONO, size: 26, fill: INK, anchor: "middle", spacing: 3 }) +
+    `</g>`
+  );
+}
+
 function heroWeekend() {
   // A half pitch in lime outline, a squad on it.
   const x = HERO.x + 14;
@@ -306,6 +324,14 @@ const DESIGNS = {
     subline: "Name the footballer from the gaps.",
     url: "verveq.com/letters",
     hero: heroLetters,
+  },
+  forgotten: {
+    eyebrow: "FORGOTTEN CLUB · DAILY",
+    accent: ORANGE,
+    headline: ["Forgotten", "Club"],
+    subline: "Name the club nobody remembers.",
+    url: "verveq.com/forgotten",
+    hero: heroForgotten,
   },
   weekend: {
     eyebrow: "THE WEEKEND · FANTASY",

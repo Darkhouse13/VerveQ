@@ -141,6 +141,10 @@
     "cameFirst": {
       "name": "Which Came First",
       "desc": "Order events on the timeline"
+    },
+    "forgottenClub": {
+      "name": "Forgotten Club",
+      "desc": "Name the club nobody remembers — 5 a day"
     }
   },
   "drawer": {
@@ -315,6 +319,10 @@
     "ranks": {
       "title": "Ranks — Ratings & Top Players | VerveQ",
       "description": "Where you stand in VerveQ football trivia: global ratings, the top players in each ranked mode and who is just ahead of you."
+    },
+    "forgottenClub": {
+      "title": "Forgotten Club — Daily Name the Club Football Game | VerveQ",
+      "description": "Five footballers a day, thirty seconds each. Name a club each one played for: the one nobody remembers scores most. Same five for everyone, free."
     }
   },
   "app": {

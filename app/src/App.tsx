@@ -17,6 +17,7 @@ import {
   PlayShortLinkRoute,
   WhosOlderShortLinkRoute,
   MissingLettersShortLinkRoute,
+  ForgottenClubShortLinkRoute,
 } from "./components/EntryRoutes";
 // Deep-link aliases: legacy v1 mode URLs (and spelling variants like
 // /vervegrid) forward to the shell surface for that mode so shared links land
@@ -63,6 +64,7 @@ const VerveGridPlayScreen = lazyWithRetry(() => import("./pages/shell/play/Verve
 const DailyQuizPlayScreen = lazyWithRetry(() => import("./pages/shell/play/DailyQuizPlayScreen"));
 const WhosOlderPlayScreen = lazyWithRetry(() => import("./pages/shell/play/WhosOlderPlayScreen"));
 const MissingLettersPlayScreen = lazyWithRetry(() => import("./pages/shell/play/MissingLettersPlayScreen"));
+const ForgottenClubPlayScreen = lazyWithRetry(() => import("./pages/shell/play/ForgottenClubPlayScreen"));
 const ArenaPlayScreen = lazyWithRetry(() => import("./pages/shell/play/ArenaPlayScreen"));
 // THE WEEKEND (FW-GO: launched, publicly linked). Hub first, then the surfaces.
 
@@ -303,6 +305,11 @@ const AppRoutes = () => {
                 gets ?ref=letters. */}
             <Route path="/missing-letters" element={<MissingLettersShortLinkRoute><ShellGate><SessionRoute><MissingLettersPlayScreen /></SessionRoute></ShellGate></MissingLettersShortLinkRoute>} />
             <Route path="/letters" element={<MissingLettersShortLinkRoute />} />
+            {/* FORGOTTEN CLUB — five players a day in the 3D attic stadium. Same
+                tier and short-link rules: /forgotten is the short link; a cold
+                landing on either gets ?ref=forgotten. */}
+            <Route path="/forgotten-club" element={<ForgottenClubShortLinkRoute><ShellGate><SessionRoute><ForgottenClubPlayScreen /></SessionRoute></ShellGate></ForgottenClubShortLinkRoute>} />
+            <Route path="/forgotten" element={<ForgottenClubShortLinkRoute />} />
             {/* Arena (multi-user) is username-only playable; the screen onboards
                 inline so a shared invite link never drops its lobby code. */}
             <Route path="/arena/:code" element={<ShellGate><ArenaPlayScreen /></ShellGate>} />

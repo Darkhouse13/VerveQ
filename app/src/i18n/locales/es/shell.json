@@ -141,6 +141,10 @@
     "cameFirst": {
       "name": "¿Qué fue primero?",
       "desc": "Ordena los eventos en la línea de tiempo"
+    },
+    "forgottenClub": {
+      "name": "Club olvidado",
+      "desc": "Di el club que nadie recuerda — 5 al día"
     }
   },
   "drawer": {
@@ -315,6 +319,10 @@
     "ranks": {
       "title": "Rangos — Puntuaciones y mejores jugadores | VerveQ",
       "description": "Tu posición en la trivia de fútbol de VerveQ: puntuaciones globales, los mejores de cada modo clasificatorio y quién va justo por delante."
+    },
+    "forgottenClub": {
+      "title": "Forgotten Club — El juego del club olvidado | VerveQ",
+      "description": "Cinco futbolistas al día, 30 segundos cada uno. Di un club en el que jugó: el más olvidado puntúa más. Los mismos para todos, gratis."
     }
   },
   "app": {

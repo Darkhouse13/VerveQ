@@ -1,0 +1,391 @@
+/*
+ * Forgotten Club: printed paper, a stamp and stickers over the 3D attic
+ * stadium. Everything is scoped under .fc. The screen sets --fc-h / --fc-top
+ * from the visual viewport, so the ticket stays above a phone's keyboard, and
+ * the .fc-kb class while one is open.
+ */
+@font-face {
+  font-family: "Bowlby One";
+  src: url("/fonts/bowlby-one-latin.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2212;
+}
+@font-face {
+  font-family: "Bowlby One";
+  src: url("/fonts/bowlby-one-latin-ext.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02FF;
+}
+
+.fc {
+  --mode-accent: var(--orange);
+  --fc-night: 225 44% 4%;
+  --fc-paper: 38 59% 88%;
+  --fc-red: 1 74% 45%;
+  --fc-lime-edge: 74 100% 29%;
+  --fc-orange-ink: 22 100% 36%;
+  --fc-white: 0 0% 100%;
+  --fc-pencil: 33 15% 32%;
+  --fc-side: max(12px, calc(50% - 250px));
+  color-scheme: dark;
+  position: fixed;
+  left: 0;
+  top: var(--fc-top, 0px);
+  width: 100%;
+  height: var(--fc-h, 100dvh);
+  overflow: hidden;
+  background: hsl(var(--fc-night));
+  color: hsl(var(--cream));
+  font: 600 16px/1.4 "Space Grotesk", system-ui, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fc [hidden] { display: none !important; }
+.fc :focus-visible { outline: 3px solid hsl(var(--cream)); outline-offset: 3px; }
+.fc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s; }
+.fc-ready .fc-canvas { opacity: 1; }
+.fc-big {
+  font-family: "Bowlby One", "Arial Black", sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+}
+
+/* ---- header: leave, the five so far, sound ---- */
+.fc-head {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 22px calc(12px + env(safe-area-inset-left));
+  background: linear-gradient(hsl(var(--fc-night) / 0.72), hsl(var(--fc-night) / 0.4) 55%, transparent);
+  z-index: 5;
+  pointer-events: none;
+}
+.fc-head > * { pointer-events: auto; }
+.fc-round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: hsl(var(--fc-night) / 0.55);
+  color: inherit;
+}
+.fc-round svg { width: 22px; height: 22px; }
+.fc-mark { width: 38px; height: 38px; margin-right: auto; }
+.fc-shelf { flex: 1; display: flex; justify-content: center; gap: 4px; }
+.fc-shelf span { width: 36px; height: 38px; display: grid; place-items: center; }
+.fc-shelf i { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--cream) / 0.34); }
+.fc-shelf .fc-now i { background: hsl(var(--lime)); width: 12px; height: 12px; }
+.fc-shelf canvas,
+.fc-shelf svg { width: 34px; height: 34px; display: block; border-radius: 50%; filter: drop-shadow(0 2px 2px hsl(var(--fc-night) / 0.6)); }
+@media (max-width: 350px) {
+  .fc-shelf { gap: 0; }
+}
+
+/* ---- shared pieces ---- */
+.fc-view { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.fc-view > * { pointer-events: auto; }
+.fc-go,
+.fc-slip,
+.fc-plain,
+.fc-layer,
+.fc-round { font: inherit; cursor: pointer; touch-action: manipulation; }
+.fc-go {
+  min-height: 58px;
+  border: 0;
+  border-radius: 12px;
+  background: hsl(var(--lime));
+  color: hsl(var(--ink));
+  font-weight: 700;
+  font-size: 19px;
+  padding: 8px 22px;
+  box-shadow: 0 4px 0 hsl(var(--fc-lime-edge)), 0 10px 24px hsl(var(--fc-night) / 0.5);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.fc-go:active { transform: translateY(4px); box-shadow: 0 0 0 hsl(var(--fc-lime-edge)), 0 3px 8px hsl(var(--fc-night) / 0.45); }
+.fc-go[aria-disabled="true"] { filter: saturate(0.35) brightness(0.86); cursor: default; }
+.fc-wide { width: 100%; }
+.fc-plain {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 6px hsl(var(--fc-night));
+}
+.fc-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 90px var(--fc-side) calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, hsl(var(--fc-night) / 0.62) 55%, hsl(var(--fc-night) / 0.88));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.fc-paper {
+  background-color: hsl(var(--fc-paper));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  color: hsl(var(--ink));
+}
+
+/* ---- loading ---- */
+.fc-load {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: hsl(var(--fc-night));
+  transition: opacity 0.7s, visibility 0s 0.7s;
+}
+.fc-ready .fc-load { opacity: 0; visibility: hidden; pointer-events: none; }
+.fc-load .fc-big { font-size: clamp(34px, 11vw, 58px); color: hsl(var(--fc-paper)); }
+.fc-bar { width: 190px; height: 12px; border-radius: 6px; background: hsl(var(--cream) / 0.14); overflow: hidden; }
+.fc-bar i { display: block; height: 100%; background: hsl(var(--orange)); transform-origin: 0 0; transition: transform 0.25s; }
+.fc-load-more { min-height: 48px; }
+.fc-fail { display: grid; gap: 14px; justify-items: center; max-width: 340px; }
+
+/* ---- home ---- */
+.fc-home .fc-dock { padding-top: 44px; }
+.fc-home p { text-align: center; text-wrap: balance; text-shadow: 0 1px 8px hsl(var(--fc-night)); }
+.fc-intro { font-size: 20px; line-height: 1.3; }
+.fc-small { font-size: 15px; }
+
+/* ---- ask: one matchday ticket, the club is the blank to fill in ---- */
+.fc-ticket {
+  position: absolute;
+  top: calc(58px + env(safe-area-inset-top));
+  left: var(--fc-side);
+  right: var(--fc-side);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px;
+  filter: drop-shadow(0 10px 18px hsl(var(--fc-night) / 0.55));
+}
+.fc-dealt { animation: fc-deal 0.42s cubic-bezier(0.2, 1.25, 0.4, 1); }
+@keyframes fc-deal { from { transform: translateY(-130%) rotate(-5deg); } }
+.fc-who {
+  container-type: inline-size;
+  min-height: 78px;
+  padding: 11px 12px 10px 16px;
+  border-radius: 10px 0 0 0;
+  -webkit-mask: radial-gradient(circle 8px at 100% 0, transparent 97%, black);
+  mask: radial-gradient(circle 8px at 100% 0, transparent 97%, black);
+}
+.fc-stub {
+  border-left: 2px dashed hsl(var(--ink) / 0.42);
+  border-radius: 0 10px 0 0;
+  display: grid;
+  place-items: center;
+  -webkit-mask: radial-gradient(circle 8px at 0 0, transparent 97%, black);
+  mask: radial-gradient(circle 8px at 0 0, transparent 97%, black);
+}
+.fc-ticket form { grid-column: 1 / -1; display: flex; gap: 8px; padding: 0 12px 14px 14px; border-radius: 0 0 10px 10px; }
+.fc-first { font-size: 17px; line-height: 1.15; font-weight: 700; min-height: 1.15em; }
+.fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 48px); overflow-wrap: anywhere; margin-top: 4px; line-height: 1; }
+.fc-clock { font-size: 36px; font-variant-numeric: tabular-nums; }
+.fc-hot { color: hsl(var(--fc-red)); animation: fc-beat 1s infinite; }
+@keyframes fc-beat { 12% { transform: scale(1.18); } 30% { transform: none; } }
+.fc-answer {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  border: 0;
+  border-bottom: 3px solid hsl(var(--ink));
+  border-radius: 6px 6px 0 0;
+  background: hsl(var(--fc-white) / 0.62);
+  color: hsl(var(--ink));
+  color-scheme: light;
+  padding: 0 12px;
+  font: 700 20px "Space Grotesk", system-ui, sans-serif;
+}
+.fc-answer::placeholder { color: hsl(var(--fc-pencil)); font-weight: 600; opacity: 1; }
+.fc .fc-answer:focus { outline: 0; background: white; box-shadow: 0 0 0 3px hsl(var(--ink)); }
+.fc .fc-answer.fc-bad { border-color: hsl(var(--fc-red)); box-shadow: 0 0 0 3px hsl(var(--fc-red)); animation: fc-shake 0.32s; }
+@keyframes fc-shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+.fc-ticket .fc-go { min-height: 54px; padding: 0 18px; border-radius: 9px; }
+.fc-under { grid-column: 1 / -1; position: absolute; top: calc(100% + 6px); left: 0; right: 0; display: grid; gap: 8px; }
+.fc-under > div:first-child { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; text-shadow: 0 1px 6px hsl(var(--fc-night)), 0 0 2px hsl(var(--fc-night)); }
+.fc-feedback { flex: 1; min-width: 0; font-size: 15px; line-height: 1.3; padding-top: 12px; overflow-wrap: break-word; }
+.fc-under .fc-plain { flex: none; font-size: 15px; text-shadow: inherit; }
+.fc-slips { display: flex; flex-wrap: wrap; gap: 7px; }
+.fc-slip { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 14px; font-size: 15px; font-weight: 700; }
+.fc-kb .fc-head { display: none; }
+.fc-kb .fc-ticket { top: 8px; }
+.fc-kb .fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 34px); }
+.fc-kb .fc-first { font-size: 15px; }
+.fc-kb .fc-who { padding-top: 7px; min-height: 62px; }
+.fc-kb .fc-clock { font-size: 28px; }
+.fc-kb .fc-under { top: calc(100% + 2px); }
+
+/* ---- the verdict ---- */
+.fc-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0 0 calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 15px;
+  text-shadow: 0 1px 6px hsl(var(--fc-night));
+  color: hsl(var(--cream) / 0.82);
+}
+.fc .fc-layer:focus-visible { outline-offset: -6px; }
+.fc-stamp {
+  position: absolute;
+  top: 36%;
+  left: 8px;
+  right: 8px;
+  text-align: center;
+  transform: rotate(-4deg);
+  transform-origin: 50% 0;
+  animation: fc-slam 0.32s cubic-bezier(0.2, 1.5, 0.4, 1);
+  transition: top 0.35s, transform 0.35s;
+  pointer-events: none;
+}
+@keyframes fc-slam { from { transform: rotate(-13deg) scale(2.6); opacity: 0; } }
+.fc-word {
+  font-size: clamp(28px, calc(150vw / var(--fc-n, 12)), 68px);
+  line-height: 1.1; /* room for É under the line above */
+  -webkit-text-stroke: 0.19em hsl(var(--ink));
+  paint-order: stroke fill;
+}
+.fc-stamp[data-p="5"] .fc-word { color: hsl(var(--orange)); }
+.fc-stamp[data-p="0"] .fc-word { color: hsl(var(--lime)); }
+.fc-points {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  margin-top: 6px;
+  border-radius: 7px;
+  padding: 4px 14px 5px;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.fc-plus { font-size: 27px; color: hsl(var(--fc-orange-ink)); }
+.fc-stamp[data-p="0"]:not(.fc-up) { top: 56%; }
+.fc-stamp.fc-up { top: calc(100% - var(--fc-sheet, 300px) - 66px); transform: rotate(-2deg) scale(0.6); }
+.fc-up .fc-points { display: none; }
+.fc-sheet { padding-top: 56px; animation: fc-up 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes fc-up { from { transform: translateY(60%); opacity: 0; } }
+.fc-lead { font-size: 17px; text-shadow: 0 1px 6px hsl(var(--fc-night)); }
+
+/* football stickers */
+.fc-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--fc-side));
+  padding: 10px var(--fc-side) 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.fc-row::-webkit-scrollbar { display: none; }
+.fc-sticker {
+  position: relative;
+  flex: 0 0 92px;
+  text-align: center;
+  font-size: min(13.5px, calc(136px / var(--fc-w, 9))); /* the longest word fits on one line */
+  line-height: 1.12;
+  padding: 7px 5px 9px;
+  border-radius: 7px;
+  scroll-snap-align: center;
+  font-weight: 700;
+  box-shadow: 0 5px 12px hsl(var(--fc-night) / 0.45);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 82px 1fr;
+  gap: 5px;
+  align-items: center;
+  overflow-wrap: break-word;
+  transform: rotate(var(--fc-tilt, 0deg));
+}
+.fc-pic { width: 82px; height: 82px; margin: 0 auto; border-radius: 4px; overflow: hidden; background: hsl(var(--ink) / 0.14); }
+.fc-pic canvas { width: 100%; height: 100%; display: block; }
+.fc-sticker b {
+  position: absolute;
+  top: -7px;
+  right: -3px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: hsl(var(--orange));
+  color: hsl(var(--ink));
+  font: 400 15px/28px "Bowlby One", "Arial Black", sans-serif;
+}
+.fc-sticker:not(.fc-you) { filter: brightness(0.8); }
+.fc-you { outline: 3px solid hsl(var(--lime)); }
+
+/* ---- the end: the team photo, then everything else below it ---- */
+.fc-end { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: calc(60px + env(safe-area-inset-top)) max(16px, calc(50% - 215px)) calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, hsl(var(--fc-night) / 0.7) 60%); display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.fc-photo {
+  width: min(100%, calc((var(--fc-h, 100dvh) - 250px) * 0.8), 430px);
+  min-width: 240px;
+  justify-self: center;
+  transform: rotate(-1.8deg);
+  padding: 11px 11px 0;
+  border-radius: 3px;
+  box-shadow: 0 18px 44px hsl(var(--fc-night) / 0.65);
+  animation: fc-drop 0.6s cubic-bezier(0.2, 1.1, 0.4, 1);
+}
+@keyframes fc-drop { from { transform: translateY(-120%) rotate(9deg); } }
+.fc-photo img { width: 100%; aspect-ratio: 1 / 1; display: block; object-fit: cover; background: hsl(var(--ink)); }
+.fc-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 3px 12px; }
+.fc-rank { font-size: clamp(19px, 6.2vw, 28px); overflow-wrap: break-word; }
+.fc-tale { font-size: 14px; line-height: 1.25; margin-top: 4px; }
+.fc-score { font-size: clamp(26px, 9vw, 42px); color: hsl(var(--fc-orange-ink)); white-space: nowrap; }
+.fc-rest { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.fc-status { border-radius: 10px; padding: 8px 12px; background: hsl(var(--fc-night) / 0.72); }
+.fc-answers li { border-bottom: 1px solid hsl(var(--cream) / 0.18); padding: 10px 0; }
+.fc-answers li:last-child { border-bottom: 0; }
+.fc-flash { position: absolute; inset: 0; z-index: 8; background: white; opacity: 0; pointer-events: none; animation: fc-flash 0.7s ease-out; }
+@keyframes fc-flash { 0% { opacity: 0; } 6% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) {
+  .fc-ticket { left: 4%; right: auto; width: min(33%, 430px); top: 24%; }
+  .fc-kb .fc-ticket { top: 8px; }
+  .fc-sheet { left: auto; right: 3%; width: 32%; padding: 0; bottom: 8%; background: none; max-height: 80%; overflow-y: auto; }
+  .fc-row { flex-wrap: wrap; margin: 0; padding: 10px 4px; overflow: visible; }
+  .fc-sticker { flex-basis: 88px; }
+  .fc-home .fc-dock { background: none; }
+  .fc-stamp,
+  .fc-stamp.fc-up,
+  .fc-stamp[data-p="0"]:not(.fc-up) { left: 3%; right: auto; width: 33%; top: 36%; transform: rotate(-4deg); }
+  .fc-up .fc-points { display: inline-flex; }
+  .fc-word { font-size: clamp(28px, calc(50vw / var(--fc-n, 12)), 72px); }
+  .fc-end { padding-inline: 6%; grid-template-columns: minmax(0, 430px) minmax(0, 420px); justify-content: space-evenly; align-items: center; align-content: center; gap: 32px; }
+  .fc-photo { width: min(100%, calc((var(--fc-h, 100dvh) - 220px) * 0.86)); }
+}
+/* A phone on its side: the ticket and the scene share the width. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .fc-ticket { top: 6px; left: 60px; right: 60px; }
+  .fc-stamp.fc-up { display: none; }
+  .fc-sheet { padding-top: 16px; }
+}
+@media (max-height: 640px) {
+  .fc-intro { font-size: 17px; }
+  .fc-dock { gap: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc *,
+  .fc { animation: none !important; transition: none !important; }
+}

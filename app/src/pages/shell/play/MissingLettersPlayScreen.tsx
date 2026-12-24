@@ -151,6 +151,7 @@ export default function MissingLettersPlayScreen() {
   // "Next today" on the result: is today's Who's Older already done? Asked
   // only once a run has finished.
   const olderToday = useQuery(api.whosOlder.getToday, view?.status === "completed" ? {} : "skip");
+  const forgottenToday = useQuery(api.forgottenClub.getToday, view?.status === "completed" ? {} : "skip");
   // The letters typed into the pending board's blanks, one per blank, in
   // board order, and which blank the next key fills.
   const [typed, setTyped] = useState<Array<string | null>>([]);
@@ -515,10 +516,10 @@ export default function MissingLettersPlayScreen() {
       const standingPct = isChallengeRun ? null : visibleStandingPct(today?.standing);
       const streak = !isChallengeRun && today?.streak?.playedToday ? today.streak : null;
       const total = daily.totalRounds ?? daily.history.length;
-      const next = nextTodayTarget(
-        "letters",
-        olderToday === undefined ? undefined : olderToday.daily?.status === "completed",
-      );
+      const next = nextTodayTarget("letters", {
+        older: olderToday === undefined ? undefined : olderToday.daily?.status === "completed",
+        forgotten: forgottenToday === undefined ? undefined : forgottenToday.daily?.status === "completed",
+      });
       return (
         <PlayStage mode="missing-letters" theme={THEME} title={t("missingLetters.title")} subtitle={subtitle} onExit={exit} exitLabel={t("missingLetters.home")}>
           <ResultScreen

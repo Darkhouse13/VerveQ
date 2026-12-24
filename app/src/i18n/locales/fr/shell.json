@@ -141,6 +141,10 @@
     "cameFirst": {
       "name": "Lequel d'abord",
       "desc": "Place les événements sur la frise"
+    },
+    "forgottenClub": {
+      "name": "Club oublié",
+      "desc": "Nomme le club que tout le monde a oublié — 5 par jour"
     }
   },
   "drawer": {
@@ -315,6 +319,10 @@
     "ranks": {
       "title": "Classement — Scores et meilleurs joueurs | VerveQ",
       "description": "Ta place dans les quiz foot VerveQ : scores mondiaux, les meilleurs joueurs de chaque mode classé et qui se trouve juste devant toi."
+    },
+    "forgottenClub": {
+      "title": "Forgotten Club — Le jeu du club oublié | VerveQ",
+      "description": "Cinq footballeurs par jour, 30 secondes chacun. Nomme un club où il a joué : le plus oublié rapporte le plus. Les mêmes pour tous, gratuit."
     }
   },
   "app": {
