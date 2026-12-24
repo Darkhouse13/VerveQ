@@ -14,9 +14,10 @@
  * played today or have been dormant for two weeks. One-click unsubscribe is
  * the http route /whos-older/unsubscribe (also the List-Unsubscribe header).
  *
- * Two games share this module (lib/dailyGames.ts): Who's Older? (`game`
- * absent on the row) and Missing Letters (`game: "letters"`). A reminder is
- * per address PER GAME — its copy, its link (/older or /letters) and the
+ * The daily games share this module (lib/dailyGames.ts): Who's Older? (`game`
+ * absent on the row), Missing Letters (`game: "letters"`) and Forgotten Club
+ * (`game: "forgotten"`). A reminder is
+ * per address PER GAME — its copy, its link (/older, /letters or /forgotten) and the
  * streak it reports are that game's.
  *
  * Env: RESEND_API_KEY + EMAIL_FROM (shared with the auth/ops emails);
@@ -42,6 +43,7 @@ import {
   gameField,
   gameOf,
   type DailyGame,
+  type StoredGame,
 } from "./lib/dailyGames";
 import {
   REMINDER_CONFIRM_RESEND_MS,
@@ -55,10 +57,10 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const gameArg = v.optional(v.union(v.literal("older"), v.literal("letters")));
+const gameArg = v.optional(v.union(v.literal("older"), v.literal("letters"), v.literal("forgotten")));
 
 /** Per-game email copy and landing path. */
-const GAME_MAIL: Record<
+export const GAME_MAIL: Record<
   DailyGame,
   {
     path: string;
@@ -81,6 +83,13 @@ const GAME_MAIL: Record<
     campaign: "missing_letters",
     pitch: "Ten new names with letters missing. Easy to impossible.",
     footer: "You asked for a daily Missing Letters reminder at verveq.com. One email a day, only on days you haven't played yet.",
+  },
+  forgotten: {
+    path: "/forgotten",
+    title: "Forgotten Club",
+    campaign: "forgotten_club",
+    pitch: "Five new players. Name a club each one played for. The one nobody remembers scores most.",
+    footer: "You asked for a daily Forgotten Club reminder at verveq.com. One email a day, only on days you haven't played yet.",
   },
 };
 
@@ -108,7 +117,7 @@ function randomToken(): string {
 
 async function linkUser(
   ctx: Pick<MutationCtx, "db">,
-  reminder: { _id: Id<"whosOlderReminders">; game?: "letters" },
+  reminder: { _id: Id<"whosOlderReminders">; game?: StoredGame },
   userId: Id<"users">,
 ) {
   const existing = await ctx.db

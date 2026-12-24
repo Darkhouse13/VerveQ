@@ -1224,9 +1224,9 @@ export default defineSchema({
   // A "challenge" row is a friend replaying a PAST date's daily from a
   // challenge link (whosOlderChallenges): the sender's frozen rounds, same
   // ten pairs, scored /10. A challenge for TODAY is just the player's daily.
-  // Per-date score counts for the daily twins' standing (lib/dailyScoreHistogram.ts).
+  // Per-date score counts for the daily games' standing (lib/dailyScoreHistogram.ts).
   dailyScoreHistograms: defineTable({
-    game: v.union(v.literal("older"), v.literal("letters")),
+    game: v.union(v.literal("older"), v.literal("letters"), v.literal("forgotten")),
     dateKey: v.string(),
     counts: v.array(v.number()),
   }).index("by_game_date", ["game", "dateKey"]),
@@ -1292,12 +1292,12 @@ export default defineSchema({
   // streak survives the jump from Instagram's in-app browser to the phone's
   // own browser when the player opens the email.
   //
-  // Since MISSING LETTERS (2026-10-12) the same tables carry both daily games:
+  // Since MISSING LETTERS (2026-10-12) the same tables carry every daily game:
   // `game` is absent for Who's Older (every row written before it existed) and
-  // "letters" for Missing Letters. An address can hold one reminder per game,
+  // "letters" / "forgotten" for the games after it. An address can hold one reminder per game,
   // and a browser one link per game.
   whosOlderReminders: defineTable({
-    game: v.optional(v.literal("letters")),
+    game: v.optional(v.union(v.literal("letters"), v.literal("forgotten"))),
     email: v.string(),
     token: v.string(),
     timeZone: v.string(),
@@ -1316,7 +1316,7 @@ export default defineSchema({
     .index("by_unsubscribed_confirmed", ["unsubscribedAt", "confirmedAt"]),
 
   whosOlderReminderLinks: defineTable({
-    game: v.optional(v.literal("letters")),
+    game: v.optional(v.union(v.literal("letters"), v.literal("forgotten"))),
     reminderId: v.id("whosOlderReminders"),
     userId: v.id("users"),
     createdAt: v.number(),
@@ -1329,7 +1329,7 @@ export default defineSchema({
   // anonymous account; a player who copies a link out of Instagram's in-app
   // browser and opens it in Safari/Chrome joins the two accounts into one
   // group, and the streak (lib/dailyGames.ts streakUserIds) counts every
-  // account in it. Per player, not per game: one group serves both games.
+  // account in it. Per player, not per game: one group serves every daily game.
   // `groupId` is the id of the account that started the group, as a string.
   dailyStreakLinks: defineTable({
     groupId: v.string(),
@@ -1401,6 +1401,80 @@ export default defineSchema({
     challengeId: v.id("missingLettersChallenges"),
     userId: v.id("users"),
     sessionId: v.id("missingLettersSessions"),
+    score: v.number(),
+    total: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_challenge", ["challengeId"])
+    .index("by_challenge_user", ["challengeId", "userId"]),
+
+  // FORGOTTEN CLUB (convex/forgottenClub.ts). Name a club each of five players
+  // played for; the rarer the club, the more points (1–5), 30 seconds each on
+  // the SERVER's clock. "daily" = the player's one attempt at that UTC date's
+  // five, "challenge" = a friend replaying a PAST date's five from a link.
+  // The five questions are frozen into the row (clubs and points included), so
+  // a data fix never changes a game in progress. The answers live only here
+  // and in the reveal payload of a question that is over.
+  forgottenClubSessions: defineTable({
+    userId: v.id("users"),
+    kind: v.union(v.literal("daily"), v.literal("challenge")),
+    dateKey: v.string(),
+    challengeId: v.optional(v.id("forgottenClubChallenges")),
+    rounds: v.array(
+      v.object({
+        id: v.string(),
+        first: v.string(),
+        last: v.string(),
+        no: v.number(),
+        level: v.number(),
+        look: v.object({ skin: v.number(), hair: v.number(), style: v.string() }),
+        clubs: v.array(v.object({ c: v.string(), pts: v.number() })),
+        // When the clock started: absent until the player opens the question.
+        openedAt: v.optional(v.number()),
+        // Guesses that missed (wrong or unknown club), for the per-question cap.
+        tries: v.optional(v.number()),
+        // How it ended: absent while it is still to play.
+        end: v.optional(v.union(v.literal("right"), v.literal("skip"), v.literal("timeout"))),
+        club: v.optional(v.string()),
+        pts: v.optional(v.number()),
+        fixed: v.optional(v.boolean()),
+      }),
+    ),
+    current: v.number(),
+    score: v.number(),
+    status: v.union(v.literal("active"), v.literal("completed")),
+    // What is left of the day's allowance for answers a bad connection
+    // delivered late (lib/forgottenClub.ts LATE_ALLOWANCE_MS).
+    lateLeftMs: v.number(),
+    startedAt: v.number(),
+    completedAt: v.optional(v.number()),
+  })
+    .index("by_user_kind_date", ["userId", "kind", "dateKey"])
+    .index("by_kind_date_status", ["kind", "dateKey", "status"]),
+
+  // The five questions dealt on each UTC date, written by the day's first
+  // player. History is what stops a question coming back before the pool is
+  // used, and what keeps a date's five fixed when the pool grows.
+  forgottenClubDays: defineTable({
+    dateKey: v.string(),
+    questionIds: v.array(v.string()),
+  }).index("by_date", ["dateKey"]),
+
+  forgottenClubChallenges: defineTable({
+    fromUserId: v.id("users"),
+    sessionId: v.id("forgottenClubSessions"),
+    dateKey: v.string(),
+    score: v.number(),
+    total: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_from_created", ["fromUserId", "createdAt"]),
+
+  forgottenClubChallengeResults: defineTable({
+    challengeId: v.id("forgottenClubChallenges"),
+    userId: v.id("users"),
+    sessionId: v.id("forgottenClubSessions"),
     score: v.number(),
     total: v.number(),
     createdAt: v.number(),

@@ -1,58 +1,134 @@
 /**
- * The two reel-twin DAILY GAMES — Who's Older? and Missing Letters — share one
+ * The DAILY GAMES — Who's Older?, Missing Letters and Forgotten Club — share one
  * retention loop: a daily streak, a double-opt-in email reminder and
  * challenge links. Each game keeps its own sessions/challenge tables; the
  * reminder tables are shared and tell the games apart by `game` (absent =
  * Who's Older, the only game when those rows were first written).
  *
  * Read helpers only (no functions are registered here): convex/whosOlder.ts,
- * convex/missingLetters.ts and convex/whosOlderReminders.ts own the I/O.
+ * convex/missingLetters.ts, convex/forgottenClub.ts and
+ * convex/whosOlderReminders.ts own the I/O.
  */
 import type { QueryCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { maskEmail } from "./whosOlderRetention";
 import { editionNumberForDate } from "./whosOlder";
 import { lettersEditionForDate } from "./missingLetters";
+import { forgottenEditionForDate } from "./forgottenClub";
 
-export type DailyGame = "older" | "letters";
+/** Every daily game on this loop. A new game is one entry here plus its tables below. */
+export const DAILY_GAMES = ["older", "letters", "forgotten"] as const;
+export type DailyGame = (typeof DAILY_GAMES)[number];
+/** What reminder rows store: every game but Who's Older, whose rows predate the field. */
+export type StoredGame = Exclude<DailyGame, "older">;
 
 type Db = Pick<QueryCtx, "db">;
 
 /** The `game` value stored on reminder rows: undefined for Who's Older. */
-export function gameField(game: DailyGame): "letters" | undefined {
-  return game === "letters" ? "letters" : undefined;
+export function gameField(game: DailyGame): StoredGame | undefined {
+  return game === "older" ? undefined : game;
 }
 
-export function gameOf(field: "letters" | undefined): DailyGame {
-  return field === "letters" ? "letters" : "older";
+export function gameOf(field: StoredGame | undefined): DailyGame {
+  return field ?? "older";
 }
+
+const EDITION: Record<DailyGame, (dateKey: string) => number> = {
+  older: editionNumberForDate,
+  letters: lettersEditionForDate,
+  forgotten: forgottenEditionForDate,
+};
 
 export function editionFor(game: DailyGame, dateKey: string): number {
-  return game === "letters" ? lettersEditionForDate(dateKey) : editionNumberForDate(dateKey);
+  return EDITION[game](dateKey);
 }
+
+/** One account's daily rows, per game: each game keeps its own sessions table. */
+const DAILY_ROWS: Record<
+  DailyGame,
+  (ctx: Db, uid: Id<"users">) => Promise<Array<{ status: string; dateKey: string }>>
+> = {
+  older: (ctx, uid) =>
+    ctx.db
+      .query("whosOlderSessions")
+      .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
+      .collect(),
+  letters: (ctx, uid) =>
+    ctx.db
+      .query("missingLettersSessions")
+      .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
+      .collect(),
+  forgotten: (ctx, uid) =>
+    ctx.db
+      .query("forgottenClubSessions")
+      .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
+      .collect(),
+};
+
+/** When friends answered the challenges one account sent after `createdAfter`, per game. */
+const CHALLENGE_ANSWERS: Record<
+  DailyGame,
+  (ctx: Db, uid: Id<"users">, createdAfter: number) => Promise<Array<{ createdAt: number }>>
+> = {
+  older: async (ctx, uid, createdAfter) => {
+    const sent = await ctx.db
+      .query("whosOlderChallenges")
+      .withIndex("by_from_created", (q) => q.eq("fromUserId", uid).gt("createdAt", createdAfter))
+      .take(10);
+    const answers = await Promise.all(
+      sent.map((c) =>
+        ctx.db
+          .query("whosOlderChallengeResults")
+          .withIndex("by_challenge", (q) => q.eq("challengeId", c._id))
+          .take(50),
+      ),
+    );
+    return answers.flat();
+  },
+  letters: async (ctx, uid, createdAfter) => {
+    const sent = await ctx.db
+      .query("missingLettersChallenges")
+      .withIndex("by_from_created", (q) => q.eq("fromUserId", uid).gt("createdAt", createdAfter))
+      .take(10);
+    const answers = await Promise.all(
+      sent.map((c) =>
+        ctx.db
+          .query("missingLettersChallengeResults")
+          .withIndex("by_challenge", (q) => q.eq("challengeId", c._id))
+          .take(50),
+      ),
+    );
+    return answers.flat();
+  },
+  forgotten: async (ctx, uid, createdAfter) => {
+    const sent = await ctx.db
+      .query("forgottenClubChallenges")
+      .withIndex("by_from_created", (q) => q.eq("fromUserId", uid).gt("createdAt", createdAfter))
+      .take(10);
+    const answers = await Promise.all(
+      sent.map((c) =>
+        ctx.db
+          .query("forgottenClubChallengeResults")
+          .withIndex("by_challenge", (q) => q.eq("challengeId", c._id))
+          .take(50),
+      ),
+    );
+    return answers.flat();
+  },
+};
 
 /** Dates (UTC keys) on which any of these accounts finished the game's daily. */
 export async function finishedDailyDates(ctx: Db, game: DailyGame, userIds: Id<"users">[]) {
   const dates: string[] = [];
   for (const uid of userIds) {
-    const rows =
-      game === "letters"
-        ? await ctx.db
-            .query("missingLettersSessions")
-            .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
-            .collect()
-        : await ctx.db
-            .query("whosOlderSessions")
-            .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
-            .collect();
-    for (const r of rows) if (r.status === "completed") dates.push(r.dateKey);
+    for (const r of await DAILY_ROWS[game](ctx, uid)) if (r.status === "completed") dates.push(r.dateKey);
   }
   return dates;
 }
 
 /**
  * Every account this player's streak spans: their own, plus every browser
- * joined to it — by a copied streak link (dailyStreakLinks, either game) or by
+ * joined to it — by a copied streak link (dailyStreakLinks, any game) or by
  * opening a reminder email for this game (whosOlderReminderLinks). The jump
  * from Instagram's in-app browser to the phone's own one mints a new
  * anonymous account; these links stitch the two back together.
@@ -128,31 +204,7 @@ export async function challengeResultsSince(
 ) {
   let friends = 0;
   for (const uid of fromUserIds) {
-    if (game === "letters") {
-      const challenges = await ctx.db
-        .query("missingLettersChallenges")
-        .withIndex("by_from_created", (q) => q.eq("fromUserId", uid).gt("createdAt", createdAfter))
-        .take(10);
-      for (const c of challenges) {
-        const results = await ctx.db
-          .query("missingLettersChallengeResults")
-          .withIndex("by_challenge", (q) => q.eq("challengeId", c._id))
-          .take(50);
-        friends += results.filter((x) => x.createdAt > since).length;
-      }
-    } else {
-      const challenges = await ctx.db
-        .query("whosOlderChallenges")
-        .withIndex("by_from_created", (q) => q.eq("fromUserId", uid).gt("createdAt", createdAfter))
-        .take(10);
-      for (const c of challenges) {
-        const results = await ctx.db
-          .query("whosOlderChallengeResults")
-          .withIndex("by_challenge", (q) => q.eq("challengeId", c._id))
-          .take(50);
-        friends += results.filter((x) => x.createdAt > since).length;
-      }
-    }
+    friends += (await CHALLENGE_ANSWERS[game](ctx, uid, createdAfter)).filter((x) => x.createdAt > since).length;
   }
   return friends;
 }

@@ -22,6 +22,8 @@ import {
   type ShareCardData,
 } from "./lib/duelShareCard";
 import { ensureShareCardCached } from "./duelShare";
+import { GAME_MAIL } from "./whosOlderReminders";
+import type { DailyGame } from "./lib/dailyGames";
 
 const http = httpRouter();
 auth.addHttpRoutes(http);
@@ -237,9 +239,9 @@ http.route({
 // RFC 8058 one-click unsubscribe mail clients send from the List-Unsubscribe
 // header. Both are idempotent and never reveal whether a token exists.
 
-function unsubscribePage(game: "older" | "letters" | null): Response {
-  const title = game === "letters" ? "Missing Letters" : "Who's Older?";
-  const href = game === "letters" ? "https://verveq.com/letters" : "https://verveq.com/older";
+function unsubscribePage(game: DailyGame | null): Response {
+  const { title, path } = GAME_MAIL[game ?? "older"];
+  const href = `https://verveq.com${path}`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed · VerveQ</title></head>
 <body style="margin:0;background:#111;color:#fff8f0;font-family:Arial,Helvetica,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center">
 <div style="max-width:420px;padding:24px;text-align:center"><p style="font-family:'Courier New',monospace;color:#c6ff1a;letter-spacing:3px;font-weight:bold">VERVEQ</p>
@@ -251,11 +253,11 @@ function unsubscribePage(game: "older" | "letters" | null): Response {
   });
 }
 
-// One route for both daily games' reminders (whosOlderReminders.ts): the
+// One route for every daily game's reminders (whosOlderReminders.ts): the
 // token identifies the reminder, and the reminder knows its game.
 async function handleReminderUnsubscribe(ctx: ActionCtx, request: Request): Promise<Response> {
   const token = new URL(request.url).searchParams.get("t") ?? "";
-  let game: "older" | "letters" | null = null;
+  let game: DailyGame | null = null;
   if (token.length >= 32 && token.length <= 128) {
     try {
       ({ game } = await ctx.runMutation(internal.whosOlderReminders.unsubscribeByToken, { token }));

@@ -1,14 +1,12 @@
 /**
- * Per-date score histogram for the two daily twins (Who's Older, Missing
- * Letters). Standing ("better than X% of today's players") used to re-read
+ * Per-date score histogram for the daily games (lib/dailyGames.ts). Standing ("better than X% of today's players") used to re-read
  * every finished session of the day on each getToday — and getToday is a
  * reactive query, so every new finisher re-ran that full scan for every
  * viewer. The histogram is one small doc maintained on completion; standing
  * reads it in O(1). Integrity is unchanged: scores are still the server's.
  */
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-
-export type DailyTwin = "older" | "letters";
+import type { DailyGame } from "./dailyGames";
 
 type ScoreRow = { score: number };
 
@@ -31,7 +29,7 @@ function histogramOf(rows: ScoreRow[]) {
   return counts;
 }
 
-async function findDoc(ctx: Pick<QueryCtx, "db">, game: DailyTwin, dateKey: string) {
+async function findDoc(ctx: Pick<QueryCtx, "db">, game: DailyGame, dateKey: string) {
   return ctx.db
     .query("dailyScoreHistograms")
     .withIndex("by_game_date", (q) => q.eq("game", game).eq("dateKey", dateKey))
@@ -45,7 +43,7 @@ async function findDoc(ctx: Pick<QueryCtx, "db">, game: DailyTwin, dateKey: stri
  */
 export async function recordDailyFinish(
   ctx: MutationCtx,
-  game: DailyTwin,
+  game: DailyGame,
   dateKey: string,
   score: number,
   scanFinished: () => Promise<ScoreRow[]>,
@@ -68,7 +66,7 @@ export async function recordDailyFinish(
 /** Standing for `score` on `dateKey`; falls back to the scan if no doc yet. */
 export async function readDailyStanding(
   ctx: Pick<QueryCtx, "db">,
-  game: DailyTwin,
+  game: DailyGame,
   dateKey: string,
   score: number,
   scanFinished: () => Promise<ScoreRow[]>,

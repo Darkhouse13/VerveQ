@@ -44,6 +44,7 @@ const OWN_ROWS: ReadonlyArray<readonly [TableNames, string, string]> = [
   ["careerPathSessions", "by_user", "userId"],
   ["whosOlderSessions", "by_user_kind_date", "userId"],
   ["missingLettersSessions", "by_user_kind_date", "userId"],
+  ["forgottenClubSessions", "by_user_kind_date", "userId"],
   ["learnMastery", "by_user_node", "userId"],
   ["learnSessions", "by_user", "userId"],
   ["learnRungReviews", "by_user_rung", "userId"],

@@ -5,8 +5,8 @@
  * Every browser is its own anonymous account, and half the daily players play
  * inside Instagram's in-app browser. A player there copies a link
  * (`createTransfer`); opening it in Safari/Chrome (`claimTransfer`, `?st=` on
- * /older or /letters) joins that browser's account to theirs, and from then on
- * both games' streaks count every account in the group
+ * /older, /letters or /forgotten) joins that browser's account to theirs, and from then on
+ * every daily game's streak counts every account in the group
  * (lib/dailyGames.ts streakUserIds). Rules: lib/whosOlderRetention.ts.
  */
 import { ConvexError, v } from "convex/values";
