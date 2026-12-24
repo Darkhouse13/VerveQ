@@ -1,0 +1,1912 @@
+{
+ "version": 1,
+ "clubs": {
+  "manchester-city": {
+   "name": "Manchester City",
+   "country": "",
+   "aliases": [
+    "man city",
+    "mcfc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#6cabdd",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#6cabdd"
+   }
+  },
+  "borussia-dortmund": {
+   "name": "Borussia Dortmund",
+   "country": "",
+   "aliases": [
+    "dortmund",
+    "bvb"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffd900",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#ffd900"
+   }
+  },
+  "red-bull-salzburg": {
+   "name": "Red Bull Salzburg",
+   "country": "",
+   "aliases": [
+    "salzburg",
+    "rb salzburg"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#f7f4ef",
+    "b": "#d2122e",
+    "s": "#d2122e",
+    "k": "#f7f4ef"
+   }
+  },
+  "molde": {
+   "name": "Molde",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#1f63b5",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1f63b5"
+   }
+  },
+  "bryne": {
+   "name": "Bryne",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#d3202c",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#d3202c"
+   }
+  },
+  "real-madrid": {
+   "name": "Real Madrid",
+   "country": "",
+   "aliases": [
+    "madrid",
+    "real"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#febe10",
+    "s": "#ffffff",
+    "k": "#ffffff"
+   }
+  },
+  "birmingham-city": {
+   "name": "Birmingham City",
+   "country": "",
+   "aliases": [
+    "birmingham",
+    "birmingham"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1a4fa3",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1a4fa3"
+   }
+  },
+  "stourbridge": {
+   "name": "Stourbridge",
+   "country": "",
+   "aliases": [
+    "stourbridge juniors"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#d0202e",
+    "b": "#ffffff",
+    "s": "#d0202e",
+    "k": "#d0202e"
+   }
+  },
+  "paris-saint-germain": {
+   "name": "Paris Saint-Germain",
+   "country": "",
+   "aliases": [
+    "psg",
+    "paris",
+    "paris sg"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#0a2351",
+    "b": "#d2122e",
+    "s": "#0a2351",
+    "k": "#0a2351"
+   }
+  },
+  "monaco": {
+   "name": "Monaco",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "halves",
+    "a": "#e51b22",
+    "b": "#ffffff",
+    "s": "#e51b22",
+    "k": "#e51b22"
+   }
+  },
+  "bondy": {
+   "name": "Bondy",
+   "country": "",
+   "aliases": [
+    "as bondy"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#1c7a3e",
+    "s": "#1c7a3e",
+    "k": "#ffffff"
+   }
+  },
+  "atletico-madrid": {
+   "name": "Atlético Madrid",
+   "country": "",
+   "aliases": [
+    "atletico",
+    "atleti"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#cb3524",
+    "b": "#ffffff",
+    "s": "#1f3a8a",
+    "k": "#cb3524"
+   }
+  },
+  "barcelona": {
+   "name": "Barcelona",
+   "country": "",
+   "aliases": [
+    "barca"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#a50044",
+    "b": "#004d98",
+    "s": "#004d98",
+    "k": "#a50044"
+   }
+  },
+  "real-sociedad": {
+   "name": "Real Sociedad",
+   "country": "",
+   "aliases": [
+    "sociedad",
+    "la real"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#0a5cad",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#0a5cad"
+   }
+  },
+  "orlando-city": {
+   "name": "Orlando City",
+   "country": "",
+   "aliases": [
+    "orlando"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#5b2c8d",
+    "b": "#ffffff",
+    "s": "#5b2c8d",
+    "k": "#5b2c8d"
+   }
+  },
+  "tottenham-hotspur": {
+   "name": "Tottenham Hotspur",
+   "country": "",
+   "aliases": [
+    "tottenham",
+    "spurs",
+    "thfc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#f7f7f4",
+    "b": "#15204b",
+    "s": "#15204b",
+    "k": "#f7f7f4"
+   }
+  },
+  "bayern-munich": {
+   "name": "Bayern Munich",
+   "country": "",
+   "aliases": [
+    "bayern",
+    "bayern munchen"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#dc052d",
+    "b": "#ffffff",
+    "s": "#dc052d",
+    "k": "#dc052d"
+   }
+  },
+  "leicester-city": {
+   "name": "Leicester City",
+   "country": "",
+   "aliases": [
+    "leicester"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#0053a0",
+    "b": "#fdbe11",
+    "s": "#ffffff",
+    "k": "#0053a0"
+   }
+  },
+  "norwich-city": {
+   "name": "Norwich City",
+   "country": "",
+   "aliases": [
+    "norwich"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#fff200",
+    "b": "#00a650",
+    "s": "#00a650",
+    "k": "#fff200"
+   }
+  },
+  "millwall": {
+   "name": "Millwall",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#14346b",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#14346b"
+   }
+  },
+  "leyton-orient": {
+   "name": "Leyton Orient",
+   "country": "",
+   "aliases": [
+    "orient"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#d2122e",
+    "b": "#ffffff",
+    "s": "#d2122e",
+    "k": "#d2122e"
+   }
+  },
+  "arsenal": {
+   "name": "Arsenal",
+   "country": "",
+   "aliases": [
+    "gunners"
+   ],
+   "kit": {
+    "p": "sleeves",
+    "a": "#e20613",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#e20613"
+   }
+  },
+  "watford": {
+   "name": "Watford",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "stripes",
+    "a": "#fbee23",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#fbee23"
+   }
+  },
+  "ac-milan": {
+   "name": "AC Milan",
+   "country": "",
+   "aliases": [
+    "milan"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#d0021b",
+    "b": "#111114",
+    "s": "#ffffff",
+    "k": "#111114"
+   }
+  },
+  "manchester-united": {
+   "name": "Manchester United",
+   "country": "",
+   "aliases": [
+    "man united",
+    "man utd",
+    "man u",
+    "manchester utd",
+    "united"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#da291c",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#111114"
+   }
+  },
+  "inter-milan": {
+   "name": "Inter Milan",
+   "country": "",
+   "aliases": [
+    "inter",
+    "internazionale"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#0068a8",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#0068a8"
+   }
+  },
+  "juventus": {
+   "name": "Juventus",
+   "country": "",
+   "aliases": [
+    "juve"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#ffffff",
+    "b": "#111114",
+    "s": "#ffffff",
+    "k": "#ffffff"
+   }
+  },
+  "la-galaxy": {
+   "name": "LA Galaxy",
+   "country": "",
+   "aliases": [
+    "galaxy"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#0b2a55",
+    "s": "#ffffff",
+    "k": "#ffffff"
+   }
+  },
+  "ajax": {
+   "name": "Ajax",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#d2122e",
+    "s": "#ffffff",
+    "k": "#ffffff"
+   }
+  },
+  "malmo-ff": {
+   "name": "Malmö FF",
+   "country": "",
+   "aliases": [
+    "malmo"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#8fc3ea",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#8fc3ea"
+   }
+  },
+  "chelsea": {
+   "name": "Chelsea",
+   "country": "",
+   "aliases": [
+    "cfc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#0a4bb5",
+    "b": "#ffffff",
+    "s": "#0a4bb5",
+    "k": "#ffffff"
+   }
+  },
+  "napoli": {
+   "name": "Napoli",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#12a0d7",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#12a0d7"
+   }
+  },
+  "wolfsburg": {
+   "name": "Wolfsburg",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#5fb32e",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#5fb32e"
+   }
+  },
+  "werder-bremen": {
+   "name": "Werder Bremen",
+   "country": "",
+   "aliases": [
+    "bremen",
+    "werder"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1d9053",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1d9053"
+   }
+  },
+  "genk": {
+   "name": "Genk",
+   "country": "",
+   "aliases": [
+    "racing genk",
+    "krc genk"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1d4fa0",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1d4fa0"
+   }
+  },
+  "gent": {
+   "name": "Gent",
+   "country": "",
+   "aliases": [
+    "aa gent",
+    "la gantoise",
+    "ghent"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1a4c9c",
+    "b": "#ffffff",
+    "s": "#1a4c9c",
+    "k": "#1a4c9c"
+   }
+  },
+  "preston-north-end": {
+   "name": "Preston North End",
+   "country": "",
+   "aliases": [
+    "preston"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#14275a",
+    "s": "#14275a",
+    "k": "#ffffff"
+   }
+  },
+  "everton": {
+   "name": "Everton",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#003399",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#003399"
+   }
+  },
+  "d-c-united": {
+   "name": "D.C. United",
+   "country": "",
+   "aliases": [
+    "dc united",
+    "dc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#111114",
+    "b": "#d2122e",
+    "s": "#111114",
+    "k": "#111114"
+   }
+  },
+  "derby-county": {
+   "name": "Derby County",
+   "country": "",
+   "aliases": [
+    "derby"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#ffffff"
+   }
+  },
+  "galatasaray": {
+   "name": "Galatasaray",
+   "country": "",
+   "aliases": [
+    "gala"
+   ],
+   "kit": {
+    "p": "halves",
+    "a": "#fdb912",
+    "b": "#a90432",
+    "s": "#ffffff",
+    "k": "#a90432"
+   }
+  },
+  "schalke-04": {
+   "name": "Schalke 04",
+   "country": "",
+   "aliases": [
+    "schalke",
+    "s04"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#0a57a4",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#0a57a4"
+   }
+  },
+  "bayer-leverkusen": {
+   "name": "Bayer Leverkusen",
+   "country": "",
+   "aliases": [
+    "leverkusen"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#e32219",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#e32219"
+   }
+  },
+  "wattenscheid-09": {
+   "name": "Wattenscheid 09",
+   "country": "",
+   "aliases": [
+    "wattenscheid",
+    "sg wattenscheid",
+    "sg wattenscheid 09"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#151518",
+    "b": "#ffffff",
+    "s": "#151518",
+    "k": "#ffffff"
+   }
+  },
+  "cremonese": {
+   "name": "Cremonese",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "stripes",
+    "a": "#d0202e",
+    "b": "#a7a9ac",
+    "s": "#d0202e",
+    "k": "#d0202e"
+   }
+  },
+  "burnley": {
+   "name": "Burnley",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "sleeves",
+    "a": "#6c1d45",
+    "b": "#99d6ea",
+    "s": "#ffffff",
+    "k": "#6c1d45"
+   }
+  },
+  "fleetwood-town": {
+   "name": "Fleetwood Town",
+   "country": "",
+   "aliases": [
+    "fleetwood"
+   ],
+   "kit": {
+    "p": "sleeves",
+    "a": "#d2122e",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#d2122e"
+   }
+  },
+  "fc-halifax-town": {
+   "name": "FC Halifax Town",
+   "country": "",
+   "aliases": [
+    "halifax"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1a5fae",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1a5fae"
+   }
+  },
+  "stocksbridge-park-steels": {
+   "name": "Stocksbridge Park Steels",
+   "country": "",
+   "aliases": [
+    "stocksbridge"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#f7c81e",
+    "b": "#1c3f94",
+    "s": "#1c3f94",
+    "k": "#f7c81e"
+   }
+  },
+  "sheffield-wednesday": {
+   "name": "Sheffield Wednesday",
+   "country": "",
+   "aliases": [
+    "sheff wed",
+    "sheffield wed"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#1b55a5",
+    "b": "#ffffff",
+    "s": "#111114",
+    "k": "#1b55a5"
+   }
+  },
+  "marseille": {
+   "name": "Marseille",
+   "country": "",
+   "aliases": [
+    "om"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#2faee0",
+    "s": "#ffffff",
+    "k": "#ffffff"
+   }
+  },
+  "guingamp": {
+   "name": "Guingamp",
+   "country": "",
+   "aliases": [
+    "ea guingamp"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#d2122e",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#d2122e"
+   }
+  },
+  "montreal-impact": {
+   "name": "Montreal Impact",
+   "country": "",
+   "aliases": [
+    "montreal",
+    "cf montreal",
+    "impact montreal"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1a4c9c",
+    "b": "#111114",
+    "s": "#1a4c9c",
+    "k": "#1a4c9c"
+   }
+  },
+  "shanghai-shenhua": {
+   "name": "Shanghai Shenhua",
+   "country": "",
+   "aliases": [
+    "shenhua"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1747a6",
+    "b": "#ffffff",
+    "s": "#1747a6",
+    "k": "#1747a6"
+   }
+  },
+  "le-mans": {
+   "name": "Le Mans",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "stripes",
+    "a": "#d2122e",
+    "b": "#f5c518",
+    "s": "#d2122e",
+    "k": "#d2122e"
+   }
+  },
+  "phoenix-rising": {
+   "name": "Phoenix Rising",
+   "country": "",
+   "aliases": [
+    "phoenix"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#d2122e",
+    "b": "#111114",
+    "s": "#d2122e",
+    "k": "#d2122e"
+   }
+  },
+  "montpellier": {
+   "name": "Montpellier",
+   "country": "",
+   "aliases": [
+    "montpellier hsc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1d2f5f",
+    "b": "#f2701d",
+    "s": "#1d2f5f",
+    "k": "#f2701d"
+   }
+  },
+  "los-angeles-fc": {
+   "name": "Los Angeles FC",
+   "country": "",
+   "aliases": [
+    "lafc",
+    "la fc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#151518",
+    "b": "#c39e6d",
+    "s": "#151518",
+    "k": "#151518"
+   }
+  },
+  "lille": {
+   "name": "Lille",
+   "country": "",
+   "aliases": [
+    "losc",
+    "lille osc",
+    "losc lille"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#d9182d",
+    "b": "#1d2751",
+    "s": "#1d2751",
+    "k": "#d9182d"
+   }
+  },
+  "tours": {
+   "name": "Tours",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#3a9ad9",
+    "b": "#151518",
+    "s": "#151518",
+    "k": "#3a9ad9"
+   }
+  },
+  "grenoble": {
+   "name": "Grenoble",
+   "country": "",
+   "aliases": [
+    "grenoble foot 38"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1748a0",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1748a0"
+   }
+  },
+  "istres": {
+   "name": "Istres",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "plain",
+    "a": "#59308f",
+    "b": "#ffffff",
+    "s": "#59308f",
+    "k": "#59308f"
+   }
+  },
+  "liverpool": {
+   "name": "Liverpool",
+   "country": "",
+   "aliases": [
+    "lfc"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#c8102e",
+    "b": "#f6d44d",
+    "s": "#c8102e",
+    "k": "#c8102e"
+   }
+  },
+  "roma": {
+   "name": "Roma",
+   "country": "",
+   "aliases": [
+    "as roma",
+    "rome"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#8e1f2f",
+    "b": "#f0bc42",
+    "s": "#8e1f2f",
+    "k": "#8e1f2f"
+   }
+  },
+  "trabzonspor": {
+   "name": "Trabzonspor",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "stripes",
+    "a": "#7a1f3d",
+    "b": "#5bb3e4",
+    "s": "#7a1f3d",
+    "k": "#7a1f3d"
+   }
+  },
+  "fiorentina": {
+   "name": "Fiorentina",
+   "country": "",
+   "aliases": [
+    "la viola"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#5b2a91",
+    "b": "#ffffff",
+    "s": "#5b2a91",
+    "k": "#5b2a91"
+   }
+  },
+  "basel": {
+   "name": "Basel",
+   "country": "",
+   "aliases": [
+    "basle",
+    "bale"
+   ],
+   "kit": {
+    "p": "halves",
+    "a": "#d5001c",
+    "b": "#0b3f8f",
+    "s": "#0b3f8f",
+    "k": "#0b3f8f"
+   }
+  },
+  "al-mokawloon": {
+   "name": "Al Mokawloon",
+   "country": "",
+   "aliases": [
+    "al mokawloon al arab",
+    "mokawloon",
+    "arab contractors",
+    "el mokawloon"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffd100",
+    "b": "#111114",
+    "s": "#111114",
+    "k": "#ffd100"
+   }
+  },
+  "stoke-city": {
+   "name": "Stoke City",
+   "country": "",
+   "aliases": [
+    "stoke"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#d7172f",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#d7172f"
+   }
+  },
+  "portsmouth": {
+   "name": "Portsmouth",
+   "country": "",
+   "aliases": [
+    "pompey"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#0d47c9",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#d0021b"
+   }
+  },
+  "southampton": {
+   "name": "Southampton",
+   "country": "",
+   "aliases": [
+    "saints",
+    "soton"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#d71920",
+    "b": "#ffffff",
+    "s": "#151518",
+    "k": "#d71920"
+   }
+  },
+  "aston-villa": {
+   "name": "Aston Villa",
+   "country": "",
+   "aliases": [
+    "villa"
+   ],
+   "kit": {
+    "p": "sleeves",
+    "a": "#7a1f3d",
+    "b": "#9dc3e8",
+    "s": "#ffffff",
+    "k": "#9dc3e8"
+   }
+  },
+  "queens-park-rangers": {
+   "name": "Queens Park Rangers",
+   "country": "",
+   "aliases": [
+    "qpr",
+    "queens park"
+   ],
+   "kit": {
+    "p": "hoops",
+    "a": "#1d5ba4",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1d5ba4"
+   }
+  },
+  "brentford": {
+   "name": "Brentford",
+   "country": "",
+   "aliases": [],
+   "kit": {
+    "p": "stripes",
+    "a": "#d2122e",
+    "b": "#ffffff",
+    "s": "#111114",
+    "k": "#d2122e"
+   }
+  },
+  "dulwich-hamlet": {
+   "name": "Dulwich Hamlet",
+   "country": "",
+   "aliases": [
+    "dulwich"
+   ],
+   "kit": {
+    "p": "stripes",
+    "a": "#f29ac0",
+    "b": "#1c2c5b",
+    "s": "#1c2c5b",
+    "k": "#f29ac0"
+   }
+  },
+  "ifk-hassleholm": {
+   "name": "IFK Hässleholm",
+   "country": "",
+   "aliases": [
+    "hassleholm"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#1c5bb0",
+    "b": "#ffffff",
+    "s": "#ffffff",
+    "k": "#1c5bb0"
+   }
+  }
+ },
+ "extraClubs": {
+  "newcastle-united": {
+   "name": "Newcastle United",
+   "country": "",
+   "aliases": [
+    "newcastle"
+   ]
+  },
+  "leeds-united": {
+   "name": "Leeds United",
+   "country": "",
+   "aliases": [
+    "leeds"
+   ]
+  },
+  "west-ham-united": {
+   "name": "West Ham United",
+   "country": "",
+   "aliases": [
+    "west ham"
+   ]
+  },
+  "hull-city": {
+   "name": "Hull City",
+   "country": "",
+   "aliases": [
+    "hull"
+   ]
+  },
+  "wolves": {
+   "name": "Wolves",
+   "country": "",
+   "aliases": [
+    "wolverhampton",
+    "wolverhampton wanderers"
+   ]
+  },
+  "crystal-palace": {
+   "name": "Crystal Palace",
+   "country": "",
+   "aliases": [
+    "palace"
+   ]
+  },
+  "brighton": {
+   "name": "Brighton",
+   "country": "",
+   "aliases": []
+  },
+  "fulham": {
+   "name": "Fulham",
+   "country": "",
+   "aliases": []
+  },
+  "celtic": {
+   "name": "Celtic",
+   "country": "",
+   "aliases": []
+  },
+  "rangers": {
+   "name": "Rangers",
+   "country": "",
+   "aliases": [
+    "glasgow rangers"
+   ]
+  },
+  "angers": {
+   "name": "Angers",
+   "country": "",
+   "aliases": []
+  },
+  "lyon": {
+   "name": "Lyon",
+   "country": "",
+   "aliases": [
+    "ol",
+    "olympique lyonnais"
+   ]
+  },
+  "leon": {
+   "name": "León",
+   "country": "",
+   "aliases": []
+  },
+  "nice": {
+   "name": "Nice",
+   "country": "",
+   "aliases": []
+  },
+  "juventude": {
+   "name": "Juventude",
+   "country": "",
+   "aliases": []
+  },
+  "inter-miami": {
+   "name": "Inter Miami",
+   "country": "",
+   "aliases": [
+    "miami"
+   ]
+  },
+  "lazio": {
+   "name": "Lazio",
+   "country": "",
+   "aliases": []
+  },
+  "rb-leipzig": {
+   "name": "RB Leipzig",
+   "country": "",
+   "aliases": [
+    "leipzig"
+   ]
+  },
+  "hamburg": {
+   "name": "Hamburg",
+   "country": "",
+   "aliases": [
+    "hsv"
+   ]
+  },
+  "psv-eindhoven": {
+   "name": "PSV Eindhoven",
+   "country": "",
+   "aliases": [
+    "psv"
+   ]
+  },
+  "feyenoord": {
+   "name": "Feyenoord",
+   "country": "",
+   "aliases": []
+  },
+  "porto": {
+   "name": "Porto",
+   "country": "",
+   "aliases": []
+  },
+  "benfica": {
+   "name": "Benfica",
+   "country": "",
+   "aliases": []
+  },
+  "sporting-cp": {
+   "name": "Sporting CP",
+   "country": "",
+   "aliases": [
+    "sporting"
+   ]
+  },
+  "fenerbahce": {
+   "name": "Fenerbahçe",
+   "country": "",
+   "aliases": []
+  },
+  "besiktas": {
+   "name": "Besiktas",
+   "country": "",
+   "aliases": []
+  },
+  "barnsley": {
+   "name": "Barnsley",
+   "country": "",
+   "aliases": []
+  },
+  "sunderland": {
+   "name": "Sunderland",
+   "country": "",
+   "aliases": []
+  },
+  "sevilla": {
+   "name": "Sevilla",
+   "country": "",
+   "aliases": []
+  },
+  "valencia": {
+   "name": "Valencia",
+   "country": "",
+   "aliases": []
+  },
+  "al-hilal": {
+   "name": "Al Hilal",
+   "country": "",
+   "aliases": []
+  },
+  "al-nassr": {
+   "name": "Al Nassr",
+   "country": "",
+   "aliases": []
+  },
+  "rosenborg": {
+   "name": "Rosenborg",
+   "country": "",
+   "aliases": []
+  },
+  "zamalek": {
+   "name": "Zamalek",
+   "country": "",
+   "aliases": []
+  },
+  "al-ahly": {
+   "name": "Al Ahly",
+   "country": "",
+   "aliases": []
+  },
+  "new-york-red-bulls": {
+   "name": "New York Red Bulls",
+   "country": "",
+   "aliases": [
+    "red bulls",
+    "ny red bulls",
+    "new york"
+   ],
+   "kit": {
+    "p": "plain",
+    "a": "#ffffff",
+    "b": "#d2122e",
+    "s": "#d2122e",
+    "k": "#ffffff"
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "haaland",
+   "first": "Erling",
+   "last": "Haaland",
+   "no": 9,
+   "level": 1,
+   "look": {
+    "skin": 4,
+    "hair": 0,
+    "style": "long"
+   },
+   "clubs": [
+    {
+     "c": "manchester-city",
+     "pts": 1
+    },
+    {
+     "c": "borussia-dortmund",
+     "pts": 2
+    },
+    {
+     "c": "red-bull-salzburg",
+     "pts": 3
+    },
+    {
+     "c": "molde",
+     "pts": 4
+    },
+    {
+     "c": "bryne",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "bellingham",
+   "first": "Jude",
+   "last": "Bellingham",
+   "no": 5,
+   "level": 1,
+   "look": {
+    "skin": 1,
+    "hair": 1,
+    "style": "fade"
+   },
+   "clubs": [
+    {
+     "c": "real-madrid",
+     "pts": 1
+    },
+    {
+     "c": "borussia-dortmund",
+     "pts": 2
+    },
+    {
+     "c": "birmingham-city",
+     "pts": 3
+    },
+    {
+     "c": "stourbridge",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "mbappe",
+   "first": "Kylian",
+   "last": "Mbappé",
+   "no": 10,
+   "level": 1,
+   "look": {
+    "skin": 2,
+    "hair": 1,
+    "style": "fade"
+   },
+   "clubs": [
+    {
+     "c": "paris-saint-germain",
+     "pts": 1
+    },
+    {
+     "c": "real-madrid",
+     "pts": 1
+    },
+    {
+     "c": "monaco",
+     "pts": 2
+    },
+    {
+     "c": "bondy",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "griezmann",
+   "first": "Antoine",
+   "last": "Griezmann",
+   "no": 7,
+   "level": 1,
+   "look": {
+    "skin": 4,
+    "hair": 4,
+    "style": "sweep"
+   },
+   "clubs": [
+    {
+     "c": "atletico-madrid",
+     "pts": 1
+    },
+    {
+     "c": "barcelona",
+     "pts": 1
+    },
+    {
+     "c": "real-sociedad",
+     "pts": 3
+    },
+    {
+     "c": "orlando-city",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "kane",
+   "first": "Harry",
+   "last": "Kane",
+   "no": 10,
+   "level": 2,
+   "look": {
+    "skin": 0,
+    "hair": 4,
+    "style": "crop+beard"
+   },
+   "clubs": [
+    {
+     "c": "tottenham-hotspur",
+     "pts": 1
+    },
+    {
+     "c": "bayern-munich",
+     "pts": 1
+    },
+    {
+     "c": "leicester-city",
+     "pts": 3
+    },
+    {
+     "c": "norwich-city",
+     "pts": 4
+    },
+    {
+     "c": "millwall",
+     "pts": 4
+    },
+    {
+     "c": "leyton-orient",
+     "pts": 5
+    },
+    {
+     "c": "arsenal",
+     "pts": 4
+    },
+    {
+     "c": "watford",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "ibrahimovic",
+   "first": "Zlatan",
+   "last": "Ibrahimović",
+   "no": 10,
+   "level": 1,
+   "look": {
+    "skin": 3,
+    "hair": 1,
+    "style": "long"
+   },
+   "clubs": [
+    {
+     "c": "ac-milan",
+     "pts": 1
+    },
+    {
+     "c": "paris-saint-germain",
+     "pts": 1
+    },
+    {
+     "c": "manchester-united",
+     "pts": 1
+    },
+    {
+     "c": "inter-milan",
+     "pts": 2
+    },
+    {
+     "c": "barcelona",
+     "pts": 2
+    },
+    {
+     "c": "juventus",
+     "pts": 2
+    },
+    {
+     "c": "la-galaxy",
+     "pts": 3
+    },
+    {
+     "c": "ajax",
+     "pts": 3
+    },
+    {
+     "c": "malmo-ff",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "de-bruyne",
+   "first": "Kevin",
+   "last": "De Bruyne",
+   "no": 17,
+   "level": 2,
+   "look": {
+    "skin": 4,
+    "hair": 0,
+    "style": "crop"
+   },
+   "clubs": [
+    {
+     "c": "manchester-city",
+     "pts": 1
+    },
+    {
+     "c": "chelsea",
+     "pts": 2
+    },
+    {
+     "c": "napoli",
+     "pts": 2
+    },
+    {
+     "c": "wolfsburg",
+     "pts": 3
+    },
+    {
+     "c": "werder-bremen",
+     "pts": 4
+    },
+    {
+     "c": "genk",
+     "pts": 4
+    },
+    {
+     "c": "gent",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "beckham",
+   "first": "David",
+   "last": "Beckham",
+   "no": 7,
+   "level": 2,
+   "look": {
+    "skin": 0,
+    "hair": 0,
+    "style": "sweep"
+   },
+   "clubs": [
+    {
+     "c": "manchester-united",
+     "pts": 1
+    },
+    {
+     "c": "real-madrid",
+     "pts": 1
+    },
+    {
+     "c": "la-galaxy",
+     "pts": 2
+    },
+    {
+     "c": "paris-saint-germain",
+     "pts": 3
+    },
+    {
+     "c": "ac-milan",
+     "pts": 3
+    },
+    {
+     "c": "tottenham-hotspur",
+     "pts": 5
+    },
+    {
+     "c": "preston-north-end",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "rooney",
+   "first": "Wayne",
+   "last": "Rooney",
+   "no": 10,
+   "level": 2,
+   "look": {
+    "skin": 0,
+    "hair": 4,
+    "style": "crop"
+   },
+   "clubs": [
+    {
+     "c": "manchester-united",
+     "pts": 1
+    },
+    {
+     "c": "everton",
+     "pts": 1
+    },
+    {
+     "c": "d-c-united",
+     "pts": 4
+    },
+    {
+     "c": "derby-county",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "sane",
+   "first": "Leroy",
+   "last": "Sané",
+   "no": 10,
+   "level": 3,
+   "look": {
+    "skin": 3,
+    "hair": 3,
+    "style": "curls"
+   },
+   "clubs": [
+    {
+     "c": "bayern-munich",
+     "pts": 1
+    },
+    {
+     "c": "manchester-city",
+     "pts": 1
+    },
+    {
+     "c": "galatasaray",
+     "pts": 2
+    },
+    {
+     "c": "schalke-04",
+     "pts": 3
+    },
+    {
+     "c": "bayer-leverkusen",
+     "pts": 5
+    },
+    {
+     "c": "wattenscheid-09",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "vardy",
+   "first": "Jamie",
+   "last": "Vardy",
+   "no": 9,
+   "level": 3,
+   "look": {
+    "skin": 0,
+    "hair": 3,
+    "style": "crop"
+   },
+   "clubs": [
+    {
+     "c": "leicester-city",
+     "pts": 1
+    },
+    {
+     "c": "cremonese",
+     "pts": 3
+    },
+    {
+     "c": "burnley",
+     "pts": 3
+    },
+    {
+     "c": "fleetwood-town",
+     "pts": 4
+    },
+    {
+     "c": "fc-halifax-town",
+     "pts": 5
+    },
+    {
+     "c": "stocksbridge-park-steels",
+     "pts": 5
+    },
+    {
+     "c": "sheffield-wednesday",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "drogba",
+   "first": "Didier",
+   "last": "Drogba",
+   "no": 11,
+   "level": 3,
+   "look": {
+    "skin": 5,
+    "hair": 1,
+    "style": "long"
+   },
+   "clubs": [
+    {
+     "c": "chelsea",
+     "pts": 1
+    },
+    {
+     "c": "marseille",
+     "pts": 2
+    },
+    {
+     "c": "galatasaray",
+     "pts": 2
+    },
+    {
+     "c": "guingamp",
+     "pts": 4
+    },
+    {
+     "c": "montreal-impact",
+     "pts": 4
+    },
+    {
+     "c": "shanghai-shenhua",
+     "pts": 4
+    },
+    {
+     "c": "le-mans",
+     "pts": 5
+    },
+    {
+     "c": "phoenix-rising",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "giroud",
+   "first": "Olivier",
+   "last": "Giroud",
+   "no": 9,
+   "level": 4,
+   "look": {
+    "skin": 0,
+    "hair": 3,
+    "style": "crop+beard"
+   },
+   "clubs": [
+    {
+     "c": "arsenal",
+     "pts": 1
+    },
+    {
+     "c": "chelsea",
+     "pts": 1
+    },
+    {
+     "c": "ac-milan",
+     "pts": 2
+    },
+    {
+     "c": "montpellier",
+     "pts": 3
+    },
+    {
+     "c": "los-angeles-fc",
+     "pts": 3
+    },
+    {
+     "c": "lille",
+     "pts": 3
+    },
+    {
+     "c": "tours",
+     "pts": 4
+    },
+    {
+     "c": "grenoble",
+     "pts": 5
+    },
+    {
+     "c": "istres",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "salah",
+   "first": "Mohamed",
+   "last": "Salah",
+   "no": 11,
+   "level": 1,
+   "look": {
+    "skin": 1,
+    "hair": 1,
+    "style": "curls"
+   },
+   "clubs": [
+    {
+     "c": "liverpool",
+     "pts": 1
+    },
+    {
+     "c": "chelsea",
+     "pts": 2
+    },
+    {
+     "c": "roma",
+     "pts": 2
+    },
+    {
+     "c": "trabzonspor",
+     "pts": 3
+    },
+    {
+     "c": "fiorentina",
+     "pts": 3
+    },
+    {
+     "c": "basel",
+     "pts": 4
+    },
+    {
+     "c": "al-mokawloon",
+     "pts": 5
+    }
+   ]
+  },
+  {
+   "id": "crouch",
+   "first": "Peter",
+   "last": "Crouch",
+   "no": 15,
+   "level": 5,
+   "look": {
+    "skin": 0,
+    "hair": 4,
+    "style": "crop"
+   },
+   "clubs": [
+    {
+     "c": "liverpool",
+     "pts": 1
+    },
+    {
+     "c": "tottenham-hotspur",
+     "pts": 1
+    },
+    {
+     "c": "stoke-city",
+     "pts": 2
+    },
+    {
+     "c": "portsmouth",
+     "pts": 3
+    },
+    {
+     "c": "southampton",
+     "pts": 3
+    },
+    {
+     "c": "aston-villa",
+     "pts": 4
+    },
+    {
+     "c": "norwich-city",
+     "pts": 5
+    },
+    {
+     "c": "burnley",
+     "pts": 4
+    },
+    {
+     "c": "queens-park-rangers",
+     "pts": 4
+    },
+    {
+     "c": "brentford",
+     "pts": 5
+    },
+    {
+     "c": "dulwich-hamlet",
+     "pts": 5
+    },
+    {
+     "c": "ifk-hassleholm",
+     "pts": 5
+    }
+   ]
+  }
+ ]
+}
