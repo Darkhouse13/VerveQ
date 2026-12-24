@@ -6,7 +6,8 @@
  *
  * Order of trust, first hit wins:
  *   1. an exact name, short name or alias                       "spurs"
- *   2. a name several clubs share, listed in `ambiguous`         "city" → a choice
+ *   2. part of a name, listed in `ambiguous`                     "manchester" → a choice
+ *      a name several clubs really have, listed in `sameName`    "nacional" → his, or else the best known
  *   3. the same with club words dropped (FC, AC, SC, 1., 04…)    "fc basel 1893"
  *   4. part of one club's name, or a name with extra words       "hove albion", "liverpool (loan)"
  *   5. a typo, with a budget that grows with the length          "galatasary"
@@ -31,6 +32,11 @@ export interface ClubMatchData {
   extraClubs?: Record<string, ForgottenClubEntry>;
   /** Names that several clubs share: the reply is always a choice, best known first. */
   ambiguous?: Record<string, string[]>;
+  /**
+   * Names that several clubs really go by ("Nacional", "Sporting", "Al Ahli"), best known first.
+   * Someone who types one has named the club, so it counts when one of them is an answer.
+   */
+  sameName?: Record<string, string[]>;
 }
 export interface ClubMatchOptions {
   /**
@@ -79,7 +85,7 @@ export function normalizeClub(text: string): string {
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .split(" ")
-    .map((w) => WORDS[w] ?? w)
+    .map((w, _, line) => WORDS[w] ?? (line.length > 1 && w.length > 3 && w !== "saints" && (slips(w, "saint", 1) < 2 || slips(w, "sainte", 1) < 2) ? "st" : w))
     .filter((w) => w && !FILLER.has(w))
     .join(" ");
 }
@@ -99,23 +105,44 @@ export function soundOf(key: string): string {
 export function slips(a: string, b: string, max: number): number {
   const n = a.length, m = b.length;
   if (Math.abs(n - m) > max) return max + 1;
-  let p2: number[] = [], p1: number[] = [], cur: number[] = [];
+  if (m >= ROWS[0].length) return a === b ? 0 : max + 1; // typed text is cut to 80 letters, names are shorter
+  let [p2, p1, cur] = ROWS;
   for (let j = 0; j <= m; j++) p1[j] = j;
   for (let i = 1; i <= n; i++) {
-    cur = [i];
-    let low = i;
-    for (let j = 1; j <= m; j++) {
-      const same = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
-      let v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + same);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+    // Only the diagonal band can stay within `max`.
+    const from = Math.max(1, i - max), to = Math.min(m, i + max);
+    cur[from - 1] = from === 1 ? i : max + 1;
+    let low = cur[from - 1];
+    const ca = a.charCodeAt(i - 1), before = i > 1 ? a.charCodeAt(i - 2) : -1;
+    for (let j = from; j <= to; j++) {
+      const cb = b.charCodeAt(j - 1);
+      let v = p1[j - 1] + (ca === cb ? 0 : 1);
+      if (cur[j - 1] + 1 < v) v = cur[j - 1] + 1;
+      if (j < i + max && p1[j] + 1 < v) v = p1[j] + 1;
+      if (j > 1 && ca === b.charCodeAt(j - 2) && before === cb && p2[j - 2] + 1 < v) v = p2[j - 2] + 1;
       cur[j] = v;
       if (v < low) low = v;
     }
     if (low > max) return max + 1;
-    p2 = p1;
-    p1 = cur;
+    [p2, p1, cur] = [p1, cur, p2];
   }
-  return p1[m];
+  return Math.min(p1[m], max + 1);
+}
+const ROWS = [new Uint8Array(200), new Uint8Array(200), new Uint8Array(200)];
+
+/** Which letters a word uses, one bit each: two words whose letters differ too much cannot be a few slips apart. */
+function letters(key: string): number {
+  let m = 0;
+  for (let i = 0; i < key.length; i++) {
+    const c = key.charCodeAt(i);
+    m |= c >= 97 ? 1 << (c - 97) : 1 << (26 + (c % 5));
+  }
+  return m;
+}
+function bits(m: number): number {
+  let n = 0;
+  for (; m; m &= m - 1) n++;
+  return n;
 }
 /** How many slips we forgive in a word of this length. */
 export const slipBudget = (len: number) => (len < 4 ? 0 : len < 7 ? 1 : len < 12 ? 2 : 3);
@@ -128,7 +155,7 @@ export function createClubMatcher(data: ClubMatchData) {
   const loose = new Map<string, string[]>();
   const shared = new Map<string, string[]>();
   const words = new Map<string, Set<string>>();
-  const keys: { key: string; id: string; sound: string }[] = [];
+  const keys: { key: string; id: string; sound: string; letters: number }[] = [];
   const add = (m: Map<string, string[]>, k: string, id: string) => {
     if (!k) return;
     const v = m.get(k);
@@ -136,6 +163,11 @@ export function createClubMatcher(data: ClubMatchData) {
     else if (!v.includes(id)) v.push(id);
   };
   for (const [k, ids] of Object.entries(data.ambiguous ?? {})) shared.set(squash(normalizeClub(k)), ids.filter((i) => all[i]));
+  const same = new Map<string, string[]>();
+  for (const [k, ids] of Object.entries(data.sameName ?? {})) same.set(squash(normalizeClub(k)), ids.filter((i) => all[i]));
+  const taken = (k: string) => shared.has(k) || same.has(k);
+  // A shared name can be misspelled too ("manchestre", "arsnal"): it is kept under "=name" and looked up again when it fits.
+  for (const k of [...shared.keys(), ...same.keys()]) keys.push({ key: k, id: `=${k}`, sound: soundOf(k), letters: letters(k) });
   const nameWords = new Map<string, Set<string>[]>();
   for (const [id, c] of Object.entries(all)) {
     const seen = new Set<string>();
@@ -144,15 +176,15 @@ export function createClubMatcher(data: ClubMatchData) {
       const norm = normalizeClub(n);
       if (!norm) continue;
       const key = squash(norm);
-      if (!shared.has(key)) {
+      if (!taken(key)) {
         add(exact, key, id);
-        if (!seen.has(key)) keys.push({ key, id, sound: soundOf(key) });
+        if (!seen.has(key)) keys.push({ key, id, sound: soundOf(key), letters: letters(key) });
         seen.add(key);
       }
       const co = core(norm), ck = squash(co);
-      if (ck.length > 2 && !shared.has(ck)) {
+      if (ck.length > 2 && !taken(ck)) {
         add(loose, ck, id);
-        if (!seen.has(ck) && ck.length > 4) keys.push({ key: ck, id, sound: soundOf(ck) });
+        if (!seen.has(ck) && ck.length > 4) keys.push({ key: ck, id, sound: soundOf(ck), letters: letters(ck) });
         seen.add(ck);
       }
       const set = new Set((co || norm).split(" "));
@@ -170,22 +202,37 @@ export function createClubMatcher(data: ClubMatchData) {
   const one = (ids: string[] | undefined, fixed: boolean): ClubMatch | null =>
     !ids?.length ? null : ids.length === 1 ? { kind: "club", id: ids[0], fixed } : { kind: "pick", ids: byRank(ids) };
 
+  // Grouped by length and by sound, so a misspelling is only measured against names it could be.
+  // "Barcelona SC" without its SC is "Barcelona", but that name has an owner.
+  const byLength: (typeof keys)[] = [];
+  const bySound = new Map<string, typeof keys>();
+  for (const k of keys) {
+    if (exact.has(k.key) && !exact.get(k.key)!.includes(k.id)) continue;
+    (byLength[k.key.length] ??= []).push(k);
+    if (k.sound.length > 3) bySound.set(k.sound, [...(bySound.get(k.sound) ?? []), k]);
+  }
+
   function read(text: string, answers: Set<string>): ClubMatch {
     const norm = normalizeClub(text.slice(0, 80));
     const key = squash(norm);
     if (key.length < 2) return { kind: "unknown" };
     const direct = (k: string) => {
-      const s = shared.get(k);
+      const s = shared.get(k), t = same.get(k);
+      if (t?.length) {
+        const right = t.filter((i) => answers.has(i));
+        return (right.length > 1 ? { kind: "pick", ids: t.slice(0, MAX_PICK) } : { kind: "club", id: right[0] ?? t[0], fixed: false }) as ClubMatch;
+      }
       return s?.length ? ({ kind: "pick", ids: s.slice(0, MAX_PICK) } as ClubMatch) : one(exact.get(k), false);
     };
     let r = direct(key);
     if (r) return r;
+    const kept = norm.split(" ").filter((w) => !NOISE.has(w)).join(" ");
+    if (!kept) return { kind: "unknown" }; // only "france", "on loan"…
     const co = core(norm), ck = squash(co);
     r = ck ? direct(ck) ?? one(loose.get(ck), false) : null;
     if (r) return r;
     // Extra words around a real name.
-    const kept = norm.split(" ").filter((w) => !NOISE.has(w)).join(" ");
-    if (kept && kept !== norm) {
+    if (kept !== norm) {
       const k2 = squash(kept), c2 = squash(core(kept));
       r = direct(k2) ?? (c2 ? direct(c2) ?? one(loose.get(c2), false) : null);
       if (r) return r;
@@ -207,20 +254,39 @@ export function createClubMatcher(data: ClubMatchData) {
     const best = new Map<string, number>();
     let near = 99, nearId = "";
     for (const t of tries) {
-      const snd = soundOf(t);
-      for (const k of keys) {
-        const budget = Math.min(slipBudget(k.key.length), slipBudget(t.length));
-        const reach = budget + 1;
-        let d = slips(t, k.key, reach);
-        if (d > 1 && snd.length > 3 && snd === k.sound) d = 1;
-        if (d <= budget) {
-          const o = best.get(k.id);
-          if (o === undefined || d < o) best.set(k.id, d);
-        } else if (d === reach && k.key.length > 4 && d < near) {
-          near = d;
-          nearId = k.id;
+      const forgiven = slipBudget(t.length), mine = letters(t);
+      const hit = (k: (typeof keys)[number], d: number) => {
+        if (d < (best.get(k.id) ?? 99)) best.set(k.id, d);
+      };
+      for (let len = Math.max(1, t.length - forgiven - 1); len <= t.length + forgiven + 1; len++) {
+        const budget = Math.min(slipBudget(len), forgiven), reach = budget + 1;
+        for (const k of byLength[len] ?? []) {
+          // Each slip changes at most two letters of the set, so most names are out before the slow count.
+          if (bits(mine ^ k.letters) > 2 * reach) continue;
+          const d = slips(t, k.key, reach);
+          if (d <= budget) hit(k, d);
+          else if (d === reach && len > 4 && d < near) {
+            near = d;
+            nearId = k.id[0] === "=" ? same.get(k.id.slice(1))?.[0] ?? "" : k.id;
+          }
         }
       }
+      // Written the way it sounds: as good as one slip.
+      const snd = soundOf(t);
+      if (forgiven) for (const k of bySound.get(snd) ?? []) if (slipBudget(k.key.length)) hit(k, 1);
+    }
+    let choice: string[] | undefined;
+    if (best.size) {
+      const nearest = Math.min(...best.values());
+      for (const [id, d] of [...best]) {
+        if (id[0] !== "=") continue;
+        best.delete(id);
+        const one = same.get(id.slice(1));
+        if (one?.length) {
+          for (const i of one.some((x) => answers.has(x)) ? one.filter((x) => answers.has(x)) : one.slice(0, 1)) best.set(i, Math.min(d, best.get(i) ?? 99));
+        } else if (d === nearest) choice = shared.get(id.slice(1))?.slice(0, MAX_PICK);
+      }
+      if (choice?.length && ![...best].some(([, d]) => d === nearest)) return { kind: "pick", ids: choice };
     }
     if (best.size) {
       const list = [...best].sort((a, b) => a[1] - b[1]);
