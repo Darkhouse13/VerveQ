@@ -15,7 +15,7 @@ import quiz from "./img/quiz.webp";
 import survival from "./img/survival.webp";
 
 /** The name on the banner in the stadium and at the top of the home page. */
-export const CLUB_NAME = ["Midnight", "FC"] as const;
+export const CLUB_NAME = ["Forgotten", "Club"] as const;
 
 /** Each game's corner of the attic, photographed. */
 export const GAME_PICTURE: Record<string, string> = {

@@ -178,7 +178,7 @@
   .hf-top::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, hsl(var(--hf-night) / 0.84), hsl(var(--hf-night) / 0.5) 36%, transparent 58%); pointer-events: none; }
   .hf-scene { grid-area: 1/2; }
   .hf-pick { position: relative; grid-area: 1/1; align-content: center; justify-items: start; text-align: left; background: none; padding: 70px 20px 10px clamp(28px, 5vw, 80px); gap: 14px; }
-  .hf .hf-pick h1 { font-size: clamp(34px, 5.4vw, 80px); overflow-wrap: normal; }
+  .hf .hf-pick h1 { font-size: clamp(34px, 4.5vw, 80px); overflow-wrap: normal; }
   .hf-pick p { font-size: clamp(17px, 1.6vw, 21px); min-height: 0; }
   .hf .hf-pick .hf-go { width: auto; min-width: 280px; padding: 0 30px; }
   .hf-shelf { position: relative; grid-column: 1/-1; background: linear-gradient(transparent, hsl(var(--hf-night) / 0.9) 40%); padding: 16px clamp(28px, 5vw, 80px) 20px; }

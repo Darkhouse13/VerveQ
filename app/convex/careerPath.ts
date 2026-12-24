@@ -118,6 +118,8 @@ export interface CareerPathEntry {
    */
   clubs: CareerPathClub[];
   difficulty: string;
+  /** The same player under another name: never picked, kept so a game in progress can finish. */
+  sameAs?: string;
 }
 
 const ENTRIES: CareerPathEntry[] = careerPathEntries as CareerPathEntry[];
@@ -127,7 +129,7 @@ export function getCareerPathEntries(): CareerPathEntry[] {
 }
 
 function getEntriesForDifficulty(difficulty: string): CareerPathEntry[] {
-  return ENTRIES.filter((entry) => entry.difficulty === difficulty);
+  return ENTRIES.filter((entry) => entry.difficulty === difficulty && !entry.sameAs);
 }
 
 /**

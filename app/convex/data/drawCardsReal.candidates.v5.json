@@ -70,11 +70,6 @@
         "tag": "new-york-cosmos",
         "displayCode": "NEW5",
         "fullName": "New York Cosmos"
-      },
-      {
-        "tag": "bauru-atletico-clube",
-        "displayCode": "BAU",
-        "fullName": "Bauru Atlético Clube"
       }
     ],
     "rating": 93,
@@ -1441,11 +1436,6 @@
         "fullName": "Real Madrid Club de Fútbol"
       },
       {
-        "tag": "boca-juniors",
-        "displayCode": "BOC",
-        "fullName": "Boca Juniors"
-      },
-      {
         "tag": "millonarios",
         "displayCode": "MIL3",
         "fullName": "Millonarios"
@@ -2190,11 +2180,6 @@
         "tag": "inter-miami",
         "displayCode": "INT2",
         "fullName": "Inter Miami CF"
-      },
-      {
-        "tag": "ufb-jabac-i-terrassa",
-        "displayCode": "UFB",
-        "fullName": "UFB Jàbac i Terrassa"
       }
     ],
     "rating": 92,
@@ -2337,11 +2322,6 @@
         "tag": "manchester-united-f-c",
         "displayCode": "MAN",
         "fullName": "Manchester United F.C."
-      },
-      {
-        "tag": "paris-saint-germain",
-        "displayCode": "PAR",
-        "fullName": "Paris Saint-Germain FC"
       }
     ],
     "rating": 85,
@@ -3709,11 +3689,6 @@
         "tag": "juventus",
         "displayCode": "JUV",
         "fullName": "Juventus FC"
-      },
-      {
-        "tag": "universidad-chile",
-        "displayCode": "UNI2",
-        "fullName": "Club Universidad de Chile"
       }
     ],
     "rating": 81,
@@ -4892,11 +4867,6 @@
         "tag": "valencia",
         "displayCode": "VAL",
         "fullName": "Valencia CF"
-      },
-      {
-        "tag": "sport-emelec",
-        "displayCode": "SPO4",
-        "fullName": "Club Sport Emelec"
       },
       {
         "tag": "skn-st-polten",
@@ -9113,11 +9083,6 @@
         "tag": "girondins-bordeaux",
         "displayCode": "GIR",
         "fullName": "FC Girondins de Bordeaux"
-      },
-      {
-        "tag": "paris-saint-germain",
-        "displayCode": "PAR",
-        "fullName": "Paris Saint-Germain FC"
       }
     ],
     "rating": 83,
@@ -11145,11 +11110,6 @@
         "tag": "racing-santander",
         "displayCode": "RAC2",
         "fullName": "Racing de Santander"
-      },
-      {
-        "tag": "rayo-cantabria",
-        "displayCode": "RAY2",
-        "fullName": "Rayo Cantabria"
       }
     ],
     "rating": 84,
@@ -11410,11 +11370,6 @@
         "tag": "rcd-espanyol-barcelona",
         "displayCode": "RCD",
         "fullName": "RCD Espanyol de Barcelona"
-      },
-      {
-        "tag": "al-hilal-sfc",
-        "displayCode": "ALH",
-        "fullName": "Al Hilal SFC"
       }
     ],
     "rating": 85,

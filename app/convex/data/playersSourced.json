@@ -56334,9 +56334,10 @@
         "Grasshoppers",
         "Borussia Mönchengladbach",
         "Bayern Munich",
-        "Inter Milan"
+        "Inter Milan",
+        "Club Brugge"
       ],
-      "matchCount": 5,
+      "matchCount": 6,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -56819,9 +56820,10 @@
         "Anderlecht",
         "Monaco",
         "Leicester City",
-        "Aston Villa"
+        "Aston Villa",
+        "Manchester United"
       ],
-      "matchCount": 4,
+      "matchCount": 5,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -96064,9 +96066,10 @@
       "matchedClubs": [
         "Manchester United",
         "Getafe",
-        "Marseille"
+        "Marseille",
+        "Fenerbahçe"
       ],
-      "matchCount": 3,
+      "matchCount": 4,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -221581,9 +221584,10 @@
       "matchedClubs": [
         "Lille",
         "Bayern Munich",
-        "Inter Milan"
+        "Inter Milan",
+        "Marseille"
       ],
-      "matchCount": 3,
+      "matchCount": 4,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -222398,9 +222402,10 @@
       "matchedClubs": [
         "Everton",
         "Preston North End",
-        "Newcastle United"
+        "Newcastle United",
+        "Barcelona"
       ],
-      "matchCount": 3,
+      "matchCount": 4,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -222734,9 +222739,10 @@
         "Queen's Park",
         "Dundee United",
         "Hull City",
-        "Liverpool"
+        "Liverpool",
+        "Tottenham Hotspur"
       ],
-      "matchCount": 4,
+      "matchCount": 5,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -223025,9 +223031,10 @@
       "matchedClubs": [
         "Feyenoord",
         "Lazio",
-        "Inter Milan"
+        "Inter Milan",
+        "Panathinaikos"
       ],
-      "matchCount": 3,
+      "matchCount": 4,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [
@@ -224293,9 +224300,10 @@
         "Juventus",
         "LA Galaxy",
         "Fluminense",
-        "Sydney FC"
+        "Sydney FC",
+        "ChievoVerona"
       ],
-      "matchCount": 7,
+      "matchCount": 8,
       "status": "resolved",
       "nationPath": "national-team",
       "positionCandidates": [

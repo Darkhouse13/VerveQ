@@ -38,6 +38,20 @@ const MOVES: Record<string, string> = {
   real_0339: "ATT", real_0353: "ATT", real_0285: "MID", real_0038: "ATT",
 };
 
+// Clubs these players never had a senior career at: Wikidata says so alone, and the
+// career table on Wikipedia disagrees (checked 2026-12-24). v5 leaves them out.
+const NOT_HIS_CLUB: Record<string, string> = {
+  "Pelé": "bauru-atletico-clube",
+  "Alfredo Di Stéfano": "boca-juniors",
+  "Sergio Busquets": "ufb-jabac-i-terrassa",
+  "Eric Cantona": "paris-saint-germain",
+  "Arturo Vidal": "universidad-chile",
+  "Mario Kempes": "sport-emelec",
+  "Bixente Lizarazu": "paris-saint-germain",
+  "Francisco Gento": "rayo-cantabria",
+  "László Kubala": "al-hilal-sfc",
+};
+
 describe("real-v5 card set (Ticket E5-F)", () => {
   it("has 430 cards, unique ids, all fully rated in [61,95]", () => {
     expect(v5).toHaveLength(430);
@@ -64,7 +78,7 @@ describe("real-v5 card set (Ticket E5-F)", () => {
     );
   });
 
-  it("is v4 with ONLY rating + the 12 moves changed — every other fact byte-identical", () => {
+  it("is v4 with ONLY rating, the 12 moves and nine wrong clubs changed — every other fact byte-identical", () => {
     expect(v5).toHaveLength(v4.length);
     const v4by = new Map(v4.map((c) => [c.cardId, c]));
     for (const c of v5) {
@@ -73,7 +87,12 @@ describe("real-v5 card set (Ticket E5-F)", () => {
       // position: moved iff in MOVES, else identical to v4.
       expect(c.position).toBe(MOVES[c.cardId] ?? o!.position);
       // every non-(rating/position) field byte-identical.
-      expect({ ...c, rating: 0, position: "X" }).toEqual({ ...o!, rating: 0, position: "X" });
+      expect({ ...c, rating: 0, position: "X" }).toEqual({
+        ...o!,
+        rating: 0,
+        position: "X",
+        clubs: o!.clubs.filter((club) => club.tag !== NOT_HIS_CLUB[c.name]),
+      });
     }
   });
 
