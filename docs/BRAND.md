@@ -47,13 +47,14 @@ emails, static pages, reels.
 | lime | `#C6FF1A` | **The one action color**: the thing to tap, plus small accents. Never a large fill, and it never casts a shadow. |
 | blue | `#0084FF` | Mode accent: Who's Older |
 | pink | `#FF3DC5` | Mode accent: Missing Letters |
-| orange / yellow | `#FF6A00` / `#FFCD1A` | Secondary mode accents. Orange is also the action color on cream reading cards. |
+| orange / yellow | `#FF6A00` / `#FFCD1A` | Orange is the mode accent of Forgotten Club; yellow is a secondary one. Orange is also the action color on cream reading cards. |
 | right / wrong | `#00D170` / `#FF3633` | Answer feedback only |
 
 Text on any colored fill is **ink, never white**. White fails contrast on
 every brand fill.
 
-**Mode accents:** Who's Older is blue, Missing Letters is pink, and THE
+**Mode accents:** Who's Older is blue, Missing Letters is pink, Forgotten
+Club is orange, and THE
 WEEKEND and THE DRAW use a **lime outline** (never a lime fill). An accent
 marks which game you're in. It never replaces the lime action.
 

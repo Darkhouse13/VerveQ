@@ -235,11 +235,29 @@ The end-game events mirror Who's Older's, same firing rules and properties:
 | `missing_letters_follow_shown` | `whos_older_follow_shown` |
 | `missing_letters_follow_clicked` | `whos_older_follow_clicked` |
 
-#### Streak links (both daily games)
+#### Forgotten Club (daily)
+
+The third daily on the same loop (`ForgottenClubPlayScreen.tsx`). Runs report
+`game_started` / `game_completed` / `game_abandoned` with `mode`
+`forgotten-club` (the daily) and `forgotten-club-challenge` (an older day,
+opened from a friend's link). Arrivals: the `/forgotten` short link mints
+`ref=forgotten` (preserved when `ref`/`utm_*` is already set), challenge links
+carry `ref=forgotten_club_challenge`, reminder emails
+`utm_campaign=forgotten_club_daily|forgotten_club_reminder`. The end-game
+events are the `whos_older_*` ones under the prefix `forgotten_club_`, same
+firing rules and properties. One event is its own:
+
+| Event | Fires when | Properties |
+|---|---|---|
+| `forgotten_club_stage` | the loading card gives way to the game | `stage` (`3d` \| `flat`), `reason` (`loaded` \| `chosen` \| `failed`), `load_ms` |
+
+No event carries a player's name, an answer or a club.
+
+#### Streak links (the three daily games)
 
 Carrying a daily streak to another browser without an email
 (`convex/dailyStreakLinks.ts`, docs/RETURN_LOOP.md part C). The link is
-`/older|/letters?st=<token>&ref=streak_link`; the token never reaches a
+`/older|/letters|/forgotten?st=<token>&ref=streak_link`; the token never reaches a
 pageview (`scrubSearch`), so arrivals show as `ref=streak_link`.
 
 | Event | Fires when | Properties |
