@@ -265,7 +265,8 @@ export function createClubMatcher(data: ClubMatchData) {
           if (bits(mine ^ k.letters) > 2 * reach) continue;
           const d = slips(t, k.key, reach);
           if (d <= budget) hit(k, d);
-          else if (d === reach && len > 4 && d < near) {
+          else if (d === reach && len > 5 && t.length > 5 && d < near && k.key[0] === t[0]) {
+            // One slip too many to accept, close enough to ask "did you mean". People rarely miss the first letter.
             near = d;
             nearId = k.id[0] === "=" ? same.get(k.id.slice(1))?.[0] ?? "" : k.id;
           }

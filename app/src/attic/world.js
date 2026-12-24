@@ -25,7 +25,7 @@ export async function createWorld(canvas,progress){
  const all=[hero,keeper,...men];
  function club(kit){lin(A,kit.a);lin(B,kit.b===kit.a?CREAM:kit.b);const bright=(c,o)=>{const m=Math.max(c.r,c.g,c.b);if(m<.06)return o.set(1,.82,.55);o.copy(c).multiplyScalar(1/m);const l=.3*o.r+.59*o.g+.11*o.b;return l>.55?o.multiplyScalar(.55/l):o};bright(A,wA);bright(B,wB);if(Math.min(wB.r,wB.g,wB.b)>.75)wB.lerp(wA,.35);
   for(const m of[fx.conf,fx.drops,fx.drops2,fx.smoke]){m.material.uniforms.A.value.copy(A);m.material.uniforms.B.value.copy(B)}crowd.u.A.value.copy(A).lerp(U.uLamp.value,0);crowd.u.B.value.copy(B);const lift=c=>{const m=Math.max(c.r,c.g,c.b);if(m<.05)c.addScalar(.045)};lift(crowd.u.A.value);lift(crowd.u.B.value);st.tvU.A.value.copy(wA);st.tvU.B.value.copy(wB);fan?.tint(A,B)}
- const HAIR={crop:'hair_crop',sweep:'hair_sweep',curls:'hair_curls',fade:'hair_fade',long:'hair_long'},hairOf=l=>l.h||[...new Set((l.style||'crop').split('+').map(x=>x==='beard'?'hair_beard':HAIR[x]||'hair_crop'))];
+ const HAIR={bald:null,crop:'hair_crop',sweep:'hair_sweep',curls:'hair_curls',fade:'hair_fade',long:'hair_long'},hairOf=l=>l.h||[...new Set((l.style||'crop').split('+').map(x=>x==='beard'?'hair_beard':x in HAIR?HAIR[x]:'hair_crop').filter(Boolean))];
  function dress(f,i,kit,no,look){const l=look||LOOK[i%5];f.worn=[i,kit,no,look];f.setHair(hairOf(l));f.paint(kit,{...l,no})}
  const oldMen=()=>{if(menOld)return;menOld=true;men.forEach((m,i)=>{m.setHair(['hair_fade','hair_sweep','hair_crop','hair_curls'][i]);m.paint(OLD,{skin:[1,0,3,2][i],hair:[1,4,3,1][i],no:4+i})})};
  // ---------- frame helpers ----------
