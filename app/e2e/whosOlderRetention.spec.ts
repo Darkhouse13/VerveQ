@@ -69,7 +69,7 @@ test("streak, challenge and reminder loop", async ({ browser }) => {
   const a = await visitor(browser);
   await a.goto("/older?utm_source=ig&utm_medium=bio");
   await playThrough(a);
-  await expect(a.getByTestId("whos-older-streak")).toContainText(/1-day streak/i, { timeout: 15_000 });
+  await expect(a.getByTestId("whos-older-streak")).toContainText("Day 1", { timeout: 15_000 });
   // The email reminder starts as one line (RETURN_LOOP).
   await expect(a.getByTestId("whos-older-reminder-expand")).toBeVisible();
   await expect(a.getByTestId("whos-older-reminder-form")).toHaveCount(0);

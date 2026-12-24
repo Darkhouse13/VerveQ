@@ -50,7 +50,7 @@ export function EndView({
     | {
         edition: number;
         standing: { finishers: number; below: number } | null;
-        streak: { current: number; best: number; playedToday: boolean } | null;
+        streak: ComponentProps<typeof StreakBlock>["run"] | null;
         challenges: ComponentProps<typeof ChallengeResults>["challenges"];
       }
     | undefined;
@@ -88,7 +88,7 @@ export function EndView({
   };
 
   let status: ReactNode = null;
-  if (streak) status = <StreakBlock game="forgotten" current={streak.current} best={streak.best} />;
+  if (streak) status = <StreakBlock game="forgotten" run={streak} />;
   else if (!past) status = <NextIn />;
 
   return (

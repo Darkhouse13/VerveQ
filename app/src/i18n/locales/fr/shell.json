@@ -101,7 +101,10 @@
     "settings": "Réglages",
     "contact": "Contact",
     "privacy": "Confidentialité",
-    "terms": "Conditions"
+    "terms": "Conditions",
+    "run": "Un jeu aujourd'hui et c'est le jour {{next}}.",
+    "winBack": "Ta série de {{days}} jours est à une partie.",
+    "winBackGo": "Jouer celle d'hier"
   },
   "home": {
     "more": {

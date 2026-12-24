@@ -9,6 +9,7 @@ import { incrementTotalGames } from "./lib/playCount";
 import { getTodayUTC } from "./lib/daily";
 import {
   MISSING_LETTERS_DAILY_ROUNDS,
+  MISSING_LETTERS_EPOCH_DATE_KEY,
   buildDailyBoards,
   endlessTierFor,
   isCorrectGuess,
@@ -19,10 +20,10 @@ import {
   type LettersBoard,
   type MissingLettersPlayer,
 } from "./lib/missingLetters";
-import { challengeVerdict, computeDailyStreak } from "./lib/whosOlderRetention";
+import { challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
 import {
   displayName,
-  finishedDailyDates,
+  dailyRun,
   reminderStatus,
   streakUserIds,
 } from "./lib/dailyGames";
@@ -203,10 +204,7 @@ export const getToday = query({
       standing:
         daily?.status === "completed" ? await dailyStanding(ctx, dateKey, daily.score) : null,
       bestEndless: best ? best.score : null,
-      streak: computeDailyStreak(
-        await finishedDailyDates(ctx, "letters", await streakUserIds(ctx, "letters", userId)),
-        dateKey,
-      ),
+      streak: await dailyRun(ctx, await streakUserIds(ctx, "letters", userId), dateKey),
       reminder: await reminderStatus(ctx, "letters", userId),
       challenges: await myChallenges(ctx, userId),
     };
@@ -457,6 +455,40 @@ export const startChallenge = mutation({
       dateKey: challenge.dateKey,
       challengeId,
       rounds: source.rounds.map(({ guess: _g, forfeit: _f, correct: _c, ...board }) => board),
+      current: 0,
+      score: 0,
+      status: "active",
+      startedAt: Date.now(),
+    });
+    return { created: true, session: publicView((await ctx.db.get(sessionId))!) };
+  },
+});
+
+/**
+ * Play a PAST date's daily: the same ten everyone had that day. One run per
+ * player per date, stored like a challenge run, so it never touches that
+ * date's standing. Yesterday's can win a broken streak back (lib/dailyGames.ts).
+ */
+export const startPast = mutation({
+  args: { dateKey: v.string() },
+  handler: async (ctx, { dateKey }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    await assertSessionUser(ctx, userId);
+    if (!isPastEdition(dateKey, MISSING_LETTERS_EPOCH_DATE_KEY, getTodayUTC())) throw new Error("No such edition");
+
+    for (const kind of ["daily", "challenge"] as const) {
+      const prior = await ctx.db
+        .query("missingLettersSessions")
+        .withIndex("by_user_kind_date", (q) => q.eq("userId", userId).eq("kind", kind).eq("dateKey", dateKey))
+        .first();
+      if (prior) return { created: false, session: publicView(prior) };
+    }
+    const sessionId = await ctx.db.insert("missingLettersSessions", {
+      userId,
+      kind: "challenge",
+      dateKey,
+      rounds: buildDailyBoards(POOL, dateKey).map(toRound),
       current: 0,
       score: 0,
       status: "active",

@@ -425,6 +425,6 @@ test("a friend's challenge, a name, then a full account on the same player", asy
   await expect(friend.page).toHaveURL(/\/home$/, { timeout: 60_000 });
   await friend.page.goto("/forgotten");
   await expect(at(friend.page, "score")).toHaveText(score!, { timeout: 60_000 });
-  await expect(at(friend.page, "result")).toContainText("1-day streak");
+  await expect(at(friend.page, "result")).toContainText("Day 1");
   expect([...sender.errors, ...friend.errors]).toEqual([]);
 });

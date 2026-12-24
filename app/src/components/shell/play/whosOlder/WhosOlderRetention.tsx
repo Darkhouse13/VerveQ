@@ -21,6 +21,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics";
+import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { cn } from "@/lib/utils";
 import type { DailyGame } from "../../../../../convex/lib/dailyGames";
 import { api } from "../../../../../convex/_generated/api";
@@ -52,25 +53,76 @@ const GAME_UI = {
   },
 } as const;
 
+type Run = {
+  playedToday: boolean;
+  current: number;
+  best: number;
+  rest: number;
+  rested: number;
+  wonBack: boolean;
+  winBack: { days: number; dateKey: string } | null;
+};
+
+/** The days of a run are shown seven at a time: every seventh earns a rest day. */
+const WEEK = 7;
+
 /**
- * The streak line under the result hero: a quiet two-liner, not a card — the
- * flame in the mode's accent, the count, and when the next game unlocks.
+ * The run under the result hero: which day it is, seven marks filling up, what
+ * keeps it going tomorrow and how many missed days it can take. One run for
+ * every daily game (convex/lib/dailyGames.ts dailyRun). A run lost by a single
+ * day is offered back here, in place of the usual line.
  */
-export function StreakBlock({ current, best, game = "older" }: { current: number; best: number; game?: DailyGame }) {
+export function StreakBlock({ run, game = "older" }: { run: Run; game?: DailyGame }) {
   const { t } = useTranslation("play");
-  const { ns, tid } = GAME_UI[game];
+  const { tid } = GAME_UI[game];
   const time = useUtcMidnightCountdown();
+  const filled = ((run.current - 1) % WEEK) + 1;
   return (
-    <div data-testid={`${tid}-streak`} className="flex flex-col items-center gap-0.5 py-1 text-center">
+    <div data-testid={`${tid}-streak`} className="flex flex-col items-center gap-1.5 py-1 text-center">
       <p className="inline-flex items-center gap-1.5 font-heading font-bold text-title-sm">
         <Flame size={20} strokeWidth={2.5} className="text-mode-accent" aria-hidden="true" />
-        {t(`${ns}.streakTitle`, { count: current })}
+        {t("run.day", { count: run.current })}
+        {run.best > run.current && (
+          <span className="font-body text-body-sm font-normal text-muted-foreground">{t("run.best", { count: run.best })}</span>
+        )}
       </p>
-      <p className="text-body-sm text-muted-foreground">
-        {t(`${ns}.streakNext`, { time, next: current + 1 })}
-        {best > current && <> · {t(`${ns}.streakBest`, { count: best })}</>}
-      </p>
+      <span className="flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: WEEK }, (_, i) => (
+          <i key={i} className={cn("h-3 w-3 rounded-full border-2 border-mode-accent", i < filled && "bg-mode-accent")} />
+        ))}
+      </span>
+      {run.winBack ? (
+        <WinBackLink run={run.winBack} from={game} />
+      ) : (
+        <p className="text-body-sm text-muted-foreground">
+          {run.wonBack && `${t("run.back")} `}
+          {run.playedToday ? t("run.next", { time, next: run.current + 1 }) : t("run.today", { next: run.current + 1 })}{" "}
+          {run.wonBack
+            ? null
+            : run.rested > 0
+            ? t("run.rested", { count: run.rested })
+            : run.rest > 0
+              ? t("run.rest", { count: run.rest })
+              : t("run.noRest", { day: (Math.floor(run.current / WEEK) + 1) * WEEK })}
+        </p>
+      )}
     </div>
+  );
+}
+
+/** "Your 6-day run is one game away": yesterday's Who's Older or Missing Letters, whichever the player is in. */
+export function WinBackLink({ run, from }: { run: { days: number; dateKey: string }; from: DailyGame }) {
+  const { t } = useTranslation("play");
+  const route = from === "letters" ? SHELL_ROUTES.missingLettersPlay : SHELL_ROUTES.whosOlderPlay;
+  return (
+    <a
+      href={`${route}?day=${run.dateKey}`}
+      data-testid="run-win-back"
+      onClick={() => track("run_win_back_clicked", { days: run.days, from })}
+      className="inline-flex min-h-11 items-center px-2 text-body-sm font-bold underline underline-offset-4"
+    >
+      {t("run.winBack", { count: run.days })}
+    </a>
   );
 }
 

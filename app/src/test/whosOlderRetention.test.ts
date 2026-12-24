@@ -23,7 +23,7 @@ describe("Who's Older daily streak", () => {
   const today = "2026-10-09";
 
   it("counts consecutive finished dates ending today", () => {
-    expect(computeDailyStreak(["2026-10-07", "2026-10-08", "2026-10-09"], today)).toEqual({
+    expect(computeDailyStreak(["2026-10-07", "2026-10-08", "2026-10-09"], today)).toMatchObject({
       current: 3,
       best: 3,
       playedToday: true,
@@ -31,15 +31,15 @@ describe("Who's Older daily streak", () => {
   });
 
   it("stays alive through today while yesterday was played", () => {
-    expect(computeDailyStreak(["2026-10-07", "2026-10-08"], today)).toEqual({
+    expect(computeDailyStreak(["2026-10-07", "2026-10-08"], today)).toMatchObject({
       current: 2,
       best: 2,
       playedToday: false,
     });
   });
 
-  it("breaks after a missed day but remembers the best run", () => {
-    expect(computeDailyStreak(["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-07"], today)).toEqual({
+  it("breaks after more missed days than the rest days cover, and remembers the best run", () => {
+    expect(computeDailyStreak(["2026-10-01", "2026-10-02", "2026-10-03"], today)).toMatchObject({
       current: 0,
       best: 3,
       playedToday: false,
@@ -48,7 +48,7 @@ describe("Who's Older daily streak", () => {
   });
 
   it("ignores duplicates (two linked browsers on one date) and future dates", () => {
-    expect(computeDailyStreak(["2026-10-08", "2026-10-08", "2026-10-09", "2026-10-10"], today)).toEqual({
+    expect(computeDailyStreak(["2026-10-08", "2026-10-08", "2026-10-09", "2026-10-10"], today)).toMatchObject({
       current: 2,
       best: 2,
       playedToday: true,
@@ -56,7 +56,7 @@ describe("Who's Older daily streak", () => {
   });
 
   it("is zero with no history", () => {
-    expect(computeDailyStreak([], today)).toEqual({ current: 0, best: 0, playedToday: false });
+    expect(computeDailyStreak([], today)).toMatchObject({ current: 0, best: 0, playedToday: false });
   });
 
   it("steps dates across month and year ends in UTC", () => {

@@ -117,10 +117,13 @@ export default function WhosOlderPlayScreen() {
   const { accountState } = useAuth();
   const [searchParams] = useSearchParams();
   const challengeParam = searchParams.get("c");
+  // `?day=2026-12-20`: that date's edition, played late.
+  const dayParam = searchParams.get("day");
 
   const startDailyMut = useMutation(api.whosOlder.startDaily);
   const startEndlessMut = useMutation(api.whosOlder.startEndless);
   const startChallengeMut = useMutation(api.whosOlder.startChallenge);
+  const startPastMut = useMutation(api.whosOlder.startPast);
   const createChallengeMut = useMutation(api.whosOlder.createChallenge);
   const recordChallengeMut = useMutation(api.whosOlder.recordChallengeResult);
   const claimTokenMut = useMutation(api.whosOlderReminders.claimToken);
@@ -221,12 +224,12 @@ export default function WhosOlderPlayScreen() {
     }
   }, [startDailyMut]);
 
-  /** A past date's challenge: the sender's ten pairs as this player's run. */
-  const loadChallenge = useCallback(
-    async (challengeId: NonNullable<typeof challenge>["challengeId"]) => {
+  /** A past date's edition: a challenge's, or the one `?day=` names. Not one that exists: today's. */
+  const loadPast = useCallback(
+    async (start: () => Promise<FunctionReturnType<typeof api.whosOlder.startPast>>) => {
       setStatus("loading");
       try {
-        const res = await startChallengeMut({ challengeId });
+        const res = await start();
         if (res.created) {
           startRun(res.session.sessionId, "whos-older-challenge", {
             accountState: accountStateRef.current,
@@ -236,11 +239,11 @@ export default function WhosOlderPlayScreen() {
         setReveal(null);
         setStatus("ready");
       } catch (err) {
-        console.error("Challenge failed to start:", err);
+        console.error("A past edition failed to start:", err);
         await loadDaily();
       }
     },
-    [startChallengeMut, loadDaily],
+    [loadDaily],
   );
 
   // One provision per arrival — a re-created closure (locale switch) is not a
@@ -255,9 +258,10 @@ export default function WhosOlderPlayScreen() {
     if (challengeInfo) {
       track("whos_older_challenge_opened", { is_today: challengeInfo.isToday, own: challengeInfo.own });
     }
-    if (challenge && !challenge.isToday) void loadChallenge(challenge.challengeId);
+    if (challenge && !challenge.isToday) void loadPast(() => startChallengeMut({ challengeId: challenge.challengeId }));
+    else if (dayParam && !challengeParam) void loadPast(() => startPastMut({ dateKey: dayParam }));
     else void loadDaily();
-  }, [challengeParam, challengeInfo, challenge, loadChallenge, loadDaily, streakLinkSettled, reminderLinkSettled]);
+  }, [challengeParam, challengeInfo, challenge, dayParam, loadPast, startChallengeMut, startPastMut, loadDaily, streakLinkSettled, reminderLinkSettled]);
 
   // File a finished run of the challenge's date against it (the server reads
   // the score from the session). A player who already had an answer on file
@@ -424,7 +428,7 @@ export default function WhosOlderPlayScreen() {
   const challengeHere = challenge && view.dateKey === challenge.dateKey && isDaily ? challenge : null;
   // A best of 0 is not worth a line; the streak only shows once it means something.
   const bestEndless = today?.bestEndless ? today.bestEndless : null;
-  const subtitle = isChallengeRun
+  const subtitle = isChallengeRun && challengeParam
     ? t("whosOlder.challengeSubtitle", { n: view.edition })
     : isDaily
       ? t("whosOlder.dailySubtitle", { n: view.edition })
@@ -438,6 +442,8 @@ export default function WhosOlderPlayScreen() {
       // Decision 7: "better than X%" only when X ≥ 50 (lib/dailyShare.ts).
       const standingPct = isChallengeRun ? null : visibleStandingPct(today?.standing);
       const streak = !isChallengeRun && today?.streak?.playedToday ? today.streak : null;
+      // Yesterday's game, played late, brought the run back: say so.
+      const run = streak ?? (isChallengeRun && today?.streak?.wonBack ? today.streak : null);
       const total = daily.totalRounds ?? daily.history.length;
       const next = nextTodayTarget("older", {
         letters: lettersToday === undefined ? undefined : lettersToday.daily?.status === "completed",
@@ -469,8 +475,8 @@ export default function WhosOlderPlayScreen() {
               </ResultHero>
             }
             status={
-              streak ? (
-                <StreakBlock current={streak.current} best={streak.best} />
+              run ? (
+                <StreakBlock run={run} />
               ) : !isChallengeRun ? (
                 <p className="text-center text-body-sm text-muted-foreground">
                   {t("whosOlder.nextIn", { time: nextEditionCountdown() })}

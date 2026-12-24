@@ -373,7 +373,7 @@ function OpenInBrowserOffer({
   const create = useMutation(api.dailyStreakLinks.createTransfer);
   // undefined = minting; null = no token (the link still opens the browser, without the streak).
   const [token, setToken] = useState<string | null | undefined>(() => readCachedToken(game) ?? undefined);
-  const [tapped, setTapped] = useState(false);
+  const [taps, setTaps] = useState(0);
   const shown = useRef(false);
 
   useEffect(() => {
@@ -409,17 +409,17 @@ function OpenInBrowserOffer({
         block
         loading={token === undefined}
         onClick={() => {
-          setTapped(true);
-          track("open_in_browser_clicked", { game, platform, streak, with_streak: token !== null });
+          setTaps(taps + 1);
+          track("open_in_browser_clicked", { game, platform, streak, with_streak: token !== null, tap: taps + 1 });
           // Straight from the tap: Instagram only lets a user gesture leave its browser.
-          window.location.href = handoffHref(target, platform);
+          window.location.href = handoffHref(target, platform, taps);
         }}
         data-testid={`${ui.tid}-open-in-browser-cta`}
       >
         <ExternalLink size={16} aria-hidden="true" />
         {t("dailyShare.handoffCta", { browser })}
       </Button>
-      {tapped && (
+      {taps > 0 && (
         <>
           <p className="text-meta text-muted-foreground">{t("dailyShare.handoffFallback", { browser })}</p>
           <input

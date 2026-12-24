@@ -10,7 +10,10 @@
  *
  *  - Android: an `intent://` URL hands the page to Chrome. If Chrome is
  *    missing, `browser_fallback_url` reloads it where it is (harmless).
- *  - iOS 17+: the `x-safari-https://` scheme opens Safari.
+ *  - iOS: `instagram://extbrowser/?url=` asks Instagram itself to open the page
+ *    outside. The older `x-safari-https://` scheme is reported dead inside
+ *    Instagram since March 2026, but not on every version, so a second tap
+ *    tries it (research/search-2026-12/04-retention.md §4).
  *
  * The link carries `ref=open_in_browser` so the arrival is measurable and the
  * browser it lands in can offer "Add to Home screen" straight away.
@@ -38,10 +41,12 @@ export function handoffPlatform(ua: string = typeof navigator === "undefined" ? 
 }
 
 /** The URL that opens `url` (https) in the platform's own browser. */
-export function handoffHref(url: string, platform: HandoffPlatform): string {
+export function handoffHref(url: string, platform: HandoffPlatform, earlierTaps = 0): string {
   const u = new URL(url);
   const rest = `${u.host}${u.pathname}${u.search}${u.hash}`;
-  if (platform === "ios") return `x-safari-https://${rest}`;
+  if (platform === "ios") {
+    return earlierTaps % 2 === 0 ? `instagram://extbrowser/?url=${encodeURIComponent(url)}` : `x-safari-https://${rest}`;
+  }
   return `intent://${rest}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
 }
 

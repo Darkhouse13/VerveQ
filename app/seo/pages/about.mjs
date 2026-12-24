@@ -41,7 +41,7 @@ ${cta("/career-path?ref=seo_about", "Play the most popular game")}</div>
 <li><strong>Original wording.</strong> We source facts, never other people's prose: every question is written from scratch.</li>
 <li><strong>Checked against the source.</strong> New questions are verified against the cited source before release, not against anyone's memory. Questions that fail the check don't ship.</li>
 <li><strong>Frozen when served.</strong> The daily quiz stores the exact questions and answers everyone played that day, which is what the <a href="/football-quiz/">quiz archive</a> publishes once the day is over.</li>
-<li><strong>Recent transfers included.</strong> Career paths are fact-checked and include recent moves.</li>
+<li><strong>Recent transfers included.</strong> Career paths include recent moves.</li>
 </ul>
 <h2>How the games work</h2>
 <p>Every game runs in your browser with no download, and most need no account. Scores are checked on our servers, not in your browser, so leaderboards and duel results can't be edited. The daily quiz and daily survival run are the same for every player in the world.</p>

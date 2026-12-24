@@ -100,10 +100,8 @@ describe("onboarded home (username-only session)", () => {
     expect(screen.getByRole("button", { name: "zara" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "auth.signIn" })).toBeNull();
 
-    // The stats query runs FOR this user (not skipped as it was for guests).
-    expect(queryMock.calls.some(([, args]) =>
-      typeof args === "object" && args !== null && (args as { userId?: string }).userId === "u1",
-    )).toBe(true);
+    // The day's reads run for this player (they are skipped when logged out).
+    expect(queryMock.calls.every(([, args]) => args !== "skip")).toBe(true);
 
     // No ranked standing on Play (decision 10: the ladder card moved to the
     // Ranks tab), so the baseline 1200 has nowhere to masquerade as one.
@@ -124,7 +122,9 @@ describe("onboarded home (username-only session)", () => {
       eloRating: 1542,
       rankedEligible: true,
       totalPlays: 31,
-      stats: { ...usernameOnlyProfile.stats, totalGames: 20, currentStreak: 4 },
+      stats: { ...usernameOnlyProfile.stats, totalGames: 20 },
+      // The mock answers every query alike: this is the shared streak's part (dailyRun.get).
+      current: 4,
     };
     renderHome();
 

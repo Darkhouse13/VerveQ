@@ -114,7 +114,7 @@ test("daily, challenge, reminder and endless", async ({ browser }) => {
     await guessBlind(a);
   }
   expect(rounds).toBe(10);
-  await expect(a.getByTestId("missing-letters-streak")).toContainText(/1-day streak/i, { timeout: 15_000 });
+  await expect(a.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 15_000 });
   // The email reminder starts as one line (RETURN_LOOP).
   await expect(a.getByTestId("missing-letters-reminder-expand")).toBeVisible();
   await expect(a.getByTestId("missing-letters-reminder-form")).toHaveCount(0);
@@ -242,7 +242,7 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   await a.goto("/letters?utm_source=ig&utm_medium=bio");
   await expect(board(a)).toBeVisible({ timeout: 30_000 });
   while (await nextBoard(a)) await guessBlind(a);
-  await expect(a.getByTestId("missing-letters-streak")).toContainText(/1-day streak/i, { timeout: 15_000 });
+  await expect(a.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 15_000 });
   await expect(a.getByTestId("missing-letters-follow")).toBeVisible();
   await expect(a.getByTestId("missing-letters-streak-link")).toBeVisible();
   await a.screenshot({ path: `${SHOTS}/streak-link-offer.png`, fullPage: true });
@@ -274,7 +274,7 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   expect([...groups.values()].some((members) => members.length === 2)).toBe(true);
 
   // ── B: today's daily is already done in A — B opens on that result, not a new board ──
-  await expect(b.getByTestId("missing-letters-streak")).toContainText(/1-day streak/i, { timeout: 30_000 });
+  await expect(b.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 30_000 });
   await expect(b.getByTestId("missing-letters-answers").locator("li")).toHaveCount(10);
   await expect(b.getByTestId("missing-letters-keyboard")).toHaveCount(0);
   // Not inside Instagram: no follow card, no streak-link offer.

@@ -2,7 +2,8 @@
  * WHO'S OLDER? retention loop — pure rules (no server import, no ambient clock).
  *
  * Three pieces bring a player back the next day:
- *   1. the DAILY STREAK — consecutive UTC dates with a finished daily;
+ *   1. the DAILY STREAK — UTC dates with a finished daily, any game's, with two
+ *      rest days that cover a missed one;
  *   2. the EMAIL REMINDER — one email per edition, sent in the player's
  *      morning, only once they confirmed the address (double opt-in);
  *   3. the CHALLENGE — a finished daily becomes a "beat my 8/10" link to the
@@ -18,31 +19,99 @@ export function addDaysToDateKey(dateKey: string, days: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
+/** Rest days a run starts with, and the most it can hold: a missed day spends one, by itself. */
+export const REST_DAYS = 2;
+/** Every this many days played, a spent rest day comes back. */
+export const REST_EARNED_EVERY = 7;
+
+/** A finished edition: a real UTC date from the game's first day to yesterday. */
+export function isPastEdition(dateKey: string, epochKey: string, todayKey: string): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(dateKey) &&
+    !Number.isNaN(Date.parse(`${dateKey}T00:00:00Z`)) &&
+    addDaysToDateKey(dateKey, 0) === dateKey &&
+    dateKey >= epochKey &&
+    dateKey < todayKey
+  );
+}
+
 export type DailyStreak = {
-  /** Consecutive finished dailies ending today — or yesterday, while today is still open. */
+  /** Days PLAYED in the live run (a rest day keeps it alive but is never counted). 0 once it is broken. */
   current: number;
   best: number;
   playedToday: boolean;
+  /** Rest days still in hand, after paying for the days missed up to yesterday. */
+  rest: number;
+  /** Rest days the live run spent between the last two days played, or since the last one. */
+  rested: number;
+  /** The latest of those missed days was paid for by playing its game the day after. */
+  wonBack: boolean;
+  /** A run one missed day beyond saving: playing `dateKey`'s game today brings it back. */
+  winBack: { days: number; dateKey: string } | null;
 };
 
+/** Whole days strictly between two dates. */
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY) - 1;
+}
+
 /**
- * The streak over the UTC dates on which a daily was FINISHED. A streak whose
- * last day is yesterday is still alive (today's edition can extend it); one
- * whose last day is older is broken and reads 0.
+ * The run over the UTC dates on which any daily game was FINISHED. Today is
+ * never a missed day while it is still open. Everything follows from the dates,
+ * so there is nothing to store and nothing to drift.
  */
-export function computeDailyStreak(finishedDateKeys: Iterable<string>, todayKey: string): DailyStreak {
+export function computeDailyStreak(
+  finishedDateKeys: Iterable<string>,
+  todayKey: string,
+  /** Dates whose game was played the day after: each pays for one missed day, but is not a day played. */
+  wonBack: Iterable<string> = [],
+): DailyStreak {
+  const late = [...wonBack];
   const days = [...new Set(finishedDateKeys)].filter((d) => d <= todayKey).sort();
   let best = 0;
   let run = 0;
+  let rest = REST_DAYS;
+  let rested = 0;
+  let paid = false;
   let prev: string | null = null;
+  // The run that ended when the current one began.
+  let lost: { days: number; last: string; rest: number } | null = null;
+  /** Days missed after `from` and before `to`, less the one a late game paid for when the rest days fell one short. */
+  const missedDays = (from: string, to: string) => {
+    const n = daysBetween(from, to);
+    paid = n === rest + 1 && run >= 2 && late.some((d) => d > from && d < to);
+    return paid ? rest : n;
+  };
   for (const d of days) {
-    run = prev !== null && addDaysToDateKey(prev, 1) === d ? run + 1 : 1;
+    const missed = prev === null ? 0 : missedDays(prev, d);
+    if (prev !== null && missed > rest) {
+      lost = { days: run, last: prev, rest };
+      run = 0;
+      rest = REST_DAYS;
+      rested = 0;
+    } else {
+      rest -= missed;
+      rested = missed;
+    }
+    run += 1;
+    if (run % REST_EARNED_EVERY === 0) rest = Math.min(REST_DAYS, rest + 1);
     best = Math.max(best, run);
     prev = d;
   }
+  if (prev === null) return { current: 0, best: 0, playedToday: false, rest: REST_DAYS, rested: 0, wonBack: false, winBack: null };
+
   const playedToday = prev === todayKey;
-  const alive = playedToday || prev === addDaysToDateKey(todayKey, -1);
-  return { current: alive ? run : 0, best, playedToday };
+  const missedNow = playedToday ? 0 : missedDays(prev, todayKey);
+  const alive = missedNow <= rest;
+  // Broken by exactly one day: with yesterday filled in, the rest days cover it.
+  // Still open to a player whose first game back today already began a new run.
+  const broken = !alive ? { days: run, last: prev, rest } : playedToday && run === 1 ? lost : null;
+  const winBack =
+    broken && broken.days >= 2 && daysBetween(broken.last, todayKey) - broken.rest === 1
+      ? { days: broken.days, dateKey: addDaysToDateKey(todayKey, -1) }
+      : null;
+  if (!alive) return { current: 0, best, playedToday, rest: REST_DAYS, rested: 0, wonBack: false, winBack };
+  return { current: run, best, playedToday, rest: rest - missedNow, rested: playedToday ? rested : missedNow, wonBack: paid, winBack };
 }
 
 // ── Email reminder ──────────────────────────────────────────────────────────

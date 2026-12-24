@@ -309,6 +309,22 @@ function spellText(spells) {
     .join(", ");
 }
 
+/**
+ * Two clubs can share an everyday name (Barcelona of Spain and of Ecuador,
+ * Arsenal of London and of Sarandí). The one most of our players turned out for
+ * keeps it; a spell at the other is left out rather than put on the wrong page.
+ */
+function dropNamesakes(players) {
+  const count = new Map();
+  for (const p of players) for (const c of p.clubs) {
+    const ids = count.get(c.slug) ?? new Map();
+    ids.set(c.qid, (ids.get(c.qid) ?? 0) + 1);
+    count.set(c.slug, ids);
+  }
+  const owner = new Map([...count].map(([slug, ids]) => [slug, [...ids].sort((a, b) => b[1] - a[1])[0][0]]));
+  for (const p of players) p.clubs = p.clubs.filter((c) => owner.get(c.slug) === c.qid);
+}
+
 let cache = null;
 
 /**
@@ -321,12 +337,19 @@ export function loadPlayers() {
   const careerPaths = readJson("football_career_paths.json");
   const cpById = new Map(careerPaths.map((c) => [c.id, c]));
   const players = [];
+  const known = new Set();
   for (const p of sourced) {
+    // The same man under two spellings (Andriy / Andrey Arshavin) is one player.
+    if (known.has(p.qid)) continue;
+    known.add(p.qid);
     const f = p.facts;
     const clubs = [];
     const seen = new Set();
     for (const c of f.clubs) {
       if (c.sourceQuality !== "green") continue;
+      // No years on file means nobody confirmed he ever turned out for them
+      // (Sol Campbell at West Ham): not an answer.
+      if (!(c.spells ?? []).some((s) => s.start || s.end)) continue;
       const name = clubName(c.value);
       const slug = slugify(name);
       if (!slug || seen.has(slug)) continue;
@@ -355,6 +378,7 @@ export function loadPlayers() {
       careerPath: cpById.get(p.careerPathId) ?? null,
     });
   }
+  dropNamesakes(players);
   cache = { players, careerPaths };
   return cache;
 }

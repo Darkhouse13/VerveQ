@@ -52,6 +52,8 @@ export interface HomeFrontProps {
   names?: Partial<Record<string, string>>;
   /** The sport the daily quiz is played in. */
   dailySport?: string;
+  /** The streak every daily game feeds; absent until the server has said. */
+  run?: { current: number; playedToday: boolean; winBack: { days: number; dateKey: string } | null };
   /** Leaving for a game. */
   onPlay?: (key: string) => void;
   /** Below everything else. */
@@ -66,7 +68,7 @@ function untilReset(): { h: number; m: string } {
   return { h: Math.floor(min / 60), m: String(min % 60).padStart(2, "0") };
 }
 
-export function HomeFront({ account, today = {}, names = {}, dailySport = "football", onPlay, foot }: HomeFrontProps) {
+export function HomeFront({ account, today = {}, names = {}, dailySport = "football", run, onPlay, foot }: HomeFrontProps) {
   const navigate = useNavigate();
   const { hash } = useLocation();
   const { t, i18n } = useTranslation("shell");
@@ -169,6 +171,8 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
   const state = game ? today[game.key] : undefined;
   const won = winner(state);
   const goal = game ?? (played ? next : SHELF[0]);
+  // A run lost by one day: yesterday's Who's Older, the quickest game, brings it back.
+  const back = !game && !played ? run?.winBack : null;
   const title = game
     ? nameOf(game.key)
     : played
@@ -182,7 +186,11 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
       ? left.length > 0
         ? t("front.left", { count: left.length })
         : t("front.allDone")
-      : t("front.line");
+      : back
+        ? t("front.winBack", { days: back.days })
+        : run && run.current > 0
+          ? t("front.run", { next: run.current + 1 })
+          : t("front.line");
   const go = game
     ? state?.state === "done"
       ? t("front.answers")
@@ -191,7 +199,9 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
         : t(`front.games.${game.key}.go`)
     : played
       ? t("front.playNamed", { name: nameOf(next.key) })
-      : t("front.play");
+      : back
+        ? t("front.winBackGo")
+        : t("front.play");
 
   const join = (e: FormEvent) => {
     e.preventDefault();
@@ -295,7 +305,7 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
             <button
               type="button"
               className={cn("hf-go", state?.state === "done" && "hf-quiet")}
-              onClick={() => play(goal.key, target(goal.key, goal.to))}
+              onClick={() => (back ? play("whosOlder", `${SHELL_ROUTES.whosOlderPlay}?day=${back.dateKey}`) : play(goal.key, target(goal.key, goal.to)))}
               data-testid="home-play"
             >
               {go}

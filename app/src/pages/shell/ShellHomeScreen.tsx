@@ -7,7 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePreferredDailySport } from "@/hooks/usePreferredDailySport";
 import { getTodayUTC, isWorldCupEditionActive } from "../../../convex/lib/daily";
 import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
 
 /**
  * PLAY, the first tab: the home page (components/shell/home) for anyone with a
@@ -45,11 +44,9 @@ export default function ShellHomeScreen() {
   const { user, hasUsername, accountState, isFullAccount } = useAuth();
   // Any server identity with a username, anonymous or full, is an onboarded
   // user. Tab-local guests have no server identity and never pass it.
-  const userId = hasUsername && user?._id ? (user._id as Id<"users">) : undefined;
   // Any server identity at all, a silently minted anonymous session included:
   // a reel visitor plays with no username, and their result must show here.
   const hasSession = accountState !== "loggedOut" && accountState !== "loading";
-  const profile = useQuery(api.profile.get, userId ? { userId } : "skip");
   // The daily quiz reflects (and launches) the user's preferred subject; the
   // status query and the launch nav below must use this same value.
   const dailySport = usePreferredDailySport();
@@ -62,6 +59,7 @@ export default function ShellHomeScreen() {
     api.dailyChallenge.getAttemptStatus,
     hasSession ? { sport: "football", mode: "survival" } : "skip",
   );
+  const run = useQuery(api.dailyRun.get, hasSession ? {} : "skip");
   // Who's Older? — the reel format's daily twin.
   const whosOlderToday = useQuery(api.whosOlder.getToday, hasSession ? {} : "skip");
   // Missing Letters — the twin of the reel the feed runs twice a day.
@@ -95,7 +93,7 @@ export default function ShellHomeScreen() {
     ? {
         kind: "named",
         name: user?.username || "Player",
-        streak: profile?.stats.currentStreak ?? 0,
+        streak: run?.current ?? 0,
         full: isFullAccount === true,
       }
     : { kind: accountState === "loggedOut" ? "out" : accountState === "needsUsername" ? "guest" : "loading" };
@@ -103,5 +101,5 @@ export default function ShellHomeScreen() {
   // Window shared with the backend's themed question pool (lib/daily.ts).
   const names = isWorldCupEditionActive(dailySport, getTodayUTC()) ? { daily: t("modes.daily.worldCupName") } : undefined;
 
-  return <HomeFront account={account} today={today} names={names} dailySport={dailySport} />;
+  return <HomeFront account={account} today={today} names={names} dailySport={dailySport} run={run ?? undefined} />;
 }

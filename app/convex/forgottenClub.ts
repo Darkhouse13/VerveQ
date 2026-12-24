@@ -20,8 +20,8 @@ import {
   type ForgottenQuestion,
 } from "./lib/forgottenClub";
 import { createClubMatcher, type ForgottenKit } from "./lib/clubMatch";
-import { challengeVerdict, computeDailyStreak } from "./lib/whosOlderRetention";
-import { displayName, finishedDailyDates, streakUserIds } from "./lib/dailyGames";
+import { challengeVerdict } from "./lib/whosOlderRetention";
+import { displayName, dailyRun, streakUserIds } from "./lib/dailyGames";
 import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram";
 import rawData from "./data/forgottenClub.json";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -298,10 +298,7 @@ export const getToday = query({
         daily?.status === "completed"
           ? await readDailyStanding(ctx, "forgotten", dateKey, daily.score, () => scanDailyFinishers(ctx, dateKey))
           : null,
-      streak: computeDailyStreak(
-        await finishedDailyDates(ctx, "forgotten", await streakUserIds(ctx, "forgotten", userId)),
-        dateKey,
-      ),
+      streak: await dailyRun(ctx, await streakUserIds(ctx, "forgotten", userId), dateKey),
       challenges: await myChallenges(ctx, userId),
     };
   },

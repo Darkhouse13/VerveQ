@@ -102,7 +102,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
     const earliest = [...rows].sort((x, y) => Math.min(x.ca.firstYear, x.cb.firstYear) - Math.min(y.ca.firstYear, y.cb.firstYear))[0];
     const n = rows.length;
     const faqs = [
-      { q: `How many players have played for both ${A.name} and ${B.name}?`, a: `VerveQ's database of fact-checked careers has ${n} players who played for both ${A.name} and ${B.name}, including ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}.` },
+      { q: `Who played for both ${A.name} and ${B.name}?`, a: `${listJoin(rows.slice(0, 6).map((r) => r.p.name))} all played for both clubs. This is not a complete list: it covers the players in VerveQ's games.` },
       { q: `Who is the most recent player to play for ${A.name} and ${B.name}?`, a: `${mostRecent.p.name}: ${A.name} ${mostRecent.ca.spellText || "(years unknown)"}, ${B.name} ${mostRecent.cb.spellText || "(years unknown)"}.` },
       ...(direct.length
         ? [{ q: `Which players moved directly between ${A.name} and ${B.name}?`, a: `${listJoin(direct.slice(0, 6).map((r) => r.p.name))}${direct.length > 6 ? ` and ${direct.length - 6} more` : ""} moved straight from one club to the other.` }]
@@ -123,14 +123,12 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
       page: {
         path,
         title: titleFit(
-          `Who Played for ${A.name} and ${B.name}? ${n} Players | VerveQ`,
-          `Who Played for ${A.name} and ${B.name}? ${n} Players`,
+          `Who Played for ${A.name} and ${B.name}? | VerveQ`,
           `Who Played for ${A.name} and ${B.name}?`,
-          `${A.name} & ${B.name}: ${n} Players Who Played for Both`,
           `${A.name} & ${B.name}: Players Who Played for Both`,
           `${A.name} & ${B.name} Players`,
         ),
-        description: `${n} players who played for both ${A.name} and ${B.name}, with the years at each club, including ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
+        description: `Players who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
         breadcrumbs: crumbs,
         ogType: "article",
         jsonLd: [
@@ -146,10 +144,10 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
         ],
         body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>Who played for ${esc(A.name)} and ${esc(B.name)}?</h1>
-<p class="seo-lede"><strong>${n} players</strong> in VerveQ's fact-checked player database played for both ${esc(A.name)} and ${esc(B.name)}. The most recent is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}</p>
+<p class="seo-lede"><strong>${n} players</strong> from VerveQ's games played for both ${esc(A.name)} and ${esc(B.name)}. The most recent of them is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}</p>
 ${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
-<h2>All ${n} players who played for both clubs</h2>
-<p>Years are each player's spells at the club (loans included), sourced from Wikidata. Most recent first.</p>
+<h2>Players who played for both clubs</h2>
+<p>Years are each player's spells at the club (loans included), sourced from Wikidata. Most recent first. Others may have played for both: this covers the players in VerveQ's games, not every squad ever.</p>
 ${table}
 ${direct.length ? `<h2>Players who moved directly between ${esc(A.name)} and ${esc(B.name)}</h2><ul>${direct
           .map((r) => `<li><strong>${esc(r.p.name)}</strong>: ${r.moves.map((m) => `${m.from === sa ? `${esc(A.name)} → ${esc(B.name)}` : `${esc(B.name)} → ${esc(A.name)}`} (${m.year})`).join(", ")}</li>`)
@@ -185,7 +183,7 @@ ${faqSection(faqs)}
       const n = rows.length;
       const crumbs = [HOME, WPF, { name: `${adj} players at ${club.name}`, path }];
       const faqs = [
-        { q: `How many ${adj} players have played for ${club.name}?`, a: `VerveQ's database of fact-checked careers has ${n} ${adj} players who played for ${club.name}, including ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}.` },
+        { q: `Which ${adj} players have played for ${club.name}?`, a: `${listJoin(rows.slice(0, 6).map((r) => r.p.name))} among others. This is not a complete list: it covers the players in VerveQ's games.` },
         { q: `Who is the most recent ${adj} player at ${club.name}?`, a: `${rows[0].p.name} (${club.name} ${rows[0].c.spellText || "years unknown"}).` },
         { q: `Who can I use for ${club.name} × ${nation} in a football grid?`, a: `Any player on this list fits ${article(club.name)} ${club.name} × ${nation} cell, for example ${listJoin(rows.slice(0, 2).map((r) => r.p.name))}.` },
       ];
@@ -200,11 +198,11 @@ ${faqSection(faqs)}
         page: {
           path,
           title: titleFit(
-            `${adj} Players Who Played for ${club.name} (${n}) | VerveQ`,
-            `${adj} Players Who Played for ${club.name} (${n})`,
+            `${adj} Players Who Played for ${club.name} | VerveQ`,
+            `${adj} Players Who Played for ${club.name}`,
             `${adj} Players at ${club.name}`,
           ),
-          description: `${n} ${adj} footballers who played for ${club.name}, with their years at the club, including ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
+          description: `${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
           breadcrumbs: crumbs,
           ogType: "article",
           jsonLd: [
@@ -220,9 +218,10 @@ ${faqSection(faqs)}
           ],
           body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>${esc(adj)} players who played for ${esc(club.name)}</h1>
-<p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> in VerveQ's fact-checked database have played for ${esc(club.name)}. The most recent is <strong>${esc(rows[0].p.name)}</strong>.</p>
+<p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.</p>
 ${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
-<h2>All ${n} ${esc(adj)} ${esc(club.name)} players</h2>
+<h2>${esc(adj)} ${esc(club.name)} players and their years</h2>
+<p>Others may have played there: this covers the players in VerveQ's games, not every squad ever.</p>
 <div class="seo-scroll"><table><thead><tr><th>Player</th><th>Years at ${esc(club.name)}</th><th>Position</th><th>Other clubs</th></tr></thead><tbody>${rows
             .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong></td><td>${esc(r.c.spellText || "—")}</td><td>${esc(r.p.position ?? "—")}</td><td>${esc(r.p.clubs.filter((c) => c.slug !== slug).slice(0, 4).map((c) => c.name).join(", ") || "—")}</td></tr>`)
             .join("")}</tbody></table></div>
@@ -281,7 +280,7 @@ ${faqSection(faqs)}
       jsonLd: [breadcrumbLd(crumbs)],
       body: `<div class="seo-hero"><span class="seo-tag">Club grid answers</span>
 <h1>Who played for ${esc(club.name)}?</h1>
-<p class="seo-lede">${n} players in VerveQ's fact-checked database played for ${esc(club.name)}. Use the pages below to find who fits ${article(club.name)} ${esc(club.name)} cell in a football grid, by the other club or by nationality.</p>
+<p class="seo-lede">${n} players from VerveQ's games played for ${esc(club.name)}. Use the pages below to find who fits ${article(club.name)} ${esc(club.name)} cell in a football grid, by the other club or by nationality.</p>
 ${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
 ${pairsL.length ? `<h2>${esc(club.name)} and another club</h2>${linkGrid(pairsL.map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}` : ""}
 ${natL.length ? `<h2>${esc(club.name)} players by nationality</h2>${linkGrid(natL.map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}` : ""}
@@ -301,7 +300,7 @@ ${careerSetPaths.has(`/career-path-quiz/${slug}/`) ? `<h2>Guess ${esc(club.name)
     jsonLd: [breadcrumbLd(wpfCrumbs)],
     body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>Who played for both clubs?</h1>
-<p class="seo-lede">Stuck on a football grid cell? These pages list every player in VerveQ's fact-checked database who fits a club × club or club × nationality intersection, with their years at each club. ${pairPages.length} club pairs and ${nationPages.length} nationality combinations so far.</p>
+<p class="seo-lede">Stuck on a football grid cell? These pages list the players from VerveQ's games who fit a club × club or club × nationality intersection, with their years at each club. ${pairPages.length} club pairs and ${nationPages.length} nationality combinations so far.</p>
 ${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
 <h2>Browse by club</h2>
 ${linkGrid(hubsSorted.map((h) => ({ href: `/who-played-for/${h.slug}/`, label: h.club.name, note: `${h.club.players.length} players` })))}

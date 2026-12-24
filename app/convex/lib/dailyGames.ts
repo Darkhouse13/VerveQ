@@ -11,7 +11,7 @@
  */
 import type { QueryCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
-import { maskEmail } from "./whosOlderRetention";
+import { addDaysToDateKey, computeDailyStreak, maskEmail, type DailyStreak } from "./whosOlderRetention";
 import { editionNumberForDate } from "./whosOlder";
 import { lettersEditionForDate } from "./missingLetters";
 import { forgottenEditionForDate } from "./forgottenClub";
@@ -124,6 +124,42 @@ export async function finishedDailyDates(ctx: Db, game: DailyGame, userIds: Id<"
     for (const r of await DAILY_ROWS[game](ctx, uid)) if (r.status === "completed") dates.push(r.dateKey);
   }
   return dates;
+}
+
+/** Newest rows read per account and game: about half a year, longer than any run so far. */
+const RUN_ROWS = 200;
+
+/**
+ * The one streak every daily game feeds: Who's Older, Missing Letters,
+ * Forgotten Club, the Daily Quiz and Daily Survival. Yesterday's game played
+ * today (a "challenge" run of that date) can win a broken run back.
+ */
+export async function dailyRun(ctx: Db, userIds: Id<"users">[], todayKey: string): Promise<DailyStreak> {
+  const dates: string[] = [];
+  const late: string[] = [];
+  const read = (rows: Array<{ kind: string; status: string; dateKey: string; completedAt?: number }>) => {
+    for (const r of rows) {
+      if (r.status !== "completed") continue;
+      if (r.kind === "daily") dates.push(r.dateKey);
+      else if (r.completedAt && new Date(r.completedAt).toISOString().slice(0, 10) === addDaysToDateKey(r.dateKey, 1)) {
+        late.push(r.dateKey);
+      }
+    }
+  };
+  for (const uid of userIds) {
+    for (const kind of ["daily", "challenge"] as const) {
+      read(await ctx.db.query("whosOlderSessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
+      read(await ctx.db.query("missingLettersSessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
+      read(await ctx.db.query("forgottenClubSessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
+    }
+    const attempts = await ctx.db
+      .query("dailyAttempts")
+      .withIndex("by_user_date_sport_mode", (q) => q.eq("userId", uid))
+      .order("desc")
+      .take(RUN_ROWS);
+    for (const a of attempts) if (a.completed) dates.push(a.date);
+  }
+  return computeDailyStreak(dates, todayKey, late);
 }
 
 /**

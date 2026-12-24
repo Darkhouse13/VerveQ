@@ -33,7 +33,9 @@ describe("openInBrowser", () => {
 
   it("wraps the target for Safari and Chrome", () => {
     const url = "https://verveq.com/older?st=abc&ref=open_in_browser";
-    expect(handoffHref(url, "ios")).toBe("x-safari-https://verveq.com/older?st=abc&ref=open_in_browser");
+    expect(handoffHref(url, "ios")).toBe(`instagram://extbrowser/?url=${encodeURIComponent(url)}`);
+    // Nothing opened: the next tap tries Safari's own scheme.
+    expect(handoffHref(url, "ios", 1)).toBe("x-safari-https://verveq.com/older?st=abc&ref=open_in_browser");
     const android = handoffHref(url, "android");
     expect(android.startsWith("intent://verveq.com/older?st=abc&ref=open_in_browser#Intent;scheme=https;")).toBe(true);
     expect(android).toContain("package=com.android.chrome");

@@ -101,7 +101,10 @@
     "settings": "Settings",
     "contact": "Contact",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "run": "Any game today makes it day {{next}}.",
+    "winBack": "Your {{days}}-day run is one game away.",
+    "winBackGo": "Play yesterday's game"
   },
   "home": {
     "more": {

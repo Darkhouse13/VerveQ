@@ -129,7 +129,7 @@ ${cta("/daily?ref=seo_daily", "Play today's quiz — free")}
 <li><strong>Resets at midnight UTC.</strong> That is 1am in the UK and 8pm in New York during summer time.</li>
 </ul>
 <h2>What the questions cover</h2>
-<p>The daily draws from VerveQ's fact-checked football question bank: the Premier League, La Liga, Serie A, the Bundesliga and Ligue 1, the Champions League, the World Cup and Euros, record-breakers, transfers, managers and the odd bit of kit trivia. Every day mixes easier openers with a couple of questions that only the obsessives get right, so a perfect 10/10 is genuinely rare.</p>
+<p>The daily draws from VerveQ's football question bank: the Premier League, La Liga, Serie A, the Bundesliga and Ligue 1, the Champions League, the World Cup and Euros, record-breakers, transfers, managers and the odd bit of kit trivia. Every day mixes easier openers with a couple of questions that only the obsessives get right, so a perfect 10/10 is genuinely rare.</p>
 <h2>Why only one attempt?</h2>
 <p>Because that is what makes the score mean something. Anyone can get 10/10 with retries. The daily quiz is a level playing field: same questions, same clock, one shot. That is why players share their results. A score you cannot grind is a score worth bragging about.</p>
 ${archiveLinks.length ? `<h2>Missed a day? Previous quizzes with answers</h2>
@@ -193,7 +193,7 @@ ${moreGames("football-grid")}`,
       name: "Career Path — Guess the Footballer",
       title: "Guess the Footballer by Career Path — Free Quiz | VerveQ",
       description:
-        "Free career path football quiz: read a player's clubs in order and guess who he is. Three guesses, typo-friendly, 1,300+ fact-checked careers.",
+        "Free career path football quiz: read a player's clubs in order and guess who he is. Three guesses, typo-friendly, 1,300+ sourced careers.",
       ogTitle: "Career Path — guess the player from his clubs",
       ogDescription: "Read the clubs, name the player. The football career path quiz, free in your browser.",
       genre: ["Trivia", "Sports", "Guessing game"],
@@ -218,7 +218,7 @@ ${careerSetLinks.length ? `<h2>Career path quizzes by club</h2><p>Ten career pat
 ${moreGames("career-path")}`,
       faqs: [
         { q: "What is a football career path quiz?", a: "You see the clubs a footballer played for, in order, and you have to name the player. It is also called guess the footballer by transfers or by career." },
-        { q: "How many career paths are there?", a: "VerveQ has more than 1,300 fact-checked career paths, from Ballon d'Or winners to cult-hero journeymen, with current transfers included." },
+        { q: "How many career paths are there?", a: "VerveQ has more than 1,300 career paths sourced from Wikidata, from Ballon d'Or winners to cult-hero journeymen, with current transfers included." },
         { q: "Do I need to spell the name perfectly?", a: "No. The answer check forgives typos and flags near misses, but there is no autocomplete. You have to remember the player yourself." },
         { q: "Is the career path game free?", a: "Yes. Career Path is free and playable instantly in your browser with no account." },
         { q: "Can I practise career paths with answers?", a: 'Yes. The <a href="/career-path-quiz/">career path quiz</a> section has sets of ten paths by club and difficulty, with answers you can reveal.' },
