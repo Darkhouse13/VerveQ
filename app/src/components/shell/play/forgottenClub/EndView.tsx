@@ -94,7 +94,7 @@ export function EndView({
   return (
     <main className="fc-view fc-end" data-testid="forgotten-club-result">
       <div className="fc-photo fc-paper" data-testid="forgotten-club-photo">
-        <img src={photo} alt={t("forgottenClub.photoAlt", { rank, score: view.score, total })} />
+        {photo && <img src={photo} alt={t("forgottenClub.photoAlt", { rank, score: view.score, total })} />}
         <div className="fc-cap">
           <div className="min-w-0">
             <h1 className="fc-big fc-rank" data-testid="forgotten-club-rank">{rank}</h1>

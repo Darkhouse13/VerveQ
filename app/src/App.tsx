@@ -308,7 +308,7 @@ const AppRoutes = () => {
             {/* FORGOTTEN CLUB — five players a day in the 3D attic stadium. Same
                 tier and short-link rules: /forgotten is the short link; a cold
                 landing on either gets ?ref=forgotten. */}
-            <Route path="/forgotten-club" element={<ForgottenClubShortLinkRoute><ShellGate><SessionRoute><ForgottenClubPlayScreen /></SessionRoute></ShellGate></ForgottenClubShortLinkRoute>} />
+            <Route path="/forgotten-club" element={<ForgottenClubShortLinkRoute><ShellGate><SessionRoute slowNote><ForgottenClubPlayScreen /></SessionRoute></ShellGate></ForgottenClubShortLinkRoute>} />
             <Route path="/forgotten" element={<ForgottenClubShortLinkRoute />} />
             {/* Arena (multi-user) is username-only playable; the screen onboards
                 inline so a shared invite link never drops its lobby code. */}

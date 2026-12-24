@@ -5,7 +5,8 @@
     "close": "Cerrar",
     "exit": "Salir",
     "copied": "Copiado",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "noConnection": "Aún no hay conexión. El juego empieza solo en cuanto vuelva."
   },
   "nav": {
     "play": "Jugar",

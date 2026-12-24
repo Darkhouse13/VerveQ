@@ -70,6 +70,8 @@ type Hit = { reveal: Reveal; index: number; late: boolean; lit: boolean };
 const SLOW_MS = 2500;
 /** When the loading card offers to go on without the 3D stadium. */
 const OFFER_FLAT_MS = 5000;
+/** When a server that has not answered yet is mentioned. */
+const WAITING_MS = 6000;
 /** Waits between tries for the answer given as the clock ran out. */
 const RETRY_MS = [800, 1600, 3200, 6400];
 /** How long the stamp stands alone before the stickers: a 5 is savoured. */
@@ -312,7 +314,8 @@ export default function ForgottenClubPlayScreen() {
         } catch {
           const flat = createFlatStage(document.createElement("canvas"), lines);
           flat.team(done.history, done.score);
-          shot = await flat.photo();
+          // No picture at all is no reason to hide the result.
+          shot = await flat.photo().catch(() => "");
           flat.dispose();
         }
         if (!mounted.current) return;
@@ -461,6 +464,8 @@ export default function ForgottenClubPlayScreen() {
       let session: SessionView | null = null;
       const sent = readSent();
       if (n.pastChallenge) {
+        // An answer that was on its way when the page went: it still counts.
+        if (sent) await guessMut({ ...sent, sessionId: sent.sessionId as Id<"forgottenClubSessions"> }).catch(() => undefined);
         if (n.pastChallenge.myResult) {
           session = (await startChallengeMut({ challengeId: n.pastChallenge.challengeId, open: false })).session;
         }
@@ -518,6 +523,15 @@ export default function ForgottenClubPlayScreen() {
   // One arrival per visit; a re-created closure is not a new one.
   const booted = useRef(false);
   const ready = today !== undefined && (!challengeParam || challengeInfo !== undefined);
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => {
+    if (ready) {
+      setWaiting(false);
+      return;
+    }
+    const id = window.setTimeout(() => setWaiting(true), WAITING_MS);
+    return () => window.clearTimeout(id);
+  }, [ready]);
   useEffect(() => {
     // The engine's code comes down while the server answers.
     void import("@/attic/world.js").catch(() => undefined);
@@ -845,7 +859,7 @@ export default function ForgottenClubPlayScreen() {
           />
         )}
 
-        {phase === "end" && view && photo && (
+        {phase === "end" && view && photo !== null && (
           <EndView
             view={view}
             photo={photo}
@@ -892,6 +906,9 @@ export default function ForgottenClubPlayScreen() {
                 <i style={{ transform: `scaleX(${progress})` }} />
               </div>
               <div className="fc-load-more">
+                {waiting && phase === "boot" && (
+                  <p className="fc-small" role="status" data-testid="forgotten-club-waiting">{t("shell:common.noConnection")}</p>
+                )}
                 {offerFlat && phase === "boot" && (
                   <PropButton look="plain" onClick={goFlat} data-testid="forgotten-club-flat">
                     {t("forgottenClub.goFlat")}

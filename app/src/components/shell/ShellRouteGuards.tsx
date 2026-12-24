@@ -36,8 +36,8 @@ import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
 import { useAuth, type AccountState } from "@/contexts/AuthContext";
 import { InkLoader } from "@/components/shell/InkLoader";
 
-function ShellLoader() {
-  return <InkLoader />;
+function ShellLoader({ slowNote }: { slowNote?: boolean }) {
+  return <InkLoader slowNote={slowNote} />;
 }
 
 function currentTarget(pathname: string, search: string): string {
@@ -70,8 +70,10 @@ function upgradeUrl(next: string): string {
  * `UsernameOnlyRoute` — same gate, same redirect — so the routes below can be
  * switched over in one commit and shipped to a backend that has not been
  * deployed yet (see flags.ts for why that window exists).
+ *
+ * `slowNote`: say so when the server takes long to answer.
  */
-export function SessionRoute({ children }: { children: ReactNode }) {
+export function SessionRoute({ children, slowNote }: { children: ReactNode; slowNote?: boolean }) {
   const { accountState, hasUsername, ensureSession } = useAuth();
   const location = useLocation();
   const [mintFailed, setMintFailed] = useState(false);
@@ -97,17 +99,17 @@ export function SessionRoute({ children }: { children: ReactNode }) {
   const next = currentTarget(location.pathname, location.search);
 
   if (!ANONYMOUS_FIRST_ENABLED) {
-    if (accountState === "loading") return <ShellLoader />;
+    if (accountState === "loading") return <ShellLoader slowNote={slowNote} />;
     if (hasUsername) return <>{children}</>;
     return <Navigate to={accountChoiceUrl(next)} replace />;
   }
 
-  if (accountState === "loading") return <ShellLoader />;
+  if (accountState === "loading") return <ShellLoader slowNote={slowNote} />;
   // Any identity at all clears this gate — needsUsername (freshly minted
   // anonymous) included. That IS the point of the tier.
   if (accountState !== "loggedOut") return <>{children}</>;
   if (mintFailed) return <Navigate to={accountChoiceUrl(next)} replace />;
-  return <ShellLoader />;
+  return <ShellLoader slowNote={slowNote} />;
 }
 
 /** Casual/social modes: any user WITH a username (anonymous or full). */

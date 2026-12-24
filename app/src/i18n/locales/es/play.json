@@ -605,7 +605,7 @@
     "points_other": "{{count}} puntos",
     "late": "Tu respuesta llegó demasiado tarde. La conexión se cortó demasiado tiempo.",
     "leadFive": "Te acordaste del que nadie recuerda",
-    "leadSome": "{{name}} también vistió estas",
+    "leadSome": "{{name}} también vistió estas camisetas",
     "leadNone": "Cualquiera de estos habría salvado a {{name}}",
     "next": "Siguiente jugador",
     "takePhoto": "Hacer la foto de equipo",

@@ -5,7 +5,8 @@
     "close": "Close",
     "exit": "Exit",
     "copied": "Copied",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "noConnection": "No connection yet. The game starts on its own when it's back."
   },
   "nav": {
     "play": "Play",

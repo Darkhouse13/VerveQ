@@ -5,7 +5,8 @@
     "close": "Fermer",
     "exit": "Quitter",
     "copied": "Copié",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "noConnection": "Pas encore de connexion. Le jeu démarre tout seul dès qu'elle revient."
   },
   "nav": {
     "play": "Jouer",

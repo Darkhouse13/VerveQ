@@ -604,7 +604,7 @@
     "points_one": "{{count}} point",
     "points_other": "{{count}} points",
     "late": "Ta réponse est arrivée trop tard. La connexion a été coupée trop longtemps.",
-    "leadFive": "Tu t'es souvenu de celui que tout le monde oublie",
+    "leadFive": "Tu as retrouvé celui que tout le monde oublie",
     "leadSome": "{{name}} a aussi porté ces maillots",
     "leadNone": "N'importe lequel aurait sauvé {{name}}",
     "next": "Joueur suivant",

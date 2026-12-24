@@ -378,6 +378,7 @@
 /* A phone on its side: the ticket and the scene share the width. */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .fc-ticket { top: 6px; left: 60px; right: 60px; }
+  .fc[data-phase="ask"] .fc-shelf { visibility: hidden; } /* the ticket is there */
   .fc-stamp.fc-up { display: none; }
   .fc-sheet { padding-top: 16px; }
 }
