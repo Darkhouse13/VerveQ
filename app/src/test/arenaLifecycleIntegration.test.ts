@@ -1428,7 +1428,7 @@ describe("challenge arena lifecycle integration", () => {
 
     const generalSeen = new Set<string>();
     const capitalSeen = new Set<string>();
-    for (let i = 0; i < 24; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       const { arenaId } = await createJoinedArena(db, "ffa3", [
         "user_a",
         "user_b",
