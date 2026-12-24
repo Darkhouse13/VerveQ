@@ -62,10 +62,13 @@
       if (!/^\/(games|football-quiz|who-played-for|career-path-quiz|fr|es|about)(\/|$)/.test(location.pathname)) {
         document.documentElement.className += " boot-ink";
       }
+      if (location.pathname === "/") document.documentElement.className += " app-home";
     </script>
     <style>
       html.boot-ink, html.boot-ink body { background: #121212; }
       html.boot-ink #root:empty { position: fixed; inset: 0; z-index: 1; overflow: hidden; padding: 72px 20px 0; background: #121212; }
+      /* The homepage's text waits below the first screen until the page takes it in (StaticSeoSlot): it never moves under the reader. */
+      html.app-home body > #seo { position: absolute; top: 100vh; left: 0; right: 0; }
       html.boot-ink #root:empty::before,
       html.boot-ink #root:empty::after {
         content: ""; display: block; height: 36vh; max-height: 300px; margin: 0 auto 16px;

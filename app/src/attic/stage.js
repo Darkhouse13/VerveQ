@@ -5,12 +5,18 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {crowd,plainFan,PLAINVS,FANVS} from './crowd.js';
 import {digits,LIVE} from './actors.js';
 const lin=P.lin;
+import SIZES from './sizes.js';
 export async function loadStage(canvas,progress){
- const G=createGPU(canvas),S=new T.Scene();S.matrixWorldAutoUpdate=true;let done=0,total=0;const step=p=>{total++;return p.then(x=>{done++;progress(done/total*.9);return x})};
- const J=u=>step(fetch('/attic/v1/'+u).then(r=>r.ok?r.json():null).catch(()=>null)),gl=new GLTFLoader(),M=u=>step(fetch('/attic/v1/'+u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&b.byteLength>99?gl.parseAsync(b,''):null).catch(e=>(console.warn(u,e.message),null)));
- const Tx=(u,o={})=>step(fetch('/attic/v1/'+u).then(r=>{if(!r.ok)throw Error(u);return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})})).then(im=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null)));
+ const G=createGPU(canvas),S=new T.Scene();S.matrixWorldAutoUpdate=true;
+ // progress counts bytes as they arrive (sizes.js), so it can say how long is left; low priority: the page's own files go first
+ let done=0;const total=Object.values(SIZES).reduce((a,x)=>a+x[1],0),add=n=>{done+=n;progress(Math.min(1,done/total)*.9)};
+ const get=async u=>{const[raw,wire]=SIZES[u]||[1,0];let got=0;const r=await fetch('/attic/v1/'+u,{priority:'low'});if(!r.ok)throw Error(u);if(!r.body?.getReader||!wire){const b=await r.blob();add(wire);return b}
+  const d=r.body.getReader(),parts=[];for(;;){const{done:end,value}=await d.read();if(end)break;parts.push(value);const n=Math.min(raw-got,value.length);got+=n;add(n/raw*wire)}add((raw-got)/raw*wire);return new Blob(parts,{type:r.headers.get('content-type')||''})};
+ const J=u=>get(u).then(b=>b.text()).then(JSON.parse).catch(()=>null),gl=new GLTFLoader(),M=u=>get(u).then(b=>b.arrayBuffer()).then(b=>b.byteLength>99?gl.parseAsync(b,''):null).catch(e=>(console.warn(u,e.message),null));
+ const Tx=(u,o={})=>get(u).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})})).then(im=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null));
+ const tex={};for(const n of['cat_albedo','cat_detail','cat_eye','cat_fur','cat_trim','crowd_albedo','crowd_mask','fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'])tex[n]=Tx(n+'.webp');
  const [env,player,catj,eg,pg,cg,crg,fg,prg,ballg,aA,lA,aB,lB,aC,lC,lP,probe,pd,pn]=await Promise.all([J('env.json'),J('player.json'),J('cat.json'),M('env.glb'),M('player.glb'),M('cat.glb'),M('crowd.glb'),M('fan.glb'),Promise.resolve(null),M('ball.glb'),Tx('envA_albedo.webp'),Tx('envA_light.webp'),Tx('envB_albedo.webp',{an:2}),Tx('envB_light.webp',{an:1}),Tx('envC_albedo.webp',{an:2}),Tx('envC_light.webp',{an:1}),Tx('envP_light.webp',{an:1}),Tx('probe.webp',{flip:true}),Tx('player_detail.webp'),Tx('player_normal.webp')]);
- const tex={};for(const n of['cat_albedo','cat_detail','cat_eye','cat_fur','cat_trim','crowd_albedo','crowd_mask','fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'])tex[n]=Tx(n+'.webp');for(const n of catj?.textures||[])if(!tex[n])tex[n]=Tx(n+'.webp');for(const k in tex)tex[k]=await tex[k];
+ for(const n of catj?.textures||[])if(!tex[n])tex[n]=Tx(n+'.webp');for(const k in tex)tex[k]=await tex[k];
  // ---------- light from the baked probe ----------
  const v3=o=>V(o.R,o.G,o.B),LS=env.lightScale;U.uProbe.value=probe;U.uProbeS.value.copy(v3(LS.probe));const SHg=[0,1,2].map(()=>new Float32Array(9));
  {const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.drawImage(probe.image,0,0,64,32);const d=g.getImageData(0,0,64,32).data,s=[LS.probe.R,LS.probe.G,LS.probe.B];let W=0;

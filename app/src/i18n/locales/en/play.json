@@ -149,6 +149,13 @@
       "basketball": "NBA",
       "tennis": "tennis"
     },
+    "position": {
+      "Goalkeeper": "Goalkeeper",
+      "Defender": "Defender",
+      "Midfield": "Midfield",
+      "Attack": "Attack",
+      "Missing": "not known"
+    },
     "daily": {
       "title": "Daily Survival",
       "round": "Round {{round}} of 10",

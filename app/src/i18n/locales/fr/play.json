@@ -118,8 +118,8 @@
     "submitGuess": "Valider",
     "gettingHelp": "Recherche d'un indice…",
     "nothingToReveal": "Tout est révélé",
-    "helpClue": "💡 Indice (-15 %)",
-    "helpLetter": "🔤 Lettre (-15 %)",
+    "helpClue": "💡 Indice (-15 %)",
+    "helpLetter": "🔤 Lettre (-15 %)",
     "skip": "Passer ({{count}})",
     "noSkipsLeft": "Plus de passes",
     "cashOut": "Encaisser",
@@ -148,6 +148,13 @@
       "football": "football",
       "basketball": "NBA",
       "tennis": "tennis"
+    },
+    "position": {
+      "Goalkeeper": "gardien",
+      "Defender": "défenseur",
+      "Midfield": "milieu",
+      "Attack": "attaquant",
+      "Missing": "inconnu"
     },
     "daily": {
       "title": "Survie du jour",

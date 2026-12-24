@@ -23,7 +23,7 @@ const SOUND = "vq.forgotten.sound";
 
 let status: AtticStatus = "idle";
 let progress = 0;
-let startedAt = 0;
+let bytesSince = 0;
 let world: AtticWorld | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let loading: Promise<boolean> | null = null;
@@ -45,6 +45,26 @@ function set(next: AtticStatus) {
 export function slowConnection(): boolean {
   const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
+}
+
+/** What the 3D needs to arrive while someone waits: about 5.5 MB. */
+const TOO_SLOW_MBPS = 2.5;
+/**
+ * The speed at which this page itself arrived says at once that the 3D would
+ * take far too long. False when the page came from the cache: nothing to go by.
+ */
+export function pageCameSlowly(): boolean {
+  const entries = performance.getEntriesByType?.("resource") as PerformanceResourceTiming[] | undefined;
+  const got = (entries ?? []).filter((e) => e.transferSize > 0 && e.responseStart > 0).sort((a, b) => a.responseStart - b.responseStart);
+  let bytes = 0;
+  let ms = 0;
+  let until = 0;
+  for (const e of got) {
+    bytes += e.transferSize;
+    ms += Math.max(0, e.responseEnd - Math.max(until, e.responseStart));
+    until = Math.max(until, e.responseEnd);
+  }
+  return bytes > 100_000 && ms > 0 && (bytes * 8) / ms / 1000 < TOO_SLOW_MBPS;
 }
 
 export const reducedMotion = (): boolean => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -77,6 +97,7 @@ async function build(): Promise<boolean> {
     const made = await createWorld(
       c,
       (k) => {
+        if (!bytesSince) bytesSince = performance.now();
         progress = k;
         if (status === "loading") emit();
       },
@@ -104,15 +125,17 @@ async function build(): Promise<boolean> {
 export const attic = {
   status: () => status,
   progress: () => progress,
-  /** Roughly how many more ms it will take, at the speed so far. */
-  eta: () => (progress > 0.01 ? ((performance.now() - startedAt) / progress) * (1 - progress) : Infinity),
+  /** Roughly how many more ms it will take, at the speed so far. Null before there is a speed to judge by. */
+  eta(): number | null {
+    const ms = performance.now() - bytesSince;
+    return bytesSince && ms > 600 && progress > 0 ? (ms / progress) * (1 - progress) : null;
+  },
   world: () => world,
 
   /** Loads it once. False when this phone cannot show it. */
   load(): Promise<boolean> {
     if (status === "off") return Promise.resolve(false);
     if (!loading) {
-      startedAt = performance.now();
       set("loading");
       loading = build();
     }

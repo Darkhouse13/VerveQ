@@ -118,8 +118,8 @@
     "submitGuess": "Enviar",
     "gettingHelp": "Buscando ayuda…",
     "nothingToReveal": "Todo revelado",
-    "helpClue": "💡 Pista (-15 %)",
-    "helpLetter": "🔤 Letra (-15 %)",
+    "helpClue": "💡 Pista (-15 %)",
+    "helpLetter": "🔤 Letra (-15 %)",
     "skip": "Saltar ({{count}})",
     "noSkipsLeft": "Sin saltos",
     "cashOut": "Cobrar",
@@ -148,6 +148,13 @@
       "football": "fútbol",
       "basketball": "NBA",
       "tennis": "tenis"
+    },
+    "position": {
+      "Goalkeeper": "portero",
+      "Defender": "defensa",
+      "Midfield": "centrocampista",
+      "Attack": "delantero",
+      "Missing": "no se sabe"
     },
     "daily": {
       "title": "Survival diario",

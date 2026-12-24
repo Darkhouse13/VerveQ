@@ -107,6 +107,8 @@ export interface StageFrameProps {
   score?: ReactNode;
   /** Progress row under the header (see StepDots). */
   progress?: ReactNode;
+  /** Loading: keeps the room of the progress dots and the tab rule, so nothing jumps when the game opens. */
+  reserve?: boolean;
   /** Sets `--mode-accent` for everything in the frame. */
   mode?: StageMode;
   /** A one-beat full-frame wash marking a verdict. */
@@ -151,6 +153,7 @@ export function StageFrame({
   headerRight,
   score,
   progress,
+  reserve = false,
   mode,
   flash = null,
   left,
@@ -243,6 +246,7 @@ export function StageFrame({
             </div>
           </div>
           {progress && <div className="mx-auto w-full max-w-md flex justify-center px-4 pb-2">{progress}</div>}
+          {reserve && <div aria-hidden="true" className="h-[42px]" />}
           {tabRule && (
             <p className="mx-auto w-full max-w-md px-4 pb-1.5 text-center text-meta text-muted-foreground" data-testid="stage-tab-rule">
               {tabRule}

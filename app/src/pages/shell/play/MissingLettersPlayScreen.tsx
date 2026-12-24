@@ -475,7 +475,7 @@ export default function MissingLettersPlayScreen() {
 
   if (status !== "ready" || !view) {
     return (
-      <PlayStage mode="missing-letters" theme={THEME} title={t("missingLetters.title")} onExit={exit} exitLabel={t("missingLetters.quit")}>
+      <PlayStage reserve={status === "loading"} mode="missing-letters" theme={THEME} title={t("missingLetters.title")} onExit={exit} exitLabel={t("missingLetters.quit")}>
         <div className="flex flex-col items-center justify-center py-12">
           {status === "failed" ? (
             <Card elevation="lifted" padding="lg" className="w-full text-center">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { claimFirstTabRule, setTabRule } from "@/lib/tabRule";
 
 interface UseAntiCheatOptions {
@@ -31,14 +31,15 @@ export function useAntiCheat(
   { warningMessage = DEFAULT_WARNING, active = true, hiddenGraceMs = 1000 }: UseAntiCheatOptions = {},
 ) {
   // Decided once per mount: this game states the rule, or it doesn't. Keeping
-  // it for the whole game means the stage never jumps mid-round.
+  // it for the whole game means the stage never jumps mid-round, and before
+  // the paint means it does not jump as it opens either.
   const [states, setStates] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!warningMessage || !active || states) return;
     if (claimFirstTabRule()) setStates(true);
   }, [warningMessage, active, states]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!states || !warningMessage) return;
     setTabRule(warningMessage);
     return () => setTabRule(null);

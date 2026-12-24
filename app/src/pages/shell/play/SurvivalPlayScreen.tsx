@@ -638,9 +638,13 @@ function SurvivalRun({
   const clueText = (h: ClueI18n) =>
     t(
       `survival.hintBody.${h.key}`,
-      // `sport` is the only var that localizes (small closed enum);
+      // `sport` and `position` are small closed lists, so they localize;
       // all other vars are canonical proper nouns, passed through.
-      "sport" in h.vars ? { ...h.vars, sport: t(`survival.sportName.${h.vars.sport}`) } : h.vars,
+      "sport" in h.vars
+        ? { ...h.vars, sport: t(`survival.sportName.${h.vars.sport}`) }
+        : "position" in h.vars
+          ? { ...h.vars, position: t(`survival.position.${h.vars.position}`, { defaultValue: h.vars.position }) }
+          : h.vars,
     );
   /* Daily runs are one a day, so cashing out asks first. */
   const dialogs = (

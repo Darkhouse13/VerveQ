@@ -396,7 +396,7 @@ export default function WhosOlderPlayScreen() {
 
   if (status !== "ready" || !view) {
     return (
-      <PlayStage mode="whos-older" theme={THEME} title={t("whosOlder.title")} onExit={exit} exitLabel={t("whosOlder.quit")}>
+      <PlayStage reserve={status === "loading"} mode="whos-older" theme={THEME} title={t("whosOlder.title")} onExit={exit} exitLabel={t("whosOlder.quit")}>
         <div className="flex flex-col items-center justify-center py-12">
           {status === "failed" ? (
             <Card elevation="lifted" padding="lg" className="w-full text-center">
