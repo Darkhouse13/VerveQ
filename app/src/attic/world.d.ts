@@ -21,6 +21,7 @@ export interface AtticWorld {
   cues(from?: number): AtticCue[];
   lift(k: number, now?: boolean): void;
   left(k: number, perSecond?: number): void;
+  score(goals: number): void;
   nope(): void;
   skip(t: number): void;
   after(): void;

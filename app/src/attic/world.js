@@ -20,7 +20,7 @@ export async function createWorld(canvas,progress){
  const ball=makeBall(st),ball2=makeBall(st),cat=makeCat(st),fan=makeFan(st);
  const A=new T.Color(),B=new T.Color(),wA=new T.Color(),wB=new T.Color(),oA=lin(new T.Color(),ORANGE),oB=lin(new T.Color(),'#ffb25c');
  // ---------- state ----------
- let W=390,H=780,mode='title',arg={},t0=performance.now(),frozen=null,calm=false,left=1,leftV=1,leftR=0,leftAt=0,lift=0,liftTo=0,plan=null,nopeAt=-9,phase=0,lastT=0,from=null,now_={},menOld=false;
+ let W=390,H=780,mode='title',arg={},t0=performance.now(),frozen=null,calm=false,left=1,goals=0,leftV=1,leftR=0,leftAt=0,lift=0,liftTo=0,plan=null,nopeAt=-9,phase=0,lastT=0,from=null,now_={},menOld=false;
  const Q0=new T.Quaternion().setFromEuler(new T.Euler(0,.5,0)),qa=new T.Quaternion(),va=V(),spun=(ax,ang,q)=>{const n=Math.hypot(...ax)||1;return new T.Quaternion().setFromAxisAngle(va.set(ax[0]/n,ax[1]/n,ax[2]/n),ang).multiply(q)};
  const all=[hero,keeper,...men];
  function club(kit){lin(A,kit.a);lin(B,kit.b===kit.a?CREAM:kit.b);const bright=(c,o)=>{const m=Math.max(c.r,c.g,c.b);if(m<.06)return o.set(1,.82,.55);o.copy(c).multiplyScalar(1/m);const l=.3*o.r+.59*o.g+.11*o.b;return l>.55?o.multiplyScalar(.55/l):o};bright(A,wA);bright(B,wB);if(Math.min(wB.r,wB.g,wB.b)>.75)wB.lerp(wA,.35);
@@ -94,13 +94,13 @@ export async function createWorld(canvas,progress){
  const draw={
   // ---------- opening: moon, rafters, down to the lit table ----------
   title(t){const on=t<1.15?0:t<1.24?.5:t<1.32?.12:1,on2=t<1.62?0:1;lit({lamp:on||on2?1:.0,l0:on,l1:on2*(t<1.7?.4:1),moon:mix(1.7,1,seg(t,1.1,2)),wake:.42*seg(t,2.1,4),wa:oB,fill:.75,string:seg(t,1.8,2.2)});
-   strung(seg(t,1.9,4.6),oA,oB,t);st.goalBulbs(30*seg(t,1.4,2.2),t,t>2.4,oA,oB);drop(easeOut(seg(t,2.0,3.1)),t-3.1);cheer(.42,.34*seg(t,2.4,3.2),seg(t,2.2,4)*3,[0,0,-6]);st.board(t<1.2?'':'5');
+   strung(seg(t,1.9,4.6),oA,oB,t);st.goalBulbs(30*seg(t,1.4,2.2),t,t>2.4,oA,oB);drop(easeOut(seg(t,2.0,3.1)),t-3.1);cheer(.42,.34*seg(t,2.4,3.2),seg(t,2.2,4)*3,[0,0,-6]);st.board(t<1.2?'':'0');
    hero.show(true);hero.stand(.0,HZ);hero.pose([{c:'idle_grey',t:-9,x:0,z:HZ,f:0}],0);hero.grey();const c=(t-3.4)%9;if(t>3.4){hero.u.lvl.value=c<5?mix(2.1,-.2,ss(seg(c,0,1.8))):mix(-.2,2.1,ss(seg(c,6.2,7.6)));hero.u.wet.value=.8;hero.morph({blink:clamp(blink(t)),grin:.6*bump(c,1.4,2,6,6.6)})}
    ball.visible=true;roll(B0);keep(t,null,0);now_.cat=['window',0];cat?.window(t+phase,0);
    const q=ss(seg(t,0,3.5)),q2=easeOut(seg(t,0,3.4));const sway=Math.sin(t*.23)*.5*seg(t,3,6);
    return{p:[mix(10,sway,q2),mix(34,2.5,ss(seg(t,.2,3.4))),mix(62,17.4,q2)],l:[mix(0,0,q),mix(44,4.55,ss(seg(t,.1,2.9))),mix(-90,2,q)],f:mix(44,50,q),foc:mix(110,6.2,ss(seg(t,1.4,3.3))),ap:mix(.12,.16,q)}},
   // ---------- the question: a grey toy, thirty bulbs, and something behind the stand ----------
-  ask(t){const low=seg(left,.32,.0),fl=left<.12?.72+.28*Math.sign(Math.sin(t*31)*Math.sin(t*17)):1;lit({lamp:mix(1,.42,low)*fl,moon:mix(1,1.35,low),wake:.2,wa:oB,fill:mix(.8,.5,low),string:.6});strung(1,oB,oB,t);st.goalBulbs(Math.min(Math.ceil(left*30),Math.floor(t*70)),t,false,A,B);st.board(arg.no);leave(t);
+  ask(t){const low=seg(left,.32,.0),fl=left<.12?.72+.28*Math.sign(Math.sin(t*31)*Math.sin(t*17)):1;lit({lamp:mix(1,.42,low)*fl,moon:mix(1,1.35,low),wake:.2,wa:oB,fill:mix(.8,.5,low),string:.6});strung(1,oB,oB,t);st.goalBulbs(Math.min(Math.ceil(left*30),Math.floor(t*70)),t,false,A,B);st.board(goals);leave(t);
    hero.show(true);const t1=t-(from?.hero||from?.base?.length?.32:0),fall=t1<0?9:Math.max(0,6*(1-(t1/.34)**2)),w=t1>.34?Math.exp(-(t1-.34)*3.2)*Math.sin((t1-.34)*19)*.16:0,nk=Math.exp(-(t-nopeAt)*4)*Math.sin((t-nopeAt)*26)*(t>nopeAt?.22:0);
    hero.stand(HX,HZ,fall);hero.pose([{c:'idle_grey',t:-9,x:HX,z:HZ,y:fall,f:0,r:nk}],0);hero.root.rotation.z=w;hero.base.rotation.z=w*.8;hero.grey();
    const bt=t1-.46,by=bt<0?Math.max(0,-bt*13):Math.max(0,bt<.44?4.9*bt*(.44-bt):bt<.66?4.9*(bt-.44)*(.66-bt):0);ball.visible=t1>=0;roll([B0[0],.17+by,B0[2]]);
@@ -129,9 +129,9 @@ export async function createWorld(canvas,progress){
     if(tier>2&&rs>0){const w=clamp(rs*2.5);Lg.wake=[0,0,0,.7,1.0,1.5][tier]*w+.18;str=seg(rs,0,1.2)*[0,0,0,.35,.6,1][tier];st.tvU.on.value=tier>3?mix(.3,1,w):.3}
     if(tier===5&&rs>0)fan?.cheer(t);if(tier===5)five(t,s,ks,rs,bp,p,Lg,x=>{str=x});
     C.shake=(C.shake||0)+(rs>0?Math.exp(-rs*[0,9,7,6,5,3][tier])*[0,0,.04,.08,.13,.30][tier]:0);C.fringe=(tier>3&&rs>0?Math.exp(-rs*5)*[0,0,0,0,.8,1.4][tier]:0)+(tier>3&&ks>0&&ks<.12?.5:0);C.flash=tier===5&&rs>0?Math.exp(-rs*11)*.5:0}
-   lit(Lg);strung(str,wA,wB,t);st.goalBulbs(30,t,rs>0&&tier>1,wA,wB);st.board(rs>0?(rs>.6?'+'+tier:tier===5?'GOAL!':'GOAL'):arg.no);return C},
+   lit(Lg);strung(str,wA,wB,t);st.goalBulbs(30,t,rs>0&&tier>1,wA,wB);st.board(rs>0?(rs>.6?'+'+tier:tier===5?'GOAL!':'GOAL'):goals);return C},
   // ---------- no answer ----------
-  cat(t){return cat?cat.scene(t,{hero,ball,keep,roll,st,lit,strung,oB,arg,B0,HX,HZ,from,now:now_,phase,seat}):{p:[0,2,18],l:[0,2,0],f:45}},
+  cat(t){return cat?cat.scene(t,{goals,hero,ball,keep,roll,st,lit,strung,oB,arg,B0,HX,HZ,from,now:now_,phase,seat}):{p:[0,2,18],l:[0,2,0],f:45}},
   // ---------- team photo ----------
   team(t){lit({lamp:1,moon:.9,wake:.75,wa:oA,wb:oB,fill:1.05,string:1});strung(1,oA,oB,t);st.goalBulbs(30,t,true,oA,oB);leave(t);cheer(1,.5*seg(t,.2,.9),seg(t,.1,1.4)*4,[0,0,-6]);if(t>.5)drop(easeOut(seg(t,.5,1.3)),t-1.3);st.board(arg.score);if(t>1.2)party(t-1.2,arg.score>=18?1:arg.score>=8?.5:.15,arg.score>=18?.4:0);
    const F=[hero,...men],X=[-1.86,0,1.98,-.90,.74],Z=[8.4,8.1,8.4,9.7,9.7];F.forEach((f,i)=>{const m=arg.list[i];if(!m||i===3&&t<.45&&from?.hero)return;f.show(true);const d=Math.max(0,t-.45-.1*i),fall=Math.max(0,8*(1-(d/.36)**2));f.root.rotation.z=0;
@@ -243,7 +243,7 @@ export async function createWorld(canvas,progress){
  return{
   st,G,cam,U,hero,
   calm(v){calm=v},size(w,h){W=w;H=h;G.size(w,h);if(!loop&&frozen==null)return},
-  lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},nope(){nopeAt=(performance.now()-t0)/1000},
+  lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},score(n){goals=n},nope(){nopeAt=(performance.now()-t0)/1000},
   async warm(lines){progress(.92);keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();
    // draw every scene once at postage-stamp size so no shader or texture is prepared during play
    const w=W,h=H;W=64;H=128;G.size(64,128);const kit={p:'stripes',a:'#d0021b',b:'#111114',s:'#fff7f0',k:'#111114'};dress(hero,0,kit,9);club(kit);banner.set(BRAND,lines);const shots=[['title',[1,4]],['ask',[1]],['cat',[1.5,3,4.5]]];

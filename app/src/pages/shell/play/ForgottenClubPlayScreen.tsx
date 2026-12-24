@@ -209,6 +209,7 @@ export default function ForgottenClubPlayScreen() {
     const s = hostRef.current?.stage;
     const n = now.current;
     if (!s) return;
+    if (n.view) s.score(n.view.score - (n.phase === "hit" && n.hit ? n.hit.reveal.pts : 0));
     if (n.phase === "ask" && n.player && n.view) s.ask(n.view.roundIndex, n.player);
     else if (n.phase === "hit" && n.hit) {
       const { reveal, index, lit } = n.hit;
@@ -371,6 +372,7 @@ export default function ForgottenClubPlayScreen() {
       setDeadline(performance.now() + q.leftMs);
       setPhase("ask");
       const s = hostRef.current?.stage;
+      s?.score(session.score);
       s?.ask(session.roundIndex, q);
       s?.lift(kb.current ? -0.15 : wide?.matches ? 0 : -0.12);
       bed({ attic_loop: 1, crowd_murmur: 0.8 });

@@ -41,7 +41,7 @@ export function makeCat(st){if(!st.cg)return null;const x=st.tex,E={k:{value:0},
   duck(t,k,at=0){k=Math.min(1,k);place(...O,[{c:'stare',t:-1,w:()=>at%4,r:0,f:0},{c:'rise',t:0,w:()=>mix(2.4,.0,k*(.4+.6*k)),r:0,f:.2}],k);eyes(.5*(1-k),6)},
   cues:[[.0,'lamp_die'],[.35,'cat_purr',.8],[1.55,'cat_meow_low',.8],[HIT+.02,'cat_swipe'],[HIT+.1,'whoosh_ball',.7],[PR,'step_3'],[LIFT+.7,'cat_bell',.8],[L+.6,'cat_purr',.6]],
   scene(t,c){const{hero,keep,roll,st,lit,strung,oB,B0,HX,HZ,from,now,phase,seat}=c,F=from?.cat||null,k0=F?.[0]==='lurk'?1.33*ss(F[1]):0,r0=k0?0:.30;
-   const fl=t<.10?1:t<.16?.15:t<.24?.8:t<.30?.1:t<.36?.45:0,back=seg(t,L,L+1.4);lit({lamp:Math.max(fl,.13+.55*back),moon:1.7,wake:.08+.12*back,wa:oB,fill:mix(.34,.7,back),string:.12});strung(.35,oB,oB,t);st.goalBulbs(0,t,false,oB,oB,t<.3?.7:.05);st.board(t<HIT?'0':'MIAOW');
+   const fl=t<.10?1:t<.16?.15:t<.24?.8:t<.30?.1:t<.36?.45:0,back=seg(t,L,L+1.4);lit({lamp:Math.max(fl,.13+.55*back),moon:1.7,wake:.08+.12*back,wa:oB,fill:mix(.34,.7,back),string:.12});strung(.35,oB,oB,t);st.goalBulbs(0,t,false,oB,oB,t<.3?.7:.05);st.board(t<HIT?c.goals:'MIAOW');
    const put=t=>{place(...O,[{c:'rise',t:-1,w:t=>mix(k0,2.4,seg(t,r0,1.38)),f:0},{c:'stare',t:1.38,o:0,f:.18},{c:'swipe',t:A,f:.14},{c:'grab',t:G,f:.22},{c:'lick',t:L,f:.35},{c:'stare',t:L+3.95,loop:1,f:.5}],t);if(k0)watch(t+phase,k0/1.33*(1-ss(seg(t,0,1.0))));rig.root.updateMatrixWorld(true)};
    if(F?.[0]==='window'&&t<.24)this.window(t+phase,F[1]+seg(t,.05,.24));else if(t>=r0)put(t);
    now.cat=t>L-.6?['big',t>L+3.95?t-L-3.95:0]:['big',0];

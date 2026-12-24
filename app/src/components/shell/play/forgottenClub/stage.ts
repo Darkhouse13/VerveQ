@@ -15,6 +15,8 @@ export const ATTIC_BASE = "/attic/v1/";
 export interface Stage {
   readonly flat: boolean;
   title(): void;
+  /** Goals so far: what the scoreboard shows until the next one goes in. */
+  score(goals: number): void;
   ask(i: number, player: Player): void;
   nope(): void;
   /** Share of the clock left, 1 → 0, and how much of it goes each second, so the camera glides between calls. */
@@ -62,6 +64,7 @@ export async function loadWorldStage(
   return {
     flat: false,
     title: () => world.title(banner),
+    score: (goals) => world.score(goals),
     // No kits here: the engine must not know a club before the server says so.
     ask: (i, p) => world.ask(i, p.no, [], p.look),
     nope: () => world.nope(),
@@ -250,6 +253,7 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
   return {
     flat: true,
     title: () => start({ kind: "title" }),
+    score: () => {},
     ask: (_i, player) => {
       left = 1;
       start({ kind: "ask", player });
