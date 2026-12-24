@@ -20,7 +20,7 @@ export interface AtticWorld {
   photo(): Promise<string>;
   cues(from?: number): AtticCue[];
   lift(k: number, now?: boolean): void;
-  left(k: number): void;
+  left(k: number, perSecond?: number): void;
   nope(): void;
   skip(t: number): void;
   after(): void;

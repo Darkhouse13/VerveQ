@@ -17,8 +17,8 @@ export interface Stage {
   title(): void;
   ask(i: number, player: Player): void;
   nope(): void;
-  /** Share of the clock left, 1 → 0. */
-  left(k: number): void;
+  /** Share of the clock left, 1 → 0, and how much of it goes each second, so the camera glides between calls. */
+  left(k: number, perSecond?: number): void;
   /** Moves the scene up or down to keep it clear of the panels. */
   lift(k: number): void;
   /** The finishes: seconds until the verdict may be shown. */
@@ -65,7 +65,7 @@ export async function loadWorldStage(
     // No kits here: the engine must not know a club before the server says so.
     ask: (i, p) => world.ask(i, p.no, [], p.look),
     nope: () => world.nope(),
-    left: (k) => world.left(k),
+    left: (k, perSecond) => world.left(k, perSecond),
     lift: (k) => world.lift(k),
     shot: (i, p, pts, club) => world.shot(i, p.no, pts, club.kit, club.short ?? club.name, p.look),
     cat: (i, p, lit) => world.cat(i, p.no, lit, p.look),

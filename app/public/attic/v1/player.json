@@ -137,20 +137,22 @@
    "note": "ball rolls ahead: z = touch z + .55*sin(pi*phase since touch), returns to the foot each cycle"
   },
   "tapin": {
-   "dur": 2.2333,
+   "dur": 2.1,
    "disp": [
-    -0.144,
-    -0.0,
-    0.949
+    -0.5,
+    0.0,
+    1.28
    ],
-   "minY": -0.0,
+   "minY": -0.007,
+   "fps": 60,
+   "yaw0": -14,
    "contact": {
-    "t": 0.9333,
+    "t": 0.95,
     "foot": "R",
     "ball": [
-     -0.558,
+     -0.62,
      0.17,
-     1.165
+     1.1
     ],
     "dir": [
      0,
@@ -158,23 +160,25 @@
      1
     ]
    },
-   "note": "casual side-foot"
+   "note": "calm side-foot into the corner"
   },
   "drive": {
-   "dur": 2.4,
+   "dur": 2.3,
    "disp": [
-    0.19,
+    -0.94,
     0.0,
-    1.8
+    2.16
    ],
-   "minY": -0.002,
+   "minY": -0.018,
+   "fps": 60,
+   "yaw0": -28,
    "contact": {
-    "t": 1.2,
+    "t": 1.0,
     "foot": "R",
     "ball": [
-     -0.645,
+     -0.98,
      0.17,
-     2.138
+     1.52
     ],
     "dir": [
      0,
@@ -185,20 +189,22 @@
    "note": "hard low shot"
   },
   "freekick": {
-   "dur": 2.8667,
+   "dur": 2.75,
    "disp": [
-    0.341,
-    -0.0,
-    2.247
+    -1.94,
+    0.0,
+    2.53
    ],
-   "minY": 0.001,
+   "minY": -0.016,
+   "fps": 60,
+   "yaw0": -44,
    "contact": {
-    "t": 1.4,
+    "t": 1.35,
     "foot": "R",
     "ball": [
-     -0.523,
+     -2.02,
      0.17,
-     2.198
+     2.05
     ],
     "dir": [
      0,
@@ -206,23 +212,25 @@
      1
     ]
    },
-   "note": "run-up and curling strike"
+   "note": "four steps in a curve, inside of the boot, leg finishes across his body"
   },
   "cannon": {
-   "dur": 3.3333,
+   "dur": 2.5,
    "disp": [
-    0.137,
+    -1.26,
     0.0,
-    2.014
+    4.38
    ],
-   "minY": -0.0,
+   "minY": -0.013,
+   "fps": 120,
+   "yaw0": -22,
    "contact": {
-    "t": 1.6667,
+    "t": 0.9,
     "foot": "R",
     "ball": [
-     -0.543,
+     -1.3,
      0.17,
-     2.002
+     3.4
     ],
     "dir": [
      0,
@@ -230,7 +238,7 @@
      1
     ]
    },
-   "note": "full power shot with a huge follow-through"
+   "note": "full power shot: flies off the ground after it"
   },
   "flick": {
    "dur": 1.5,
@@ -264,6 +272,7 @@
     -0.3
    ],
    "minY": -0.04,
+   "fps": 120,
    "contact": {
     "t": 0.9333,
     "foot": "R",

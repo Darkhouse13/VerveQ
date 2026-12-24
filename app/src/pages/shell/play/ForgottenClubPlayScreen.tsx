@@ -662,7 +662,7 @@ export default function ForgottenClubPlayScreen() {
     let last = 0;
     const tick = () => {
       const left = Math.max(0, deadline - performance.now());
-      hostRef.current?.stage?.left(left / QUESTION_MS);
+      hostRef.current?.stage?.left(left / QUESTION_MS, 1000 / QUESTION_MS);
       const s = Math.ceil(left / 1000);
       if (s !== last) {
         last = s;
