@@ -194,7 +194,7 @@
   -webkit-mask: radial-gradient(circle 8px at 0 0, transparent 97%, black);
   mask: radial-gradient(circle 8px at 0 0, transparent 97%, black);
 }
-.fc-ticket form { grid-column: 1 / -1; display: flex; gap: 8px; padding: 0 12px 14px 14px; border-radius: 0 0 10px 10px; }
+.fc-ticket form { grid-column: 1 / -1; display: flex; gap: 8px; padding: 12px 12px 14px 14px; border-radius: 0 0 10px 10px; }
 .fc-first { font-size: 17px; line-height: 1.15; font-weight: 700; min-height: 1.15em; }
 .fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 48px); overflow-wrap: anywhere; margin-top: 4px; line-height: 1; }
 .fc-clock { font-size: 36px; font-variant-numeric: tabular-nums; }
@@ -224,11 +224,12 @@
 .fc-under .fc-plain { flex: none; font-size: 15px; text-shadow: inherit; }
 .fc-slips { display: flex; flex-wrap: wrap; gap: 7px; }
 .fc-slip { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 14px; font-size: 15px; font-weight: 700; }
-.fc-kb .fc-head { display: none; }
+.fc-kb[data-phase="ask"] .fc-head { display: none; }
 .fc-kb .fc-ticket { top: 8px; }
 .fc-kb .fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 34px); }
 .fc-kb .fc-first { font-size: 15px; }
-.fc-kb .fc-who { padding-top: 7px; min-height: 62px; }
+.fc-kb .fc-who { padding-top: 7px; padding-bottom: 6px; min-height: 62px; }
+.fc-kb .fc-ticket form { padding-top: 10px; padding-bottom: 11px; }
 .fc-kb .fc-clock { font-size: 28px; }
 .fc-kb .fc-under { top: calc(100% + 2px); }
 
@@ -257,7 +258,7 @@
   transform: rotate(-4deg);
   transform-origin: 50% 0;
   animation: fc-slam 0.32s cubic-bezier(0.2, 1.5, 0.4, 1);
-  transition: top 0.35s, transform 0.35s;
+  transition: top 0.35s;
   pointer-events: none;
 }
 @keyframes fc-slam { from { transform: rotate(-13deg) scale(2.6); opacity: 0; } }
@@ -283,7 +284,13 @@
 }
 .fc-plus { font-size: 27px; color: hsl(var(--fc-orange-ink)); }
 .fc-stamp[data-p="0"]:not(.fc-up) { top: 56%; }
-.fc-stamp.fc-up { top: calc(100% - var(--fc-sheet, 300px) - 66px); transform: rotate(-2deg) scale(0.6); }
+/* With the stickers up, one line at the player's feet: his head stays clear. */
+.fc-stamp.fc-up {
+  --fc-up: min(38px, calc((100vw - 36px) / (var(--fc-c, 14) * 0.76)));
+  top: calc(100% - var(--fc-sheet, 300px) - var(--fc-up) * 1.1 - 7px);
+  transform: rotate(-2deg);
+}
+.fc-up .fc-word { white-space: nowrap; font-size: var(--fc-up); }
 .fc-up .fc-points { display: none; }
 .fc-sheet { padding-top: 56px; animation: fc-up 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes fc-up { from { transform: translateY(60%); opacity: 0; } }
@@ -371,18 +378,22 @@
   .fc-stamp.fc-up,
   .fc-stamp[data-p="0"]:not(.fc-up) { left: 3%; right: auto; width: 33%; top: 36%; transform: rotate(-4deg); }
   .fc-up .fc-points { display: inline-flex; }
-  .fc-word { font-size: clamp(28px, calc(50vw / var(--fc-n, 12)), 72px); }
+  .fc-word,
+  .fc-up .fc-word { white-space: normal; font-size: clamp(28px, calc(50vw / var(--fc-n, 12)), 72px); }
   .fc-end { padding-inline: 6%; grid-template-columns: minmax(0, 430px) minmax(0, 420px); justify-content: space-evenly; align-items: center; align-content: center; gap: 32px; }
   .fc-photo { width: min(100%, calc((var(--fc-h, 100dvh) - 220px) * 0.86)); }
 }
-/* A phone on its side: the ticket and the scene share the width. */
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+/* A phone on its side: the ticket and the scene share the width. (A narrow short
+   page is a portrait phone whose keyboard shrank it: that is .fc-kb.) */
+@media (max-height: 480px) and (min-width: 480px) and (min-aspect-ratio: 1/1) {
   .fc-ticket { top: 6px; left: 60px; right: 60px; }
-  .fc[data-phase="ask"] .fc-shelf { visibility: hidden; } /* the ticket is there */
+  /* The ticket is up there: the dots go to the foot of the pitch. */
+  .fc[data-phase="ask"] .fc-shelf { position: absolute; left: 0; right: 0; top: calc(var(--fc-h, 100dvh) - 44px); }
   .fc-stamp.fc-up { display: none; }
   .fc-sheet { padding-top: 16px; }
 }
 @media (max-height: 640px) {
+  .fc-stamp:not(.fc-up) .fc-word { font-size: clamp(26px, calc(140vw / var(--fc-n, 12)), 50px); }
   .fc-intro { font-size: 17px; }
   .fc-dock { gap: 9px; }
 }

@@ -213,6 +213,7 @@ test("a phone without WebGL plays the whole day on the drawn pitch", async ({ br
   const { page, errors } = await visitor(browser);
   await withoutWebgl(page);
   await open(page);
+  await page.waitForTimeout(1200); // the loading card has faded
   await page.screenshot({ path: "e2e/artifacts/forgotten-club/flat-home.png" });
   await begin(page);
   for (let i = 0; i < 5; i++) {
@@ -314,6 +315,7 @@ for (const [name, viewport] of [["small phone", { width: 320, height: 568 }], ["
     const shot = (n: string) => page.screenshot({ path: `e2e/artifacts/forgotten-club/${tag}-${n}.png` });
     await open(page);
     await expect(at(page, "play")).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(3500); // the lights are up
     await shot("home");
     await begin(page);
     await page.waitForTimeout(1200); // the ticket has landed
@@ -330,6 +332,33 @@ for (const [name, viewport] of [["small phone", { width: 320, height: 568 }], ["
     expect(errors).toEqual([]);
   });
 }
+
+test("a keyboard that shrinks the whole page leaves the ticket usable", async ({ browser }) => {
+  // In-app webviews and Firefox on Android resize the page itself.
+  for (const [width, tall, short] of [[320, 568, 318], [360, 640, 340], [390, 780, 437], [412, 860, 460]]) {
+    const { page, errors } = await visitor(browser, { viewport: { width, height: tall }, isMobile: true, hasTouch: true });
+    await withoutWebgl(page);
+    await open(page);
+    await begin(page);
+    await page.setViewportSize({ width, height: short });
+    await shoot(page, "glasgow"); // four clubs to choose from
+    await expect(at(page, "slips").getByRole("button")).toHaveCount(4);
+    // The longest single surname in the bank, set as the ticket would set it.
+    await at(page, "player").evaluate((el) => {
+      el.textContent = "van Nistelrooy";
+      el.closest<HTMLElement>(".fc-who")!.style.setProperty("--fc-n", "10");
+    });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `e2e/artifacts/forgotten-club/keyboard-${width}.png` });
+    const lines = await at(page, "player").evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).fontSize)));
+    expect(lines).toBeLessThanOrEqual(2);
+    for (const id of ["player", "clock", "answer", "shoot", "skip"]) await expect(at(page, id), `${id} at ${width}`).toBeInViewport({ ratio: 1 });
+    for (const slip of await at(page, "slips").getByRole("button").all()) await expect(slip).toBeInViewport({ ratio: 1 });
+    await expect(at(page, "exit")).toBeHidden();
+    await expectFits(page);
+    expect(errors).toEqual([]);
+  }
+});
 
 test("a friend's challenge, a name, then a full account on the same player", async ({ browser }) => {
   const sender = await visitor(browser);

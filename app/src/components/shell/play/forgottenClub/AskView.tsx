@@ -21,6 +21,13 @@ export type Feedback =
 const SPOKEN = new Set([20, 10, 5]);
 const HOT_S = 8;
 
+/** Letters on the longer line when a name is set on at most two lines ("van der" / "Vaart"). */
+function longestLine(name: string): number {
+  const words = name.replace(/-/g, "- ").split(/\s+/);
+  const cuts = words.map((_, i) => Math.max(words.slice(0, i).join(" ").length, words.slice(i).join(" ").length));
+  return Math.max(Math.min(...cuts), ...words.map((w) => w.length));
+}
+
 export function AskView({
   player,
   deadline,
@@ -108,7 +115,7 @@ export function AskView({
                 : t("forgottenClub.failed");
   const slips =
     feedback.kind === "pick" ? feedback.options : feedback.kind === "unknown" && feedback.suggest ? [feedback.suggest] : [];
-  const longest = player ? Math.max(...player.last.split(/[\s-]/).map((w) => w.length)) : 8;
+  const longest = player ? longestLine(player.last) : 8;
 
   return (
     <main className="fc-view" data-testid="forgotten-club-ask">

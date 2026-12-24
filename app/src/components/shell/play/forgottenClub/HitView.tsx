@@ -82,7 +82,7 @@ export function HitView({
             className={cn("fc-stamp", step === "sheet" && "fc-up")}
             data-p={reveal.pts}
             data-testid="forgotten-club-verdict"
-            style={{ ["--fc-n" as string]: longest }}
+            style={{ ["--fc-n" as string]: longest, ["--fc-c" as string]: word.length }}
           >
             <h1 className="fc-big fc-word">{word}</h1>
             {reveal.club && (

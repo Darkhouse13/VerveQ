@@ -229,11 +229,17 @@ export default function ForgottenClubPlayScreen() {
     hostRef.current = host;
     const root = rootRef.current!;
     const vv = window.visualViewport;
+    let width = 0;
+    let tallest = 0;
     const fit = () => {
       // Pinch zoom also shrinks the visual viewport; only a keyboard may move the ticket.
       const zoomed = (vv?.scale ?? 1) > 1.05;
       const h = Math.round(zoomed || !vv ? window.innerHeight : vv.height);
-      kb.current = window.innerHeight - h > 120;
+      if (window.innerWidth !== width) tallest = 0;
+      width = window.innerWidth;
+      tallest = Math.max(tallest, window.innerHeight);
+      // Most browsers lay the keyboard over the page; some shrink the page instead.
+      kb.current = tallest - h > 120 || (width < 480 && h < 480);
       root.style.setProperty("--fc-h", `${h}px`);
       root.style.setProperty("--fc-top", `${zoomed || !vv ? 0 : vv.offsetTop}px`);
       root.classList.toggle("fc-kb", kb.current);
