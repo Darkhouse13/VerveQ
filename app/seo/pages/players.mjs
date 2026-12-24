@@ -17,7 +17,7 @@ const CPQ = { name: "Career path quiz", path: "/career-path-quiz/" };
 
 export const PAIR_MIN = 6;
 export const NATION_MIN = 5;
-const CLUB_HUB_MIN = 25;
+const CLUB_HUB_MIN = 23;
 /**
  * Shorter lists stay on the site for grid players but out of search: a page
  * that names six of many adds little, and hundreds of them weigh on the rest.
@@ -417,7 +417,7 @@ ${faqSection(faqs)}
     sets.push({ path, linkLabel: name, note: tag });
   };
 
-  for (const c of clubs.slice(0, 60)) {
+  for (const c of clubs.slice(0, 64)) {
     const qs = questionsAboutClub(c, quizQuestions).slice(0, 12);
     const extra = [
       qs.length
