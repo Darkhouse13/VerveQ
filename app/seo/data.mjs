@@ -335,6 +335,7 @@ export function loadPlayers() {
   if (cache) return cache;
   const sourced = readJson("playersSourced.json");
   const careerPaths = readJson("football_career_paths.json");
+  const heldBack = new Set(JSON.parse(readFileSync(path.join(HERE, "heldBack.json"), "utf8")).facts.map((x) => `${x.qid}|${x.clubQid}`));
   const cpById = new Map(careerPaths.map((c) => [c.id, c]));
   const players = [];
   const known = new Set();
@@ -347,6 +348,8 @@ export function loadPlayers() {
     const seen = new Set();
     for (const c of f.clubs) {
       if (c.sourceQuality !== "green") continue;
+      // Two sources disagree (Eric Cantona at PSG): not an answer.
+      if (heldBack.has(`${p.qid}|${c.clubQid}`)) continue;
       // No years on file means nobody confirmed he ever turned out for them
       // (Sol Campbell at West Ham): not an answer.
       if (!(c.spells ?? []).some((s) => s.start || s.end)) continue;

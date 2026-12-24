@@ -1,0 +1,911 @@
+{
+ "why": "Club facts in playersSourced.json that the career table of the player's Wikipedia article does not show (checked 2026-12-24). Kept off the search pages; a few are only spelling differences.",
+ "facts": [
+  {
+   "player": "Alfredo Di Stéfano",
+   "club": "Boca Juniors",
+   "qid": "Q164546",
+   "clubQid": "Q170703"
+  },
+  {
+   "player": "Andoni Zubizarreta",
+   "club": "Real Sociedad",
+   "qid": "Q215963",
+   "clubQid": "Q10315"
+  },
+  {
+   "player": "Andoni Zubizarreta",
+   "club": "UD Aretxabaleta",
+   "qid": "Q215963",
+   "clubQid": "Q1648770"
+  },
+  {
+   "player": "Andrés D'Alessandro",
+   "club": "Club Atlético Rosario Central",
+   "qid": "Q313741",
+   "clubQid": "Q318307"
+  },
+  {
+   "player": "Angelos Charisteas",
+   "club": "Alshariqa",
+   "qid": "Q109417",
+   "clubQid": "Q812723"
+  },
+  {
+   "player": "Angelos Charisteas",
+   "club": "Sydney Olympic FC",
+   "qid": "Q109417",
+   "clubQid": "Q782658"
+  },
+  {
+   "player": "Arturo Vidal",
+   "club": "Club Universidad de Chile",
+   "qid": "Q192671",
+   "clubQid": "Q737753"
+  },
+  {
+   "player": "Aruna Dindane",
+   "club": "Al-Duhail SC",
+   "qid": "Q311554",
+   "clubQid": "Q1056948"
+  },
+  {
+   "player": "Aymeric Laporte",
+   "club": "Aviron Bayonnais FC",
+   "qid": "Q3855340",
+   "clubQid": "Q791128"
+  },
+  {
+   "player": "Benito Carbone",
+   "club": "AS Roma",
+   "qid": "Q1540229",
+   "clubQid": "Q2739"
+  },
+  {
+   "player": "Bixente Lizarazu",
+   "club": "Paris Saint-Germain FC",
+   "qid": "Q44073",
+   "clubQid": "Q483020"
+  },
+  {
+   "player": "Bobby Moore",
+   "club": "FC Midtjylland",
+   "qid": "Q191492",
+   "clubQid": "Q618520"
+  },
+  {
+   "player": "Brad Friedel",
+   "club": "Newcastle United F.C.",
+   "qid": "Q241378",
+   "clubQid": "Q18716"
+  },
+  {
+   "player": "Bruce Grobbelaar",
+   "club": "Highlands Park F.C.",
+   "qid": "Q444295",
+   "clubQid": "Q2605637"
+  },
+  {
+   "player": "Careca",
+   "club": "São José Esporte Clube",
+   "qid": "Q342489",
+   "clubQid": "Q749603"
+  },
+  {
+   "player": "Christian Eriksen",
+   "club": "Odense Boldklub",
+   "qid": "Q294951",
+   "clubQid": "Q211912"
+  },
+  {
+   "player": "Christian Poulsen",
+   "club": "Nordvest FC",
+   "qid": "Q204141",
+   "clubQid": "Q841935"
+  },
+  {
+   "player": "Christian Vieri",
+   "club": "A.C. Prato",
+   "qid": "Q188696",
+   "clubQid": "Q289656"
+  },
+  {
+   "player": "Claude Makélélé",
+   "club": "Stade Brestois 29",
+   "qid": "Q184362",
+   "clubQid": "Q218372"
+  },
+  {
+   "player": "Claudio López",
+   "club": "Estudiantes de La Plata",
+   "qid": "Q295883",
+   "clubQid": "Q214940"
+  },
+  {
+   "player": "Claudio Suárez",
+   "club": "North Carolina FC",
+   "qid": "Q449624",
+   "clubQid": "Q1044425"
+  },
+  {
+   "player": "Daniel Amokachi",
+   "club": "Colorado Rapids",
+   "qid": "Q375462",
+   "clubQid": "Q642408"
+  },
+  {
+   "player": "Daniel Amokachi",
+   "club": "Nasarawa United F.C.",
+   "qid": "Q375462",
+   "clubQid": "Q2599024"
+  },
+  {
+   "player": "Daniel Amokachi",
+   "club": "US Créteil-Lusitanos",
+   "qid": "Q375462",
+   "clubQid": "Q492159"
+  },
+  {
+   "player": "Dario Hübner",
+   "club": "SSC Ancona",
+   "qid": "Q945726",
+   "clubQid": "Q289029"
+  },
+  {
+   "player": "David Ginola",
+   "club": "OGC Nice",
+   "qid": "Q42601",
+   "clubQid": "Q185163"
+  },
+  {
+   "player": "David Ospina",
+   "club": "San Lorenzo de Almagro",
+   "qid": "Q436987",
+   "clubQid": "Q218282"
+  },
+  {
+   "player": "David Seaman",
+   "club": "Leeds United F.C.",
+   "qid": "Q214498",
+   "clubQid": "Q1128631"
+  },
+  {
+   "player": "Deco",
+   "club": "Nacional Atlético Clube",
+   "qid": "Q659634",
+   "clubQid": "Q6957264"
+  },
+  {
+   "player": "Dietmar Hamann",
+   "club": "TuS Haltern",
+   "qid": "Q155903",
+   "clubQid": "Q1677879"
+  },
+  {
+   "player": "Dimitar Berbatov",
+   "club": "PFC Pirin Blagoevgrad",
+   "qid": "Q170235",
+   "clubQid": "Q1515410"
+  },
+  {
+   "player": "Dino Baggio",
+   "club": "SSC Ancona",
+   "qid": "Q328770",
+   "clubQid": "Q289029"
+  },
+  {
+   "player": "Dirk Kuyt",
+   "club": "Quick Boys",
+   "qid": "Q294214",
+   "clubQid": "Q2108810"
+  },
+  {
+   "player": "Dwight Yorke",
+   "club": "Tobago United F.C.",
+   "qid": "Q192175",
+   "clubQid": "Q1440594"
+  },
+  {
+   "player": "Eduardo Vargas",
+   "club": "Everton F.C.",
+   "qid": "Q2268949",
+   "clubQid": "Q5794"
+  },
+  {
+   "player": "Emilio Butragueño",
+   "club": "Club Celaya",
+   "qid": "Q41235",
+   "clubQid": "Q1052781"
+  },
+  {
+   "player": "Eric Cantona",
+   "club": "Paris Saint-Germain FC",
+   "qid": "Q170328",
+   "clubQid": "Q483020"
+  },
+  {
+   "player": "Ezequiel Lavezzi",
+   "club": "Estudiantes de La Plata",
+   "qid": "Q275415",
+   "clubQid": "Q214940"
+  },
+  {
+   "player": "Fabio Grosso",
+   "club": "S.S. Teramo Calcio",
+   "qid": "Q230529",
+   "clubQid": "Q2524107"
+  },
+  {
+   "player": "Frank Leboeuf",
+   "club": "CS Meaux",
+   "qid": "Q290769",
+   "clubQid": "Q2932033"
+  },
+  {
+   "player": "Frank Leboeuf",
+   "club": "Hyères FC",
+   "qid": "Q290769",
+   "clubQid": "Q605100"
+  },
+  {
+   "player": "Frank Leboeuf",
+   "club": "Sporting Toulon Var",
+   "qid": "Q290769",
+   "clubQid": "Q1056987"
+  },
+  {
+   "player": "Garrincha",
+   "club": "Associação Atlética Portuguesa",
+   "qid": "Q180642",
+   "clubQid": "Q2341011"
+  },
+  {
+   "player": "Garrincha",
+   "club": "CR Vasco da Gama",
+   "qid": "Q180642",
+   "clubQid": "Q5014111"
+  },
+  {
+   "player": "Gerard Deulofeu",
+   "club": "Latina Calcio 1932",
+   "qid": "Q356126",
+   "clubQid": "Q2118510"
+  },
+  {
+   "player": "Gheorghe Popescu",
+   "club": "CSA Steaua București",
+   "qid": "Q313205",
+   "clubQid": "Q39487082"
+  },
+  {
+   "player": "Gheorghe Popescu",
+   "club": "FC U Craiova 1948",
+   "qid": "Q313205",
+   "clubQid": "Q584629"
+  },
+  {
+   "player": "Giovane Élber",
+   "club": "Londrina E.C.",
+   "qid": "Q44815",
+   "clubQid": "Q1633430"
+  },
+  {
+   "player": "Giuseppe Signori",
+   "club": "Inter Milan",
+   "qid": "Q334684",
+   "clubQid": "Q631"
+  },
+  {
+   "player": "Glen Kamara",
+   "club": "Dundee United F.C.",
+   "qid": "Q11860513",
+   "clubQid": "Q192873"
+  },
+  {
+   "player": "Glenn Hysén",
+   "club": "Torslanda IK",
+   "qid": "Q444033",
+   "clubQid": "Q1536090"
+  },
+  {
+   "player": "Glenn Hysén",
+   "club": "Utsiktens BK",
+   "qid": "Q444033",
+   "clubQid": "Q7903261"
+  },
+  {
+   "player": "Goran Pandev",
+   "club": "SSC Ancona",
+   "qid": "Q238163",
+   "clubQid": "Q289029"
+  },
+  {
+   "player": "Gordon Banks",
+   "club": "Rawmarsh Welfare F.C.",
+   "qid": "Q213879",
+   "clubQid": "Q18691"
+  },
+  {
+   "player": "Grafite",
+   "club": "Sociedade Esportiva Matonense",
+   "qid": "Q159059",
+   "clubQid": "Q7551932"
+  },
+  {
+   "player": "Henning Berg",
+   "club": "Fehérvár FC",
+   "qid": "Q343093",
+   "clubQid": "Q326811"
+  },
+  {
+   "player": "Henning Berg",
+   "club": "Legia Warsaw",
+   "qid": "Q343093",
+   "clubQid": "Q193749"
+  },
+  {
+   "player": "Henning Berg",
+   "club": "Lyn 1896 FK",
+   "qid": "Q343093",
+   "clubQid": "Q737937"
+  },
+  {
+   "player": "Henning Berg",
+   "club": "Stabæk Fotball",
+   "qid": "Q343093",
+   "clubQid": "Q217233"
+  },
+  {
+   "player": "Henri Camara",
+   "club": "ASC Jaraaf",
+   "qid": "Q316799",
+   "clubQid": "Q297345"
+  },
+  {
+   "player": "Hugo Sánchez",
+   "club": "Club Celaya",
+   "qid": "Q487155",
+   "clubQid": "Q1052781"
+  },
+  {
+   "player": "Hugo Sánchez",
+   "club": "LASK Linz",
+   "qid": "Q487155",
+   "clubQid": "Q392310"
+  },
+  {
+   "player": "Igor Protti",
+   "club": "F.C. AlzanoCene 1909",
+   "qid": "Q939454",
+   "clubQid": "Q1153687"
+  },
+  {
+   "player": "Jaime Moreno",
+   "club": "Wembley F.C.",
+   "qid": "Q467979",
+   "clubQid": "Q890769"
+  },
+  {
+   "player": "Jairzinho",
+   "club": "Associação Portuguesa de Desportos",
+   "qid": "Q210102",
+   "clubQid": "Q204675"
+  },
+  {
+   "player": "Jan Tomaszewski",
+   "club": "Beerschot A.C.",
+   "qid": "Q269275",
+   "clubQid": "Q646079"
+  },
+  {
+   "player": "Jared Borgetti",
+   "club": "Chelsea F.C.",
+   "qid": "Q312334",
+   "clubQid": "Q9616"
+  },
+  {
+   "player": "Javad Nekounam",
+   "club": "Sharjah FC",
+   "qid": "Q315008",
+   "clubQid": "Q286801"
+  },
+  {
+   "player": "Javi Martínez",
+   "club": "Club Atlético Osasuna",
+   "qid": "Q201752",
+   "clubQid": "Q10286"
+  },
+  {
+   "player": "Jay-Jay Okocha",
+   "club": "Manchester United F.C.",
+   "qid": "Q605817",
+   "clubQid": "Q18656"
+  },
+  {
+   "player": "Jesper Grønkjær",
+   "club": "Brøndby IF",
+   "qid": "Q296457",
+   "clubQid": "Q211906"
+  },
+  {
+   "player": "Jorge Campos",
+   "club": "Real Madrid Club de Fútbol",
+   "qid": "Q313761",
+   "clubQid": "Q8682"
+  },
+  {
+   "player": "Jorge Valdivia",
+   "club": "Junior de Barranquilla",
+   "qid": "Q360782",
+   "clubQid": "Q332524"
+  },
+  {
+   "player": "Julio Cruz",
+   "club": "Unión de Santa Fe",
+   "qid": "Q297397",
+   "clubQid": "Q80899"
+  },
+  {
+   "player": "Karel Poborský",
+   "club": "FK Jiskra Třeboň",
+   "qid": "Q224033",
+   "clubQid": "Q5426193"
+  },
+  {
+   "player": "Karl-Heinz Riedle",
+   "club": "SV Blau Weiss Berlin",
+   "qid": "Q159951",
+   "clubQid": "Q819623"
+  },
+  {
+   "player": "Kazuyoshi Miura",
+   "club": "Espolada Hokkaido",
+   "qid": "Q331953",
+   "clubQid": "Q3733194"
+  },
+  {
+   "player": "Kevin Keegan",
+   "club": "Scunthorpe United F.C.",
+   "qid": "Q152832",
+   "clubQid": "Q19615"
+  },
+  {
+   "player": "Khalilou Fadiga",
+   "club": "K.F.C. Lommel S.K.",
+   "qid": "Q381378",
+   "clubQid": "Q1669847"
+  },
+  {
+   "player": "Khalilou Fadiga",
+   "club": "Red Star F.C.",
+   "qid": "Q381378",
+   "clubQid": "Q522283"
+  },
+  {
+   "player": "Khalilou Fadiga",
+   "club": "Umm Salal SC",
+   "qid": "Q381378",
+   "clubQid": "Q958008"
+  },
+  {
+   "player": "Krasimir Balakov",
+   "club": "FC Etar 1924 Veliko Tarnovo",
+   "qid": "Q313380",
+   "clubQid": "Q1388893"
+  },
+  {
+   "player": "Kwadwo Asamoah",
+   "club": "AC Bellinzona",
+   "qid": "Q298466",
+   "clubQid": "Q289112"
+  },
+  {
+   "player": "Kwadwo Asamoah",
+   "club": "Liberty Professionals F.C.",
+   "qid": "Q298466",
+   "clubQid": "Q603633"
+  },
+  {
+   "player": "Kwadwo Asamoah",
+   "club": "Torino FC",
+   "qid": "Q298466",
+   "clubQid": "Q2768"
+  },
+  {
+   "player": "Luca Toni",
+   "club": "Atletico Roma F.C.",
+   "qid": "Q186478",
+   "clubQid": "Q433529"
+  },
+  {
+   "player": "Lucas Hernández",
+   "club": "Boca Juniors",
+   "qid": "Q18924954",
+   "clubQid": "Q170703"
+  },
+  {
+   "player": "Luís Fabiano",
+   "club": "Tianjin Jinmen Tiger F.C.",
+   "qid": "Q192963",
+   "clubQid": "Q537552"
+  },
+  {
+   "player": "László Kubala",
+   "club": "Al Hilal SFC",
+   "qid": "Q295732",
+   "clubQid": "Q73965"
+  },
+  {
+   "player": "László Kubala",
+   "club": "CD Málaga",
+   "qid": "Q295732",
+   "clubQid": "Q124518"
+  },
+  {
+   "player": "László Kubala",
+   "club": "Córdoba CF",
+   "qid": "Q295732",
+   "clubQid": "Q10499"
+  },
+  {
+   "player": "László Kubala",
+   "club": "Elche CF",
+   "qid": "Q295732",
+   "clubQid": "Q10512"
+  },
+  {
+   "player": "László Kubala",
+   "club": "Europe XI",
+   "qid": "Q295732",
+   "clubQid": "Q595205"
+  },
+  {
+   "player": "László Kubala",
+   "club": "FC Dinamo Bucharest",
+   "qid": "Q295732",
+   "clubQid": "Q204237"
+  },
+  {
+   "player": "László Kubala",
+   "club": "Real Murcia",
+   "qid": "Q295732",
+   "clubQid": "Q12230"
+  },
+  {
+   "player": "Marcelinho Carioca",
+   "club": "Madureira Esporte Clube",
+   "qid": "Q378101",
+   "clubQid": "Q1581586"
+  },
+  {
+   "player": "Marco Negri",
+   "club": "Cosenza Calcio 1914",
+   "qid": "Q726115",
+   "clubQid": "Q5775768"
+  },
+  {
+   "player": "Mario Balotelli",
+   "club": "A.C. Lumezzane",
+   "qid": "Q129700",
+   "clubQid": "Q289339"
+  },
+  {
+   "player": "Martin Škrtel",
+   "club": "FC Baník Prievidza",
+   "qid": "Q192913",
+   "clubQid": "Q17166548"
+  },
+  {
+   "player": "Maxwell",
+   "club": "Empoli FC",
+   "qid": "Q215040",
+   "clubQid": "Q6703"
+  },
+  {
+   "player": "Michu",
+   "club": "Kedah Darul Aman F.C.",
+   "qid": "Q350982",
+   "clubQid": "Q1730906"
+  },
+  {
+   "player": "Mohamed Kallon",
+   "club": "Spånga IS FK",
+   "qid": "Q466127",
+   "clubQid": "Q591814"
+  },
+  {
+   "player": "Mohamed Sissoko",
+   "club": "Real Madrid Club de Fútbol",
+   "qid": "Q216557",
+   "clubQid": "Q8682"
+  },
+  {
+   "player": "Moisés Caicedo",
+   "club": "Beerschot A.C.",
+   "qid": "Q87715532",
+   "clubQid": "Q646079"
+  },
+  {
+   "player": "Mustapha Hadji",
+   "club": "Al Ain FC",
+   "qid": "Q311344",
+   "clubQid": "Q812720"
+  },
+  {
+   "player": "Mário Coluna",
+   "club": "C.D. Maxaquene",
+   "qid": "Q705585",
+   "clubQid": "Q1023202"
+  },
+  {
+   "player": "Mário Coluna",
+   "club": "Grupo Desportivo de Maputo",
+   "qid": "Q705585",
+   "clubQid": "Q942641"
+  },
+  {
+   "player": "Mário Jardel",
+   "club": "Deportivo Alavés",
+   "qid": "Q317863",
+   "clubQid": "Q223620"
+  },
+  {
+   "player": "Mário Jardel",
+   "club": "SSC Ancona",
+   "qid": "Q317863",
+   "clubQid": "Q289029"
+  },
+  {
+   "player": "Obafemi Martins",
+   "club": "F.C. Ebedei",
+   "qid": "Q207548",
+   "clubQid": "Q3747643"
+  },
+  {
+   "player": "Oleksandr Zinchenko",
+   "club": "FC Shakhtar Donetsk",
+   "qid": "Q19636859",
+   "clubQid": "Q172969"
+  },
+  {
+   "player": "Oliver Bierhoff",
+   "club": "Inter Milan",
+   "qid": "Q152844",
+   "clubQid": "Q631"
+  },
+  {
+   "player": "Oliver Bierhoff",
+   "club": "SV Austria Salzburg",
+   "qid": "Q152844",
+   "clubQid": "Q22866"
+  },
+  {
+   "player": "Oscar Ruggeri",
+   "club": "SSC Ancona",
+   "qid": "Q346942",
+   "clubQid": "Q289029"
+  },
+  {
+   "player": "Paulinho",
+   "club": "Red Bull Bragantino",
+   "qid": "Q73082",
+   "clubQid": "Q541744"
+  },
+  {
+   "player": "Paulo Sérgio",
+   "club": "CR Vasco da Gama",
+   "qid": "Q316229",
+   "clubQid": "Q5014111"
+  },
+  {
+   "player": "Pelé",
+   "club": "Bauru Atlético Clube",
+   "qid": "Q12897",
+   "clubQid": "Q2340403"
+  },
+  {
+   "player": "Piotr Zieliński",
+   "club": "Zagłębie Lubin",
+   "qid": "Q7197034",
+   "clubQid": "Q140497"
+  },
+  {
+   "player": "Péter Gulácsi",
+   "club": "MTK Budapest FC",
+   "qid": "Q357507",
+   "clubQid": "Q208406"
+  },
+  {
+   "player": "Raphinha",
+   "club": "Avaí Futebol Clube",
+   "qid": "Q28861547",
+   "clubQid": "Q374069"
+  },
+  {
+   "player": "René Higuita",
+   "club": "Asociación Civil Deportivo Lara",
+   "qid": "Q237494",
+   "clubQid": "Q1023195"
+  },
+  {
+   "player": "René Higuita",
+   "club": "Boyacá Patriotas",
+   "qid": "Q237494",
+   "clubQid": "Q391600"
+  },
+  {
+   "player": "René Higuita",
+   "club": "Gold Eagles",
+   "qid": "Q237494",
+   "clubQid": "Q332833"
+  },
+  {
+   "player": "Rigobert Song",
+   "club": "Tonnerre Yaoundé",
+   "qid": "Q215533",
+   "clubQid": "Q1324370"
+  },
+  {
+   "player": "Roberto Ayala",
+   "club": "Villarreal CF",
+   "qid": "Q189535",
+   "clubQid": "Q12297"
+  },
+  {
+   "player": "Roger Milla",
+   "club": "Sporting Toulon Var",
+   "qid": "Q168540",
+   "clubQid": "Q1056987"
+  },
+  {
+   "player": "Royston Drenthe",
+   "club": "Excelsior Rotterdam",
+   "qid": "Q287815",
+   "clubQid": "Q370712"
+  },
+  {
+   "player": "Ruud Gullit",
+   "club": "AFC DWS",
+   "qid": "Q173972",
+   "clubQid": "Q478766"
+  },
+  {
+   "player": "Salif Keïta",
+   "club": "Jacksonville Tea Men",
+   "qid": "Q964530",
+   "clubQid": "Q1132352"
+  },
+  {
+   "player": "Salomon Kalou",
+   "club": "ASEC Mimosas",
+   "qid": "Q180462",
+   "clubQid": "Q852266"
+  },
+  {
+   "player": "Salvador Cabañas",
+   "club": "Club General Caballero",
+   "qid": "Q343080",
+   "clubQid": "Q2655567"
+  },
+  {
+   "player": "Samuel Kuffour",
+   "club": "Torino FC",
+   "qid": "Q951342",
+   "clubQid": "Q2768"
+  },
+  {
+   "player": "Sardar Azmoun",
+   "club": "Sepahan F.C.",
+   "qid": "Q5298679",
+   "clubQid": "Q31660"
+  },
+  {
+   "player": "Serge Aurier",
+   "club": "Galatasaray S.K.",
+   "qid": "Q60605",
+   "clubQid": "Q495299"
+  },
+  {
+   "player": "Sergio Reguilón",
+   "club": "Boca Juniors",
+   "qid": "Q24258610",
+   "clubQid": "Q170703"
+  },
+  {
+   "player": "Shabani Nonda",
+   "club": "Young Africans S.C.",
+   "qid": "Q342439",
+   "clubQid": "Q1630751"
+  },
+  {
+   "player": "Tammy Abraham",
+   "club": "Boca Juniors",
+   "qid": "Q24050378",
+   "clubQid": "Q170703"
+  },
+  {
+   "player": "Terry Butcher",
+   "club": "Clydebank F.C.",
+   "qid": "Q362585",
+   "clubQid": "Q955789"
+  },
+  {
+   "player": "Thiago Silva",
+   "club": "Barcelona Esporte Clube",
+   "qid": "Q210453",
+   "clubQid": "Q4859851"
+  },
+  {
+   "player": "Titi Camara",
+   "club": "Al Ahli FC",
+   "qid": "Q939126",
+   "clubQid": "Q44441"
+  },
+  {
+   "player": "Valeri Karpin",
+   "club": "Coruxo FC",
+   "qid": "Q310571",
+   "clubQid": "Q1100891"
+  },
+  {
+   "player": "Vampeta",
+   "club": "Al-Salmiya SC",
+   "qid": "Q1982869",
+   "clubQid": "Q126301"
+  },
+  {
+   "player": "Victor Ikpeba",
+   "club": "Al Ittihad FC",
+   "qid": "Q365175",
+   "clubQid": "Q309480"
+  },
+  {
+   "player": "Viktor Gyökeres",
+   "club": "IFK Aspudden-Tellus",
+   "qid": "Q47075606",
+   "clubQid": "Q16841102"
+  },
+  {
+   "player": "Vincent Aboubakar",
+   "club": "AC Monza",
+   "qid": "Q116743",
+   "clubQid": "Q289482"
+  },
+  {
+   "player": "Víctor Aristizábal",
+   "club": "Blackburn Rovers F.C.",
+   "qid": "Q441769",
+   "clubQid": "Q19446"
+  },
+  {
+   "player": "Wynton Rufer",
+   "club": "New Zealand Knights FC",
+   "qid": "Q124043",
+   "clubQid": "Q748011"
+  },
+  {
+   "player": "Xabi Alonso",
+   "club": "Antiguoko",
+   "qid": "Q208104",
+   "clubQid": "Q1967477"
+  },
+  {
+   "player": "Yakubu",
+   "club": "Gil Vicente F.C.",
+   "qid": "Q202410",
+   "clubQid": "Q926438"
+  },
+  {
+   "player": "Yakubu Aiyegbeni",
+   "club": "Gil Vicente F.C.",
+   "qid": "Q202410",
+   "clubQid": "Q926438"
+  },
+  {
+   "player": "Øyvind Leonhardsen",
+   "club": "Strømsgodset IF",
+   "qid": "Q329901",
+   "clubQid": "Q638288"
+  }
+ ]
+}

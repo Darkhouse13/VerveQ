@@ -347,6 +347,14 @@ describe("players of two clubs, in French and Spanish", () => {
     expect(names("/fr/joueurs/psg-marseille/")).toContain("George Weah");
   });
 
+  it("holds back facts of our own that two sources disagree on", () => {
+    const wrong = [["chelsea", "Jared Borgetti"], ["paris-saint-germain", "Eric Cantona"], ["boca-juniors", "Tammy Abraham"], ["boca-juniors", "Lucas Hernández"]];
+    for (const p of pages.filter((x) => x.startsWith("/who-played-for/"))) {
+      const parts = p.split("/")[2].split("-and-");
+      for (const [club, player] of wrong) if (parts.includes(club)) expect(html(p), `${player} on ${p}`).not.toContain(`<strong>${player}</strong>`);
+    }
+  });
+
   it("speaks its language", () => {
     expect(title(html("/es/jugadores/river-y-independiente/"))).toContain("River e Independiente");
     expect(title(html("/fr/joueurs/psg-marseille/"))).toContain("par le PSG et Marseille");
