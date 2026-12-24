@@ -46,7 +46,7 @@ export const MAX_TRIES = 60;
  * The UTC day edition #1 goes live on. The number is in every share, so set it
  * to the launch date before launch and never move it after.
  */
-export const FORGOTTEN_EPOCH_DATE_KEY = "2026-12-24";
+export const FORGOTTEN_EPOCH_DATE_KEY = "2026-12-25";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
