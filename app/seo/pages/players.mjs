@@ -9,7 +9,7 @@
  * being a curated set, not an exhaustive register of every player ever.
  */
 import { breadcrumbLd, clubStop, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
-import { loadPlayers } from "../data.mjs";
+import { loadPlayers, readMore } from "../data.mjs";
 
 const HOME = { name: "VerveQ", path: "/" };
 const WPF = { name: "Who played for", path: "/who-played-for/" };
@@ -63,12 +63,21 @@ function byRecency(a, b) {
   return b.sortYear - a.sortYear || b.tie - a.tie || a.name.localeCompare(b.name);
 }
 
+/** The names people know first, for the sentences that quote only a few. */
+function famous(rows) {
+  return [...rows].sort((a, b) => (b.p.fame ?? 0) - (a.p.fame ?? 0)).map((r) => r.p.name);
+}
+
+/** Players our games have a career for: they decide which lists deserve a page. */
+const ownCount = (list) => list.filter((p) => p.id).length;
+
 function titleFit(...candidates) {
   return candidates.find((t) => t.length <= 60) ?? candidates[candidates.length - 1];
 }
 
 export function buildPlayerPages({ quizQuestions = [] } = {}) {
   const { players, careerPaths } = loadPlayers();
+  const pagesBefore = new Set(readMore().pages);
   const clubMeta = new Map(); // slug -> {name, count}
   for (const p of players) for (const c of p.clubs) {
     const m = clubMeta.get(c.slug) ?? { name: c.name, slug: c.slug, players: [] };
@@ -88,8 +97,8 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
   }
   const pairPages = [];
   for (const [key, list] of pairs) {
-    if (list.length < PAIR_MIN) continue;
     const [sa, sb] = key.split("|");
+    if (list.length < PAIR_MIN || (ownCount(list) < PAIR_MIN && !pagesBefore.has(`${sa}-and-${sb}`))) continue;
     const A = clubMeta.get(sa);
     const B = clubMeta.get(sb);
     const path = `/who-played-for/${sa}-and-${sb}/`;
@@ -108,12 +117,12 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
     const earliest = [...rows].sort((x, y) => Math.min(x.ca.firstYear, x.cb.firstYear) - Math.min(y.ca.firstYear, y.cb.firstYear))[0];
     const n = rows.length;
     const faqs = [
-      { q: `Who played for both ${A.name} and ${B.name}?`, a: `${listJoin(rows.slice(0, 6).map((r) => r.p.name))} all played for both clubs. This is not a complete list: it covers the players in VerveQ's games.` },
+      { q: `Who played for both ${A.name} and ${B.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} all played for both clubs. This is not a complete list: it covers the players in VerveQ's games.` },
       { q: `Who is the most recent player to play for ${A.name} and ${B.name}?`, a: `${mostRecent.p.name}: ${A.name} ${mostRecent.ca.spellText || "(years unknown)"}, ${B.name} ${mostRecent.cb.spellText || "(years unknown)"}.` },
       ...(direct.length
         ? [{ q: `Which players moved directly between ${A.name} and ${B.name}?`, a: `${listJoin(direct.slice(0, 6).map((r) => r.p.name))}${direct.length > 6 ? ` and ${direct.length - 6} more` : ""} moved straight from one club to the other.` }]
         : []),
-      { q: `Who can I use for ${A.name} × ${B.name} in a football grid?`, a: `Any player on this list fits ${article(A.name)} ${A.name} × ${B.name} cell. Well-known answers are ${listJoin(rows.slice(0, 2).map((r) => r.p.name))}; for a rarer pick try ${rows[rows.length - 1].p.name}.` },
+      { q: `Who can I use for ${A.name} × ${B.name} in a football grid?`, a: `Any player on this list fits ${article(A.name)} ${A.name} × ${B.name} cell. Well-known answers are ${listJoin(famous(rows).slice(0, 2))}; for a rarer pick try ${rows[rows.length - 1].p.name}.` },
     ];
     const crumbs = [HOME, WPF, { name: `${A.name} and ${B.name}`, path }];
     const table = `<div class="seo-scroll"><table><thead><tr><th>Player</th><th>${esc(A.name)}</th><th>${esc(B.name)}</th><th>Nation · position</th></tr></thead><tbody>${rows
@@ -134,7 +143,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
           `${A.name} & ${B.name}: Players Who Played for Both`,
           `${A.name} & ${B.name} Players`,
         ),
-        description: `Players who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
+        description: `Players who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(famous(rows).slice(0, 3))}. Football grid answers.`.slice(0, 155),
         breadcrumbs: crumbs,
         ogType: "article",
         ...(n < INDEX_MIN ? thin : {}),
@@ -177,9 +186,9 @@ ${faqSection(faqs)}
       byNation.get(p.nation).push(p);
     }
     for (const [nation, list] of byNation) {
-      if (list.length < NATION_MIN) continue;
       const adj = list[0].nationAdj;
       const nslug = slugify(nation);
+      if (list.length < NATION_MIN || (ownCount(list) < NATION_MIN && !pagesBefore.has(`${slug}-and-${nslug}`))) continue;
       const path = `/who-played-for/${slug}-and-${nslug}/`;
       const rows = list
         .map((p) => {
@@ -190,9 +199,9 @@ ${faqSection(faqs)}
       const n = rows.length;
       const crumbs = [HOME, WPF, { name: `${adj} players at ${club.name}`, path }];
       const faqs = [
-        { q: `Which ${adj} players have played for ${club.name}?`, a: `${listJoin(rows.slice(0, 6).map((r) => r.p.name))} among others. This is not a complete list: it covers the players in VerveQ's games.` },
+        { q: `Which ${adj} players have played for ${club.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} among others. This is not a complete list: it covers the players in VerveQ's games.` },
         { q: `Who is the most recent ${adj} player at ${club.name}?`, a: `${rows[0].p.name} (${club.name} ${rows[0].c.spellText || "years unknown"}).` },
-        { q: `Who can I use for ${club.name} × ${nation} in a football grid?`, a: `Any player on this list fits ${article(club.name)} ${club.name} × ${nation} cell, for example ${listJoin(rows.slice(0, 2).map((r) => r.p.name))}.` },
+        { q: `Who can I use for ${club.name} × ${nation} in a football grid?`, a: `Any player on this list fits ${article(club.name)} ${club.name} × ${nation} cell, for example ${listJoin(famous(rows).slice(0, 2))}.` },
       ];
       nationPages.push({
         key: `${slug}|${nslug}`,
@@ -209,7 +218,7 @@ ${faqSection(faqs)}
             `${adj} Players Who Played for ${club.name}`,
             `${adj} Players at ${club.name}`,
           ),
-          description: `${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(rows.slice(0, 3).map((r) => r.p.name))}. Football grid answers.`.slice(0, 155),
+          description: `${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(famous(rows).slice(0, 3))}. Football grid answers.`.slice(0, 155),
           breadcrumbs: crumbs,
           ogType: "article",
           // Home players: "English players at Arsenal" would be hundreds, not ours.
@@ -254,7 +263,7 @@ ${faqSection(faqs)}
   const clubHubs = [];
   for (const [slug, club] of clubMeta) {
     const list = pagesByClub.get(slug) ?? [];
-    if (club.players.length < CLUB_HUB_MIN || list.length < 3) continue;
+    if (ownCount(club.players) < CLUB_HUB_MIN || list.length < 3) continue;
     clubHubs.push({ slug, club, list });
   }
   const hubSlugs = new Set(clubHubs.map((h) => h.slug));

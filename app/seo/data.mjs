@@ -327,6 +327,11 @@ function dropNamesakes(players) {
 
 let cache = null;
 
+/** seo/moreCareers.json: dated spells from Wikidata, and the lists that already have a page. */
+export function readMore() {
+  return JSON.parse(readFileSync(path.join(HERE, "moreCareers.json"), "utf8"));
+}
+
 /**
  * One entry per sourced player:
  * { id, name, nation, nationAdj, position, birthYear, clubs:[{name, slug, qid, spells, spellText, firstYear}], careerPath }
@@ -380,6 +385,23 @@ export function loadPlayers() {
       clubs,
       careerPath: cpById.get(p.careerPathId) ?? null,
     });
+  }
+  // Well-known players our games have no career for: they make the lists fuller,
+  // never the quizzes. The club names and nations are the ones used above.
+  const more = readMore();
+  for (const p of players) p.fame = more.fame[p.qid] ?? 0;
+  for (const [qid, name, nation, position, birthYear, fame, spellsByClub] of more.players) {
+    if (known.has(qid)) continue;
+    known.add(qid);
+    const clubs = [];
+    for (const [clubQid, years] of spellsByClub) {
+      const club = clubName(more.clubs[clubQid]);
+      const slug = slugify(club);
+      if (!slug || clubs.some((c) => c.slug === slug)) continue;
+      const spells = years.map(([start, end]) => ({ start, end }));
+      clubs.push({ name: club, slug, qid: clubQid, spells, spellText: spellText(spells), firstYear: spells[0].start, lastYear: Math.max(...spells.map((s) => s.end ?? 9999)) });
+    }
+    players.push({ id: null, qid, name, nation, nationAdj: nation ? nationAdjective(nation) : null, position: POSITION_LABEL[position] ?? null, birthYear, clubs, careerPath: null, fame });
   }
   dropNamesakes(players);
   cache = { players, careerPaths };
