@@ -1,0 +1,319 @@
+{
+ "tick": {
+  "file": "tick.mp3",
+  "duration": 0.252,
+  "loop": false,
+  "gain": 0.45,
+  "hit": 0.0
+ },
+ "tick_fast": {
+  "file": "tick_fast.mp3",
+  "duration": 0.336,
+  "loop": false,
+  "gain": 0.6,
+  "hit": 0.0,
+  "note": "tick-tock pair 0.11 s apart, for the last seconds"
+ },
+ "lamp_on": {
+  "file": "lamp_on.mp3",
+  "duration": 1.679,
+  "loop": false,
+  "gain": 0.8,
+  "hit": 0.0
+ },
+ "lamp_die": {
+  "file": "lamp_die.mp3",
+  "duration": 1.511,
+  "loop": false,
+  "gain": 0.9,
+  "hit": 0.0
+ },
+ "wake": {
+  "file": "wake.mp3",
+  "duration": 1.7,
+  "loop": false,
+  "gain": 0.75,
+  "hit": 0.033,
+  "note": "run climbs 0.03 to 0.7 s"
+ },
+ "attic_loop": {
+  "file": "attic_loop.mp3",
+  "duration": 10.24,
+  "loop": true,
+  "gain": 0.4,
+  "hit": 0,
+  "loopStart": 0.12,
+  "loopEnd": 10.12,
+  "note": "faint roof rain, one far creak near 6.2 s"
+ },
+ "cat_meow_low": {
+  "file": "cat_meow_low.mp3",
+  "duration": 1.874,
+  "loop": false,
+  "gain": 0.9,
+  "hit": 0.256,
+  "note": "real black cat, slowed to sound huge"
+ },
+ "cat_purr": {
+  "file": "cat_purr.mp3",
+  "duration": 3.64,
+  "loop": true,
+  "gain": 0.7,
+  "hit": 0,
+  "loopStart": 0.12,
+  "loopEnd": 3.52,
+  "note": "real purr; overtones added so a phone speaker can play it"
+ },
+ "cat_swipe": {
+  "file": "cat_swipe.mp3",
+  "duration": 0.799,
+  "loop": false,
+  "gain": 1.0,
+  "hit": 0.245,
+  "note": "thud at the marked time"
+ },
+ "cat_bell": {
+  "file": "cat_bell.mp3",
+  "duration": 1.006,
+  "loop": false,
+  "gain": 0.5,
+  "hit": 0.0
+ },
+ "crowd_small": {
+  "file": "crowd_small.mp3",
+  "duration": 2.445,
+  "loop": false,
+  "gain": 0.7,
+  "hit": 0.125,
+  "note": "a handful of fans, polite cheer and claps"
+ },
+ "crowd_mid": {
+  "file": "crowd_mid.mp3",
+  "duration": 3.509,
+  "loop": false,
+  "gain": 0.85,
+  "hit": 0.122
+ },
+ "crowd_big": {
+  "file": "crowd_big.mp3",
+  "duration": 4.5,
+  "loop": false,
+  "gain": 0.95,
+  "hit": 0.101
+ },
+ "crowd_huge": {
+  "file": "crowd_huge.mp3",
+  "duration": 6.09,
+  "loop": false,
+  "gain": 1.0,
+  "hit": 0.107,
+  "note": "full toy-stadium roar"
+ },
+ "crowd_murmur": {
+  "file": "crowd_murmur.mp3",
+  "duration": 7.24,
+  "loop": true,
+  "gain": 0.35,
+  "hit": 0,
+  "loopStart": 0.12,
+  "loopEnd": 7.12
+ },
+ "chant": {
+  "file": "chant.mp3",
+  "duration": 4.526,
+  "loop": true,
+  "gain": 0.7,
+  "hit": 0,
+  "loopStart": 0.12,
+  "loopEnd": 4.40571,
+  "note": "112 bpm, 8 beats, starts on the beat at loopStart"
+ },
+ "kick_soft": {
+  "file": "kick_soft.mp3",
+  "duration": 0.502,
+  "loop": false,
+  "gain": 0.7,
+  "hit": 0.0
+ },
+ "kick_hard": {
+  "file": "kick_hard.mp3",
+  "duration": 0.592,
+  "loop": false,
+  "gain": 0.95,
+  "hit": 0.0
+ },
+ "kick_cannon": {
+  "file": "kick_cannon.mp3",
+  "duration": 1.11,
+  "loop": false,
+  "gain": 1.0,
+  "hit": 0.0
+ },
+ "step_1": {
+  "file": "step_1.mp3",
+  "duration": 0.267,
+  "loop": false,
+  "gain": 0.35,
+  "hit": 0.0
+ },
+ "step_2": {
+  "file": "step_2.mp3",
+  "duration": 0.267,
+  "loop": false,
+  "gain": 0.35,
+  "hit": 0.0
+ },
+ "step_3": {
+  "file": "step_3.mp3",
+  "duration": 0.278,
+  "loop": false,
+  "gain": 0.35,
+  "hit": 0.0
+ },
+ "whoosh_ball": {
+  "file": "whoosh_ball.mp3",
+  "duration": 0.55,
+  "loop": false,
+  "gain": 0.6,
+  "hit": 0.231
+ },
+ "whoosh_slow": {
+  "file": "whoosh_slow.mp3",
+  "duration": 2.5,
+  "loop": false,
+  "gain": 0.8,
+  "hit": 1.05,
+  "note": "slow-motion pass; sub drops through 0.6 to 1.6 s"
+ },
+ "net_soft": {
+  "file": "net_soft.mp3",
+  "duration": 0.731,
+  "loop": false,
+  "gain": 0.7,
+  "hit": 0.002
+ },
+ "net_rip": {
+  "file": "net_rip.mp3",
+  "duration": 1.087,
+  "loop": false,
+  "gain": 0.95,
+  "hit": 0.0,
+  "note": "ropes snap over the first 0.6 s"
+ },
+ "post_ping": {
+  "file": "post_ping.mp3",
+  "duration": 1.496,
+  "loop": false,
+  "gain": 0.85,
+  "hit": 0.0
+ },
+ "drum": {
+  "file": "drum.mp3",
+  "duration": 1.641,
+  "loop": false,
+  "gain": 0.95,
+  "hit": 0.0
+ },
+ "clap_one": {
+  "file": "clap_one.mp3",
+  "duration": 0.349,
+  "loop": false,
+  "gain": 0.8,
+  "hit": 0.004,
+  "note": "one real hand clap in the empty attic"
+ },
+ "point_1": {
+  "file": "point_1.mp3",
+  "duration": 2.406,
+  "loop": false,
+  "gain": 0.65,
+  "hit": 0.0,
+  "land": 0.16
+ },
+ "point_2": {
+  "file": "point_2.mp3",
+  "duration": 2.6,
+  "loop": false,
+  "gain": 0.75,
+  "hit": 0.0,
+  "land": 0.26
+ },
+ "point_3": {
+  "file": "point_3.mp3",
+  "duration": 2.656,
+  "loop": false,
+  "gain": 0.85,
+  "hit": 0.021,
+  "land": 0.5
+ },
+ "point_4": {
+  "file": "point_4.mp3",
+  "duration": 3.243,
+  "loop": false,
+  "gain": 0.9,
+  "hit": 0.015,
+  "land": 1.0
+ },
+ "point_5": {
+  "file": "point_5.mp3",
+  "duration": 4.718,
+  "loop": false,
+  "gain": 1.0,
+  "hit": 0.023,
+  "land": 1.84
+ },
+ "final_theme": {
+  "file": "final_theme.mp3",
+  "duration": 11.794,
+  "loop": false,
+  "gain": 0.9,
+  "hit": 0.005,
+  "land": 8.077,
+  "note": "104 bpm, music box alone for 4 beats, then the band; last chord at beat 14"
+ },
+ "confetti_pop": {
+  "file": "confetti_pop.mp3",
+  "duration": 1.032,
+  "loop": false,
+  "gain": 0.8,
+  "hit": 0.0
+ },
+ "banner_drop": {
+  "file": "banner_drop.mp3",
+  "duration": 1.432,
+  "loop": false,
+  "gain": 0.85,
+  "hit": 0.34,
+  "note": "rope runs, then the cloth cracks open at the marked time"
+ },
+ "rattle": {
+  "file": "rattle.mp3",
+  "duration": 1.303,
+  "loop": false,
+  "gain": 0.6,
+  "hit": 0.001
+ },
+ "shutter": {
+  "file": "shutter.mp3",
+  "duration": 0.961,
+  "loop": false,
+  "gain": 0.8,
+  "hit": 0.03,
+  "note": "flash pop at the marked time, charge whine after"
+ },
+ "ui_tap": {
+  "file": "ui_tap.mp3",
+  "duration": 0.158,
+  "loop": false,
+  "gain": 0.5,
+  "hit": 0.0
+ },
+ "ui_wrong": {
+  "file": "ui_wrong.mp3",
+  "duration": 0.474,
+  "loop": false,
+  "gain": 0.6,
+  "hit": 0.0,
+  "note": "two dull wooden knocks, falling"
+ }
+}

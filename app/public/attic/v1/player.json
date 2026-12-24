@@ -1,0 +1,518 @@
+{
+ "units": "1 unit = 1 m; clips start at the origin facing +Z, his left is +X; 30 fps",
+ "bones": [
+  "root",
+  "hips",
+  "spine",
+  "chest",
+  "neck",
+  "head",
+  "eyeL",
+  "eyeR",
+  "shoulderL",
+  "upperArmL",
+  "foreArmL",
+  "handL",
+  "thighL",
+  "shinL",
+  "footL",
+  "toeL",
+  "shoulderR",
+  "upperArmR",
+  "foreArmR",
+  "handR",
+  "thighR",
+  "shinR",
+  "footR",
+  "toeR"
+ ],
+ "morphs": [
+  "blink",
+  "grin",
+  "shout",
+  "worried",
+  "wide",
+  "fist"
+ ],
+ "regions": [
+  "skin",
+  "hair",
+  "shirt",
+  "sleeve",
+  "trim",
+  "shorts",
+  "sock",
+  "sockTop",
+  "boot",
+  "sole",
+  "eyeWhite",
+  "iris",
+  "pupil",
+  "mouth",
+  "teeth",
+  "lips",
+  "glove",
+  "tongue",
+  "lace",
+  "baseTop",
+  "baseRim",
+  "glovePalm"
+ ],
+ "clips": {
+  "idle_grey": {
+   "dur": 0.0333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": 0.09,
+   "loop": true,
+   "note": "stiff toy on the base, no motion; feet .09 above the ground"
+  },
+  "wake": {
+   "dur": 4.0,
+   "disp": [
+    0,
+    0,
+    0.6
+   ],
+   "minY": -0.0,
+   "note": "starts on the base (feet at .09), ends standing on the ground .60 in front of it; bursts of life at .1-.55, breath 1.05, looks at shirt and hands 1.5-2.4, steps off 2.7-3.7"
+  },
+  "idle": {
+   "dur": 3.2,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "loop": true
+  },
+  "run": {
+   "dur": 0.7333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.001,
+   "loop": true,
+   "speed": 2.546,
+   "stride": 1.867
+  },
+  "sprint": {
+   "dur": 0.6,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.003,
+   "loop": true,
+   "speed": 4.057,
+   "stride": 2.434
+  },
+  "dribble": {
+   "dur": 0.7333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "loop": true,
+   "speed": 2.546,
+   "stride": 1.867,
+   "touch": {
+    "t": 0.4,
+    "foot": "R",
+    "ball": [
+     -0.048,
+     0.17,
+     0.43
+    ]
+   },
+   "note": "ball rolls ahead: z = touch z + .55*sin(pi*phase since touch), returns to the foot each cycle"
+  },
+  "tapin": {
+   "dur": 2.2333,
+   "disp": [
+    -0.144,
+    -0.0,
+    0.949
+   ],
+   "minY": -0.0,
+   "contact": {
+    "t": 0.9333,
+    "foot": "R",
+    "ball": [
+     -0.558,
+     0.17,
+     1.165
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "note": "casual side-foot"
+  },
+  "drive": {
+   "dur": 2.4,
+   "disp": [
+    0.19,
+    0.0,
+    1.8
+   ],
+   "minY": -0.002,
+   "contact": {
+    "t": 1.2,
+    "foot": "R",
+    "ball": [
+     -0.645,
+     0.17,
+     2.138
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "note": "hard low shot"
+  },
+  "freekick": {
+   "dur": 2.8667,
+   "disp": [
+    0.341,
+    -0.0,
+    2.247
+   ],
+   "minY": 0.001,
+   "contact": {
+    "t": 1.4,
+    "foot": "R",
+    "ball": [
+     -0.523,
+     0.17,
+     2.198
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "note": "run-up and curling strike"
+  },
+  "cannon": {
+   "dur": 3.3333,
+   "disp": [
+    0.137,
+    0.0,
+    2.014
+   ],
+   "minY": -0.0,
+   "contact": {
+    "t": 1.6667,
+    "foot": "R",
+    "ball": [
+     -0.543,
+     0.17,
+     2.002
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "note": "full power shot with a huge follow-through"
+  },
+  "flick": {
+   "dur": 1.5,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.016,
+   "contact": {
+    "t": 0.5333,
+    "foot": "R",
+    "ball": [
+     -0.045,
+     0.3,
+     0.5
+    ],
+    "dir": [
+     0,
+     1,
+     0.12
+    ]
+   },
+   "note": "toe goes under the ball, lifts it; launch up about 4.6 to 5.5 m/s; clip ends looking up"
+  },
+  "overhead": {
+   "dur": 3.5,
+   "disp": [
+    0,
+    0,
+    -0.3
+   ],
+   "minY": -0.04,
+   "contact": {
+    "t": 0.9333,
+    "foot": "R",
+    "ball": [
+     -0.133,
+     1.94,
+     -0.894
+    ],
+    "dir": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "note": "bicycle kick: he starts with his BACK to the goal, the ball flies to -Z of the clip; lands on his back at 1.46, sits up 2.25, stands 3.3"
+  },
+  "celebrate_small": {
+   "dur": 1.8,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.023,
+   "note": "short fist pump, nods"
+  },
+  "celebrate_slide": {
+   "dur": 4.6333,
+   "disp": [
+    -0.0,
+    -0.0,
+    9.52
+   ],
+   "minY": -0.116,
+   "slide_from": 1.91,
+   "note": "three sprint strides, then a knee slide with arms wide"
+  },
+  "celebrate_big": {
+   "dur": 4.6667,
+   "disp": [
+    -0.0,
+    -0.0,
+    7.42
+   ],
+   "minY": -0.101,
+   "leap_apex": 1.63,
+   "note": "sprint, leap with a raised fist, lands and holds his arms wide"
+  },
+  "slump": {
+   "dur": 2.4,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "note": "sigh, shoulders drop"
+  },
+  "knocked": {
+   "dur": 1.9667,
+   "disp": [
+    2.68,
+    0,
+    0.27
+   ],
+   "minY": -0.148,
+   "hit": 0.0,
+   "note": "hit from his right side (blow travels to +X, his left): one and a quarter side tumbles as a stiff toy, bounces, lies on his side. Starts on the base like idle_grey"
+  },
+  "keeper_idle": {
+   "dur": 1.6,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.018,
+   "loop": true
+  },
+  "keeper_dive_L": {
+   "dur": 2.2,
+   "disp": [
+    2.52,
+    0,
+    0.05
+   ],
+   "minY": -0.045,
+   "reach": {
+    "t": 0.6667,
+    "hand": [
+     2.06,
+     0.47,
+     -0.17
+    ]
+   },
+   "note": "full stretch at .60-.74 s, lands 1.02"
+  },
+  "keeper_dive_R": {
+   "dur": 2.2,
+   "disp": [
+    -2.52,
+    0,
+    0.05
+   ],
+   "minY": -0.045,
+   "reach": {
+    "t": 0.6667,
+    "hand": [
+     -2.06,
+     0.47,
+     -0.17
+    ]
+   },
+   "note": "mirror of keeper_dive_L"
+  },
+  "keeper_wrongfoot": {
+   "dur": 2.4,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.026,
+   "note": "steps to his right, is beaten to his left, sits down and watches it go"
+  },
+  "keeper_shrug": {
+   "dur": 2.2,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0
+  },
+  "wall_jump": {
+   "dur": 1.7,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.033,
+   "apex": 0.62,
+   "note": "wall player: hands in front, jumps .5, turns to watch it go past"
+  },
+  "defender_lunge": {
+   "dur": 2.4667,
+   "disp": [
+    -0.0,
+    -0.0,
+    3.98
+   ],
+   "minY": -0.118,
+   "reach": {
+    "t": 0.89,
+    "foot": "R"
+   },
+   "note": "sprint step, sliding tackle with the right foot, misses, looks round"
+  },
+  "photo_1": {
+   "dur": 0.0333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "note": "hands behind his back, chest out"
+  },
+  "photo_2": {
+   "dur": 0.0333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "note": "hands on hips"
+  },
+  "photo_3": {
+   "dur": 0.0333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "note": "fist in the air"
+  },
+  "photo_4": {
+   "dur": 0.0333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "note": "down on one knee, front row"
+  },
+  "photo_5": {
+   "dur": 0.0333,
+   "disp": [
+    0,
+    0,
+    0
+   ],
+   "minY": -0.0,
+   "note": "one arm out round a team-mate"
+  }
+ },
+ "encoding": {
+  "COLOR_0": "R = region id * 8 / 255 (id = floor(R*255/8+.5), constant over each triangle), G = warmth 0..1 for skin (cheeks, nose, ears, knees, knuckles), B unused, A 1",
+  "TEXCOORD_0": "atlas uv for player_normal.webp and player_detail.webp (load with flipY=false, both linear, not sRGB)",
+  "TEXCOORD_1": "shirt: u round the body, front centre .25, back centre .75, his left side 0/1; v 0 hem, 1 collar. Above the armpit u keeps its x position so stripes run straight up; shoulder seam vertices are doubled. sleeve, shorts, socks: u round the limb with front .25, v 0 bottom edge, 1 top. Shirt is about 1.29 round by .64 tall, so a square on the back is du = .5*dv",
+  "normal": "tangent space, +Y up in the image; with three.js derivative tangents and flipY=false use normalScale (1,-1)",
+  "detail": "R ambient occlusion, G chipped paint (1 = bare resin), B brush/roughness variation around .5"
+ },
+ "suggested": {
+  "lips": "skin * (.88,.56,.50)",
+  "skin": "mix(skin, skin*(1.05,.62,.55), warmth*.75)",
+  "glovePalm": "darker than glove",
+  "roughness": ".42 + (B-.5)*.35 + G*.3, eyes .12",
+  "stripe_note": "antialias with fwidth"
+ },
+ "meshes": {
+  "always": [
+   "body",
+   "head"
+  ],
+  "hands": "hands or gloves",
+  "hair": [
+   "hair_crop",
+   "hair_sweep",
+   "hair_curls",
+   "hair_fade",
+   "hair_long",
+   "hair_beard"
+  ],
+  "base": "not skinned, top at y .09, radius .42",
+  "note": "body, hands and hair can be merged into one draw call when no fist is needed; head carries the face morphs"
+ },
+ "blend": {
+  "default": 0.12,
+  "wake_to_run": 0.2,
+  "run_to_kick": 0.15,
+  "kick_to_celebrate": 0.25,
+  "note": "clips are absolute poses; crossfade the hips translation in world space, not clip space. Loops have equal first and last frames. Speeds are ground speed of the planted foot: move the root at that speed (times playback rate) to avoid skating"
+ },
+ "ball": {
+  "radius": 0.17
+ }
+}
