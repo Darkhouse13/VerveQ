@@ -83,7 +83,10 @@ export function SurvivalView(p: SurvivalViewProps) {
           <em>{p.pot}</em>
         </p>
         <p className="at-note" aria-live="polite" data-testid="survival-note">
-          {p.note}
+          {/* The clues arrive as "Nationality: France | Position: Midfield": each stays whole on its line. */}
+          {p.note.split(" | ").map((clue, i) => (
+            <span key={i}>{i > 0 ? ` ${clue}` : clue}</span>
+          ))}
         </p>
         <Typing
           value={p.guess}

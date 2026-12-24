@@ -45,7 +45,7 @@ export function makePads(S,X){
    vL=vec2(x,position.y*h.y);vH=h;vA=ca.rgb;vB=cb.rgb;vF=cb.w;vec4 v=vec4(box.x-h.x+p.x,box.y+p.y,-${(D+.0).toFixed(1)}+p.z,1.);gl_Position=projectionMatrix*v;}`,
   fragmentShader:COMMON+`uniform float px;varying vec2 vL,vH;varying vec3 vA,vB,vN;varying float vF;
   void main(){float x=vL.x/px,w=vH.x*2./px,e=min(x,w-x),y=vL.y/px;if(e<9.&&(fract(y/5.2)>.62||e<2.5*h21(vec2(floor(y/5.2),3.))))discard;
-   float bar=step(14.,e)*step(e,20.)+step(26.,e)*step(e,32.);vec3 a=toLin(mix(vA,vB,bar));
+   float bar=vH.x/px<95.?step(9.,e)*step(e,13.):step(14.,e)*step(e,20.)+step(26.,e)*step(e,32.);vec3 a=toLin(mix(vA,vB,bar));
    vec2 k=vec2(x/7.,y/5.);float v=abs(fract(k.x)-.5)*2.;float st=.5+.5*cos((k.y+v*.6)*6.2832);a*=.86+.20*st*smoothstep(.0,.35,1.-abs(v-.5)*1.2);
    vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float d=max(0.,dot(n,normalize(vec3(-.35,.55,.75))));vec3 c=a*(.30+.92*d)*(1.-.25*pow(abs(vL.y/vH.y),6.));c*=1.-vF;gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.4545)),0.);}`}));wool.frustumCulled=false;wool.renderOrder=-4;S.add(wool);
 

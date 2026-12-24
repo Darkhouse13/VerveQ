@@ -31,7 +31,9 @@ export function makeMore(X,K){
 
  // ---------- the pitch: two columns, one number to beat ----------
  const cols=()=>once('cols',()=>BIB.map(c=>{const m=own(slab(1.62,7,1.62,.12),live({c,rough:.5,gloss:.6,grain:1,ao:.8}),true);return m}));
- const HI={x:1.04,z:7.6},high=t=>{const g=G(),c=cols(),D=since('deal',t),R=since('reveal',t),N=since('next',t);const ok=g.correct,top=1.95,hb0=1.95,ratio=g.a>0?g.b/g.a:1,want=top*clamp(Math.pow(Math.max(.05,ratio),.55),.5,1.75);
+ // the tallest pillar still keeps its player's head under the question on a small phone
+ const HTOP=1.65,hTo=r=>HTOP*clamp(Math.pow(Math.max(.05,r),.48),.6,1.38);
+ const HI={x:1.04,z:7.6},high=t=>{const g=G(),c=cols(),D=since('deal',t),R=since('reveal',t),N=since('next',t);const ok=g.correct,top=HTOP,hb0=HTOP,ratio=g.a>0?g.b/g.a:1,want=hTo(ratio);
   const q=R<0?0:easeOut(seg(R,.05,.75)),hb=mix(hb0,want,back(q)>1?1+(back(q)-1)*.5:q),slide=N<0?1:ss(seg(N,0,.4));
   st.board('');lit({lamp:1,moon:1,wake:R>=0&&ok?mix(.4,1.2,seg(R,.5,.8)):.4,wa:oB,fill:.9,string:1});strung(1,oA,oB,t);if(R>=0&&ok)cheer(.85,.95*seg(R,.45,.75),R*2.2,[0,0,-9]);else X.crowdIdle(t);if(cat){if(R>=0&&!ok&&!X.calm())X.catSmug(cat,t,R);else cat.greet(t+X.phase(),1,0,.7,.9)}
   st.goalBulbs(30,t,R>=0&&ok,oA,oB);
@@ -49,7 +51,7 @@ export function makeMore(X,K){
   if(cat){if(R>=0&&ok)cat.window(t+X.phase(),2.6*Math.max(0,R-.05)**2,3);else{cat.window(t+X.phase(),-.02);if(N>=0&&N<1.4||R>=0)cat.E.k.value=1.5+.5*Math.sin(t*9)}}
   // the answer steps out in front of the moon in the last shirt on the line
   if(R>=0&&g.kit){const P=older(),x=0,y=PT.y,z=PT.z,d=R-.12,up=X.calm()?0:d<0?14:d<.36?14*(1-(d/.36)**2):0;P.shelf.visible=true;P.shelf.position.set(x,y-.21,z);P.shelf.scale.set(.34*Math.max(.01,ss(seg(R,0,.25))),.8,.7);stand(men[0],x,y+up,z,1.75,t,ok?[{c:'keeper_idle',t:-20,loop:1,x,y:y+up,z,r:0,f:0},{c:'celebrate_small',t:t-R+.5,x,y,z,r:0,f:.12}]:[{c:'slump',t:-9,x,y:y+up,z,r:0,f:0}],0,ok?{grin:1,shout:.4}:{worried:1});aim([x+3,y+11,z+12],[x,y+1.6,z],.985,1.1*on)}
-  return X.wide()?{p:[0,33,-50],l:[0,37,-127],f:46,foc:60,ap:.10}:{p:[0,29,-50],l:[0,38.5,-127],f:54,foc:R>=0&&g.kit?PT.f:70,ap:.10}},PT={y:31.7,z:-62,f:12.4};
+  return X.wide()?{p:[0,33,-50],l:[0,37,-127],f:46,foc:R>=0&&g.kit?PT.f:60,ap:.10}:{p:[0,29,-50],l:[0,38.5,-127],f:54,foc:R>=0&&g.kit?PT.f:70,ap:.10}},PT={y:31.7,z:-62,f:12.4};
 
  // ---------- the chimney corner: a cabinet of nine holes ----------
  const grid=t=>{const g=G(),R=since('reveal',t),ok=g.correct,on=R<0?0:1-seg(R,.4,1.4);lit({lamp:.7,moon:1.1,wake:R>=0&&ok?.35+1.0*on:.35,wa:oB,fill:.8,string:1});strung(1,oA,oB,t);if(cat&&R>=0&&!ok&&R<1.6)X.catAt(cat,-24.5,-1.5,-82,bump(R,.05,.4,1.1,1.6),t);else X.catAway(cat,t);
@@ -75,7 +77,7 @@ export function makeMore(X,K){
   return X.wide()?{p:[0,2.4,18.6],l:[0,1.75,0],f:42,foc:11.2,ap:.12}:{p:[0,2.7,17.0],l:[0,2.7,0],f:47,foc:9.6,ap:.12}};
 
  return{draw:{quiz,blitz,high,path,grid,survival,arena},
-  tell:{high(what,a,g){if(what==='deal'){wooden(men[0],kitOf(BIB[0]),7);wooden(men[1],kitOf(BIB[1]),9)}if(what==='next'){g.flip=!g.flip;const r=g.a>0?g.b/g.a:1;g.hWas=1.95*clamp(Math.pow(Math.max(.05,r),.55),.5,1.75)}},
+  tell:{high(what,a,g){if(what==='deal'){wooden(men[0],kitOf(BIB[0]),7);wooden(men[1],kitOf(BIB[1]),9)}if(what==='next'){g.flip=!g.flip;const r=g.a>0?g.b/g.a:1;g.hWas=hTo(r)}},
    path(what,a){if(what==='reveal'&&a.kit){wooden(men[0],a.kit,a.no||10)}},
    survival(what,a,g){if(what==='deal')g.name=null},
    arena(what,a,g,t){if(what==='deal'&&a.players)a.players.forEach((p,i)=>wooden(F5[i],kitOf(BIB[p.bib??i]),i+7));if(what==='in'){g.in={...g.in,[a.who]:1};g.at={...g.at,[a.who]:t}}}},

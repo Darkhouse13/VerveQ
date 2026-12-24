@@ -600,7 +600,9 @@ exports[`HomeDrawCard — no layout shift for non-draw users > flag off: Home re
             </a>
           </div>
         </div>
-        <footer>
+        <footer
+          class="hf-foot"
+        >
           <a
             href="https://www.instagram.com/playverveq/"
             rel="noreferrer noopener"

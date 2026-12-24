@@ -403,7 +403,7 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
             </div>
           </div>
           {foot}
-          <footer>
+          <footer className="hf-foot">
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer noopener">
               Instagram
             </a>

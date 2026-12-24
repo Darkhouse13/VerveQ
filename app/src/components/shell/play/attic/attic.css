@@ -228,7 +228,10 @@
   .at-play.at-kb .at-line.at-long li:not(.at-gap) { font-size: max(12px, min(13px, calc((50vw - 30px) / var(--len, 10) / 0.61))); }
   .at-play.at-kb .at-line.at-long li :is(i, em) { display: none; }
   .at-play.at-kb .at-line.at-long li { padding: 0 8px; justify-content: center; }
+  /* the column with the longer names gets the more room */
+  .at-play.at-kb .at-line.at-long { grid-template-columns: auto auto; }
 }
+.at-play[data-game="survival"] .at-note span { display: inline-block; margin: 0 5px; }
 /* passing words over a busy shelf */
 .at-play[data-game="survival"] .at-note:not(:empty), .at-play[data-game="survival"] .at-ask { justify-self: center; border-radius: 8px; background: hsl(var(--at-night) / 0.6); padding: 4px 10px; }
 .at-play[data-game="survival"] .at-ask em { background: none; padding: 0; color: hsl(var(--lime)); }
@@ -241,7 +244,8 @@
   .at-play .at-deck:has(.at-pic) .at-card { max-height: 84px; }
 }
 @media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 520px) {
-  .at-frame:has(.at-play[data-game="older"][data-state="told"]) .at-rule, .at-kbup .at-mid { visibility: hidden; }
+  .at-frame:has(.at-play[data-game="older"][data-state="told"]) .at-rule { display: none; }
+  .at-kbup .at-mid { visibility: hidden; }
   .at-play[data-game="blitz"] .at-opts { grid-template-columns: 1fr 1fr; }
   .at-play[data-game="blitz"] .at-opt { min-height: 50px; }
   .at-play:is([data-game="blitz"], [data-game="arena"]) .at-card { max-height: 104px; }
@@ -250,7 +254,7 @@
   .at-play .at-line li:not(.at-gap) { font-size: max(12px, min(16px, calc((var(--at-h) - 64px) / var(--rows) * 0.62), calc((55vw - 130px) / var(--len, 10) / 0.58))); }
   /* a long career over the keyboard: two columns */
   .at-play.at-kb .at-line { gap: 3px 6px; }
-  .at-play.at-kb .at-line:has(li:nth-child(6)) { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--half), minmax(0, 1fr)); align-content: center; }
+  .at-play.at-kb .at-line:has(li:nth-child(6)) { display: grid; grid-auto-flow: column; grid-template-columns: auto auto; grid-template-rows: repeat(var(--half), minmax(0, 1fr)); align-content: center; }
   .at-play.at-kb .at-line:has(li:nth-child(6)) li { padding: 0 8px; justify-content: center; max-height: 32px; font-size: max(12px, min(14px, calc((27vw - 26px) / var(--len, 10) / 0.61))); }
   .at-play.at-kb .at-line:has(li:nth-child(6)) li :is(i, em) { display: none; }
 }
@@ -258,4 +262,40 @@
   .at-play .at-mode { padding: 6px 14px 8px; gap: 2px; }
   .at-play .at-mode b { font-size: 18px; }
   .at-play .at-mode span { font-size: 13px; line-height: 1.22; }
+}
+/* a phone on its side: the deck never grows past its half */
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 520px) {
+  .at-play .at-deck { grid-template-columns: minmax(0, 1fr); }
+  .at-play .at-ask { white-space: nowrap; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 700px) {
+  .at-play .at-deck { padding-right: 10px; gap: 6px; }
+  .at-play .at-ask { font-size: 15px; }
+  .at-play .at-row2 { font-size: 14px; gap: 6px; }
+  .at-play .at-field input { padding: 0 6px 0 10px; font-size: 17px; }
+  .at-play .at-go.at-s { padding-left: 12px; padding-right: 12px; }
+  .at-play .at-pairb .at-go { font-size: 17px; padding: 6px 8px 8px; min-height: 58px; gap: 6px; }
+  .at-play .at-tier button { padding-left: 4px; padding-right: 4px; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 340px) {
+  .at-play .at-deck:has(.at-mode) { width: 56%; top: 50px; bottom: 4px; }
+  .at-play .at-mode b { font-size: 17px; }
+  /* a long question with a picture still leaves the four answers their room */
+  .at-play[data-game="arena"] .at-deck { width: 52%; top: 44px; gap: 5px; align-content: start; }
+  .at-play[data-game="arena"] .at-pv.at-mid { right: 52%; }
+  .at-play[data-game="arena"] .at-card { max-height: none; min-height: 0; padding: 5px 10px 7px; font-size: 14px !important; line-height: 1.2; }
+  .at-play[data-game="arena"] .at-pic { height: 42px; }
+  .at-play[data-game="arena"] .at-opt { min-height: 42px; font-size: 14px; line-height: 1.1; padding: 3px 8px 5px; }
+  .at-play[data-game="arena"] .at-note { font-size: 12px; min-height: 0; }
+  .at-play[data-game="arena"] .at-deck:has(.at-pic) .at-note { display: none; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 520px) {
+  .at-play.at-kb .at-line:has(li:nth-child(6)) { justify-content: stretch; }
+  .at-play .at-row2 > * { white-space: nowrap; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 700px) {
+  .at-play .at-row2 > * { font-size: 14px; }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 340px) {
+  .at-play[data-game="arena"][data-state="told"] .at-deck { top: 52px; }
 }

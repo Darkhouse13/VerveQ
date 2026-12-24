@@ -121,8 +121,8 @@
 .hf-line b { display: block; font-size: 17px; color: hsl(var(--cream)); }
 .hf .hf-line.hf-coffee { background: hsl(var(--cream)); color: hsl(var(--hf-brown)); }
 .hf-coffee :is(b, svg) { color: hsl(var(--ink)); }
-.hf-rest footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; margin-top: 20px; font-size: 15px; }
-.hf .hf-rest footer a { min-width: 44px; min-height: 44px; padding: 0 9px; display: grid; place-items: center; color: hsl(var(--hf-soft)); }
+.hf-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; margin-top: 20px; font-size: 15px; }
+.hf .hf-foot a { min-width: 44px; min-height: 44px; padding: 0 9px; display: grid; place-items: center; color: hsl(var(--hf-soft)); }
 
 /* ---- tabs that never leave ---- */
 .hf-tabs { position: relative; z-index: 6; flex: none; min-height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(3, 1fr); background: hsl(var(--hf-night)); }

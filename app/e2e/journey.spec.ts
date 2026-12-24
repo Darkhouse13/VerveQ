@@ -57,6 +57,12 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
     localStorage.setItem("verveq_lang_chosen", "1");
     localStorage.setItem("i18nextLng", "en");
+    // The flat screens, which a phone without WebGL gets: the 3D room moves,
+    // so its pixels cannot be compared.
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith("webgl") ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
   });
   // Analytics and monitoring stay out of a test run. Matched on the HOST: the
   // dev server serves /src/lib/sentry.ts, and blocking that blanks the app.
@@ -131,7 +137,7 @@ async function limePrimaries(page: Page) {
  * `maskMain` masks the stage's content in the pixel comparison, for a screen
  * whose very layout is random (a Career Path round's club list).
  */
-async function step(page: Page, name: string, opts: { result?: boolean; maskMain?: boolean } = {}) {
+async function step(page: Page, name: string, opts: { result?: boolean; maskMain?: boolean; home?: boolean } = {}) {
   await page.evaluate(() => document.fonts.ready);
   // Let the cards that load on their own land first (Today's Draw reads its
   // board after mount): the floors must judge the screen a player sees, not
@@ -139,7 +145,8 @@ async function step(page: Page, name: string, opts: { result?: boolean; maskMain
   await page.waitForTimeout(2_000);
   const g = await grounds(page);
   expect(g.body, `${name}: body ground`).toBe(INK);
-  expect(g.frame, `${name}: frame ground`).toBe(INK);
+  // The home page lies over its own night picture, not over the shell's frame.
+  if (!opts.home) expect(g.frame, `${name}: frame ground`).toBe(INK);
   expect(await tinyText(page), `${name}: text under 12px`).toEqual([]);
   if (opts.result) {
     const lime = await limePrimaries(page);
@@ -181,21 +188,22 @@ test("new visitor: Who's Older → Missing Letters → Play → Career Path", as
   await page.getByTestId("stage-exit").click();
   await expect(page).toHaveURL(/\/home(\?|#|$)/);
   await expect(page.getByTestId("home-whos-older-card")).toBeVisible({ timeout: 30_000 });
-  await step(page, "04-play");
+  await step(page, "04-play", { home: true });
 
   // 5 · The Play tab (decision 10) — already home, and it says so.
-  const playTab = page.getByRole("button", { name: "Play", exact: true });
+  const playTab = page.locator(".hf-tabs button").first();
   await expect(playTab).toBeVisible();
   await playTab.click();
   await expect(page).toHaveURL(/\/home(\?|#|$)/);
 
-  // 6 · Start Career Path — the Featured mode.
+  // 6 · Career Path from the shelf: the tile picks it, the card plays it.
   await page.getByTestId("home-career-path-card").click();
+  await page.getByTestId("home-play").click();
   await expect(page).toHaveURL(/\/career-path/);
-  await expect(page.getByText("Pick your challenge")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("career-path-mode-classic")).toBeVisible({ timeout: 30_000 });
   await step(page, "05-career-path-pick");
-  await page.getByText("One At A Time").click();
-  await expect(page.getByPlaceholder("Enter player name...")).toBeVisible({ timeout: 45_000 });
+  await page.getByTestId("career-path-mode-classic").click();
+  await expect(page.getByTestId("career-path-input")).toBeVisible({ timeout: 45_000 });
   // A random player's path: the club list's length IS the layout, so the
   // pixels compare the stage chrome only (the floors above still cover it).
   await step(page, "06-career-path-round", { maskMain: true });
