@@ -115,7 +115,7 @@ export function NextTodayCard({
       <span className="min-w-0 flex-1">
         <span className="block font-mono text-eyebrow uppercase text-muted-foreground">{t("result.nextToday")}</span>
         <span className="block font-heading font-bold text-body">{t(`result.next.${key}.title`)}</span>
-        <span className="block truncate text-meta text-muted-foreground">{t(`result.next.${key}.body`)}</span>
+        <span className="block text-meta text-muted-foreground">{t(`result.next.${key}.body`)}</span>
       </span>
       <ChevronRight size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" />
     </Link>
