@@ -334,7 +334,7 @@
 /* ---- the end: the team photo, then everything else below it ---- */
 .fc-end { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: calc(60px + env(safe-area-inset-top)) max(16px, calc(50% - 215px)) calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, hsl(var(--fc-night) / 0.7) 60%); display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .fc-photo {
-  width: min(100%, calc((var(--fc-h, 100dvh) - 250px) * 0.8), 430px);
+  width: min(100%, calc((var(--fc-h, 100dvh) - 300px) * 0.8), 430px);
   min-width: 240px;
   justify-self: center;
   transform: rotate(-1.8deg);

@@ -20,7 +20,7 @@ import {
   type LettersBoard,
   type MissingLettersPlayer,
 } from "./lib/missingLetters";
-import { challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
+import { addDaysToDateKey, challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
 import {
   displayName,
   dailyRun,
@@ -174,6 +174,11 @@ async function dailyStanding(ctx: Pick<QueryCtx, "db">, dateKey: string, score: 
 }
 
 /** Today's edition + this player's state in it. Signed-out callers get the edition only. */
+function lastNameLength(dateKey: string): number | null {
+  const last = buildDailyBoards(POOL, dateKey).at(-1);
+  return last ? (last.name.match(/\p{L}/gu) ?? []).length : null;
+}
+
 export const getToday = query({
   args: {},
   handler: async (ctx) => {
@@ -186,6 +191,7 @@ export const getToday = query({
         daily: null,
         standing: null,
         bestEndless: null,
+        tomorrow: null,
         streak: null,
         reminder: null,
         challenges: [],
@@ -204,6 +210,8 @@ export const getToday = query({
       standing:
         daily?.status === "completed" ? await dailyStanding(ctx, dateKey, daily.score) : null,
       bestEndless: best ? best.score : null,
+      // The impossible one closes the set: how many letters, never whose.
+      tomorrow: daily?.status === "completed" ? lastNameLength(addDaysToDateKey(dateKey, 1)) : null,
       streak: await dailyRun(ctx, await streakUserIds(ctx, "letters", userId), dateKey),
       reminder: await reminderStatus(ctx, "letters", userId),
       challenges: await myChallenges(ctx, userId),

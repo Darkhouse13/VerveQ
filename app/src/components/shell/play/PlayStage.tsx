@@ -214,7 +214,7 @@ export function StageFrame({
     >
       {(title || onExit || headerRight || score) && (
         <header className="shrink-0 w-full border-b-2 border-border bg-background" style={HEADER_TEXTURE}>
-          <div className="mx-auto w-full max-w-6xl grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 px-2 py-1.5 md:px-6">
+          <div className="mx-auto w-full max-w-6xl grid grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-2 py-1.5 md:px-6">
             <div className="justify-self-start min-w-0">
               {onExit && (
                 <ExitButton

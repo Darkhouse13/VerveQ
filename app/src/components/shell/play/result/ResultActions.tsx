@@ -24,6 +24,11 @@ export interface ResultAction {
 export interface ResultActionsProps {
   /** The screen's one primary action (lime on the ink ground). */
   primary: ResultAction;
+  /**
+   * A card above already carries this finish's one ask (the Instagram
+   * hand-off) and has the lime button: `primary` steps down to a secondary.
+   */
+  asked?: boolean;
   /** "Next today" — rendered between the primary and the secondaries. */
   next?: ReactNode;
   secondary?: ReadonlyArray<ResultAction>;
@@ -31,12 +36,12 @@ export interface ResultActionsProps {
   note?: ReactNode;
 }
 
-export function ResultActions({ primary, next, secondary = [], note }: ResultActionsProps) {
+export function ResultActions({ primary, asked = false, next, secondary = [], note }: ResultActionsProps) {
   return (
     <div className="flex flex-col gap-3">
       <Button
-        variant="primary"
-        size="lg"
+        variant={asked ? "secondary" : "primary"}
+        size={asked ? "md" : "lg"}
         block
         onClick={primary.onClick}
         disabled={primary.disabled}

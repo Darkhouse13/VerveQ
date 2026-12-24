@@ -14,13 +14,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
-import { ExternalLink, Image as ImageIcon, Instagram, Link2, Send } from "lucide-react";
+import { Copy, ExternalLink, Image as ImageIcon, Instagram, Link2, MessageCircle, Send } from "lucide-react";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { track } from "@/lib/analytics";
+import { noteHandoffTap } from "@/lib/endAsk";
 import type { DailyGame } from "./WhosOlderRetention";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHARE_UI, renderStoryImage, streakLinkUrl, tierGrid } from "@/lib/dailyShare";
 import { getShareBaseUrl } from "@/lib/shareBase";
@@ -120,6 +121,9 @@ export function ShareSheet({
 
   useEffect(() => () => { if (story) URL.revokeObjectURL(story.url); }, [story]);
 
+  // Instagram's browser on Android has no share sheet: name the two ways out.
+  const noShareSheet = typeof navigator.share !== "function" && /Android|iPhone|iPad/i.test(navigator.userAgent);
+
   const sent = (method: string) => track(`${ui.prefix}_share_sent`, { method, edition: result.edition });
 
   const shareText = () => {
@@ -199,16 +203,32 @@ export function ShareSheet({
         </div>
       ) : (
         <div className="grid gap-3">
+          {noShareSheet && (
+            <Button
+              variant="primary"
+              size="lg"
+              block
+              disabled={!link}
+              onClick={() => {
+                sent("whatsapp");
+                window.location.assign(`https://wa.me/?text=${encodeURIComponent(`${shareText()}\n${link}`)}`);
+              }}
+              data-testid={`${ui.tid}-share-whatsapp`}
+            >
+              <MessageCircle size={18} aria-hidden="true" />
+              {t("dailyShare.whatsapp")}
+            </Button>
+          )}
           <Button
-            variant="primary"
+            variant={noShareSheet ? "secondary" : "primary"}
             size="lg"
             block
             onClick={sendToFriend}
             disabled={!link}
             data-testid={`${ui.tid}-share-friend`}
           >
-            <Send size={18} aria-hidden="true" />
-            {t("dailyShare.friend")}
+            {noShareSheet ? <Copy size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
+            {noShareSheet ? t("dailyShare.copyMessage") : t("dailyShare.friend")}
           </Button>
           {(!picture || picture.blob) && (
             <Button
@@ -353,20 +373,23 @@ export function StreakLinkOffer({ game, streak }: { game: DailyGame; streak: num
  * stays. After the tap the card also offers the link to copy, for when
  * Instagram swallows the hand-off.
  */
-export function StreakHandoff({ game, streak }: { game: DailyGame; streak: number }) {
+export function StreakHandoff({ game, streak, lead = false }: { game: DailyGame; streak: number; lead?: boolean }) {
   const platform = handoffPlatform();
   if (!platform) return <StreakLinkOffer game={game} streak={streak} />;
-  return <OpenInBrowserOffer game={game} streak={streak} platform={platform} />;
+  return <OpenInBrowserOffer game={game} streak={streak} platform={platform} lead={lead} />;
 }
 
 function OpenInBrowserOffer({
   game,
   streak,
   platform,
+  lead,
 }: {
   game: DailyGame;
   streak: number;
   platform: HandoffPlatform;
+  /** This finish's one ask: lime. Otherwise a quieter button in the details. */
+  lead: boolean;
 }) {
   const { t } = useTranslation("play");
   const ui = SHARE_UI[game];
@@ -404,12 +427,14 @@ function OpenInBrowserOffer({
       <p className="text-body-sm font-bold">{t("dailyShare.handoffTitle", { count: streak })}</p>
       <p className="text-body-sm text-muted-foreground">{t("dailyShare.handoffBody", { browser })}</p>
       <Button
-        variant="primary"
-        size="md"
+        variant={lead ? "primary" : "secondary"}
+        size={lead ? "lg" : "md"}
         block
         loading={token === undefined}
         onClick={() => {
           setTaps(taps + 1);
+          noteHandoffTap();
+          if (lead && taps === 0) track("end_primary_tapped", { game, kind: "handoff" });
           track("open_in_browser_clicked", { game, platform, streak, with_streak: token !== null, tap: taps + 1 });
           // Straight from the tap: Instagram only lets a user gesture leave its browser.
           window.location.href = handoffHref(target, platform, taps);

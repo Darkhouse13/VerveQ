@@ -18,7 +18,7 @@ import {
   type WhosOlderPair,
   type WhosOlderPlayer,
 } from "./lib/whosOlder";
-import { challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
+import { addDaysToDateKey, challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
 import {
   displayName,
   dailyRun,
@@ -168,6 +168,11 @@ async function dailyStanding(ctx: Pick<QueryCtx, "db">, dateKey: string, score: 
 }
 
 /** Today's edition + this player's state in it. Signed-out callers get the edition only. */
+function closestGap(dateKey: string): number | null {
+  const last = buildDailyPairs(POOL, dateKey).at(-1);
+  return last ? gapDays(last.a, last.b) : null;
+}
+
 export const getToday = query({
   args: {},
   handler: async (ctx) => {
@@ -180,6 +185,7 @@ export const getToday = query({
         daily: null,
         standing: null,
         bestEndless: null,
+        tomorrow: null,
         streak: null,
         reminder: null,
         challenges: [],
@@ -198,6 +204,8 @@ export const getToday = query({
       standing:
         daily?.status === "completed" ? await dailyStanding(ctx, dateKey, daily.score) : null,
       bestEndless: best ? best.score : null,
+      // The last pair is the closest: how many days apart, never who.
+      tomorrow: daily?.status === "completed" ? closestGap(addDaysToDateKey(dateKey, 1)) : null,
       streak: await dailyRun(ctx, await streakUserIds(ctx, "older", userId), dateKey),
       reminder: await reminderStatus(ctx, "older", userId),
       challenges: await myChallenges(ctx, userId),

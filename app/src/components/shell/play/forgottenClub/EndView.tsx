@@ -21,6 +21,8 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { markGameFinished } from "@/lib/installPrompt";
 import { useUtcMidnightCountdown } from "@/hooks/useUtcMidnightCountdown";
 import { cameThroughHandoff } from "@/lib/openInBrowser";
+import { track } from "@/lib/analytics";
+import { useEndAsk } from "@/lib/endAsk";
 import { isInstagramInAppBrowser, isInstagramVisitor, visibleStandingPct } from "@/lib/dailyShare";
 import type { SessionView } from "./types";
 import { useRankName } from "./useRankName";
@@ -50,6 +52,7 @@ export function EndView({
     | {
         edition: number;
         standing: { finishers: number; below: number } | null;
+        tomorrow: number | null;
         streak: ComponentProps<typeof StreakBlock>["run"] | null;
         challenges: ComponentProps<typeof ChallengeResults>["challenges"];
       }
@@ -77,10 +80,18 @@ export function EndView({
   const standingPct = past ? null : visibleStandingPct(today?.standing);
   const streak = !past && today?.streak?.playedToday ? today.streak : null;
   const total = view.maxScore;
+  const ask = useEndAsk({
+    ready: today != null && (past || !!today.streak?.playedToday),
+    streak: streak != null,
+    past,
+    game: "forgotten",
+    day: today?.streak?.current ?? null,
+  });
   const share = {
-    label: t("dailyShare.cta"),
+    label: t("dailyShare.challengeCta"),
     icon: <Share2 size={18} aria-hidden="true" />,
     onClick: () => {
+      if (!past && ask !== "handoff") track("end_primary_tapped", { game: "forgotten", kind: "challenge" });
       onShare();
       setShareOpen(true);
     },
@@ -88,7 +99,7 @@ export function EndView({
   };
 
   let status: ReactNode = null;
-  if (streak) status = <StreakBlock game="forgotten" run={streak} />;
+  if (streak) status = <StreakBlock game="forgotten" run={streak} tomorrow={today?.tomorrow} />;
   else if (!past) status = <NextIn />;
 
   return (
@@ -109,6 +120,8 @@ export function EndView({
         {challenge && verdict && (
           <HeadToHead game="forgotten" challenge={challenge} myScore={view.score} verdict={verdict} />
         )}
+        {/* Straight under the photo: a small phone inside Instagram has no room for both. */}
+        {ask === "handoff" && streak && <StreakHandoff game="forgotten" streak={streak.current} lead />}
         {status && (
           <div className="fc-status">
             {standingPct != null && today?.standing && (
@@ -120,6 +133,7 @@ export function EndView({
           </div>
         )}
         <ResultActions
+          asked={ask === "handoff"}
           primary={
             past
               ? {
@@ -134,7 +148,7 @@ export function EndView({
           secondary={past && view.kind === "daily" ? [share] : []}
         />
         <NameAskCard />
-        {streak && isInstagramInAppBrowser() && <StreakHandoff game="forgotten" streak={streak.current} />}
+        {streak && ask !== "handoff" && isInstagramInAppBrowser() && <StreakHandoff game="forgotten" streak={streak.current} />}
         {streak && !isInstagramInAppBrowser() && cameThroughHandoff() && <InstallPrompt placement="result" />}
         {!past && today && <ChallengeResults game="forgotten" challenges={today.challenges} />}
         <ResultDetails summary={t("result.answers")}>

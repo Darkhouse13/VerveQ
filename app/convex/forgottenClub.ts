@@ -20,7 +20,7 @@ import {
   type ForgottenQuestion,
 } from "./lib/forgottenClub";
 import { createClubMatcher, type ForgottenKit } from "./lib/clubMatch";
-import { challengeVerdict } from "./lib/whosOlderRetention";
+import { addDaysToDateKey, challengeVerdict } from "./lib/whosOlderRetention";
 import { displayName, dailyRun, streakUserIds } from "./lib/dailyGames";
 import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram";
 import rawData from "./data/forgottenClub.json";
@@ -154,6 +154,19 @@ async function findPlayerDaily(ctx: Pick<QueryCtx, "db">, userId: Id<"users">, d
   return null;
 }
 
+/** Long enough to cover the whole pool: a level is used up long before this. */
+function dealtBefore(ctx: Pick<QueryCtx, "db">, dateKey: string) {
+  return ctx.db
+    .query("forgottenClubDays")
+    .withIndex("by_date", (q) => q.lt("dateKey", dateKey))
+    .order("desc")
+    .take(1000);
+}
+
+async function lastClubCount(ctx: Pick<QueryCtx, "db">, dateKey: string): Promise<number | null> {
+  return pickDay(DATA.questions, await dealtBefore(ctx, dateKey)).at(-1)?.clubs.length ?? null;
+}
+
 /** The date's five, dealt and written down by its first player. */
 async function questionsFor(ctx: MutationCtx, dateKey: string): Promise<ForgottenQuestion[]> {
   const dealt = await ctx.db
@@ -166,13 +179,7 @@ async function questionsFor(ctx: MutationCtx, dateKey: string): Promise<Forgotte
     if (five.length === FORGOTTEN_ROUNDS) return five;
     // One of them was withdrawn from the data: deal the date again.
   }
-  // Long enough to cover the whole pool: a level is used up long before this.
-  const history = await ctx.db
-    .query("forgottenClubDays")
-    .withIndex("by_date", (q) => q.lt("dateKey", dateKey))
-    .order("desc")
-    .take(1000);
-  const five = pickDay(DATA.questions, history);
+  const five = pickDay(DATA.questions, await dealtBefore(ctx, dateKey));
   if (five.length < FORGOTTEN_ROUNDS) throw new Error("Forgotten Club pool too small for a daily");
   const questionIds = five.map((q) => q.id);
   if (dealt) await ctx.db.patch(dealt._id, { questionIds });
@@ -288,7 +295,7 @@ export const getToday = query({
     const dateKey = getTodayUTC();
     const base = { dateKey, edition: forgottenEditionForDate(dateKey) };
     const userId = await getAuthUserId(ctx);
-    if (!userId) return { ...base, daily: null, standing: null, streak: null, challenges: [] };
+    if (!userId) return { ...base, daily: null, standing: null, tomorrow: null, streak: null, challenges: [] };
 
     const daily = await findPlayerDaily(ctx, userId, dateKey);
     return {
@@ -298,6 +305,8 @@ export const getToday = query({
         daily?.status === "completed"
           ? await readDailyStanding(ctx, "forgotten", dateKey, daily.score, () => scanDailyFinishers(ctx, dateKey))
           : null,
+      // The fifth player is the deep cut: how many clubs he had, never who.
+      tomorrow: daily?.status === "completed" ? await lastClubCount(ctx, addDaysToDateKey(dateKey, 1)) : null,
       streak: await dailyRun(ctx, await streakUserIds(ctx, "forgotten", userId), dateKey),
       challenges: await myChallenges(ctx, userId),
     };

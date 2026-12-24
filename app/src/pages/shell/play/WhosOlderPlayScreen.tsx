@@ -48,6 +48,7 @@ import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { getShareBaseUrl } from "@/lib/shareBase";
 import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { track } from "@/lib/analytics";
+import { useEndAsk } from "@/lib/endAsk";
 import {
   ChallengeBanner,
   ChallengeResults,
@@ -404,6 +405,16 @@ export default function WhosOlderPlayScreen() {
 
   const exit = () => navigate(SHELL_ROUTES.home);
 
+  // This finish's one ask, decided once today's numbers (and the streak) are in.
+  const late = view != null && today != null && (view.kind === "challenge" || view.dateKey !== today.dateKey);
+  const ask = useEndAsk({
+    ready: view?.status === "completed" && !reveal && view.kind !== "endless" && today != null && (late || !!today.streak?.playedToday),
+    streak: !!today?.streak?.playedToday,
+    past: late,
+    game: "older",
+    day: today?.streak?.current ?? null,
+  });
+
   if (status !== "ready" || !view) {
     return (
       <PlayStage reserve={status === "loading"} mode="whos-older" theme={THEME} title={t("whosOlder.title")} onExit={exit} exitLabel={t("whosOlder.quit")}>
@@ -482,7 +493,7 @@ export default function WhosOlderPlayScreen() {
             }
             status={
               run ? (
-                <StreakBlock run={run} />
+                <StreakBlock run={run} tomorrow={today?.tomorrow} />
               ) : !isChallengeRun ? (
                 <p className="text-center text-body-sm text-muted-foreground">
                   {t("whosOlder.nextIn", { time: nextEditionCountdown() })}
@@ -490,7 +501,10 @@ export default function WhosOlderPlayScreen() {
               ) : undefined
             }
             actions={
+              <>
+              {ask === "handoff" && streak && <StreakHandoff game="older" streak={streak.current} lead />}
               <ResultActions
+                asked={ask === "handoff"}
                 primary={
                   isChallengeRun
                     ? {
@@ -500,9 +514,10 @@ export default function WhosOlderPlayScreen() {
                         testId: "whos-older-play-today",
                       }
                     : {
-                        label: t("dailyShare.cta"),
+                        label: t("dailyShare.challengeCta"),
                         icon: <Share2 size={18} aria-hidden="true" />,
                         onClick: () => {
+                          if (ask !== "handoff") track("end_primary_tapped", { game: "older", kind: "challenge" });
                           track("whos_older_share_pressed", { edition: daily.edition, score: daily.score });
                           setShareOpen(true);
                         },
@@ -541,10 +556,11 @@ export default function WhosOlderPlayScreen() {
                   ) : undefined
                 }
               />
+              </>
             }
             details={
               <>
-                {streak && isInstagramInAppBrowser() && <StreakHandoff game="older" streak={streak.current} />}
+                {streak && ask !== "handoff" && isInstagramInAppBrowser() && <StreakHandoff game="older" streak={streak.current} />}
                 {streak && !isInstagramInAppBrowser() && cameThroughHandoff() && <InstallPrompt placement="result" />}
                 {!isChallengeRun && today?.challenges && <ChallengeResults challenges={today.challenges} />}
                 <ResultDetails summary={t("result.answers")}>

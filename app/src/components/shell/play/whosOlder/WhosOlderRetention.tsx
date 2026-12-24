@@ -72,10 +72,12 @@ const WEEK = 7;
  * every daily game (convex/lib/dailyGames.ts dailyRun). A run lost by a single
  * day is offered back here, in place of the usual line.
  */
-export function StreakBlock({ run, game = "older" }: { run: Run; game?: DailyGame }) {
+export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; tomorrow?: number | null; game?: DailyGame }) {
   const { t } = useTranslation("play");
   const { tid } = GAME_UI[game];
-  const time = useUtcMidnightCountdown();
+  // Hours and minutes: seconds ticking under a result pull the eye off it.
+  const [h, m] = useUtcMidnightCountdown().split(":");
+  const time = `${h} h ${m} min`;
   const filled = ((run.current - 1) % WEEK) + 1;
   return (
     <div data-testid={`${tid}-streak`} className="flex flex-col items-center gap-1.5 py-1 text-center">
@@ -96,7 +98,7 @@ export function StreakBlock({ run, game = "older" }: { run: Run; game?: DailyGam
       ) : (
         <p className="text-body-sm text-muted-foreground">
           {run.wonBack && `${t("run.back")} `}
-          {run.playedToday ? t("run.next", { time, next: run.current + 1 }) : t("run.today", { next: run.current + 1 })}{" "}
+          {run.playedToday ? t("run.next", { next: run.current + 1 }) : t("run.today", { next: run.current + 1 })}{" "}
           {run.wonBack
             ? null
             : run.rested > 0
@@ -104,6 +106,11 @@ export function StreakBlock({ run, game = "older" }: { run: Run; game?: DailyGam
             : run.rest > 0
               ? t("run.rest", { count: run.rest })
               : t("run.noRest", { day: (Math.floor(run.current / WEEK) + 1) * WEEK })}
+        </p>
+      )}
+      {run.playedToday && tomorrow != null && (
+        <p className="text-body-sm font-bold" data-testid={`${tid}-tomorrow`}>
+          {t(`run.tomorrow.${game}`, { count: tomorrow })} {t("run.in", { time })}
         </p>
       )}
     </div>

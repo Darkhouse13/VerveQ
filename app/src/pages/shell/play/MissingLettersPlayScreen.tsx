@@ -46,6 +46,7 @@ import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { getShareBaseUrl } from "@/lib/shareBase";
 import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { track } from "@/lib/analytics";
+import { useEndAsk } from "@/lib/endAsk";
 import {
   ChallengeBanner,
   ChallengeResults,
@@ -483,6 +484,16 @@ export default function MissingLettersPlayScreen() {
 
   const exit = () => navigate(SHELL_ROUTES.home);
 
+  // This finish's one ask, decided once today's numbers (and the streak) are in.
+  const late = view != null && today != null && (view.kind === "challenge" || view.dateKey !== today.dateKey);
+  const ask = useEndAsk({
+    ready: view?.status === "completed" && !reveal && view.kind !== "endless" && today != null && (late || !!today.streak?.playedToday),
+    streak: !!today?.streak?.playedToday,
+    past: late,
+    game: "letters",
+    day: today?.streak?.current ?? null,
+  });
+
   if (status !== "ready" || !view) {
     return (
       <PlayStage reserve={status === "loading"} mode="missing-letters" theme={THEME} title={t("missingLetters.title")} onExit={exit} exitLabel={t("missingLetters.quit")}>
@@ -560,7 +571,7 @@ export default function MissingLettersPlayScreen() {
             }
             status={
               run ? (
-                <StreakBlock game="letters" run={run} />
+                <StreakBlock game="letters" run={run} tomorrow={today?.tomorrow} />
               ) : !isChallengeRun ? (
                 <p className="text-center text-body-sm text-muted-foreground">
                   {t("missingLetters.nextIn", { time: nextEditionCountdown() })}
@@ -568,7 +579,10 @@ export default function MissingLettersPlayScreen() {
               ) : undefined
             }
             actions={
+              <>
+              {ask === "handoff" && streak && <StreakHandoff game="letters" streak={streak.current} lead />}
               <ResultActions
+                asked={ask === "handoff"}
                 primary={
                   isChallengeRun
                     ? {
@@ -578,9 +592,10 @@ export default function MissingLettersPlayScreen() {
                         testId: "missing-letters-play-today",
                       }
                     : {
-                        label: t("dailyShare.cta"),
+                        label: t("dailyShare.challengeCta"),
                         icon: <Share2 size={18} aria-hidden="true" />,
                         onClick: () => {
+                          if (ask !== "handoff") track("end_primary_tapped", { game: "letters", kind: "challenge" });
                           track("missing_letters_share_pressed", { edition: daily.edition, score: daily.score });
                           setShareOpen(true);
                         },
@@ -619,10 +634,11 @@ export default function MissingLettersPlayScreen() {
                   ) : undefined
                 }
               />
+              </>
             }
             details={
               <>
-                {streak && isInstagramInAppBrowser() && <StreakHandoff game="letters" streak={streak.current} />}
+                {streak && ask !== "handoff" && isInstagramInAppBrowser() && <StreakHandoff game="letters" streak={streak.current} />}
                 {streak && !isInstagramInAppBrowser() && cameThroughHandoff() && <InstallPrompt placement="result" />}
                 {!isChallengeRun && today?.challenges && <ChallengeResults game="letters" challenges={today.challenges} />}
                 <ResultDetails summary={t("result.answers")}>
