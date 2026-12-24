@@ -1,7 +1,7 @@
 /**
  * Anonymous, tab-local identity for the cold-entry taste round.
  *
- * The taste round (see `pages/shell/ColdEntryScreen` + `lib/tasteRound.ts`) is
+ * The home page for a visitor with no session (`pages/shell/ColdEntryScreen`) is
  * deliberately serverless — but we still want to know, server-side, whether
  * cold visitors actually play. This token gives those funnel events
  * (`taste_round_started` / `taste_round_completed`) a stable per-visitor id so
