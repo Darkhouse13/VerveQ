@@ -1,3 +1,4 @@
+import { visitContext } from "@/lib/visitContext";
 import type { PostHog } from "posthog-js";
 import { afterFirstPaint } from "./afterFirstPaint";
 
@@ -147,6 +148,8 @@ export function initAnalytics(): void {
           : {}),
       });
       if (TEST_MODE) ph.register({ is_test: true, env: "test" });
+      // Rides on every event of this visit.
+      ph.register(visitContext());
       posthog = ph;
       for (const fn of pending.splice(0)) fn(ph);
     });

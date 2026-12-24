@@ -16,6 +16,8 @@ import {
   forgottenEditionForDate,
   isExpired,
   pickDay,
+  weekScore,
+  weekStart,
   type ForgottenData,
   type ForgottenQuestion,
 } from "./lib/forgottenClub";
@@ -163,6 +165,24 @@ function dealtBefore(ctx: Pick<QueryCtx, "db">, dateKey: string) {
     .take(1000);
 }
 
+/** This week's finished days, this browser's and linked ones', one per date. */
+async function weekAgainstCat(ctx: Pick<QueryCtx, "db">, userId: Id<"users">, dateKey: string) {
+  const days = new Map<string, { kept: number }>();
+  for (const id of await streakUserIds(ctx, "forgotten", userId)) {
+    const rows = await ctx.db
+      .query("forgottenClubSessions")
+      .withIndex("by_user_kind_date", (q) =>
+        q.eq("userId", id).eq("kind", "daily").gte("dateKey", weekStart(dateKey)).lte("dateKey", dateKey),
+      )
+      .collect();
+    for (const r of rows) {
+      if (r.status !== "completed" || (days.has(r.dateKey) && id !== userId)) continue;
+      days.set(r.dateKey, { kept: r.rounds.filter((x) => (x.pts ?? 0) > 0).length });
+    }
+  }
+  return weekScore([...days.values()]);
+}
+
 async function lastClubCount(ctx: Pick<QueryCtx, "db">, dateKey: string): Promise<number | null> {
   return pickDay(DATA.questions, await dealtBefore(ctx, dateKey)).at(-1)?.clubs.length ?? null;
 }
@@ -295,7 +315,7 @@ export const getToday = query({
     const dateKey = getTodayUTC();
     const base = { dateKey, edition: forgottenEditionForDate(dateKey) };
     const userId = await getAuthUserId(ctx);
-    if (!userId) return { ...base, daily: null, standing: null, tomorrow: null, streak: null, challenges: [] };
+    if (!userId) return { ...base, daily: null, standing: null, tomorrow: null, week: null, streak: null, challenges: [] };
 
     const daily = await findPlayerDaily(ctx, userId, dateKey);
     return {
@@ -305,6 +325,7 @@ export const getToday = query({
         daily?.status === "completed"
           ? await readDailyStanding(ctx, "forgotten", dateKey, daily.score, () => scanDailyFinishers(ctx, dateKey))
           : null,
+      week: daily?.status === "completed" ? await weekAgainstCat(ctx, userId, dateKey) : null,
       // The fifth player is the deep cut: how many clubs he had, never who.
       tomorrow: daily?.status === "completed" ? await lastClubCount(ctx, addDaysToDateKey(dateKey, 1)) : null,
       streak: await dailyRun(ctx, await streakUserIds(ctx, "forgotten", userId), dateKey),

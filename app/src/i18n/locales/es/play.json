@@ -619,6 +619,7 @@
       "4": "Archivo viviente"
     },
     "taleAll": "Los cinco recordaron sus colores.",
+    "week": "Esta semana: tú {{you}}, el gato {{cat}}.",
     "taleNone": "El gato se llevó a los cinco.",
     "taleSome_one": "{{kept}} recordados, uno para el gato.",
     "taleSome_other": "Recordados: {{kept}}. Para el gato: {{count}}.",

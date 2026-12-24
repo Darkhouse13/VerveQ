@@ -619,6 +619,7 @@
       "4": "Archives vivantes"
     },
     "taleAll": "Les cinq ont retrouvé leurs couleurs.",
+    "week": "Cette semaine : toi {{you}}, le chat {{cat}}.",
     "taleNone": "Le chat a eu les cinq.",
     "taleSome_one": "{{kept}} retrouvés, un pour le chat.",
     "taleSome_other": "Retrouvés : {{kept}}. Pour le chat : {{count}}.",

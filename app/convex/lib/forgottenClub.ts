@@ -133,3 +133,18 @@ export const TITLE_FLOORS = [0, 8, 13, 18, 22] as const;
 export function titleIndex(score: number): number {
   return TITLE_FLOORS.reduce((best, floor, i) => (score >= floor ? i : best), 0);
 }
+
+// ── The week against the cat ────────────────────────────────────────────────
+
+/** Monday (UTC) of the date's week. */
+export function weekStart(dateKey: string): string {
+  const d = new Date(`${dateKey}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+/** A day belongs to whoever ends it with more of the five shirts. Five is odd: no draws. */
+export function weekScore(days: ReadonlyArray<{ kept: number }>): { you: number; cat: number } {
+  const you = days.filter((d) => d.kept * 2 > FORGOTTEN_ROUNDS).length;
+  return { you, cat: days.length - you };
+}

@@ -53,6 +53,7 @@ export function EndView({
         edition: number;
         standing: { finishers: number; below: number } | null;
         tomorrow: number | null;
+        week: { you: number; cat: number } | null;
         streak: ComponentProps<typeof StreakBlock>["run"] | null;
         challenges: ComponentProps<typeof ChallengeResults>["challenges"];
       }
@@ -130,6 +131,12 @@ export function EndView({
               </p>
             )}
             {status}
+            {/* One day is not a match yet: from the second one on. */}
+            {!past && today?.week && today.week.you + today.week.cat > 1 && (
+              <p className="pt-1 text-center text-body-sm font-bold" data-testid="forgotten-club-week">
+                {t("forgottenClub.week", today.week)}
+              </p>
+            )}
           </div>
         )}
         <ResultActions

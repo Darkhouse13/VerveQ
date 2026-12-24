@@ -23,6 +23,7 @@ import {
   isExpired,
   pickDay,
   titleIndex,
+  weekStart,
   type DealtDay,
   type ForgottenData,
   type ForgottenQuestion,
@@ -485,5 +486,31 @@ describe("challenges", () => {
     const s = await start();
     await expect(call(game.createChallenge, { sessionId: s.sessionId })).rejects.toThrow("finished");
     expect(await call(game.getChallenge, { challengeId: "nope" })).toBeNull();
+  });
+});
+
+describe("after the last question", () => {
+  const DAY = 864e5;
+  it("keeps the week's score against the cat, Monday to Sunday", async () => {
+    vi.setSystemTime(NOON - DAY); // Saturday: two of five shirts kept, the cat's day
+    await playDay([true, true, false, false, false]);
+    expect((await call(game.getToday)).week).toEqual({ you: 0, cat: 1 });
+    vi.setSystemTime(NOON);
+    expect((await call(game.getToday)).week).toBeNull(); // nothing before today's is over
+    await playDay([true, true, true, false, false]);
+    expect((await call(game.getToday)).week).toEqual({ you: 1, cat: 1 });
+    vi.setSystemTime(NOON + DAY); // Monday starts again
+    await playDay([false, false, false, false, false]);
+    expect((await call(game.getToday)).week).toEqual({ you: 0, cat: 1 });
+  });
+  it("starts weeks on Monday across a year's end", () => {
+    expect(["2026-12-28", "2026-12-31", "2027-01-03", "2027-01-04"].map(weekStart)).toEqual(["2026-12-28", "2026-12-28", "2026-12-28", "2027-01-04"]);
+  });
+  it("says how many clubs tomorrow's last player had, and is right about it", async () => {
+    await playDay();
+    const said = (await call(game.getToday)).tomorrow;
+    vi.setSystemTime(NOON + DAY);
+    const s = await start();
+    expect((await rowOf(s.sessionId)).rounds[4].clubs).toHaveLength(said);
   });
 });

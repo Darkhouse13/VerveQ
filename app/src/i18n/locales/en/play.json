@@ -619,6 +619,7 @@
       "4": "Keeper of the archive"
     },
     "taleAll": "All five remembered their colours.",
+    "week": "This week: you {{you}}, the cat {{cat}}.",
     "taleNone": "The cat got all five.",
     "taleSome_one": "{{kept}} remembered, one lost to the cat.",
     "taleSome_other": "{{kept}} remembered, {{count}} lost to the cat.",
