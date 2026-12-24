@@ -321,6 +321,15 @@ for (const [name, viewport] of [["small phone", { width: 320, height: 568 }], ["
     await page.waitForTimeout(1200); // the ticket has landed
     await expect(at(page, "shoot")).toBeInViewport({ ratio: 1 });
     await expect(at(page, "skip")).toBeInViewport({ ratio: 1 });
+    // The head's buttons and dots keep off the ticket.
+    const over = await page.evaluate(() => {
+      const t = document.querySelector(".fc-ticket")!.getBoundingClientRect();
+      return [...document.querySelectorAll(".fc-head button, .fc-shelf")].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left < t.right - 1 && r.right > t.left + 1 && r.top < t.bottom - 1 && r.bottom > t.top + 1;
+      }).length;
+    });
+    expect(over).toBe(0);
     await expectFits(page);
     await shot("ask");
     await shoot(page, nameOf(rarest(await current(page)).c));

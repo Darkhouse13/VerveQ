@@ -311,7 +311,7 @@
   position: relative;
   flex: 0 0 92px;
   text-align: center;
-  font-size: min(13.5px, calc(136px / var(--fc-w, 9))); /* the longest word fits on one line */
+  font-size: min(13.5px, calc(var(--fc-fit, 126px) / var(--fc-w, 9))); /* the longest word fits on one line */
   line-height: 1.12;
   padding: 7px 5px 9px;
   border-radius: 7px;
@@ -372,7 +372,7 @@
   .fc-kb .fc-ticket { top: 8px; }
   .fc-sheet { left: auto; right: 3%; width: 32%; padding: 0; bottom: 8%; background: none; max-height: 80%; overflow-y: auto; }
   .fc-row { flex-wrap: wrap; margin: 0; padding: 10px 4px; overflow: visible; }
-  .fc-sticker { flex-basis: 88px; }
+  .fc-sticker { flex-basis: 88px; --fc-fit: 119px; }
   .fc-home .fc-dock { background: none; }
   .fc-stamp,
   .fc-stamp.fc-up,
@@ -387,8 +387,9 @@
    page is a portrait phone whose keyboard shrank it: that is .fc-kb.) */
 @media (max-height: 480px) and (min-width: 480px) and (min-aspect-ratio: 1/1) {
   .fc-ticket { top: 6px; left: 60px; right: 60px; }
-  /* The ticket is up there: the dots go to the foot of the pitch. */
-  .fc[data-phase="ask"] .fc-shelf { position: absolute; left: 0; right: 0; top: calc(var(--fc-h, 100dvh) - 44px); }
+  /* The ticket is up there: the dots go to the foot of the pitch, beside the player. */
+  .fc[data-phase="ask"] .fc-head { justify-content: space-between; background: none; }
+  .fc[data-phase="ask"] .fc-shelf { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(var(--fc-h, 100dvh) - 46px); }
   .fc-stamp.fc-up { display: none; }
   .fc-sheet { padding-top: 16px; }
 }
