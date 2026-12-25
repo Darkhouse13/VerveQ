@@ -166,7 +166,7 @@ ${cta("/daily?ref=seo_daily_fr", "Jouer au quiz du jour")}
     name: "Deviner le joueur de foot par sa carrière",
     title: "Devine le joueur de foot avec son parcours | VerveQ",
     description: "Jeu foot gratuit : on te montre le parcours d'un joueur club par club, tu dois deviner qui c'est. 3 essais, plus de 1 300 carrières.",
-    body: `<div class="seo-hero"><span class="seo-tag">Le jeu le plus joué</span>
+    body: `<div class="seo-hero"><span class="seo-tag">Gratuit · illimité</span>
 <h1>Devine le joueur de foot avec son parcours en clubs</h1>
 <p class="seo-lede">La liste des clubs d'un joueur, dans l'ordre. À toi de trouver qui a vécu cette carrière. Certains parcours sont évidents, d'autres sont des tours d'Europe qui séparent les fans des encyclopédies vivantes.</p>
 ${cta("/career-path?ref=seo_career_fr", "Jouer au parcours carrière")}
@@ -299,7 +299,7 @@ ${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
       body: `<div class="seo-hero"><span class="seo-tag">Gratuit · sans téléchargement</span>
 <h1>Jeux de foot gratuits</h1>
 <p class="seo-lede">Dix jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
-${cta("/career-path?ref=seo_games_fr", "Jouer au jeu le plus populaire")}</div>
+${cta("/missing-letters?ref=seo_games_fr", "Jouer au jeu le plus populaire")}</div>
 <h2>Tous les jeux</h2>
 ${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, note: g.note })))}`,
       faqs: [
@@ -340,7 +340,7 @@ ${cta("/daily?ref=seo_daily_es", "Jugar el quiz de hoy")}
     name: "Adivina el futbolista por su trayectoria",
     title: "Adivina el jugador por su trayectoria de clubes | VerveQ",
     description: "Juego de fútbol gratis: ves los clubes de un jugador en orden y tienes que adivinar quién es. Tres intentos y más de 1.300 trayectorias.",
-    body: `<div class="seo-hero"><span class="seo-tag">El juego más jugado</span>
+    body: `<div class="seo-hero"><span class="seo-tag">Gratis · ilimitado</span>
 <h1>Adivina el jugador por su trayectoria</h1>
 <p class="seo-lede">La lista de clubes de un jugador, en orden cronológico. Tú dices quién es. Algunas trayectorias son regalos; otras son vueltas por media Europa que separan a los aficionados de las enciclopedias.</p>
 ${cta("/career-path?ref=seo_career_es", "Jugar a adivinar el jugador")}
@@ -465,7 +465,7 @@ ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
       body: `<div class="seo-hero"><span class="seo-tag">Gratis · sin descargas</span>
 <h1>Juegos de fútbol gratis</h1>
 <p class="seo-lede">Diez juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>
-${cta("/career-path?ref=seo_games_es", "Jugar al más popular")}</div>
+${cta("/missing-letters?ref=seo_games_es", "Jugar al más popular")}</div>
 <h2>Todos los juegos</h2>
 ${linkGrid(GAMES.es.map((g) => ({ href: LANG_GROUPS[g.key].es, label: g.label, note: g.note })))}`,
       faqs: [

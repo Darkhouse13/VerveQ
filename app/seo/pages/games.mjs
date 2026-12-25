@@ -58,7 +58,7 @@ const MORE_GAMES = [
   ...DAILY_LINKS.en.map((g) => ({ href: DAILY_GROUPS[g.key].en, label: g.label, note: g.note })),
   { href: "/games/daily-football-quiz/", label: "Daily Football Quiz", note: "10 new questions every day" },
   { href: "/games/career-path/", label: "Guess the Footballer", note: "Name the player from his clubs" },
-  { href: "/games/football-grid/", label: "Football Grid", note: "3×3 club and country puzzle" },
+  { href: "/games/football-grid/", label: "Football Grid", note: "3×3 club and country puzzle, unlimited" },
   { href: "/games/higher-or-lower/", label: "Higher or Lower", note: "Football stats streak game" },
   { href: "/games/football-survival/", label: "Footballer Initials Quiz", note: "Two initials, name a player" },
   { href: "/games/60-second-football-quiz/", label: "60-Second Football Quiz", note: "Beat the clock" },
@@ -156,16 +156,16 @@ ${moreGames("daily-football-quiz")}`,
     gamePage({
       slug: "football-grid",
       name: "Football Grid",
-      title: "Football Grid Game — Free 3×3 Football Tic Tac Toe | VerveQ",
+      title: "Football Grid Unlimited: Free Football Tic Tac Toe | VerveQ",
       description:
-        "Free football grid game: name a player who fits both the row and the column (club, country or position). Nine cells, nine guesses, new boards anytime.",
+        "Unlimited football grid, free: name a player who fits both the row and the column (club, country or position). 900+ grids, easy to hard, no daily limit.",
       ogTitle: "Football Grid — nine cells, nine guesses",
       ogDescription: "Find the player who fits both club and country. The 3×3 football puzzle, free in your browser.",
-      body: `<div class="seo-hero"><span class="seo-tag">3×3 challenge</span>
+      body: `<div class="seo-hero"><span class="seo-tag">Unlimited · free</span>
 <h1>Football Grid Game</h1>
 <p class="seo-lede">Three rows, three columns, nine intersections. <strong>Each cell needs a player who fits both headers</strong>: played for the club AND holds the nationality, or fits the position. You get nine guesses for nine cells, and no player can be used twice.</p>
 ${cta("/verve-grid?ref=seo_grid", "Play the grid — free")}
-<p class="seo-note">Easy, medium and hard boards. A fresh board every time you play, no waiting for tomorrow.</p></div>
+<p class="seo-note">Unlimited: more than 900 grids, easy, medium or hard, and no waiting for tomorrow. Don't like the one you got? Tap New before your first guess and another is dealt.</p></div>
 <h2>How to play the football grid</h2>
 <ol>
 <li><strong>Read the headers.</strong> Rows and columns are clubs, countries or positions.</li>
@@ -185,7 +185,7 @@ ${moreGames("football-grid")}`,
       faqs: [
         { q: "What is a football grid game?", a: "A 3×3 puzzle where each row and column is a club, country or position. You fill each cell with a real footballer who matches both headers, like a Frenchman who played for Arsenal." },
         { q: "Is it like Immaculate Grid or Tiki-Taka-Toe?", a: "Same idea: a football tic-tac-toe grid of club and country intersections. VerveQ's grid is solo, free and unlimited, with easy, medium and hard boards." },
-        { q: "Can I play more than one football grid a day?", a: "Yes. A new board is dealt each time you play, so it is effectively unlimited." },
+        { q: "Can I play more than one football grid a day?", a: "Yes, as many as you like. VerveQ has more than 900 football grids in three levels and no daily limit. You can also swap a grid for another one before your first guess." },
         { q: "Where can I find football grid answers?", a: 'Our <a href="/who-played-for/">who played for both clubs</a> pages list verified players for the most common club and country intersections.' },
       ],
     }),
@@ -202,9 +202,9 @@ ${moreGames("football-grid")}`,
       ogTitle: "Career Path — guess the player from his clubs",
       ogDescription: "Read the clubs, name the player. The football career path quiz, free in your browser.",
       genre: ["Trivia", "Sports", "Guessing game"],
-      body: `<div class="seo-hero"><span class="seo-tag">Most played on VerveQ</span>
+      body: `<div class="seo-hero"><span class="seo-tag">Unlimited · free</span>
 <h1>Guess the Footballer by Career Path</h1>
-<p class="seo-lede">A chronological list of clubs. You name the player who lived that career. Some paths are one-club giveaways; some are journeyman epics that separate the fans from the encyclopedias. It is the most played game on VerveQ.</p>
+<p class="seo-lede">A chronological list of clubs. You name the player who lived that career. Some paths are one-club giveaways; some are journeyman epics that separate the fans from the encyclopedias. Play as many as you like, one after another.</p>
 ${cta("/career-path?ref=seo_career", "Play Career Path — free")}
 <p class="seo-note">No sign-up. Choose one-at-a-time with no clock, or the 10 Path Challenge: ten careers, 30 seconds each.</p></div>
 <h2>Try three career paths now</h2>
@@ -224,6 +224,7 @@ ${moreGames("career-path")}`,
       faqs: [
         { q: "What is a football career path quiz?", a: "You see the clubs a footballer played for, in order, and you have to name the player. It is also called guess the footballer by transfers or by career." },
         { q: "How many career paths are there?", a: "VerveQ has more than 1,300 career paths sourced from Wikidata, from Ballon d'Or winners to cult-hero journeymen, with current transfers included." },
+        { q: "Is there a daily limit?", a: "No. Career Path is unlimited: when one player is done, the next is dealt straight away." },
         { q: "Do I need to spell the name perfectly?", a: "No. The answer check forgives typos and flags near misses, but there is no autocomplete. You have to remember the player yourself." },
         { q: "Is the career path game free?", a: "Yes. Career Path is free and playable instantly in your browser with no account." },
         { q: "Can I practise career paths with answers?", a: 'Yes. The <a href="/career-path-quiz/">career path quiz</a> section has sets of ten paths by club and difficulty, with answers you can reveal.' },
@@ -245,7 +246,7 @@ ${moreGames("career-path")}`,
 <h1>Higher or Lower: Football</h1>
 <p class="seo-lede">One stat is revealed, the next is hidden. Higher or lower? Get it right and the streak grows; get it wrong and the run is over, with no lives and no second chances. It is the purest one-more-go game in football.</p>
 ${cta("/higher-lower?ref=seo_hol", "Play Higher or Lower — free")}
-<p class="seo-note">Easy, medium and hard tiers. Free in your browser, no sign-up.</p></div>
+<p class="seo-note">Unlimited runs in easy, medium or hard. Free in your browser, no sign-up.</p></div>
 <h2>How it works</h2>
 <ul>
 <li><strong>Real stats from real seasons.</strong> Goals scored, goals conceded, points, appearances and more, league by league and season by season, for example Premier League 2013/14 goals conceded.</li>
@@ -266,6 +267,7 @@ ${moreGames("higher-or-lower")}`,
         { q: "How do you play higher or lower football?", a: "You see a stat for one team or player and guess whether the next one's stat is higher or lower. Each correct guess extends your streak; one wrong guess ends the run." },
         { q: "What stats are used?", a: "Real league statistics by season, such as goals scored, goals conceded and points, across the top European leagues." },
         { q: "Is there a time limit?", a: "No clock, but switching tabs ends your run, so play it in one sitting." },
+        { q: "How many times can I play?", a: "As often as you like. When a streak ends you can start another one straight away." },
         { q: "Is it free?", a: "Yes, completely free and playable in your browser without an account." },
       ],
     }),
@@ -385,7 +387,7 @@ ${moreGames("football-duels")}`,
   const hubCrumbs = [HOME_CRUMB, GAMES_CRUMB];
   const hubFaqs = [
     { q: "Are VerveQ's football games free?", a: "Yes. Every game is free to play in your browser, and most need no account at all." },
-    { q: "Which football game should I start with?", a: 'Start with a daily one: <a href="/games/forgotten-club/">Forgotten Club</a> takes five players and <a href="/games/whos-older/">Who\'s Older?</a> ten taps. Career Path is the most played: you see a player\'s clubs and name him.' },
+    { q: "Which football game should I start with?", a: 'Start with a daily one: <a href="/games/forgotten-club/">Forgotten Club</a> takes five players and <a href="/games/whos-older/">Who\'s Older?</a> ten taps. <a href="/games/missing-letters/">Missing Letters</a> is the most played: you fill the gaps in a footballer\'s name.' },
     { q: "Do the games work on mobile?", a: "Yes. Every game is built for phones first and also works on desktop." },
   ];
   pages.push({
@@ -409,7 +411,7 @@ ${moreGames("football-duels")}`,
     body: `<div class="seo-hero"><span class="seo-tag">Free · no download</span>
 <h1>Free Football Games</h1>
 <p class="seo-lede">Ten football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download, and most need no account.</p>
-${cta("/career-path?ref=seo_games", "Play the most popular game")}</div>
+${cta("/missing-letters?ref=seo_games", "Play the most popular game")}</div>
 <h2>All games</h2>
 ${linkGrid(MORE_GAMES)}
 <h2>Football quizzes and answers</h2>
