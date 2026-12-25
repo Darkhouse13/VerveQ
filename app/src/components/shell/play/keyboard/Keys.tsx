@@ -44,6 +44,20 @@ export function Keys({ onLetter, onDelete, onSpace, disabled = false, testId, on
   useEffect(() => {
     if (disabled) release();
   }, [disabled]);
+  // A tablet with a real keyboard: its letter goes to the line, which takes the focus just before.
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey) return;
+      const at = document.activeElement;
+      if (at?.closest("input, textarea, select")) return;
+      const over = at?.closest("[role=dialog], [role=alertdialog], dialog");
+      if (over && !over.contains(box.current)) return;
+      // Only a line that keeps the phone's own keyboard down.
+      document.querySelector<HTMLInputElement>('input[inputmode="none"]:not(:disabled)')?.focus({ preventScroll: true });
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, []);
   // A real keyboard presses the same solid keys.
   useEffect(() => {
     if (!onPress) return;

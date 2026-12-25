@@ -26,7 +26,8 @@ const DATA = JSON.parse(
 ) as { clubs: Record<string, Club>; questions: Question[] };
 
 const PHONE = { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true } as const;
-const WIDE = { viewport: { width: 1440, height: 900 } } as const;
+/** A computer: without these it would inherit the phone's fingers from the config. */
+const WIDE = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false } as const;
 const GL = { args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] };
 test.use({ launchOptions: GL });
 test.setTimeout(240_000);
@@ -346,6 +347,24 @@ test("the keyboard alone is enough on a desktop", async ({ browser }) => {
   await page.keyboard.press("Enter");
   await expect(at(page, "player")).toBeVisible();
   await expect(at(page, "answer")).toBeFocused();
+});
+
+test("a tablet with a real keyboard: it types without a tap, and a new name starts after a miss", async ({ browser }) => {
+  const { page } = await visitor(browser, { ...PHONE, viewport: { width: 1024, height: 768 } });
+  await open(page);
+  await begin(page);
+  await expect(page.getByTestId("forgotten-club-keyboard")).toBeVisible();
+  const q = await current(page);
+  const wrong = nameOf(stranger(q));
+  await page.keyboard.type(wrong);
+  await expect(at(page, "answer")).toHaveValue(wrong);
+  await page.keyboard.press("Enter");
+  await expect(at(page, "feedback")).not.toBeEmpty();
+  const right = nameOf(rarest(q).c);
+  await page.keyboard.type(right);
+  await expect(at(page, "answer")).toHaveValue(right);
+  await page.keyboard.press("Enter");
+  await expect(at(page, "sheet")).toBeVisible({ timeout: 25_000 });
 });
 
 for (const [name, viewport] of [["small phone", { width: 320, height: 568 }], ["landscape", { width: 780, height: 360 }], ["tablet", { width: 820, height: 1180 }]] as const) {

@@ -183,7 +183,10 @@ export function AskView({
             value={text}
             onChange={(e) => {
               e.currentTarget.classList.remove("fc-bad");
-              onText(e.target.value);
+              const v = e.target.value;
+              // Typed after a miss on a real keyboard: it starts the new name there too.
+              if (own) type(old && v.length > text.length && v.startsWith(text) ? v.slice(text.length) : v);
+              else onText(v);
             }}
             maxLength={80}
             autoComplete="off"

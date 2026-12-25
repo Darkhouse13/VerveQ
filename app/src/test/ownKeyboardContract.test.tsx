@@ -28,6 +28,24 @@ describe("the keys", () => {
     expect(onLetter.mock.calls).toEqual([["B"]]);
   });
 
+  it("hand a real keyboard's letters to the line, but not one typed elsewhere", () => {
+    render(
+      <>
+        <input inputMode="none" data-testid="line" />
+        <input data-testid="other" />
+        <Keys testId="t" onLetter={() => {}} onDelete={() => {}} />
+      </>,
+    );
+    screen.getByTestId("other").focus();
+    fireEvent.keyDown(document.activeElement!, { key: "a" });
+    expect(screen.getByTestId("other")).toHaveFocus();
+    screen.getByTestId("other").blur();
+    fireEvent.keyDown(document.body, { key: "c", ctrlKey: true });
+    expect(screen.getByTestId("line")).not.toHaveFocus();
+    fireEvent.keyDown(document.body, { key: "a" });
+    expect(screen.getByTestId("line")).toHaveFocus();
+  });
+
   it("have a space only where whole names are typed", () => {
     const { rerender } = render(<Keys testId="t" onLetter={() => {}} onDelete={() => {}} />);
     expect(screen.queryByTestId("t-space")).toBeNull();
