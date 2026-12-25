@@ -6,6 +6,19 @@
 
 import { isDailyPath } from "@/lib/dailyPaths";
 
+/** Set while the page opens: which daily it opened on, if any. A tab opened in
+ *  the background is left out, since nobody was waiting for it. */
+const openedOn =
+  typeof window !== "undefined" && isDailyPath(window.location.pathname) && document.visibilityState !== "hidden"
+    ? window.location.pathname
+    : null;
+let upMs: number | null = null;
+
+/** How long a visitor waited for the first round; `ms` is null if none showed. */
+export function firstRoundWait(): { path: string; ms: number | null } | null {
+  return openedOn ? { path: openedOn, ms: upMs } : null;
+}
+
 let up = false;
 const waiting: (() => void)[] = [];
 
@@ -13,6 +26,7 @@ const waiting: (() => void)[] = [];
 export function markGameUp(): void {
   if (up) return;
   up = true;
+  upMs = Math.round(performance.now());
   for (const fn of waiting.splice(0)) fn();
 }
 

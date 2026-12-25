@@ -43,3 +43,38 @@ it("waits for nothing on pages without a daily", async () => {
     expect(fn, p).toHaveBeenCalledTimes(1);
   }
 });
+
+it("says how long the first round took, on a daily opened from a link", async () => {
+  window.history.replaceState(null, "", "/older?ref=reel");
+  const { firstRoundWait, markGameUp } = await load();
+  expect(firstRoundWait()).toEqual({ path: "/older", ms: null });
+  // Moving on to another page doesn't change what was opened.
+  window.history.replaceState(null, "", "/home");
+  vi.spyOn(performance, "now").mockReturnValue(1834.4);
+  markGameUp();
+  vi.spyOn(performance, "now").mockReturnValue(9000);
+  markGameUp();
+  expect(firstRoundWait()).toEqual({ path: "/older", ms: 1834 });
+  vi.restoreAllMocks();
+});
+it("times nothing elsewhere, or in a tab opened in the background", async () => {
+  expect((await load()).firstRoundWait()).toBeNull();
+  vi.resetModules();
+  window.history.replaceState(null, "", "/older");
+  const hidden = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  expect((await load()).firstRoundWait()).toBeNull();
+  hidden.mockRestore();
+});
+it("sends the wait with the page's speed summary", async () => {
+  const trackOnExit = vi.fn();
+  vi.doMock("@/lib/analytics", () => ({ trackOnExit }));
+  vi.stubGlobal("PerformanceObserver", class { static supportedEntryTypes = []; });
+  window.history.replaceState(null, "", "/older");
+  const { markGameUp } = await load();
+  (await import("@/lib/perfVitals")).armPerfVitals();
+  markGameUp();
+  window.dispatchEvent(new Event("pagehide"));
+  expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ opened_on: "/older", first_round_ms: expect.any(Number) }));
+  vi.unstubAllGlobals();
+  vi.doUnmock("@/lib/analytics");
+});

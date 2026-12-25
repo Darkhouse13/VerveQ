@@ -1,4 +1,5 @@
 import { trackOnExit } from "./analytics";
+import { firstRoundWait } from "./gameUp";
 
 /**
  * Field responsiveness telemetry — the missing evidence for "the app doesn't
@@ -15,6 +16,8 @@ import { trackOnExit } from "./analytics";
  *  - worst_inp_ms / p_high_inp_count — worst event-timing duration and how
  *    many interactions exceeded 200ms (the "needs improvement" INP line)
  *  - long_task_count / long_task_total_ms — main-thread stalls >50ms
+ *  - opened_on / first_round_ms — on a daily opened from a link, how long until
+ *    the first round showed (null: none did, they left first or had played today)
  *  - device class context (memory, cores, connection) to separate "slow
  *    phone" from "broken app"
  */
@@ -73,7 +76,8 @@ export function armPerfVitals(): void {
     if (reported) return;
     reported = true;
     // Nothing measured and nothing to contextualize — skip the empty event.
-    if (interactionCount === 0 && longTaskCount === 0) return;
+    const wait = firstRoundWait();
+    if (interactionCount === 0 && longTaskCount === 0 && !wait) return;
     const nav = navigator as Navigator & {
       deviceMemory?: number;
       connection?: { effectiveType?: string };
@@ -84,6 +88,8 @@ export function armPerfVitals(): void {
       interaction_count: interactionCount,
       long_task_count: longTaskCount,
       long_task_total_ms: Math.round(longTaskTotalMs),
+      opened_on: wait?.path ?? null,
+      first_round_ms: wait?.ms ?? null,
       device_memory_gb: nav.deviceMemory ?? null,
       cpu_cores: navigator.hardwareConcurrency ?? null,
       connection_type: nav.connection?.effectiveType ?? null,
