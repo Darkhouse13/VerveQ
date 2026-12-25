@@ -276,6 +276,11 @@
 .at-play .at-foot { grid-area: 3 / 1; display: grid; justify-items: center; --border: 228 14% 24%; --card: 228 22% 10%; }
 .at-play .at-foot p { display: none; }
 .at-frame[data-side="true"] .at-foot { grid-area: 2 / 1; place-self: center end; }
+.at-frame[data-side="true"] .at-foot > div { flex-direction: column; align-items: center; }
+/* A phone on its side: the levels stack, or they'd lie over the board. */
+@media (max-width: 1000px) {
+  .at-frame[data-side="true"] .at-foot [role="tablist"] { flex-direction: column; }
+}
 /* the search over it */
 .at-play .at-find { grid-area: 1 / 1 / -1 / -1; justify-self: center; width: 100%; max-width: 528px; min-height: 0; display: grid; gap: var(--gap); grid-template-rows: auto auto minmax(0, 1fr) auto auto; padding-top: var(--gap); }
 .at-play .at-fw { text-align: center; font-size: var(--words); line-height: 1.3; text-shadow: var(--shade); }

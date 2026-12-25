@@ -8,6 +8,7 @@
 import { useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PlayStage } from "@/components/shell/play/PlayStage";
@@ -101,7 +102,21 @@ export default function VerveGridPlayScreen() {
          (the server already dealt this board at that ceiling). */
       header={
         preRun ? (
-          <TierControl value={difficulty} onChange={pickTier} className="mb-2" />
+          <div className="mb-2 flex flex-wrap items-end justify-center gap-2">
+            <TierControl value={difficulty} onChange={pickTier} disabled={vm.dealing} />
+            <Button
+              variant="secondary"
+              size="md"
+              className="mb-[3px] px-3"
+              onClick={vm.newGrid}
+              disabled={vm.dealing}
+              aria-label={t("grid.newGrid")}
+              data-testid="grid-another"
+            >
+              <RefreshCw size={16} aria-hidden="true" />
+              {t("grid.another")}
+            </Button>
+          </div>
         ) : undefined
       }
     />

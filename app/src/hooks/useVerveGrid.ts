@@ -19,6 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
+import { track } from "@/lib/analytics";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { useAntiCheat } from "@/hooks/useAntiCheat";
@@ -157,6 +158,9 @@ export interface VerveGridViewModel {
 
   // Actions
   startGame: () => void;
+  /** Another grid of the same level, dealt over an untouched one. */
+  newGrid: () => void;
+  dealing: boolean;
   openCell: (cellIndex: number) => void;
   closeSheet: () => void;
   selectPlayer: (player: { externalId: string; name: string }) => void;
@@ -220,14 +224,17 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   const accountStateRef = useRef(accountState);
   accountStateRef.current = accountState;
 
-  const startGame = useCallback(async () => {
+  // A grid already up stays on screen until the next one is dealt over it.
+  const hasGrid = useRef(false);
+  hasGrid.current = dealtRows.length > 0;
+  const deal = useCallback(async (onFailure?: () => void) => {
     if (!isSupportedSport) {
       setStartupState("unsupported");
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    if (!hasGrid.current) setLoading(true);
     setStartupState(null);
     try {
       const result = await withTimeout(
@@ -260,6 +267,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
       setGuessResults([]);
     } catch (err) {
       console.error("Failed to start grid session:", err);
+      if (onFailure) return onFailure();
       setSessionId(null);
       setRows([]);
       setCols([]);
@@ -271,6 +279,19 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
     // NO `t` here, deliberately: every start below is a server session, and a
     // re-created translation function is not a reason to mint one.
   }, [isSupportedSport, startSessionMut, sport, difficulty]);
+
+  const startGame = useCallback(() => void deal(), [deal]);
+
+  // Another grid before the first guess. Regulars flicked Easy/Medium to get
+  // one (717 times in 881 grids for the keenest), so it has its own button.
+  const [dealing, setDealing] = useState(false);
+  const newGrid = useCallback(async () => {
+    if (dealing) return;
+    setDealing(true);
+    track("grid_redealt", { difficulty });
+    await deal(() => notify.error(t("verveGrid.startFailedMessage")));
+    setDealing(false);
+  }, [dealing, difficulty, deal, t]);
 
   // Arriving provisions exactly ONE session per sport+difficulty. "Try again"
   // and a real replay call startGame directly and are untouched by this guard,
@@ -287,7 +308,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
     const key = `${sport}|${difficulty}`;
     if (autoStartedForRef.current === key) return;
     autoStartedForRef.current = key;
-    void startGame();
+    startGame();
   }, [sport, difficulty, startGame]);
 
   // Leaving mid-game. Reads the session through a ref so the cleanup sees the
@@ -485,6 +506,8 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
     lastVerdict,
     guessResults,
     startGame,
+    newGrid: () => void newGrid(),
+    dealing,
     openCell,
     closeSheet,
     selectPlayer,
