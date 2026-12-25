@@ -14,7 +14,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
-import { questionOfTheDay, TOPICS } from "./quizArchive.mjs";
+import { countDifferent, questionOfTheDay, TOPICS } from "./quizArchive.mjs";
+import { pickQuestion, pickQuiz } from "./quizPick.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -35,21 +36,19 @@ const L = {
     dateLabel: (d, m, y) => `${d === 1 ? "1er" : d} ${m} ${y}`,
     home: "VerveQ",
     hubName: "Quiz foot",
-    show: "Voir la réponse",
-    imageAlt: (n) => `Image de la question ${n}`,
     play: "Jouer au quiz du jour",
     from: (href, label) => `(tirée du <a href="${href}">quiz du ${esc(label)}</a>)`,
     topicTag: (n) => `${n} questions · réponses incluses`,
-    topicLede: (n, name) => `${n} questions sur ${name}, toutes posées dans le quiz foot du jour de VerveQ. Lis la question, choisis ta réponse, puis touche « Voir la réponse ». Mis à jour chaque jour.`,
+    topicLede: (n, name) => `${n} questions sur ${name}, toutes posées dans le quiz foot du jour de VerveQ. Touche ta réponse : tu vois tout de suite si c'est juste, et ton score avance.`,
     topicDesc: (n, name) => `${n} questions de quiz foot sur ${name} avec les réponses, tirées du quiz foot du jour de VerveQ. Teste-toi, puis joue au quiz d'aujourd'hui.`,
-    topicLink: (name) => `Quiz ${name}`,
+    topicLink: (name) => `Quiz ${name.replace(/^(la |le |l'|les )/i, "")}`,
     nq: (n) => `${n} questions`,
     moreTopics: "Autres thèmes",
     dayTitle: (label) => [`Quiz foot du ${label} — questions et réponses | VerveQ`, `Quiz foot du ${label} — questions et réponses`, `Quiz foot du ${label} | VerveQ`],
     dayH1: (label) => `Quiz foot du ${label}`,
-    dayLede: (n, long) => `Voici les ${n} questions du quiz foot du jour de VerveQ du ${long}, les mêmes pour tous les joueurs. Essaie-les, puis révèle chaque réponse. Le quiz en direct ne dure qu'un jour : celui de demain est toujours nouveau.`,
+    dayLede: (n, long) => `Voici les ${n} questions du quiz foot du jour de VerveQ du ${long}, les mêmes pour tous les joueurs. Touche ta réponse pour voir si c'est juste. Le quiz en direct ne dure qu'un jour : celui de demain est toujours nouveau.`,
     oneTitle: "La question foot du jour",
-    oneLede: (d) => `Une question tirée du quiz du ${d}. Réfléchis d'abord, puis ouvre la réponse.`,
+    oneLede: (d) => `Une question tirée du quiz du ${d}. Touche ta réponse.`,
     oneAll: "Toutes les questions de ce jour-là, avec les réponses",
     changed: "Depuis, une réponse au moins a changé : elle est corrigée ici, ou la question a été retirée.",
     dayDesc: (long, n, first) => `Le quiz foot VerveQ du ${long} : ${n} questions avec réponses et explications. ${first}`,
@@ -74,7 +73,7 @@ const L = {
     ],
     faqHub: (total, days) => [
       { q: "D'où viennent ces questions de quiz foot ?", a: "Chaque question a été posée dans le quiz foot du jour de VerveQ. Le quiz de chaque jour est publié avec ses réponses après minuit UTC." },
-      { q: "Combien y a-t-il de questions ?", a: `${total} questions réparties sur ${days} quiz du jour, et dix de plus chaque jour.` },
+      { q: "Combien y a-t-il de questions ?", a: `${total} questions différentes dans ${days} quiz du jour. Certaines reviennent après un moment, et de nouvelles arrivent régulièrement.` },
       { q: "Puis-je jouer au quiz d'aujourd'hui ?", a: 'Oui : le <a href="/fr/jeux/quiz-foot-du-jour/">quiz foot du jour</a> est gratuit, dure environ deux minutes et ne demande aucune inscription.' },
     ],
     topics: {
@@ -95,6 +94,13 @@ const L = {
       "football-stadium-quiz": ["quiz-stades-de-foot", "les stades", "Quiz stades de foot : trouve le stade"],
       "guess-the-footballer-picture-quiz": ["quiz-devine-le-joueur-photo", "les joueurs en photo", "Quiz foot : devine le joueur sur la photo"],
       "football-badge-quiz": ["quiz-logos-clubs-de-foot", "les logos de clubs", "Quiz logos de clubs de foot"],
+      "football-managers-quiz": ["quiz-entraineurs-de-foot", "les entraîneurs", "Quiz entraîneurs de foot : questions et réponses"],
+      "copa-libertadores-quiz-questions": ["questions-copa-libertadores", "la Copa Libertadores et la Copa América", "Quiz Copa Libertadores et Copa América"],
+      "famous-football-matches-quiz": ["quiz-matchs-de-legende", "les matchs de légende", "Quiz matchs de légende : questions et réponses"],
+      "football-clubs-quiz": ["quiz-clubs-de-foot", "les clubs", "Quiz clubs de foot : surnoms, derbys, histoire"],
+      "african-asian-football-quiz": ["quiz-foot-africain-asiatique", "le foot africain et asiatique", "Quiz foot africain et asiatique"],
+      "football-rules-quiz": ["quiz-regles-du-foot", "les règles du foot", "Quiz règles du foot : questions et réponses"],
+      "goalkeeper-quiz-questions": ["quiz-gardiens-de-but", "les gardiens de but", "Quiz gardiens de but : questions et réponses"],
     },
   },
   es: {
@@ -104,21 +110,19 @@ const L = {
     dateLabel: (d, m, y) => `${d} de ${m} de ${y}`,
     home: "VerveQ",
     hubName: "Quiz de fútbol",
-    show: "Ver la respuesta",
-    imageAlt: (n) => `Imagen de la pregunta ${n}`,
     play: "Jugar el quiz de hoy",
     from: (href, label) => `(del <a href="${href}">quiz del ${esc(label)}</a>)`,
     topicTag: (n) => `${n} preguntas · con respuestas`,
-    topicLede: (n, name) => `${n} preguntas sobre ${name}, todas del quiz de fútbol diario de VerveQ. Lee la pregunta, elige tu respuesta y toca «Ver la respuesta». Se actualiza cada día.`,
+    topicLede: (n, name) => `${n} preguntas sobre ${name}, todas del quiz de fútbol diario de VerveQ. Toca tu respuesta: ves al momento si has acertado, y tu puntuación va subiendo.`,
     topicDesc: (n, name) => `${n} preguntas de fútbol sobre ${name} con respuestas, del quiz de fútbol diario de VerveQ. Ponte a prueba y juega el quiz de hoy.`,
-    topicLink: (name) => `Quiz de ${name}`,
+    topicLink: (name) => `Quiz de ${name}`.replace(/ de el /, " del "),
     nq: (n) => `${n} preguntas`,
     moreTopics: "Más temas",
     dayTitle: (label) => [`Quiz de fútbol del ${label} — con respuestas | VerveQ`, `Quiz de fútbol del ${label} — con respuestas`, `Quiz de fútbol del ${label}`],
     dayH1: (label) => `Quiz de fútbol del ${label}`,
-    dayLede: (n, long) => `Estas son las ${n} preguntas del quiz de fútbol diario de VerveQ del ${long}, las mismas para todos los jugadores. Pruébalas y descubre cada respuesta. El quiz en directo solo dura un día: el de mañana siempre es nuevo.`,
+    dayLede: (n, long) => `Estas son las ${n} preguntas del quiz de fútbol diario de VerveQ del ${long}, las mismas para todos los jugadores. Toca tu respuesta para ver si has acertado. El quiz en directo solo dura un día: el de mañana siempre es nuevo.`,
     oneTitle: "La pregunta de fútbol del día",
-    oneLede: (d) => `Una pregunta del quiz del ${d}. Piensa primero y luego abre la respuesta.`,
+    oneLede: (d) => `Una pregunta del quiz del ${d}. Toca tu respuesta.`,
     oneAll: "Todas las preguntas de ese día, con respuestas",
     changed: "Desde entonces ha cambiado al menos una respuesta: aquí está corregida, o la pregunta se ha retirado.",
     dayDesc: (long, n, first) => `El quiz de fútbol de VerveQ del ${long}: ${n} preguntas con respuestas y explicaciones. ${first}`,
@@ -143,7 +147,7 @@ const L = {
     ],
     faqHub: (total, days) => [
       { q: "¿De dónde salen estas preguntas de fútbol?", a: "Cada pregunta apareció en el quiz de fútbol diario de VerveQ. El quiz de cada día se publica con sus respuestas después de medianoche UTC." },
-      { q: "¿Cuántas preguntas hay?", a: `${total} preguntas en ${days} quiz diarios, y diez más cada día.` },
+      { q: "¿Cuántas preguntas hay?", a: `${total} preguntas distintas en ${days} quiz diarios. Algunas vuelven al cabo de un tiempo, y se añaden nuevas con regularidad.` },
       { q: "¿Puedo jugar el quiz de hoy?", a: 'Sí: el <a href="/es/juegos/quiz-de-futbol-diario/">quiz de fútbol diario</a> es gratis, dura unos dos minutos y no necesita registro.' },
     ],
     topics: {
@@ -164,6 +168,13 @@ const L = {
       "football-stadium-quiz": ["quiz-estadios-de-futbol", "los estadios", "Quiz de estadios de fútbol: adivina el estadio"],
       "guess-the-footballer-picture-quiz": ["quiz-adivina-el-futbolista-foto", "los futbolistas en foto", "Quiz: adivina el futbolista por la foto"],
       "football-badge-quiz": ["quiz-escudos-de-futbol", "los escudos", "Quiz de escudos de fútbol"],
+      "football-managers-quiz": ["quiz-entrenadores-de-futbol", "los entrenadores", "Quiz de entrenadores: preguntas y respuestas"],
+      "copa-libertadores-quiz-questions": ["preguntas-copa-libertadores", "la Copa Libertadores y la Copa América", "Preguntas de la Copa Libertadores y la Copa América"],
+      "famous-football-matches-quiz": ["quiz-partidos-historicos", "los partidos históricos", "Quiz de partidos históricos: preguntas y respuestas"],
+      "football-clubs-quiz": ["quiz-clubes-de-futbol", "los clubes", "Quiz de clubes: apodos, clásicos e historia"],
+      "african-asian-football-quiz": ["quiz-futbol-africano-asiatico", "el fútbol africano y asiático", "Quiz de fútbol africano y asiático"],
+      "football-rules-quiz": ["quiz-reglas-del-futbol", "las reglas del fútbol", "Quiz de reglas del fútbol: preguntas y respuestas"],
+      "goalkeeper-quiz-questions": ["quiz-porteros-de-futbol", "los porteros", "Quiz de porteros: preguntas y respuestas"],
     },
   },
 };
@@ -215,15 +226,8 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
 
   const HOME = { name: loc.home, path: "/" };
   const HUB = { name: loc.hubName, path: loc.base };
-  const letters = ["A", "B", "C", "D", "E", "F"];
-  const renderQ = (q, n, from = null) => {
-    const img = q.imageUrl
-      ? `<p><img src="${esc(q.imageUrl)}" alt="${esc(loc.imageAlt(n))}" loading="lazy" decoding="async" width="400" height="240" style="width:100%;max-width:400px;height:240px;object-fit:contain;border-radius:8px;background:#fff"></p>`
-      : "";
-    const idx = q.options.indexOf(q.correctAnswer);
-    return `<div class="seo-q"><h3>${n ? `${n}. ` : ""}${esc(q.question)}</h3>${img}<ol>${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
-<details class="seo-reveal"><summary>${esc(loc.show)}</summary><p><strong>${idx >= 0 ? `${letters[idx]}${lang === "fr" ? " : " : ": "}` : ""}${esc(q.correctAnswer)}</strong>.${q.explanation ? ` ${esc(q.explanation)}` : ""}${from ? ` <span class="seo-note">${from}</span>` : ""}</p></details></div>`;
-  };
+
+  const quizOf = (questions, from) => pickQuiz(questions, { lang, href: `/daily?ref=seo_quiz_score_${lang}`, label: loc.play, ...(from ? { from } : {}) });
 
   // ── Topics ──
   const topicPages = [];
@@ -260,14 +264,14 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
 <h1>${esc(h1)}</h1>
 <p class="seo-lede">${esc(loc.topicLede(n, name))}</p>
 ${cta(`/daily?ref=seo_quiz_topic_${lang}`, loc.play)}</div>
-${items.map((it, i) => renderQ(it.q, i + 1, loc.from(`${loc.base}${it.date}/`, label(it.date)))).join("\n")}
+${quizOf(items.map((it) => it.q), (i) => loc.from(`${loc.base}${items[i].date}/`, label(items[i].date)))}
 ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuentes")}
 <h2>${esc(loc.moreTopics)}</h2>
 <div id="seo-topic-links"></div>`,
       },
     });
   }
-  const topicLinks = topicPages.map((t) => ({ href: t.page.path, label: loc.topicLink(t.name.replace(/^(la |le |l'|les |el |los |las )/i, "")), note: loc.nq(t.count) }));
+  const topicLinks = topicPages.map((t) => ({ href: t.page.path, label: loc.topicLink(t.name), note: loc.nq(t.count) }));
   for (const t of topicPages) {
     t.page.body = t.page.body.replace('<div id="seo-topic-links"></div>', linkGrid(topicLinks.filter((l) => l.href !== t.page.path)));
     pages.push(t.page);
@@ -302,8 +306,8 @@ ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuent
 <p class="seo-lede">${esc(loc.dayLede(day.tq.length, long))}</p>${day.changed ? `
 <p class="seo-note">${esc(loc.changed)}</p>` : ""}
 ${cta(`/daily?ref=seo_quiz_day_${lang}`, loc.play)}</div>
-${day.tq.map((q, n) => renderQ(q, n + 1)).join("\n")}
-${topics.length ? `<h2>${esc(loc.similar)}</h2>${linkGrid(topics.map((t) => ({ href: t.page.path, label: loc.topicLink(t.name.replace(/^(la |le |l'|les |el |los |las )/i, "")), note: loc.nq(t.count) })))}` : ""}
+${quizOf(day.tq)}
+${topics.length ? `<h2>${esc(loc.similar)}</h2>${linkGrid(topics.map((t) => ({ href: t.page.path, label: loc.topicLink(t.name), note: loc.nq(t.count) })))}` : ""}
 <h2>${esc(loc.otherDays)}</h2>
 ${linkGrid([
   ...(newer ? [{ href: `${loc.base}${newer.date}/`, label: loc.next(label(newer.date)) }] : []),
@@ -317,7 +321,7 @@ ${linkGrid([
   // ── Hub ──
   const latest = days[0];
   const first = label(days[days.length - 1].date);
-  const total = days.reduce((n, d) => n + d.tq.length, 0).toLocaleString(lang);
+  const total = countDifferent(days).toLocaleString(lang);
   const byMonth = new Map();
   for (const d of days) {
     const k = d.date.slice(0, 7);
@@ -347,7 +351,7 @@ ${cta(`/daily?ref=seo_quiz_hub_${lang}`, loc.play)}</div>
 <h2>${esc(loc.byTopic)}</h2>
 ${linkGrid(topicLinks)}
 <h2>${esc(loc.latest(label(latest.date, true)))}</h2>
-${latest.tq.map((q, n) => renderQ(q, n + 1)).join("\n")}
+${quizOf(latest.tq)}
 <p><a href="${loc.base}${latest.date}/">${esc(loc.openDay(label(latest.date)))}</a></p>
 <h2>${esc(loc.everyDay)}</h2>
 ${monthsHtml}
@@ -360,7 +364,7 @@ ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuent
     question: one.question,
     html: `<h2>${esc(loc.oneTitle)}</h2>
 <p>${esc(loc.oneLede(label(days[0].date)))}</p>
-${renderQ(one, null)}
+${pickQuestion(one, null, { lang })}
 <p><a href="${loc.base}${days[0].date}/">${esc(loc.oneAll)}</a></p>`,
   };
   return { pages, groups, dayCount: days.length, ofTheDay };

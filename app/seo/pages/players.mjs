@@ -8,6 +8,7 @@
  * Every list is framed as "in VerveQ's database": the pages are honest about
  * being a curated set, not an exhaustive register of every player ever.
  */
+import { pickQuiz } from "./quizPick.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -455,17 +456,6 @@ function questionsAboutClub(club, questions) {
   return questions.filter((q) => re.test(`${q.question} ${q.correctAnswer} ${q.explanation ?? ""}`));
 }
 
-function renderClubQuestions(qs) {
-  const letters = ["A", "B", "C", "D", "E", "F"];
-  return qs
-    .map((q, i) => {
-      const idx = q.options.indexOf(q.correctAnswer);
-      return `<div class="seo-q"><h3>${i + 1}. ${esc(q.question)}</h3><ol>${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
-<details class="seo-reveal"><summary>Show answer</summary><p><strong>${idx >= 0 ? `${letters[idx]}: ` : ""}${esc(q.correctAnswer)}</strong>.${q.explanation ? ` ${esc(q.explanation)}` : ""}</p></details></div>`;
-    })
-    .join("\n");
-}
-
 function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = new Set()) {
   const sets = [];
   const pages = [];
@@ -504,7 +494,7 @@ ${faqSection(faqs)}
     const qs = questionsAboutClub(c, quizQuestions).slice(0, 12);
     const extra = [
       qs.length
-        ? `<h2>${esc(c.name)} quiz questions</h2><p>${qs.length} question${qs.length === 1 ? "" : "s"} about ${esc(c.name)} from VerveQ's <a href="/football-quiz/">daily football quiz archive</a>.</p>\n${renderClubQuestions(qs)}`
+        ? `<h2>${esc(c.name)} quiz questions</h2><p>${qs.length} question${qs.length === 1 ? "" : "s"} about ${esc(c.name)} from VerveQ's <a href="/football-quiz/">daily football quiz archive</a>.</p>\n${pickQuiz(qs, { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz" })}`
         : "",
       hubSlugs.has(c.slug)
         ? `<h2>Who played for ${esc(c.name)}?</h2><p>Grid answers for every club and nationality pairing: <a href="/who-played-for/${c.slug}/">${esc(c.name)} football grid answers</a>.</p>`

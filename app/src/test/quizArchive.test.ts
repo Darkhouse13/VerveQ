@@ -36,10 +36,18 @@ describe("the pages", () => {
     const es = buildIntlQuizArchive(archive, "es");
     const day = es.pages.find((p: { path: string }) => p.path === "/es/quiz-futbol/2026-12-24/")!;
     expect(day.body).toContain("¿Pregunta 2?");
-    expect(day.body).toContain("<strong>B: Ghana (es)</strong>. Así es.");
+    expect(day.body).toContain("<strong>Ghana (es)</strong>. Así es.");
+    expect(day.body.match(/<li class="r"><label><input type="radio" name="q2" \/>([^<]*)/)![1]).toBe("Ghana (es)");
+    expect(day.body.match(/<li class="r">/g)).toHaveLength(2); // one right answer to tap per question
     expect(day.body).toContain("Desde entonces ha cambiado");
     expect(es.pages.find((p: { path: string }) => p.path === "/es/quiz-futbol/2026-12-23/")!.body).not.toContain("Desde entonces ha cambiado");
     expect(es.dayCount).toBe(2);
+  });
+
+  it("counts a question that came back once", () => {
+    const again = { days: [...archive.days, { date: "2026-12-22", changed: 0, questions: [question(2), question(3)] }] };
+    const hub = buildQuizArchive(again).pages.find((p: { path: string }) => p.path === "/football-quiz/")!;
+    expect(hub.body).toContain("3 questions");
   });
 
   it("puts one question of the last finished quiz on the daily page, never a picture", () => {

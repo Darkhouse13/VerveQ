@@ -313,6 +313,29 @@ html,body{margin:0;background:#0B0D14}
 #seo .seo-foot-links{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:10px}
 #seo .seo-foot-links a,#seo .seo-foot p a{display:inline-flex;align-items:center;min-height:44px}
 #seo .seo-foot a{color:var(--muted)}
+#seo .seo-pick ol{margin-left:0;list-style:none;display:grid;gap:8px}
+#seo .seo-pick li{margin:0}
+#seo .seo-pick label{position:relative;display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:#2A2F40;font-weight:600;cursor:pointer}
+#seo .seo-pick label.s{display:inline-flex;padding:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#seo .seo-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#seo .seo-pick label:has(:focus-visible){outline:3px solid var(--cream);outline-offset:2px}
+#seo .seo-pick .a{margin:4px 0 0}
+@supports selector(:has(a)){#seo .seo-pick:not(:has(:checked)) .a,#seo .seo-pick:has(:checked) .s{display:none}}
+#seo .seo-pick:has(:checked) label{pointer-events:none}
+#seo .seo-pick li label:has(:checked){background:#FF3633;color:var(--ink)}
+#seo .seo-pick:has(:checked) li.r label{background:#00D170;color:var(--ink)}
+#seo .seo-quiz{counter-reset:right seen}
+#seo .seo-pick li :checked{counter-increment:seen}
+#seo .seo-pick li.r :checked{counter-increment:seen right}
+#seo .seo-score{display:none}
+#seo .seo-quiz:has(li :checked) .seo-score{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;z-index:1;margin:0 -20px;padding:8px 20px calc(8px + env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid var(--line)}
+html:has(#seo .seo-score){scroll-padding-bottom:96px}
+@keyframes seo-score{0%,99%{pointer-events:none}}#seo .seo-score .seo-cta{animation:seo-score .7s}
+#seo .seo-score p{margin:0;font-size:15px;line-height:1.3;color:var(--muted)}
+#seo .seo-score b{display:block;font-size:18px;color:var(--cream);white-space:nowrap}
+#seo .seo-score .y::before{content:counter(right)}
+#seo .seo-score .x::before{content:counter(seen)}
+#seo .seo-score .seo-cta{margin:0 0 5px;padding-left:16px;padding-right:16px}
 #seo .seo-try{display:none;max-width:680px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px 14px;margin:4px 0 14px}
 @supports selector(:has(a)){#seo .seo-try{display:block}}
 #seo .seo-try .t{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
