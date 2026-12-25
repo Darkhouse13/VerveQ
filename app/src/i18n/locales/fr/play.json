@@ -671,6 +671,8 @@
     "friend": "Envoyer à un ami",
     "story": "Publier en story",
     "storyHint": "Appuie longuement sur l'image pour l'enregistrer, puis ajoute-la à ta story.",
+    "storyDrawing": "On dessine ton image…",
+    "storySend": "Envoyer l'image",
     "storyAlt": "Carte de résultat {{title}} n°{{n}}",
     "storyCta": "Tu peux faire mieux ?",
     "text": "{{title}} #{{n}} · {{score}}/{{total}}",

@@ -37,6 +37,24 @@ test("a reload keeps the grid", async ({ page }) => {
   await expect(board).toContainText("Henry", { timeout: 45_000 });
 });
 
+test("a reload keeps the player being guessed in Career Path", async ({ page }) => {
+  await page.goto("/career-path");
+  await page.getByText("One at a time").click();
+  const clubs = page.getByTestId("career-path-clubs");
+  await expect(clubs).toBeVisible({ timeout: 45_000 });
+  const before = await clubs.innerText();
+  await page.reload();
+  await page.getByText("One at a time").click();
+  await expect(clubs).toBeVisible({ timeout: 45_000 });
+  expect(await clubs.innerText()).toBe(before);
+});
+
+test("a wrong room code is said before a name is asked for", async ({ page }) => {
+  await page.goto("/arena/ZZZZZZ");
+  await expect(page.getByText("No room has this code")).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator("form")).toHaveCount(0);
+});
+
 test("a name with other initials costs no life, and says so on a short phone", async ({ page }) => {
   await page.goto("/daily-survival");
   await expect(page.getByTestId("survival-input")).toBeVisible({ timeout: 45_000 });

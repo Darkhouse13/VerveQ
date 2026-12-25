@@ -429,11 +429,19 @@ describe("BLOCKER-4: curated getSession queries do not leak answers", () => {
       expiresAt: Date.now() + 60_000,
     };
     const result = (await handlerOf(higherLower.getSession)(
-      { db: { get: async () => session } },
+      {
+        db: {
+          get: async () => session,
+          // The card on screen, looked up for its league's name: it holds the hidden number too.
+          query: () => ({ withIndex: () => ({ first: async () => ({ poolKey: "p", contextLabel: "Career", value: 99 }) }) }),
+        },
+      },
       { sessionId: "hl_1" },
     )) as Record<string, unknown>;
 
     expect(result).not.toHaveProperty("playerBValue");
+    expect(Object.values(result)).not.toContain(99);
+    expect(result.contextLabel).toBe("Career");
     expect(result.playerAValue).toBe(100);
   });
 

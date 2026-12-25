@@ -121,7 +121,6 @@ test("daily, challenge and endless", async ({ browser }) => {
   await expect(a.getByTestId("missing-letters-share-sheet")).toHaveCount(0);
   await a.getByTestId("missing-letters-story-link").click();
   await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
-  await a.getByTestId("missing-letters-share-story").click();
   await expect(a.getByTestId("missing-letters-story-image")).toBeVisible();
   await a.screenshot({ path: `${SHOTS}/a-story-sheet.png` });
   await a.getByRole("button", { name: "Close" }).click();

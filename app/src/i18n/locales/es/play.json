@@ -671,6 +671,8 @@
     "friend": "Enviar a un amigo",
     "story": "Publicar en historia",
     "storyHint": "Mantén pulsada la imagen para guardarla y luego añádela a tu historia.",
+    "storyDrawing": "Dibujando tu imagen…",
+    "storySend": "Enviar la imagen",
     "storyAlt": "Tarjeta de resultado de {{title}} n.º {{n}}",
     "storyCta": "¿Puedes superarlo?",
     "text": "{{title}} #{{n}} · {{score}}/{{total}}",

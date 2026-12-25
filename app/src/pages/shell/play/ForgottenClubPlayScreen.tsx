@@ -803,8 +803,20 @@ export default function ForgottenClubPlayScreen() {
     }
   };
 
+  // "Play today's five" was already pressed: not a second time on the first page.
+  const straightOn = useRef(false);
+  const otherDay = Boolean(past);
+  const begin = useRef(start);
+  begin.current = start;
+  useEffect(() => {
+    if (phase !== "home" || otherDay || !straightOn.current) return;
+    straightOn.current = false;
+    void begin.current();
+  }, [phase, otherDay]);
+
   /** From an older day's result to today's five. */
   const playToday = () => {
+    straightOn.current = today?.daily == null;
     stickers.current.clear();
     setPhoto(null);
     setView(null);

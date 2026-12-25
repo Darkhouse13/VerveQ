@@ -671,6 +671,8 @@
     "friend": "Send to a friend",
     "story": "Post to your story",
     "storyHint": "Press and hold the image to save it, then add it to your story.",
+    "storyDrawing": "Drawing your picture…",
+    "storySend": "Send the picture",
     "storyAlt": "{{title}} #{{n}} result card",
     "storyCta": "Can you beat it?",
     "text": "{{title}} #{{n}} · {{score}}/{{total}}",

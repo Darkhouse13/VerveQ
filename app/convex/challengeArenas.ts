@@ -2548,6 +2548,17 @@ export const rematch = mutation({
   },
 });
 
+/** Where a room code leads, asked before a visitor is made to pick a name. The words are join's own. */
+export const codeState = query({
+  args: { code: v.string() },
+  handler: async (ctx, { code }): Promise<"open" | "arena_not_found" | "arena_started" | "arena_full"> => {
+    const arena = await getArenaByCode(ctx, code);
+    if (!arena) return "arena_not_found";
+    if (arena.status !== "lobby") return "arena_started";
+    return activePlayers(arena).length >= modeCapacity(arena.mode) ? "arena_full" : "open";
+  },
+});
+
 export const getRoom = query({
   args: {
     arenaId: v.optional(v.id("arenas")),

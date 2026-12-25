@@ -20,7 +20,7 @@ import NotFound from "@/pages/NotFound";
 const LANDED_ON = typeof window === "undefined" ? "" : window.location.pathname;
 
 export function SeoPageHost() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { accountState } = useAuth();
 
@@ -28,11 +28,12 @@ export function SeoPageHost() {
   useEffect(() => {
     const el = document.getElementById("seo");
     if (!el) return;
-    const visible = isOnStaticPage(pathname);
+    // The sign-in form lives at the home address: the English home text is not its small print.
+    const visible = isOnStaticPage(pathname) && !new URLSearchParams(search).has("mode");
     el.style.display = visible ? "" : "none";
     // The app's display face for titles stays off the reading pages (index.css).
     document.documentElement.classList.toggle("seo-static-page", visible && staticSeoPath() !== "/");
-  }, [pathname]);
+  }, [pathname, search]);
 
   // Client-side launch links.
   useEffect(() => {

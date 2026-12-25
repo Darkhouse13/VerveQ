@@ -599,6 +599,16 @@ export const getSession = query({
     if (session.userId && session.userId !== userId) return null;
 
     const expired = Date.now() > session.expiresAt;
+    const fact = await ctx.db
+      .query("higherLowerFacts")
+      .withIndex("by_external_id", (q) => q.eq("externalId", session.currentFactAId))
+      .first();
+    const pool = fact
+      ? await ctx.db
+          .query("higherLowerPools")
+          .withIndex("by_external_id", (q) => q.eq("externalId", fact.poolKey))
+          .first()
+      : null;
     return {
       _id: session._id,
       sport: session.sport,
@@ -612,6 +622,7 @@ export const getSession = query({
       playerBPhoto: session.playerBPhoto,
       currentStatKey: session.currentStatKey,
       currentContext: session.currentContext,
+      contextLabel: pool?.contextLabel || CONTEXT_KEY_LABELS[session.currentContext] || session.currentContext,
       currentEntityType: session.currentEntityType,
       currentSeason: session.currentSeason,
       expiresAt: session.expiresAt,

@@ -70,7 +70,6 @@ test("streak and challenge loop", async ({ browser }) => {
   await expect(a.getByTestId("whos-older-share-sheet")).toHaveCount(0);
   await a.getByTestId("whos-older-story-link").click();
   await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
-  await a.getByTestId("whos-older-share-story").click();
   await expect(a.getByTestId("whos-older-story-image")).toBeVisible();
   await a.screenshot({ path: `${SHOTS}/a-story-sheet.png` });
   await a.getByRole("button", { name: "Close" }).click();

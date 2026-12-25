@@ -123,7 +123,6 @@ export default function CreateArenaModal({
         total: configError.code === "total" ? configError.total : undefined,
       })
     : null;
-  const atSubjectCap = subjects.length >= rounds;
   const canIncRounds =
     rounds < ARENA_MAX_ROUNDS && (rounds + 1) * perRound <= ARENA_MAX_TOTAL_QUESTIONS;
   const canIncPerRound =
@@ -133,7 +132,8 @@ export default function CreateArenaModal({
   const toggleSubject = (key: string) => {
     setSubjects((prev) => {
       if (prev.includes(key)) return prev.filter((k) => k !== key);
-      if (prev.length >= rounds) return prev; // at cap — can't add more
+      // One subject per round: a new pick takes the oldest one's place.
+      if (prev.length >= rounds) return [...prev.slice(prev.length - rounds + 1), key];
       return [...prev, key];
     });
   };
@@ -246,7 +246,6 @@ export default function CreateArenaModal({
       <div className="grid grid-cols-2 gap-2">
         {ARENA_CATEGORY_OPTIONS.map((opt) => {
           const selected = subjects.includes(opt.key);
-          const disabled = !selected && atSubjectCap;
           return (
             <Card
               key={opt.key}
@@ -254,10 +253,9 @@ export default function CreateArenaModal({
               padding="none"
               onClick={() => toggleSubject(opt.key)}
               aria-pressed={selected}
-              disabled={disabled}
               className={cn(
                 "p-2.5 flex items-start gap-2",
-                selected ? "outline outline-[3px] -outline-offset-2 outline-lime" : "disabled:is-dimmed",
+                selected && "outline outline-[3px] -outline-offset-2 outline-lime",
               )}
             >
               <span className="text-title-sm leading-none mt-0.5">{opt.emoji}</span>

@@ -15,6 +15,7 @@
  * pool), NOT pick-share — and the hook only ever surfaces them for cells the
  * player has already correctly filled. Empty/missed cells expose nothing.
  */
+import { keepRun, liveRun } from "@/lib/liveRun";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useConvex, useMutation, useQuery } from "convex/react";
 import { useTranslation } from "react-i18next";
@@ -93,26 +94,6 @@ export interface GridVerdict {
   name: string;
   correct: boolean;
   points?: number;
-}
-
-/** The grid being played, so a reload finds it again. One at a time; the server keeps it for an hour. */
-const LIVE_GRID = "gridLiveV1";
-type LiveGrid = { id: string; key: string };
-function liveGrid(key: string): string | null {
-  try {
-    const live = JSON.parse(localStorage.getItem(LIVE_GRID) ?? "null") as LiveGrid | null;
-    return live?.key === key ? live.id : null;
-  } catch {
-    return null;
-  }
-}
-function keepGrid(live: LiveGrid | null) {
-  try {
-    if (live) localStorage.setItem(LIVE_GRID, JSON.stringify(live));
-    else localStorage.removeItem(LIVE_GRID);
-  } catch {
-    /* private mode: a reload starts a new grid */
-  }
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -269,7 +250,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
         accountState: accountStateRef.current,
       });
       setSessionId(result.sessionId);
-      keepGrid({ id: result.sessionId, key: `${sport}|${difficulty}` });
+      keepRun("gridLiveV1", { id: result.sessionId, key: `${sport}|${difficulty}` });
       setRows(result.rows as GridAxis[]);
       setCols(result.cols as GridAxis[]);
       setCells(
@@ -327,7 +308,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   // an abandon it never earned.
   /** Puts the grid that was being played back up; false when there is none worth keeping. */
   const resume = useCallback(async (): Promise<boolean> => {
-    const id = liveGrid(`${sport}|${difficulty}`);
+    const id = liveRun("gridLiveV1", `${sport}|${difficulty}`);
     if (!id) return false;
     try {
       const live = await withTimeout(
@@ -444,7 +425,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
 
         if ("gameOver" in result && result.gameOver) {
           setGameOver(true);
-          keepGrid(null);
+          keepRun("gridLiveV1", null);
           setAllSolved("allSolved" in result ? !!result.allSolved : false);
         }
         setActiveCellIndex(null);

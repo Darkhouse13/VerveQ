@@ -47,10 +47,28 @@ function isMode(value: string | null): value is Mode {
   return !!value && (MODES as readonly string[]).includes(value);
 }
 
+/** For this tab only, until the password is changed. */
+const RESET_EMAIL = "verveq_reset_email";
+function readResetEmail(): string {
+  try {
+    return sessionStorage.getItem(RESET_EMAIL) ?? "";
+  } catch {
+    return "";
+  }
+}
+function keepResetEmail(email: string) {
+  try {
+    if (email) sessionStorage.setItem(RESET_EMAIL, email);
+    else sessionStorage.removeItem(RESET_EMAIL);
+  } catch {
+    /* private mode: a reload asks for the address again */
+  }
+}
+
 export default function LoginScreen() {
   const { t } = useTranslation("screens");
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     signIn,
     signUp,
@@ -73,10 +91,13 @@ export default function LoginScreen() {
       ? nextParam
       : null;
 
+  // The address a reset code went to: its page is found again after a reload,
+  // which is what a trip to the mail app often does to this one.
+  const [resetFor] = useState(() => (modeParam === "reset-confirm" ? readResetEmail() : ""));
   const [mode, setMode] = useState<Mode>(
-    isMode(modeParam) ? modeParam : "signin",
+    modeParam === "reset-confirm" && !resetFor ? "reset-request" : isMode(modeParam) ? modeParam : "signin",
   );
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(resetFor);
   const [password, setPassword] = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
   const [username, setUsername] = useState("");
@@ -110,6 +131,13 @@ export default function LoginScreen() {
 
   const switchMode = (next: Mode) => {
     setMode(next);
+    setSearchParams(
+      (p) => {
+        p.set("mode", next);
+        return p;
+      },
+      { replace: true },
+    );
     setError(null);
     setPassword("");
     setConfirmPwd("");
@@ -195,6 +223,7 @@ export default function LoginScreen() {
     try {
       await requestPasswordReset(email);
       notify.success(t("login.resetSent"));
+      keepResetEmail(email);
       switchMode("reset-confirm");
       setEmail(email); // preserve email into next step
     } catch (e: unknown) {
@@ -222,6 +251,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await confirmPasswordReset(email, code, password);
+      keepResetEmail("");
       notify.success(t("login.resetDone"));
       navigate("/home");
     } catch (e: unknown) {

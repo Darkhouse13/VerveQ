@@ -170,6 +170,9 @@ export const ShareSheet = forwardRef<ShareHandle, ShareSheetProps>(function Shar
   const asFile = (blob: Blob | null | undefined) =>
     blob ? new File([blob], `${ui.prefix}-${result.edition}.${blob.type === "image/jpeg" ? "jpg" : "png"}`, { type: blob.type }) : null;
   const storyFile = () => asFile(story?.blob);
+  // A phone that takes files hands the picture to Instagram itself; in-app browsers can't.
+  const drawn = showImage ? storyFile() : null;
+  const takesFiles = !!drawn && navigator.canShare?.({ files: [drawn] }) === true;
 
   const sendToFriend = async () => {
     const made = getLink();
@@ -229,7 +232,10 @@ export const ShareSheet = forwardRef<ShareHandle, ShareSheetProps>(function Shar
       if (hasShareMenu()) void sendToFriend();
       else setOpen(true);
     },
-    open: () => setOpen(true),
+    open: () => {
+      setShowImage(true);
+      setOpen(true);
+    },
   }));
 
   if (!asked) return null;
@@ -243,7 +249,9 @@ export const ShareSheet = forwardRef<ShareHandle, ShareSheetProps>(function Shar
         title={t("dailyShare.sheetTitle")}
         testId={`${ui.tid}-share-sheet`}
       >
-        {showImage && story ? (
+        {showImage && !story && picture?.blob !== null ? (
+          <p className="py-6 text-center text-body-sm" role="status">{t("dailyShare.storyDrawing")}</p>
+        ) : showImage && story ? (
           <div className="grid gap-3">
             <img
               src={story.url}
@@ -251,7 +259,14 @@ export const ShareSheet = forwardRef<ShareHandle, ShareSheetProps>(function Shar
               className="mx-auto max-h-[55dvh] w-auto max-w-full rounded-md neo-border"
               data-testid={`${ui.tid}-story-image`}
             />
-            <p className="text-center text-body-sm">{t("dailyShare.storyHint")}</p>
+            {takesFiles ? (
+              <Button variant="primary" size="lg" block onClick={postToStory} data-testid={`${ui.tid}-share-story`}>
+                <Send size={18} aria-hidden="true" />
+                {t("dailyShare.storySend")}
+              </Button>
+            ) : (
+              <p className="text-center text-body-sm">{t("dailyShare.storyHint")}</p>
+            )}
           </div>
         ) : (
           <div className="grid gap-3">

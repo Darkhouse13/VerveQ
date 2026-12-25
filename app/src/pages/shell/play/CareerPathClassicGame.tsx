@@ -17,7 +17,8 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useMutation } from "convex/react";
+import { useConvex, useMutation } from "convex/react";
+import { keepRun, liveRun } from "@/lib/liveRun";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
 import { User, AlertTriangle, Star } from "lucide-react";
@@ -83,6 +84,7 @@ export default function CareerPathClassicGame() {
   const [params] = useSearchParams();
   const sport = params.get("sport") || "football";
 
+  const convex = useConvex();
   const startChallengeMut = useMutation(api.careerPath.startChallenge);
   const submitGuessMut = useMutation(api.careerPath.submitGuess);
   const recordCareerPathEvent = useMutation(api.funnel.recordCareerPathEvent);
@@ -187,6 +189,7 @@ export default function CareerPathClassicGame() {
         accountState: accountStateRef.current,
       });
       setSessionId(res.sessionId);
+      keepRun("careerPathLiveV1", { id: res.sessionId, key: sport });
       setClubs(res.clubs);
       setScore(res.score);
       setDifficulty(res.difficulty);
@@ -210,6 +213,30 @@ export default function CareerPathClassicGame() {
     // re-created translation function is not a reason to mint one.
   }, [startChallengeMut, recordCareerPathEvent, sport, guestToken]);
 
+  /** Puts the player who was being guessed back up; false when no guess was made or the run is over. */
+  const resume = useCallback(async (): Promise<boolean> => {
+    const id = liveRun("careerPathLiveV1", sport);
+    if (!id) return false;
+    try {
+      const live = await withTimeout(
+        convex.query(api.careerPath.getSession, { sessionId: id as Id<"careerPathSessions">, guestToken }),
+        START_CHALLENGE_TIMEOUT_MS,
+      );
+      if (!live || live.status !== "active" || live.expiresAt < Date.now()) return false;
+      setSessionId(live._id);
+      setClubs(live.clubs);
+      setScore(live.score);
+      setDifficulty(live.difficulty);
+      setMaxGuesses(live.maxGuesses ?? 3);
+      setWrongGuessCount(live.wrongGuessCount ?? 0);
+      setGuessHistory(live.guesses ?? []);
+      setLoading(false);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [convex, sport, guestToken]);
+
   // Arriving provisions exactly ONE session per sport. Every other start is an
   // explicit user action — "Next player" and "Try again" call startGame
   // directly and are untouched by this guard, so a real new game is still a
@@ -225,8 +252,10 @@ export default function CareerPathClassicGame() {
   useEffect(() => {
     if (autoStartedForRef.current === sport) return;
     autoStartedForRef.current = sport;
-    void startGame();
-  }, [sport, startGame]);
+    void resume().then((back) => {
+      if (!back) void startGame();
+    });
+  }, [sport, startGame, resume]);
 
   // First finished round = the funnel "completed" (the result card, win or
   // lose, is the payoff the promo promised). Once per mount; server dedupes.
@@ -245,6 +274,7 @@ export default function CareerPathClassicGame() {
   // completeRun is idempotent per session, so neither can double-report.
   useEffect(() => {
     if (!gameOver || !result || !sessionId) return;
+    keepRun("careerPathLiveV1", null);
     completeRun(sessionId, {
       score: result.score,
       // One session is one career path, so the round IS the question.

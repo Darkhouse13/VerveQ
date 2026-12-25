@@ -12,7 +12,8 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useMutation } from "convex/react";
+import { useConvex, useMutation } from "convex/react";
+import { keepRun, liveRun } from "@/lib/liveRun";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
 import { Check, RotateCcw, Share2, Star, TrendingDown, TrendingUp, X } from "lucide-react";
@@ -114,6 +115,7 @@ export default function HigherLowerPlayScreen() {
     [params, setParams],
   );
 
+  const convex = useConvex();
   const startSessionMut = useMutation(api.higherLower.startSession);
   const makeGuessMut = useMutation(api.higherLower.makeGuess);
 
@@ -179,6 +181,7 @@ export default function HigherLowerPlayScreen() {
         accountState: accountStateRef.current,
       });
       setSessionId(result.sessionId);
+      keepRun("higherLowerLiveV1", { id: result.sessionId, key: `${sport}|${difficulty}` });
       setStatKey(result.statKey);
       setContext(result.context);
       setContextLabel(result.contextLabel);
@@ -206,6 +209,36 @@ export default function HigherLowerPlayScreen() {
     // re-created translation function is not a reason to mint one.
   }, [isSupportedSport, sport, difficulty, startSessionMut]);
 
+  /** Puts the run that was being played back up; false when there is none worth keeping. */
+  const resume = useCallback(async (): Promise<boolean> => {
+    const id = liveRun("higherLowerLiveV1", `${sport}|${difficulty}`);
+    if (!id) return false;
+    try {
+      const live = await withTimeout(
+        convex.query(api.higherLower.getSession, { sessionId: id as Id<"higherLowerSessions"> }),
+        START_SESSION_TIMEOUT_MS,
+      );
+      if (!live || live.status !== "active" || live.score === 0) return false;
+      setSessionId(live._id);
+      setStatKey(live.currentStatKey);
+      setContext(live.currentContext);
+      setContextLabel(live.contextLabel ?? live.currentContext);
+      setEntityType(live.currentEntityType);
+      setSeason(live.currentSeason);
+      setPlayerAName(live.playerAName);
+      setPlayerAValue(live.playerAValue);
+      setPlayerAPhoto(live.playerAPhoto ?? undefined);
+      setPlayerBName(live.playerBName);
+      setPlayerBPhoto(live.playerBPhoto ?? undefined);
+      setScore(live.score);
+      setStreak(live.streak);
+      setLoading(false);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [convex, sport, difficulty]);
+
   // Arriving provisions exactly ONE session per sport+difficulty. "Play again"
   // and "Try again" call startGame directly and are untouched by this guard, so
   // a real new game is still a real new start.
@@ -221,8 +254,10 @@ export default function HigherLowerPlayScreen() {
     const key = `${sport}|${difficulty}`;
     if (autoStartedForRef.current === key) return;
     autoStartedForRef.current = key;
-    void startGame();
-  }, [sport, difficulty, startGame]);
+    void resume().then((back) => {
+      if (!back) void startGame();
+    });
+  }, [sport, difficulty, startGame, resume]);
 
   // Leaving mid-game. Reads the session through a ref so the cleanup sees the
   // session that was live at unmount rather than the one captured at mount.
@@ -254,7 +289,8 @@ export default function HigherLowerPlayScreen() {
           setGameOver(true);
           // The server only ends a CORRECT call when the pool ran dry, so this
           // is the one way out of this mode still standing.
-          completeRun(sessionId, { score: result.score, result: "win" });
+          keepRun("higherLowerLiveV1", null);
+        completeRun(sessionId, { score: result.score, result: "win" });
         } else {
           // Animate transition: slide B → A, new B slides in.
           setTimeout(() => {
@@ -283,6 +319,7 @@ export default function HigherLowerPlayScreen() {
         // is presentation only. A player who bounces during the reveal has
         // still finished the game, and the unmount cleanup would otherwise get
         // there first and file it as abandoned.
+        keepRun("higherLowerLiveV1", null);
         completeRun(sessionId, { score: result.score, result: "loss" });
         // Reveal the losing value for a beat BEFORE mounting the game-over
         // actions (mirrors the correct-path delay above). This keeps any

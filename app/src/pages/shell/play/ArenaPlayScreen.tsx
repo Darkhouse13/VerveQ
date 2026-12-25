@@ -140,7 +140,16 @@ function ArenaOnboardingGate({ code }: { code: string }) {
   // No-op: the username claim flips `hasUsername` in AuthContext, which swaps
   // ArenaPlayScreen into ArenaPlayRoom. We never navigate, so the code survives.
   const { t } = useTranslation("play");
+  const navigate = useNavigate();
   const noop = useCallback(() => {}, []);
+  // No name is asked for a room that cannot be joined.
+  const room = useQuery(api.challengeArenas.codeState, { code });
+  if (room === undefined) return <CenteredMessage>{t("arena.loadingArena")}</CenteredMessage>;
+  if (room !== "open") {
+    return (
+      <NotInRoom title={t("arena.joinErrorTitle")} detail={t(`arena.join.${room}`)} backLabel={t("arena.backToArena")} onBack={() => navigate("/arena")} />
+    );
+  }
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col items-center justify-center px-5 py-8">
       <UsernameOnlyOnboarding

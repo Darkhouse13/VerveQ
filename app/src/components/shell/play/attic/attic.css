@@ -163,7 +163,7 @@
 .at-play .at-note s { margin-left: var(--s2); opacity: 0.75; }
 .at-play .at-lead { flex: 1; min-width: 0; font-weight: 700; font-size: var(--words); text-align: center; text-shadow: var(--shade); --border: 228 14% 24%; --card: 228 22% 10%; --muted: 228 18% 26%; }
 .at-banner { z-index: 2; pointer-events: none; display: grid; justify-items: center; --border: 228 14% 24%; }
-.at-play:has(.at-banner) :is(.at-hint, .at-top) { visibility: hidden; }
+.at-play:has(.at-banner) .at-top { visibility: hidden; }
 
 /* ---- the verdict, where the answers or the question were ---- */
 .at-play .at-live { grid-area: 3 / 1; place-self: center; min-width: 0; max-width: 100%; z-index: 2; pointer-events: none; }
@@ -365,6 +365,8 @@
 
 /* ---- arena: a name under each player ---- */
 .at-play .at-names { position: absolute; inset: 0; pointer-events: none; }
+/* no name stands in the corner before the scene has said where its player is */
+.at-frame:not([data-attic="still"]) .at-nm:not([style]) { visibility: hidden; }
 .at-play .at-nm { position: absolute; left: 0; top: 0; width: 80px; text-align: center; font-size: calc(14px * var(--k)); line-height: 1.2; text-shadow: var(--shade); }
 .at-play .at-nm :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .at-play .at-nm.at-me b { color: hsl(var(--lime)); }
