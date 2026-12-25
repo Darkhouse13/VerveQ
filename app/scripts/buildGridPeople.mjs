@@ -51,6 +51,27 @@ for (const group of Map.groupBy(rows.filter((r) => r.year), (r) => `${r.year},${
     twins.push([drop.id, show.id]);
   }));
 }
+/** One man again, but the two sources give birthdays days or months apart: checked one by one. */
+const TWINS_BY_HAND = {
+  fb_player_105404: "fb_wd_Q531814", // Kaká
+  fb_player_32906: "fb_wd_Q314099", // Jô
+  fb_player_5983: "fb_wd_Q80132", // Mauro Zárate
+  fb_player_1253: "fb_wd_Q818111", // Benoît Costil
+  fb_player_114892: "fb_wd_Q310965", // Vince Grella
+  fb_player_114818: "fb_wd_Q125538", // Titus Bramble
+  fb_player_91249: "fb_wd_Q441437", // Giandomenico Mesto
+  fb_player_56232: "fb_wd_Q533643", // Mario Santana
+  fb_player_115214: "fb_wd_Q387003", // Sergio Almirón
+  fb_player_115381: "fb_wd_Q532928", // Simone Del Nero
+  fb_player_115274: "fb_wd_Q954346", // Luciano Siqueira de Oliveira
+  fb_player_113797: "fb_wd_Q2383031", // Jérôme Leroy
+  fb_player_113887: "fb_wd_Q560510", // Franck Queudrue
+  fb_player_20592: "fb_wd_Q3572373", // Yoann Touzghar
+  fb_player_286639: "fb_wd_Q109853508", // Bryan Zaragoza
+  fb_player_286601: "fb_wd_Q106368588", // Omar El Hilali
+  fb_player_296560: "fb_wd_Q107782171", // Jackson Tchatchoua
+};
+for (const [drop, show] of Object.entries(TWINS_BY_HAND)) if (!twins.some((t) => t[0] === drop)) twins.push([drop, show]);
 const main = new Map(twins);
 
 // ── who is known, and by what name ──

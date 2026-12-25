@@ -7,6 +7,7 @@ import { assertSessionUser } from "./lib/authz";
 import { normalizeAnswer } from "./lib/scoring";
 import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
+import { allAnswers } from "./lib/gridAnswers";
 import { countMen, famousNamed, fits, isAmong, known, plainWords, sameMan, typedWords, weight } from "./lib/gridPeople";
 import { axisNames, closest, familiar } from "./lib/gridWanted";
 import {
@@ -266,6 +267,11 @@ export const startSession = mutation({
       if (!catalog) await writeBoardCatalog(ctx, sport, boards);
     }
 
+    const cells = chosenBoard.cells.map((cell) => ({
+      ...cell,
+      validPlayerIds: allAnswers(chosenBoard.rows[cell.rowIdx].key, chosenBoard.cols[cell.colIdx].key, cell.validPlayerIds),
+    }));
+
     const sessionId = await ctx.db.insert("verveGridSessions", {
       userId,
       sport,
@@ -274,7 +280,7 @@ export const startSession = mutation({
       boardAxisFamily: chosenBoard.axisFamily,
       rows: chosenBoard.rows,
       cols: chosenBoard.cols,
-      cells: chosenBoard.cells.map((cell) => ({
+      cells: cells.map((cell) => ({
         ...cell,
         guessedPlayerId: undefined,
         guessedPlayerName: undefined,
@@ -293,7 +299,7 @@ export const startSession = mutation({
       boardAxisFamily: chosenBoard.axisFamily,
       rows: chosenBoard.rows,
       cols: chosenBoard.cols,
-      cells: chosenBoard.cells.map(publicCellMetadata),
+      cells: cells.map(publicCellMetadata),
       remainingGuesses: MAX_GUESSES,
       correctCount: 0,
     };

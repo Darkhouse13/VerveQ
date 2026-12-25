@@ -168,6 +168,17 @@ describe("Verve Grid board catalog", () => {
     expect(scheduled.length).toBeGreaterThan(0);
   });
 
+  it("accepts a proven man the grid's own list leaves out, and still refuses a wrong one", async () => {
+    const newcastle = { ...board(0, "easy"), rows: ["fb_team_34", "c1", "c2"].map((key) => ({ type: "team", key, label: key })), cols: ["England", "n1", "n2"].map((key) => ({ type: "nationality", key, label: key })) };
+    const db = makeDb({ users: [{ _id: "user_1", totalGames: 0 }], verveGridBoards: [newcastle] });
+    const { ctx } = ctxOf(db);
+    const game = (await start(ctx, { sport: "football", difficulty: "easy" })) as { sessionId: string; cells: { validAnswerCount: number }[] };
+    expect(game.cells[0].validAnswerCount).toBeGreaterThan(game.cells[1].validAnswerCount);
+    const guess = (cellIndex: number) => handlerOf(verveGrid.submitGuess)(ctx, { sessionId: game.sessionId, cellIndex, playerExternalId: "fb_wd_Q483583", playerName: "Alan Shearer" });
+    expect(await guess(1)).toMatchObject({ correct: false });
+    expect(await guess(0)).toMatchObject({ correct: true });
+  });
+
   it("rebuildBoardCatalog replaces the catalog", async () => {
     const db = makeDb(seed());
     const { ctx } = ctxOf(db);

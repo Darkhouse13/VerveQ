@@ -345,6 +345,36 @@ function dropNamesakes(players) {
   for (const p of players) p.clubs = p.clubs.filter((c) => owner.get(c.slug) === c.qid);
 }
 
+/**
+ * What the career table on a player's Wikipedia page has and our source leaves
+ * out: a return to a club (Dessena, Cagliari) or a whole club (Cristante, Roma).
+ * Matched by the club's own entry, and a new club only with games played there.
+ */
+function addMissingSpells(players) {
+  const { returns = {}, clubs = {} } = readGames();
+  const byQid = new Map(players.map((p) => [p.qid, p]));
+  const names = new Map(players.flatMap((p) => p.clubs.map((c) => [c.qid, c])));
+  const spell = ([start, end]) => (end ? { start, end, wiki: true } : { start, now: true, wiki: true });
+  for (const [key, years] of [...Object.entries(returns), ...Object.entries(clubs)]) {
+    const [qid, clubQid] = key.split("|");
+    const p = byQid.get(qid);
+    const known = names.get(clubQid);
+    if (!p || !known) continue;
+    let c = p.clubs.find((x) => x.qid === clubQid);
+    if (!c) {
+      if (p.clubs.some((x) => x.slug === known.slug)) continue;
+      c = { name: known.name, slug: known.slug, qid: clubQid, spells: [], wiki: true };
+      p.clubs.push(c);
+      p.everyClub?.add(c.slug);
+    }
+    c.rawSpells ??= c.spells;
+    c.spells = [...c.spells, ...years.map(spell)].sort((x, y) => (x.start ?? x.end) - (y.start ?? y.end));
+    c.spellText = spellText(c.spells);
+    c.firstYear = Math.min(...c.spells.map((x) => x.start ?? 9999));
+    c.lastYear = Math.max(...c.spells.map((x) => (x.now ? 9999 : x.end ?? x.start ?? 0)));
+  }
+}
+
 /** seo/clubGames.json: league games per club, where Wikipedia's career table and our dates agree. */
 function addGames(players) {
   const { games, doubtful = {} } = readGames();
@@ -442,6 +472,7 @@ export function loadPlayers() {
     players.push({ id: null, qid, name, nation, nationAdj: nation ? nationAdjective(nation) : null, position: POSITION_LABEL[position] ?? null, birthYear, clubs, careerPath: null, fame });
   }
   settleOpenSpells(players);
+  addMissingSpells(players);
   dropNamesakes(players);
   addGames(players);
   cache = { players, careerPaths };

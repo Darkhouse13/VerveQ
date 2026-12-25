@@ -1,0 +1,30 @@
+/** A right answer is never refused: the men the grids' own lists leave out, and men stored twice. */
+import { describe, expect, it } from "vitest";
+import { allAnswers } from "../../convex/lib/gridAnswers";
+import { isAmong, sameMan } from "../../convex/lib/gridPeople";
+import also from "../../convex/data/gridAlso.json";
+
+const SHEARER = "fb_wd_Q483583";
+const boxes = Object.entries(also as Record<string, string[]>);
+
+describe("grid answers", () => {
+  it("accepts Shearer for Newcastle and England", () => {
+    const box = boxes.find(([key, ids]) => key.includes("fb_team_34") && /England/i.test(key) && ids.includes(SHEARER));
+    expect(box).toBeDefined();
+    const [row, col] = box![0].split("|");
+    expect(allAnswers(row, col, ["fb_player_1"])).toEqual(expect.arrayContaining(["fb_player_1", SHEARER]));
+  });
+
+  it("leaves other boxes as they are, and never lists a man twice", () => {
+    expect(allAnswers("fb_team_none", "Nowhere", ["a", "b"])).toEqual(["a", "b"]);
+    const [key, ids] = boxes[0];
+    const [row, col] = key.split("|");
+    expect(allAnswers(row, col, ids)).toHaveLength(ids.length);
+    for (const [k, list] of boxes) expect(new Set(list.map(sameMan)).size, k).toBe(list.length);
+  });
+
+  it("knows Kaká by either of his rows, and not the defender of the same name", () => {
+    expect(isAmong(["fb_wd_Q531814"], "fb_player_105404")).toBe(true);
+    expect(isAmong(["fb_wd_Q531814"], "fb_player_96501")).toBe(false);
+  });
+});

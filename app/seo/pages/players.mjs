@@ -8,6 +8,9 @@
  * Every list is framed as "in VerveQ's database": the pages are honest about
  * being a curated set, not an exhaustive register of every player ever.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
 import { breadcrumbLd, clubStop, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
 import { loadPlayers, readGames, readMore } from "../data.mjs";
@@ -24,6 +27,28 @@ const CLUB_HUB_MIN = 23;
  * that names six of many adds little, and hundreds of them weigh on the rest.
  */
 const INDEX_MIN = 8;
+/**
+ * Lists our quizzes hardly cover still earn a page when people would look for
+ * them: big clubs, enough players, and enough of them well known. Derbies count
+ * whoever crossed over.
+ */
+const BIG_MIN = 12;
+const KNOWN_FAME = 45;
+const KNOWN_MIN = 6;
+const wellKnown = (list) => list.length >= BIG_MIN && list.filter((p) => (p.fame ?? 0) >= KNOWN_FAME).length >= KNOWN_MIN;
+export const DERBIES = new Set([
+  "atletico-madrid|real-madrid", "manchester-city|manchester-united", "newcastle|sunderland", "everton|liverpool", "arsenal|tottenham", "arsenal|chelsea", "chelsea|tottenham",
+  "leeds-united|manchester-united", "liverpool|manchester-united", "aston-villa|birmingham-city", "portsmouth|southampton", "celtic|rangers", "ac-milan|inter-milan", "lazio|roma",
+  "juventus|torino", "genoa|sampdoria", "juventus|napoli", "napoli|roma", "bayern-munich|borussia-dortmund", "borussia-dortmund|schalke-04", "lyon|paris-saint-germain", "marseille|paris-saint-germain",
+  "lyon|marseille", "lyon|saint-etienne", "lille|paris-saint-germain", "benfica|porto", "benfica|sporting-cp", "porto|sporting-cp", "fenerbahce|galatasaray", "besiktas|galatasaray", "besiktas|fenerbahce",
+  "real-betis|sevilla", "valencia|villarreal", "barcelona|real-madrid", "barcelona|espanyol", "ajax|feyenoord", "ajax|psv", "feyenoord|psv", "boca-juniors|river-plate", "corinthians|palmeiras",
+  "flamengo|fluminense", "flamengo|vasco-da-gama", "olympiacos|panathinaikos",
+]);
+/** Short lists people do look for (seo/searched.json, from Bing's own numbers) stay in search. */
+const { searched } = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../searched.json"), "utf8"));
+/** Above this share of a club's players, a country is the home one: hundreds more than we hold. */
+const HOME_SHARE = 0.35;
+const LOOKED_FOR = new Set(searched);
 const thin = { robots: "noindex, follow", noSitemap: true };
 
 /**
@@ -111,6 +136,8 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
     clubMeta.set(c.slug, m);
   }
 
+  const big = new Set([...clubMeta.values()].filter((c) => ownCount(c.players) >= CLUB_HUB_MIN).map((c) => c.slug));
+
   // ── Club × club ─────────────────────────────────────────────────────────
   const pairs = new Map();
   for (const p of players) {
@@ -124,7 +151,8 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
   const pairPages = [];
   for (const [key, list] of pairs) {
     const [sa, sb] = key.split("|");
-    if (list.length < PAIR_MIN || (ownCount(list) < PAIR_MIN && !pagesBefore.has(`${sa}-and-${sb}`))) continue;
+    const rivals = DERBIES.has(key) || (big.has(sa) && big.has(sb) && wellKnown(list));
+    if (list.length < PAIR_MIN || (!rivals && ownCount(list) < PAIR_MIN && !pagesBefore.has(`${sa}-and-${sb}`))) continue;
     const A = clubMeta.get(sa);
     const B = clubMeta.get(sb);
     const path = `/who-played-for/${sa}-and-${sb}/`;
@@ -182,7 +210,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
         ),
         breadcrumbs: crumbs,
         ogType: "article",
-        ...(n < INDEX_MIN ? thin : {}),
+        ...(n < INDEX_MIN && !LOOKED_FOR.has(path) && !DERBIES.has(key) ? thin : {}),
         jsonLd: [
           breadcrumbLd(crumbs),
           {
@@ -227,7 +255,7 @@ ${faqSection(faqs)}
     for (const [nation, list] of byNation) {
       const adj = list[0].nationAdj;
       const nslug = slugify(nation);
-      if (list.length < NATION_MIN || (ownCount(list) < NATION_MIN && !pagesBefore.has(`${slug}-and-${nslug}`))) continue;
+      if (list.length < NATION_MIN || (!(big.has(slug) && wellKnown(list) && list.length <= club.players.length * HOME_SHARE) && ownCount(list) < NATION_MIN && !pagesBefore.has(`${slug}-and-${nslug}`))) continue;
       const path = `/who-played-for/${slug}-and-${nslug}/`;
       const rows = list
         .map((p) => {
@@ -269,8 +297,7 @@ ${faqSection(faqs)}
           ),
           breadcrumbs: crumbs,
           ogType: "article",
-          // Home players: "English players at Arsenal" would be hundreds, not ours.
-          ...(n < INDEX_MIN || n > club.players.length * 0.35 ? thin : {}),
+          ...((n < INDEX_MIN || n > club.players.length * HOME_SHARE) && !LOOKED_FOR.has(path) ? thin : {}),
           jsonLd: [
             breadcrumbLd(crumbs),
             {

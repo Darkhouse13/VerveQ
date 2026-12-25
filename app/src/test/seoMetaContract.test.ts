@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { generate } from "../../seo/build.mjs";
 import { loadPlayers } from "../../seo/data.mjs";
+import { DERBIES } from "../../seo/pages/players.mjs";
 import {
   ROUTE_META,
   DEFAULT_META,
@@ -90,7 +91,8 @@ describe("generated static surface", () => {
   it('says "present" of a player only where that was checked', () => {
     // Peter Crouch stood at Burnley "2019–present": no leaving year on file is not "still there".
     const { ends } = JSON.parse(read("seo/spellEnds.json")) as { ends: Record<string, number | "now"> };
-    const now = Object.values(ends).filter((e) => e === "now").length;
+    const { returns, clubs } = JSON.parse(read("seo/clubGames.json")) as Record<"returns" | "clubs", Record<string, [number, number | null][]>>;
+    const now = Object.values(ends).filter((e) => e === "now").length + [...Object.values(returns), ...Object.values(clubs)].filter((years) => years.some(([, end]) => end === null)).length;
     const shown = loadPlayers().players.flatMap((p) => p.clubs.map((c) => c.spellText)).filter((t) => t.includes("present")).length;
     expect(shown).toBeGreaterThan(500);
     expect(shown).toBeLessThanOrEqual(now);
@@ -119,6 +121,19 @@ describe("generated static surface", () => {
         }
       }
     }
+  });
+
+  it("has the derbies, and the short lists people do search for, in the sitemap", () => {
+    const xml = read(path.join(dist, "sitemap.xml"));
+    for (const p of ["manchester-city-and-manchester-united", "atletico-madrid-and-real-madrid", "arsenal-and-tottenham", "lazio-and-roma", "everton-and-liverpool", "boca-juniors-and-river-plate", "lyon-and-paris-saint-germain", "barcelona-and-galatasaray", "chelsea-and-germany"]) {
+      expect(xml, p).toContain(`/who-played-for/${p}/</loc>`);
+    }
+  });
+
+  it("lists the men and the returns one source leaves out", () => {
+    // Cristante, 277 league games for Roma; Dessena went back to Cagliari until 2019.
+    expect(html("/who-played-for/roma-and-italy/") + html("/who-played-for/ac-milan-and-roma/")).toContain("<strong>Bryan Cristante</strong>");
+    expect(loadPlayers().players.find((p) => p.name === "Daniele Dessena")?.clubs.find((c) => c.slug === "cagliari")?.spellText).toBe("2009–2010, 2012–2019");
   });
 
   it("says how many players a who-played-for list has, in the title and as many rows", () => {
@@ -216,12 +231,14 @@ describe("generated static surface", () => {
     expect(html("/games/missing-letters/")).toContain('href="/missing-letters?mode=endless&amp;');
   });
 
-  it("keeps short answer lists out of search", () => {
+  it("keeps short answer lists out of search, except derbies and those people search for", () => {
+    const { searched } = JSON.parse(read("seo/searched.json")) as { searched: string[] };
+    const wanted = new Set([...searched, ...[...DERBIES].map((d) => `/who-played-for/${d.replace("|", "-and-")}/`)]);
     const lists = pages.filter((p) => /^\/who-played-for\/.+-and-/.test(p));
     for (const p of lists) {
       const h = html(p);
       const rows = (h.match(/<tr><td>/g) ?? []).length;
-      if (rows < 8) expect(h, p).toContain('content="noindex, follow"');
+      if (rows < 8 && !wanted.has(p)) expect(h, p).toContain('content="noindex, follow"');
     }
     expect(lists.filter((p) => !html(p).includes("noindex")).length).toBeGreaterThan(100);
   });

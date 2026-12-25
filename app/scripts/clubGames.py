@@ -14,7 +14,7 @@ never by a likely name (Real and Atlético, City and United). Empty the work fol
 import collections,datetime,json,os,re,subprocess,sys
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lib'))
 from career_table import RES,ch,api,fetch,norm
-EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)).map(x=>[x.qid,x.name,x.clubs.map(c=>[c.qid,c.name,c.spells])])))})"""
+EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)).map(x=>[x.qid,x.name,x.clubs.filter(c=>!c.wiki).map(c=>[c.qid,c.name,c.spells.filter(s=>!s.wiki)])])))})"""
 P=json.loads(subprocess.run(['node','--input-type=module','-e',EXPORT],capture_output=True,text=True,check=True).stdout)
 print(len(P),'players on pages',flush=True)
 YEAR=datetime.date.today().year
@@ -32,7 +32,7 @@ def table(t):
         y=f.get('years'+m[1],''); z=[int(a) for a in re.findall(r'(?:18|19|20)\d\d',y)]
         g=re.fullmatch(r"'*(\d{1,3})'*",f.get('caps'+m[1],'').strip())
         still=bool(re.search(r'(?:–|-|—|dash\}\}|\{\{nd\}\}|\{\{snd\}\}|&ndash;|present)\s*(?:present)?\s*\}*$',y,re.I))
-        out.append((link[1].strip() if link else None,names,z[0] if z else None,(YEAR if still else z[-1]) if z else None,int(g[1]) if g else None))
+        out.append((link[1].strip() if link else None,names,z[0] if z else None,(YEAR if still else z[-1]) if z else None,int(g[1]) if g else None,still))
     return out
 T,W=fetch(sys.argv[1],[p[0] for p in P])
 # Which club each table link leads to.
@@ -48,13 +48,15 @@ for i,b in enumerate(ch(sorted({x[0] for r in tables.values() for x in r if x[0]
     if i%10==9: json.dump(L,open(F,'w')); print(len(L),'clubs',flush=True)
 json.dump(L,open(F,'w'))
 OURS={c[0] for p in P for c in p[2]}
+PAGED={k for k,v in collections.Counter(c[0] for p in P for c in p[2]).items() if v>=60}
+HELD={f"{x['qid']}|{x['clubQid']}" for x in json.load(open('seo/heldBack.json'))['facts']}; N={}
 plain=lambda x:sorted(set(norm(x))-{'fc','cf','afc','sc','ac','bc','the','football','club','de','futbol','calcio'})
 def is_club(x,cq,cn):
     """The link's own club; or, for a club with two entries, the same name in full."""
     if any(RES.search(z) for z in x[1]) and not RES.search(cn): return False
     k=L.get(x[0]) if x[0] else None
     return k==cq or (k not in OURS and any(plain(z)==plain(cn) for z in x[1]))
-R={}; D={}; n=collections.Counter(); ex=collections.defaultdict(list)
+R={}; D={}; X={}; B=[]; n=collections.Counter(); ex=collections.defaultdict(list)
 for qid,name,clubs in P:
     r=tables.get(qid)
     for cq,cn,sp in clubs:
@@ -62,14 +64,26 @@ for qid,name,clubs in P:
         start=lambda s:s.get('start') or s.get('end')
         end=lambda s:s.get('end') or (YEAR if s.get('now') else start(s))
         meets=lambda x,s:start(s)-1<=x[3] and x[2]<=end(s)+1
+        # A return our dates miss (Dessena, Cagliari 2012 to 2019): the table's years join ours.
+        far=[x for x in m if x[2] is not None and L.get(x[0])==cq and x[4] is not None and x[2]<=x[3] and not any(meets(x,s) for s in sp)]
+        if far: X[f'{qid}|{cq}']=[[x[2],None if x[5] else x[3]] for x in far]; sp=sp+[{'start':x[2],'end':x[3]} for x in far]
         v=('no page' if r is None else 'no table' if not r else 'no row' if not m else 'no dates' if any(x[2] is None for x in m)
            else 'no number' if any(x[4] is None for x in m) else 'row outside our dates' if not all(any(meets(x,s) for s in sp) for x in m)
            else 'our spell has no row' if not all(any(meets(x,s) for x in m) or end(s)<=min(x[2] for x in m) for s in sp) else sum(x[4] for x in m))
         if v in('row outside our dates','our spell has no row') and all(x[4] is not None for x in m): D[f'{qid}|{cq}']=sum(x[4] for x in m)
         if isinstance(v,int) and v>60*sum(max(1,x[3]-x[2]+1) for x in m): v='too many'
+        if v in('no number','no dates') and any(L.get(x[0])==cq for x in m): B.append(f'{qid}|{cq}')
         if isinstance(v,int): R[f'{qid}|{cq}']=v; n['kept']+=1
         else: n[v]+=1; ex[v].append((name,cn,[(s.get('start'),s.get('end')) for s in sp],[(x[1][0],*x[2:]) for x in (m or r or [])][:6]))
-print(dict(n))
+    # Clubs our source leaves out altogether: only with games played, and never one we hold back.
+    mine={c[0] for c in clubs}
+    for x in r or []:
+        k=L.get(x[0]) if x[0] else None
+        if k in PAGED and k not in mine and f'{qid}|{k}' not in HELD and x[4] and x[2] and x[2]<=x[3] and not any(RES.search(z) for z in x[1]): N.setdefault(f'{qid}|{k}',[]).append([x[2],None if x[5] else x[3],x[4]])
+for k,v in N.items(): R[k]=sum(x[2] for x in v)
+print(dict(n)); print('returns added',len(X),'clubs added',len(N))
+NAME={p[0]:p[1] for p in P}; CLUB={c[0]:c[1] for p in P for c in p[2]}
+for k in list(N)[::max(1,len(N)//40)][:40]: print('  new',NAME[k.split('|')[0]],'|',CLUB[k.split('|')[1]],N[k])
 for k,l in ex.items():
     if k not in('no page','no table'): print(k,*l[::max(1,len(l)//12)][:12],sep='\n  ')
-json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)
+json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'uncounted':sorted(B),'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)
