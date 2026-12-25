@@ -121,6 +121,16 @@ describe("generated static surface", () => {
     }
   });
 
+  it("says how many players a who-played-for list has, in the title and as many rows", () => {
+    for (const p of ["/who-played-for/barcelona-and-galatasaray/", "/who-played-for/ac-milan-and-brazil/"]) {
+      const h = html(p);
+      const n = Number(title(h)!.match(/\b(\d+)\b/)?.[1]);
+      expect(n, p).toBeGreaterThan(2);
+      expect(h.match(/<tr><td><strong>/g), p).toHaveLength(n);
+      expect(h, p).toContain(`"numberOfItems":${n}`);
+    }
+  });
+
   it("gives every page a unique title and description", () => {
     const titles = pages.map((p) => title(html(p)));
     const descs = pages.map((p) => description(html(p)));

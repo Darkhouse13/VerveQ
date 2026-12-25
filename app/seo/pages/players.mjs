@@ -76,6 +76,9 @@ function titleFit(...candidates) {
   return candidates.find((t) => t.length <= 60) ?? candidates[candidates.length - 1];
 }
 
+/** The first that fits, whole: a description cut mid-word reads as broken. */
+const descFit = (...candidates) => candidates.find((d) => d.length <= 155) ?? candidates[candidates.length - 1].slice(0, 155);
+
 export function buildPlayerPages({ quizQuestions = [] } = {}) {
   const { players, careerPaths } = loadPlayers();
   const pagesBefore = new Set(readMore().pages);
@@ -139,12 +142,17 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
       page: {
         path,
         title: titleFit(
+          // The size of the list is the reason to open it (the French and Spanish titles say it too).
+          ...(n > 2 ? [`Who Played for ${A.name} and ${B.name}? ${n} Players | VerveQ`, `Who Played for ${A.name} and ${B.name}? ${n} Players`] : []),
           `Who Played for ${A.name} and ${B.name}? | VerveQ`,
           `Who Played for ${A.name} and ${B.name}?`,
           `${A.name} & ${B.name}: Players Who Played for Both`,
           `${A.name} & ${B.name} Players`,
         ),
-        description: `Players who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(famous(rows).slice(0, 3))}. Football grid answers.`.slice(0, 155),
+        description: descFit(
+          `${n > 2 ? `${n} players` : "Players"} who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(famous(rows).slice(0, 3))}.`,
+          `${n > 2 ? `${n} players` : "Players"} who played for both ${A.name} and ${B.name}, with their years at each club.`,
+        ),
         breadcrumbs: crumbs,
         ogType: "article",
         ...(n < INDEX_MIN ? thin : {}),
@@ -215,11 +223,15 @@ ${faqSection(faqs)}
         page: {
           path,
           title: titleFit(
+            ...(n > 2 ? [`${n} ${adj} Players Who Played for ${club.name} | VerveQ`, `${n} ${adj} Players Who Played for ${club.name}`] : []),
             `${adj} Players Who Played for ${club.name} | VerveQ`,
             `${adj} Players Who Played for ${club.name}`,
             `${adj} Players at ${club.name}`,
           ),
-          description: `${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(famous(rows).slice(0, 3))}. Football grid answers.`.slice(0, 155),
+          description: descFit(
+            `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(famous(rows).slice(0, 3))}.`,
+            `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club.`,
+          ),
           breadcrumbs: crumbs,
           ogType: "article",
           // Home players: "English players at Arsenal" would be hundreds, not ours.
