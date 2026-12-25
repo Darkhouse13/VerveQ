@@ -23,6 +23,12 @@ describe("grid answers", () => {
     for (const [k, list] of boxes) expect(new Set(list.map(sameMan)).size, k).toBe(list.length);
   });
 
+  it("accepts Matthäus for Bayern and Germany, and strikers stored as forwards", () => {
+    const box = (club: string, other: string) => (also as Record<string, string[]>)[`${club}|${other}`] ?? [];
+    expect(box("fb_team_157", "Germany")).toContain("fb_wd_Q36386");
+    expect(boxes.filter(([key]) => /\|Attacker$/.test(key)).length).toBeGreaterThan(50);
+  });
+
   it("knows Kaká by either of his rows, and not the defender of the same name", () => {
     expect(isAmong(["fb_wd_Q531814"], "fb_player_105404")).toBe(true);
     expect(isAmong(["fb_wd_Q531814"], "fb_player_96501")).toBe(false);

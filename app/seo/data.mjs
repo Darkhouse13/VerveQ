@@ -375,6 +375,17 @@ function addMissingSpells(players) {
   }
 }
 
+/** A country our source leaves open (De Bruyne, Bobby Charlton): the senior national team he played for. */
+function addCountries(players) {
+  const { countries = {} } = readGames();
+  for (const p of players) {
+    if (p.nation || !countries[p.qid]) continue;
+    p.nation = countries[p.qid];
+    p.nationAdj = nationAdjective(p.nation);
+    p.nationWiki = true;
+  }
+}
+
 /** seo/clubGames.json: league games per club, where Wikipedia's career table and our dates agree. */
 function addGames(players) {
   const { games, doubtful = {} } = readGames();
@@ -473,6 +484,7 @@ export function loadPlayers() {
   }
   settleOpenSpells(players);
   addMissingSpells(players);
+  addCountries(players);
   dropNamesakes(players);
   addGames(players);
   cache = { players, careerPaths };

@@ -44,4 +44,13 @@ describe("games per club", () => {
     expect(of("real-madrid")).toBeGreaterThan(200);
     expect(of("real-madrid")).toBeLessThan(300);
   });
+
+  it("knows the country of men our source leaves open, by the senior team they played for", () => {
+    const nation = (name: string) => loadPlayers().players.find((p) => p.name === name)?.nation;
+    expect(nation("Xavi")).toBe("Spain");
+    expect(nation("Kevin De Bruyne")).toBe("Belgium");
+    expect(nation("Bobby Charlton")).toBe("England");
+    expect(nation("Ferenc Puskás")).toBe("Hungary"); // 85 caps, and 4 for Spain
+    expect(nation("Jermaine Pennant")).toBeNull(); // youth teams only
+  });
 });

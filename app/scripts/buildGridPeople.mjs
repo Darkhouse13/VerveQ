@@ -37,6 +37,11 @@ const BY_HAND = {
   Xavi: "fb_player_42041", "Raúl": "fb_player_115023", "Dirk Kuyt": "fb_player_93990", Fernandinho: "fb_player_640", Vitinha: "fb_player_128384",
   Gabi: "fb_player_42039", "Zé Roberto": "fb_player_80364", Michu: "fb_player_105060", "Jóhann Berg Guðmundsson": "fb_player_2790",
   "Hal Robson-Kanu": "fb_player_19168", "Valeri Bojinov": "fb_player_11033",
+  "Daler Kuzyayev": "fb_player_1212", "Ahmed Elmohamady": "fb_player_19186", "Ahmed Hegazi": "fb_player_19149", Douglas: "fb_player_50085",
+  "Viktor Tsyhankov": "fb_player_2182", "Giannis Fetfatzidis": "fb_player_68192", "Tom Carroll": "fb_player_19184", "Nacho González": "fb_player_51779",
+  "McDonald Mariga": "fb_player_91421", "Cata Díaz": "fb_player_113952", "Carlos Gurpegui": "fb_player_116823", Xisco: "fb_player_46668",
+  "Tino Costa": "fb_player_6682", Sisi: "fb_player_33701", "Taty Castellanos": "fb_player_50856", "Yegor Filipenko": "fb_player_2304",
+  "Zé Castro": "fb_player_41642", "Chory Castro": "fb_player_51576", Cani: "fb_player_105045", "Junior Malanda": "fb_player_114160",
 };
 const long = (x) => words(x.name).filter((w) => w.length > 1);
 const within = (a, b) => long(a).length > 1 && long(a).every((w) => b.tokens.has(w));

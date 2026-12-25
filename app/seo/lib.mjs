@@ -296,7 +296,7 @@ html,body{margin:0;background:#0B0D14}
 #seo th,#seo td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 #seo th{background:#232735;color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600}
 #seo .seo-keep{white-space:nowrap}#seo .seo-under{font-size:13px;color:var(--muted)}
-#seo .seo-fit{table-layout:auto;overflow-wrap:break-word}#seo .seo-fit code{font-size:14px;letter-spacing:.06em}@media (max-width:420px){#seo .seo-fit{font-size:14px}#seo .seo-fit th,#seo .seo-fit td{padding:8px}}@media (max-width:374px){#seo .seo-fit{font-size:13px}#seo .seo-fit th,#seo .seo-fit td{padding:8px 5px}#seo .seo-fit .seo-under{font-size:12px}#seo .seo-fit th,#seo .seo-fit td{overflow-wrap:anywhere;hyphens:auto}#seo .seo-fit th:first-child{width:30%}}
+#seo .seo-fit{table-layout:auto;overflow-wrap:break-word}#seo .seo-fit code{font-size:14px;letter-spacing:.06em}@media (max-width:420px){#seo .seo-fit{font-size:14px}#seo .seo-fit th,#seo .seo-fit td{padding:8px}}@media (max-width:374px){#seo .seo-fit{width:calc(100% + 24px);max-width:none;margin-left:-12px;margin-right:-12px;font-size:13px}#seo .seo-fit th,#seo .seo-fit td{padding:8px 5px}#seo .seo-fit .seo-under{font-size:12px}#seo .seo-fit th,#seo .seo-fit td{overflow-wrap:anywhere;hyphens:auto}#seo .seo-fit th:first-child{width:30%}}
 #seo .seo-path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 #seo .seo-loan{font-size:12px;font-weight:600;color:var(--muted)}
 #seo .seo-club{border-radius:8px;background:#2A2F40;padding:4px 10px;font-weight:600;font-size:14px}

@@ -14,10 +14,27 @@ never by a likely name (Real and Atlético, City and United). Empty the work fol
 import collections,datetime,json,os,re,subprocess,sys
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lib'))
 from career_table import RES,ch,api,fetch,norm
-EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)).map(x=>[x.qid,x.name,x.clubs.filter(c=>!c.wiki).map(c=>[c.qid,c.name,c.spells.filter(s=>!s.wiki)])])))})"""
+EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)||!x.nation||x.nationWiki).map(x=>[x.qid,x.name,x.clubs.filter(c=>!c.wiki).map(c=>[c.qid,c.name,c.spells.filter(s=>!s.wiki)]),x.nationWiki?null:x.nation])))})"""
 P=json.loads(subprocess.run(['node','--input-type=module','-e',EXPORT],capture_output=True,text=True,check=True).stdout)
 print(len(P),'players on pages',flush=True)
 YEAR=datetime.date.today().year
+SAY={'Congo DR':'DR Congo','Ukrainian':'Ukraine','Italian':'Italy','Czech':'Czech Republic','USSR':'Soviet Union','Dutch':'Netherlands','Czechia':'Czech Republic',"Côte d'Ivoire":'Ivory Coast'}
+def country(t,nations):
+    """The senior national team in the table. With two that both still exist, the one he played at least five times as often for; otherwise None."""
+    t=re.sub(r'<!--.*?-->','',t,flags=re.S); t=re.sub(r'<ref[^>]*/>|<ref.*?</ref>','',t,flags=re.S); out=collections.Counter()
+    caps=dict(re.findall(r'\|\s*national_?caps(\d*)\s*=[ \t]*(\d+)',t))
+    for m in re.finditer(r'\|\s*national_?team(\d*)\s*=[ \t]*([^\n]*)',t):
+        l=re.search(r'\[\[([^\]]*)\]\]|\{\{(?:nft|fb)\|([^}|]*)',m[2])
+        if not l: continue
+        page,_,shown=(l[1] or l[2]).partition('|'); page=page.split('#')[0].strip()
+        if re.search(r'under|olympic|\b[BC]\b|amateur|youth|unofficial|\bU-?\d\d|XI|league|\d\d',page+' '+shown,re.I): continue
+        k=re.fullmatch(r"(.+?) (?:men's )?(?:national|international) (?:men's )?(?:football|soccer|association football)(?: team)?",page); k=k[1] if k else page
+        out[SAY.get(k,k)]+=int(caps.get(m[1],0) or 0)
+    now=[(c,x) for x,c in out.items() if x in nations]
+    if len(now)==1: return now[0][1]
+    now.sort(reverse=True)
+    if len(now)>1 and now[0][0]>=5*max(1,now[1][0]): return now[0][1]
+    return 'Germany' if not now and 'West Germany' in out else None
 def table(t):
     """[(club names, first year, last year, games or None)], one per row of the senior career."""
     t=re.sub(r'<!--.*?-->','',t,flags=re.S); t=re.sub(r'<ref[^>]*/>|<ref.*?</ref>','',t,flags=re.S)
@@ -57,7 +74,7 @@ def is_club(x,cq,cn):
     k=L.get(x[0]) if x[0] else None
     return k==cq or (k not in OURS and any(plain(z)==plain(cn) for z in x[1]))
 R={}; D={}; X={}; B=[]; n=collections.Counter(); ex=collections.defaultdict(list)
-for qid,name,clubs in P:
+for qid,name,clubs,*_ in P:
     r=tables.get(qid)
     for cq,cn,sp in clubs:
         m=[x for x in r or [] if is_club(x,cq,cn)]
@@ -81,9 +98,16 @@ for qid,name,clubs in P:
         k=L.get(x[0]) if x[0] else None
         if k in PAGED and k not in mine and f'{qid}|{k}' not in HELD and x[4] and x[2] and x[2]<=x[3] and not any(RES.search(z) for z in x[1]): N.setdefault(f'{qid}|{k}',[]).append([x[2],None if x[5] else x[3],x[4]])
 for k,v in N.items(): R[k]=sum(x[2] for x in v)
+NATIONS=({p[3] for p in P if p[3]}-{'Yugoslavia','Serbia and Montenegro','Soviet Union','Czechoslovakia','East Germany','West Germany'})|{'South Africa','New Zealand','China','Trinidad and Tobago','Togo','Angola','Belarus'}
+C={}
+for qid,name,_,nation in P:
+    if nation or T.get(qid) not in W: continue
+    k=country(W[T[qid]],NATIONS)
+    if k: C[qid]=k
+print('countries found',len(C),'of',sum(1 for p in P if not p[3]),collections.Counter(C.values()).most_common(12))
 print(dict(n)); print('returns added',len(X),'clubs added',len(N))
 NAME={p[0]:p[1] for p in P}; CLUB={c[0]:c[1] for p in P for c in p[2]}
 for k in list(N)[::max(1,len(N)//40)][:40]: print('  new',NAME[k.split('|')[0]],'|',CLUB[k.split('|')[1]],N[k])
 for k,l in ex.items():
     if k not in('no page','no table'): print(k,*l[::max(1,len(l)//12)][:12],sep='\n  ')
-json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'uncounted':sorted(B),'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)
+json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `countries`: the senior national team, for players whose country our source leaves open. `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'countries':dict(sorted(C.items())),'uncounted':sorted(B),'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)

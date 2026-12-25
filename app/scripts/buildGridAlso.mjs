@@ -66,7 +66,7 @@ const country = (s) => NATION[s] ?? s;
 const fits = (id, x, side) =>
   side.type === "team" ? x.clubs.has(clubOf.get(side.key))
   : side.type === "nationality" ? !!x.p.nation && country(x.p.nation) === country(side.label)
-  : roster.get(id)?.position === side.label;
+  : (roster.get(id)?.position ?? "").replace("Forward", "Attacker") === side.label;
 
 // ── what each box is missing ──
 const also = {};
