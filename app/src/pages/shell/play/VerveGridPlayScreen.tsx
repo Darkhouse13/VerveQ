@@ -103,13 +103,13 @@ export default function VerveGridPlayScreen() {
       header={
         preRun ? (
           <div className="mb-2 flex flex-wrap items-end justify-center gap-2">
-            <TierControl value={difficulty} onChange={pickTier} disabled={vm.dealing} />
+            <TierControl value={difficulty} onChange={pickTier} disabled={vm.dealing || vm.submitting} />
             <Button
               variant="secondary"
               size="md"
               className="mb-[3px] px-3"
               onClick={vm.newGrid}
-              disabled={vm.dealing}
+              disabled={vm.dealing || vm.submitting}
               aria-label={t("grid.newGrid")}
               data-testid="grid-another"
             >

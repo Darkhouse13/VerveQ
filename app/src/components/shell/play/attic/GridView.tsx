@@ -36,7 +36,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   const stood = useRef<Array<string | undefined>>([]);
   const stage = useStage({ lift: () => 0 });
   const s = () => stage.current;
-  const { rows, cols, cells, lastVerdict, searchOpen, activeCriteria } = vm;
+  const { rows, cols, cells, lastVerdict, searchOpen, activeCriteria, sending } = vm;
 
   useEffect(() => {
     s()?.tell("deal", { i: 0 });
@@ -96,7 +96,8 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   const hole = (i: number) => {
     const cell = cells[i];
     const done = cell?.correct !== undefined;
-    const name = cell?.guessedPlayerName;
+    const sent = sending?.cellIndex === i;
+    const name = sent ? sending.name : cell?.guessedPlayerName;
     const what = `${cols[i % 3]?.label ?? ""} × ${rows[(i / 3) | 0]?.label ?? ""}`;
     const state = !done && vm.gameOver ? t("grid.missed") : name;
     return (
@@ -108,13 +109,14 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
         data-pad="hole"
         data-c="wood"
         data-pic={cell?.correct ? i : undefined}
-        data-lit={done ? (cell.correct ? "right" : "wrong") : undefined}
+        data-lit={done ? (cell.correct ? "right" : "wrong") : sent ? "on" : undefined}
         data-cell={done ? (cell.correct ? "right" : "wrong") : vm.gameOver ? "missed" : "empty"}
         aria-label={state ? `${what}: ${state}` : `${what}: ${t("grid.tapToPick")}`}
-        aria-disabled={done || vm.gameOver || undefined}
+        aria-disabled={done || vm.gameOver || !!sending || undefined}
+        aria-busy={sent || undefined}
         onClick={() => vm.openCell(i)}
       >
-        <span>{done && name ? shirtName(name) : vm.gameOver ? "—" : ""}</span>
+        <span>{(done || sent) && name ? shirtName(name) : vm.gameOver ? "—" : ""}</span>
       </button>
     );
   };
@@ -189,8 +191,10 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   const worth = lastVerdict && cells[lastVerdict.cellIndex];
   return (
     <div className="at-fill" data-foot={before || after ? "" : undefined}>
-      <p className="at-ask at-gq" aria-live="polite" data-testid="grid-verdict" data-ok={lastVerdict?.correct}>
-        {lastVerdict ? (
+      <p className="at-ask at-gq" aria-live="polite" data-testid="grid-verdict" data-ok={sending ? undefined : lastVerdict?.correct}>
+        {sending ? (
+          <span>{t("careerPath.checking")}</span>
+        ) : lastVerdict ? (
           <>
             <span>{t(lastVerdict.correct ? "grid.verdictRight" : "grid.verdictWrong", { name: lastVerdict.name })}</span>
             {lastVerdict.correct && lastVerdict.points != null && (

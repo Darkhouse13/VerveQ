@@ -153,6 +153,8 @@ export interface VerveGridViewModel {
   minChars: number;
   shakeCellIndex: number | null;
   submitting: boolean;
+  /** The name on its way to the server, and the box it is for. */
+  sending: { cellIndex: number; name: string } | null;
   /** The last graded pick (null until one lands, and after a new grid). */
   lastVerdict: GridVerdict | null;
   /** Every graded pick's verdict, in the order they were made. */
@@ -201,7 +203,8 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [shakeCellIndex, setShakeCellIndex] = useState<number | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState<VerveGridViewModel["sending"]>(null);
+  const submitting = sending !== null;
   const [lastVerdict, setLastVerdict] = useState<GridVerdict | null>(null);
   const [guessResults, setGuessResults] = useState<boolean[]>([]);
 
@@ -289,12 +292,12 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   // one (717 times in 881 grids for the keenest), so it has its own button.
   const [dealing, setDealing] = useState(false);
   const newGrid = useCallback(async () => {
-    if (dealing) return;
+    if (dealing || submitting) return;
     setDealing(true);
     track("grid_redealt", { difficulty });
     await deal(() => notify.error(t("verveGrid.startFailedMessage")));
     setDealing(false);
-  }, [dealing, difficulty, deal, t]);
+  }, [dealing, submitting, difficulty, deal, t]);
 
   // Arriving provisions exactly ONE session per sport+difficulty. "Try again"
   // and a real replay call startGame directly and are untouched by this guard,
@@ -351,13 +354,13 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
 
   const openCell = useCallback(
     (cellIndex: number) => {
-      if (gameOver || cells[cellIndex]?.correct !== undefined) return;
+      if (gameOver || submitting || cells[cellIndex]?.correct !== undefined) return;
       setActiveCellIndex(cellIndex);
       setSearchQuery("");
       setDebouncedQuery("");
       setSearchOpen(true);
     },
-    [gameOver, cells],
+    [gameOver, submitting, cells],
   );
 
   const closeSheet = useCallback(() => {
@@ -372,7 +375,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
     async (player: { externalId: string; name: string }) => {
       const cellIndex = activeCellRef.current;
       if (!sessionId || cellIndex === null || submitting) return;
-      setSubmitting(true);
+      setSending({ cellIndex, name: player.name });
       setSearchOpen(false);
       try {
         const result = await submitGuessMut({
@@ -381,6 +384,9 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
           playerExternalId: player.externalId,
           playerName: player.name,
         });
+
+        // Another grid was dealt while this was on its way: it belongs to the old one.
+        if (liveSessionRef.current !== sessionId) return;
 
         if (result.alreadyUsed) {
           setShakeCellIndex(cellIndex);
@@ -433,7 +439,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
         console.error("Guess error:", err);
         notify.error(t("verveGrid.submitFailed"));
       } finally {
-        setSubmitting(false);
+        setSending(null);
       }
     },
     [sessionId, submitting, submitGuessMut, t, cells],
@@ -519,6 +525,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
     minChars: GRID_SEARCH_MIN_CHARS,
     shakeCellIndex,
     submitting,
+    sending,
     lastVerdict,
     guessResults,
     startGame,

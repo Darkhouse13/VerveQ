@@ -23,6 +23,26 @@ async function open(page: Page, path: string) {
   await expect(page.locator('.at-frame[data-attic="still"]')).toBeVisible({ timeout: 45_000 });
 }
 
+/** Holds the server's replies back until told to let them go. */
+async function slowLink(page: Page) {
+  let held: Array<() => void> | null = null;
+  await page.routeWebSocket(/:3210\//, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((m) => server.send(m));
+    server.onMessage((m) => {
+      if (held) held.push(() => ws.send(m));
+      else ws.send(m);
+    });
+  });
+  return {
+    hold: () => void (held = []),
+    go: () => {
+      held?.forEach((send) => send());
+      held = null;
+    },
+  };
+}
+
 test("Missing Letters: the board, a check, the verdict", async ({ page }) => {
   await open(page, "/missing-letters");
   const blanks = page.getByTestId("missing-letters-blank");
@@ -61,25 +81,41 @@ test("Survival, the grid, Career Path and 60 Seconds show what they ask", async 
 });
 
 test("an answer that takes its time is marked, and the header says it is still being sent", async ({ page }) => {
-  let hold = false;
-  const held: Array<() => void> = [];
-  await page.routeWebSocket(/:3210\//, (ws) => {
-    const server = ws.connectToServer();
-    ws.onMessage((m) => server.send(m));
-    server.onMessage((m) => {
-      if (hold) held.push(() => ws.send(m));
-      else ws.send(m);
-    });
-  });
+  const link = await slowLink(page);
   await page.goto("/daily");
   const option = page.locator(".at-opt").first();
   await expect(option).toBeEnabled({ timeout: 45_000 });
-  hold = true;
+  link.hold();
   await option.click();
   await expect(option).toHaveAttribute("data-lit", "on");
   await expect(page.getByTestId("stage-slow")).toHaveText("Slow connection. Still sending.");
-  hold = false;
-  held.splice(0).forEach((send) => send());
+  link.go();
   await expect(page.getByTestId("stage-slow")).toBeEmpty();
   await expect(page.locator('.at-opt[data-lit="right"]')).toBeVisible();
+});
+
+test("while an answer is out, its name stays in the box and no other grid or level can be dealt", async ({ page }) => {
+  const link = await slowLink(page);
+  await open(page, "/verve-grid");
+  const box = page.getByTestId("grid-board").locator("button").first();
+  await box.click();
+  await page.locator("input").fill("silva");
+  const found = page.getByRole("button", { name: "Thiago Silva" });
+  await expect(found).toBeVisible({ timeout: 15_000 });
+  link.hold();
+  await found.click();
+  await expect(box).toHaveText("Silva");
+  await expect(page.getByTestId("grid-verdict")).toHaveText("Checking…");
+  await expect(page.getByRole("button", { name: "New grid" })).toBeDisabled();
+  link.go();
+  await expect(page.getByTestId("grid-verdict")).toContainText("Thiago Silva");
+
+  await open(page, "/higher-lower");
+  const higher = page.getByTestId("higher-lower-higher");
+  await expect(higher).toBeEnabled({ timeout: 45_000 });
+  link.hold();
+  await higher.click();
+  await expect(page.locator(".at-tier button").first()).toBeDisabled();
+  link.go();
+  await expect(page.locator('.at-play [data-lit="right"], .at-play [data-lit="wrong"], [data-testid*="result"]').first()).toBeVisible({ timeout: 15_000 });
 });

@@ -517,7 +517,7 @@ export default function HigherLowerPlayScreen() {
           b={playerBName}
           stat={formatStatKey(statKey)}
           context={[displayLabel, seasonDisplay].filter(Boolean).join(", ")}
-          before={preRun ? <TierControl value={difficulty} onChange={pickTier} disabled={loading} className="at-tier" /> : undefined}
+          before={preRun ? <TierControl value={difficulty} onChange={pickTier} disabled={loading || animating} className="at-tier" /> : undefined}
           told={feedback}
           pending={pendingGuess}
           busy={animating}
@@ -546,7 +546,7 @@ export default function HigherLowerPlayScreen() {
           <TierControl
             value={difficulty}
             onChange={pickTier}
-            disabled={loading}
+            disabled={loading || animating}
             className="shrink-0 mb-2"
           />
         )}
