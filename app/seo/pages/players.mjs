@@ -8,6 +8,7 @@
  * Every list is framed as "in VerveQ's database": the pages are honest about
  * being a curated set, not an exhaustive register of every player ever.
  */
+import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
 import { breadcrumbLd, clubStop, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
 import { loadPlayers, readMore } from "../data.mjs";
 
@@ -161,7 +162,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
         body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>Who played for ${esc(A.name)} and ${esc(B.name)}?</h1>
 <p class="seo-lede"><strong>${n} players</strong> from VerveQ's games played for both ${esc(A.name)} and ${esc(B.name)}. The most recent of them is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}</p>
-${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
+<div id="seo-try"></div></div>
 <h2>Players who played for both clubs</h2>
 <p>Years are each player's spells at the club (loans included), from Wikidata and the players' Wikipedia pages. Most recent first. Others may have played for both: this covers the players in VerveQ's games, not every squad ever.</p>
 ${table}
@@ -237,7 +238,7 @@ ${faqSection(faqs)}
           body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>${esc(adj)} players who played for ${esc(club.name)}</h1>
 <p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.</p>
-${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
+<div id="seo-try"></div></div>
 <h2>${esc(adj)} ${esc(club.name)} players and their years</h2>
 <p>Others may have played there: this covers the players in VerveQ's games, not every squad ever.</p>
 <div class="seo-scroll"><table><thead><tr><th>Player</th><th>Years at ${esc(club.name)}</th><th>Position</th><th>Other clubs</th></tr></thead><tbody>${rows
@@ -282,7 +283,14 @@ ${faqSection(faqs)}
     const hubs = clubs.filter((c) => hubSlugs.has(c)).map((c) => ({ href: `/who-played-for/${c}/`, label: `All ${clubMeta.get(c).name} grid answers` }));
     return `<h2>Related grid answers</h2>${linkGrid([...hubs, ...out])}`;
   };
-  for (const pp of [...pairPages, ...nationPages]) pp.page.body = pp.page.body.replace('<div id="seo-related"></div>', related(pp));
+  // Boxes to tap (tryGrid.mjs), between the clubs people know best.
+  const source = boxSource(players, hubSlugs);
+  const tryFor = (path, clubs) => tryGrid({ path, boxes: pickBoxes({ path, clubs, source }) });
+  for (const pp of [...pairPages, ...nationPages]) {
+    pp.page.body = pp.page.body
+      .replace('<div id="seo-related"></div>', () => related(pp))
+      .replace('<div id="seo-try"></div>', () => tryFor(pp.path, pp.clubs ?? [pp.club]));
+  }
 
   const hubPages = clubHubs.map(({ slug, club, list }) => {
     const path = `/who-played-for/${slug}/`;
@@ -299,7 +307,7 @@ ${faqSection(faqs)}
       body: `<div class="seo-hero"><span class="seo-tag">Club grid answers</span>
 <h1>Who played for ${esc(club.name)}?</h1>
 <p class="seo-lede">${n} players from VerveQ's games played for ${esc(club.name)}. Use the pages below to find who fits ${article(club.name)} ${esc(club.name)} cell in a football grid, by the other club or by nationality.</p>
-${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
+${tryFor(path, [slug])}</div>
 ${pairsL.length ? `<h2>${esc(club.name)} and another club</h2>${linkGrid(pairsL.map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}` : ""}
 ${natL.length ? `<h2>${esc(club.name)} players by nationality</h2>${linkGrid(natL.map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}` : ""}
 ${careerSetPaths.has(`/career-path-quiz/${slug}/`) ? `<h2>Guess ${esc(club.name)} players from their careers</h2>
@@ -319,7 +327,7 @@ ${careerSetPaths.has(`/career-path-quiz/${slug}/`) ? `<h2>Guess ${esc(club.name)
     body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>Who played for both clubs?</h1>
 <p class="seo-lede">Stuck on a football grid cell? These pages list the players from VerveQ's games who fit a club × club or club × nationality intersection, with their years at each club. ${pairPages.length} club pairs and ${nationPages.length} nationality combinations so far.</p>
-${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
+${tryFor("/who-played-for/", [])}</div>
 <h2>Browse by club</h2>
 ${linkGrid(hubsSorted.map((h) => ({ href: `/who-played-for/${h.slug}/`, label: h.club.name, note: `${h.club.players.length} players` })))}
 <h2>Most common club pairs</h2>

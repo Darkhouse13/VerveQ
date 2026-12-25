@@ -404,6 +404,9 @@ export function loadPlayers() {
       birthYear: f.birthYear?.value ?? null,
       clubs,
       careerPath: cpById.get(p.careerPathId) ?? null,
+      // Every club any source names, undated and disputed ones too: a club that
+      // is not in here is one he never played for.
+      everyClub: new Set([...f.clubs.map((c) => c.value), ...(cpById.get(p.careerPathId)?.clubs ?? [])].map((c) => slugify(clubName(typeof c === "string" ? c : (c.name ?? c.club))))),
     });
   }
   // Well-known players our games have no career for: they make the lists fuller,

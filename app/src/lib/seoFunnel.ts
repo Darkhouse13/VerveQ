@@ -79,6 +79,15 @@ export function startSeoFunnel(pathname: string, isAuthenticated: boolean): void
     },
     { passive: true },
   );
+  // The three boxes on the grid answer pages work before the app has loaded, so
+  // an answer given by then is counted now.
+  const tried = () => {
+    const n = document.querySelectorAll("#seo .seo-try input:checked").length;
+    if (n > 0) interacted("try_box");
+    if (n > 2) interacted("try_all");
+  };
+  tried();
+  document.addEventListener("change", tried, { passive: true });
   document.addEventListener(
     "click",
     (ev) => {

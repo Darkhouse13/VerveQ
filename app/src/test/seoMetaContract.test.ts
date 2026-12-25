@@ -97,6 +97,30 @@ describe("generated static surface", () => {
     expect(loadPlayers().players.find((p) => p.name === "Peter Crouch")?.clubs.find((c) => c.name === "Burnley")?.spellText).toBe("2019");
   });
 
+  it("asks three boxes on every grid answer page, each with exactly one right name", () => {
+    const plain = (t: string) => t.replace(/&amp;/g, "&").replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
+    const men = new Map(loadPlayers().players.map((p) => [p.name, p]));
+    const lists = pages.filter((p) => /^\/(who-played-for|fr\/joueurs|es\/jugadores)\//.test(p));
+    expect(lists.length).toBeGreaterThan(600);
+    for (const p of lists) {
+      const boxes = [...html(p).matchAll(/<fieldset><legend>(.*?)<\/legend>\s*<div class="o">(.*?)<\/div>/g)];
+      expect(boxes, p).toHaveLength(3);
+      expect(html(p), p).toContain('<section class="seo-try" data-nosnippet');
+      for (const [, asked, options] of boxes) {
+        const names = [...options.matchAll(/<label( class="r")?><input[^>]*\/>(.*?)<\/label>/g)].map((m) => ({ right: !!m[1], name: plain(m[2]) }));
+        expect(names.filter((n) => n.right), `${p} ${asked}`).toHaveLength(1);
+        expect(new Set(names.map((n) => n.name)).size, `${p} ${asked}`).toBe(3);
+        const english = plain(asked).match(/^Who played for (.+) and (.+)\?$/);
+        for (const n of names) {
+          expect(men.has(n.name), n.name).toBe(true);
+          if (!english) continue;
+          const at = (club: string) => men.get(n.name)!.clubs.some((c) => c.name === club);
+          expect(at(english[1]) && at(english[2]), `${p}: ${asked} ${n.name}`).toBe(n.right);
+        }
+      }
+    }
+  });
+
   it("gives every page a unique title and description", () => {
     const titles = pages.map((p) => title(html(p)));
     const descs = pages.map((p) => description(html(p)));

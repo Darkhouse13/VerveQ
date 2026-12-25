@@ -14,7 +14,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, listJoin, ORIGIN } from "../lib.mjs";
+import { loadPlayers } from "../data.mjs";
 import { DAILY_GROUPS } from "./dailies.mjs";
+import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
 
 const DATA = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../clubPairs.json"), "utf8"));
 
@@ -105,7 +107,24 @@ function direct(r) {
   return spells(r.a).some(([s, e]) => spells(r.b).some(([s2, e2]) => (e === s2 && s < s2) || (e2 === s && s2 < s)));
 }
 
+/** The same clubs under the names the games' careers use, where they differ. */
+const IN_GAMES = {
+  psg: "paris-saint-germain", velez: "velez-sarsfield", newells: "newells-old-boys", estudiantes: "estudiantes-de-la-plata", "san-lorenzo": "san-lorenzo-de-almagro",
+  chivas: "guadalajara", pumas: "pumas-unam", tigres: "tigres-uanl", atletico: "atletico-madrid", betis: "real-betis",
+};
+const inGames = (c) => IN_GAMES[c] ?? c;
+
+/** Three boxes to tap (tryGrid.mjs), between clubs of the page's own language. */
+function boxesFor(lang) {
+  const ids = GROUPS.filter((g) => g.lang === lang).flatMap((g) => g.clubs);
+  const idOf = new Map(ids.map((c) => [inGames(c), c]));
+  const source = { ...boxSource(loadPlayers().players, new Set(idOf.keys()), 30), nameOf: (slug) => CLUBS[idOf.get(slug)].name };
+  const at = new Map(ids.map((c) => [CLUBS[c].name, atOf(c, lang)]));
+  return (path, clubs) => tryGrid({ path, lang, ref: `seo_pair_${lang}`, boxes: pickBoxes({ path, clubs: clubs.map(inGames), source }), at: (name) => at.get(name), years: (text) => text.replace(/(\d{4})–present/g, lang === "fr" ? "depuis $1" : "desde $1").replace(/from (\d{4})/g, lang === "fr" ? "dès $1" : "desde $1") });
+}
+
 export function buildPairPages() {
+  const tryFor = { fr: boxesFor("fr"), es: boxesFor("es") };
   const day = (lang) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${DATA.checked}T00:00:00Z`));
   const made = [];
   for (const g of GROUPS) {
@@ -163,6 +182,7 @@ export function buildPairPages() {
       ],
       body: `<h1>${esc(t.h1(a, b))}</h1>
 <p class="seo-lede">${t.lede(esc(A), esc(B), rows.length, esc(names(5)))}</p>
+${tryFor[lang](path, [ca, cb])}
 <h2>${esc(t.listHead(rows.length))}</h2>
 <table class="seo-fit"><thead><tr><th>${esc(t.cols[0])}</th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${rows
         .map((r) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${years(r.a, lang)}</td><td>${years(r.b, lang)}</td></tr>`)
@@ -170,7 +190,7 @@ export function buildPairPages() {
 <p>${esc(t.source(day(lang)))}</p>
 ${moved.length ? `<h2>${esc(t.direct)}</h2>\n<p>${esc((moved.length === 1 ? t.directOne : t.directText)(join(moved.map((r) => r.name), lang)))}</p>` : ""}
 <p>${esc(t.playText)}</p>
-${cta(`/forgotten-club?ref=seo_pair_${lang}`, t.play)}
+${cta(`/forgotten-club?ref=seo_pair_${lang}`, t.play, { secondary: true })}
 ${faqSection(faqs, t.faq)}
 <h2>${esc(t.more)}</h2>
 ${linkGrid([...near.map((m) => ({ href: m.path, label: m.label, note: t.count(m.rows.length) })), { href: t.hub.path, label: t.all }])}`,
@@ -190,11 +210,12 @@ ${linkGrid([...near.map((m) => ({ href: m.path, label: m.label, note: t.count(m.
       jsonLd: [breadcrumbLd(crumbs)],
       body: `<h1>${esc(t.hubH1)}</h1>
 <p class="seo-lede">${t.hubLede(own.length)}</p>
+${tryFor[lang](t.hub.path, [])}
 ${GROUPS.filter((g) => g.lang === lang)
   .map((g) => `<h2>${esc(t.heads[g.id])}</h2>\n${linkGrid(own.filter((m) => m.g === g).sort((x, y) => y.rows.length - x.rows.length).map((m) => ({ href: m.path, label: m.label, note: t.count(m.rows.length) })))}`)
   .join("\n")}
 <p>${esc(t.source(day(lang)))}</p>
-${cta(`/forgotten-club?ref=seo_pairs_${lang}`, t.play)}
+${cta(`/forgotten-club?ref=seo_pairs_${lang}`, t.play, { secondary: true })}
 ${linkGrid([{ href: DAILY_GROUPS.forgotten[lang], label: lang === "fr" ? "Club oublié : les règles" : "Club olvidado: las reglas" }])}`,
     });
   }

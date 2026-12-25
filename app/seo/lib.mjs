@@ -313,7 +313,27 @@ html,body{margin:0;background:#0B0D14}
 #seo .seo-foot-links{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:10px}
 #seo .seo-foot-links a,#seo .seo-foot p a{display:inline-flex;align-items:center;min-height:44px}
 #seo .seo-foot a{color:var(--muted)}
-@media (max-width:520px){#seo .seo-nav{gap:0 14px}#seo .seo-cta{display:block;text-align:center;margin:8px 0 13px}}
+#seo .seo-try{display:none;max-width:680px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px 14px;margin:4px 0 14px}
+@supports selector(:has(a)){#seo .seo-try{display:block}}
+#seo .seo-try .t{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+#seo .seo-try fieldset{border:0;margin:0;padding:0;min-width:0}
+#seo .seo-try fieldset+fieldset,#seo .seo-try .m{display:none}
+#seo .seo-try fieldset:has(:checked)+fieldset{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#seo .seo-try legend{padding:0;font-size:17px;font-weight:700;line-height:1.3;float:left;width:100%;margin-bottom:10px}
+#seo .seo-try .o{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+#seo .seo-try label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:10px;background:#2A2F40;font-size:16px;font-weight:600;cursor:pointer}
+#seo .seo-try input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#seo .seo-try label:has(:focus-visible){outline:3px solid var(--cream);outline-offset:2px}
+#seo .seo-try fieldset:has(:checked) label{pointer-events:none}
+#seo .seo-try fieldset:has(:checked) label:not(.r):not(:has(:checked)){display:none}
+#seo .seo-try label:has(:checked){background:#FF3633;color:var(--ink)}
+#seo .seo-try fieldset:has(:checked) label.r{background:#00D170;color:var(--ink)}
+#seo .seo-try fieldset p{margin:8px 0 0;font-size:15px}
+#seo .seo-try p span{display:none}
+#seo .seo-try fieldset:has(:checked) p span{display:inline}
+#seo .seo-try fieldset:has(.r :checked) .n,#seo .seo-try fieldset:not(:has(.r :checked)) .y{display:none}
+#seo .seo-try fieldset:last-of-type:has(:checked)~.m{display:block;margin:12px 0 0;color:var(--muted);font-size:15px}
+@media (max-width:520px){#seo .seo-nav{gap:0 14px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}#seo .seo-top-in{padding:8px 20px 4px;row-gap:0}#seo .crumbs{margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#seo .seo-hero:has(.seo-try) .seo-tag{display:none}#seo .seo-try{padding:10px 12px 12px}#seo .seo-cta{display:block;text-align:center;margin:8px 0 13px}}
 #seo[data-seo-path="/"]{background:transparent;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #seo[data-seo-path="/"] .seo-main,#seo[data-seo-path="/"] .seo-foot{max-width:1064px}
 #seo[data-seo-path="/"] h1,#seo[data-seo-path="/"] h2,#seo[data-seo-path="/"] h3,#seo[data-seo-path="/"] strong,#seo[data-seo-path="/"] summary{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
