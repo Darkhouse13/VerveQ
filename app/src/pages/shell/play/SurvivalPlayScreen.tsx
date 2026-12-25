@@ -26,6 +26,7 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { countryName } from "@/lib/countryName";
 import { useMutation } from "convex/react";
 import { notify } from "@/lib/notify";
 import { Check, Coins, Flame, Zap } from "lucide-react";
@@ -213,7 +214,7 @@ function SurvivalRun({
   onFinish: (result: SurvivalResultData | DailySurvivalResultData) => void;
   onExit: () => void;
 }) {
-  const { t } = useTranslation("play");
+  const { t, i18n } = useTranslation("play");
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const sport = daily ? "football" : params.get("sport") || "football";
@@ -635,17 +636,17 @@ function SurvivalRun({
       : helpStage < clueStages
         ? t("survival.helpClue")
         : t("survival.helpLetter");
-  const clueText = (h: ClueI18n) =>
-    t(
-      `survival.hintBody.${h.key}`,
-      // `sport` and `position` are small closed lists, so they localize;
-      // all other vars are canonical proper nouns, passed through.
-      "sport" in h.vars
-        ? { ...h.vars, sport: t(`survival.sportName.${h.vars.sport}`) }
-        : "position" in h.vars
-          ? { ...h.vars, position: t(`survival.position.${h.vars.position}`, { defaultValue: h.vars.position }) }
-          : h.vars,
-    );
+  const clueText = (h: ClueI18n) => {
+    // Sports, positions and countries have a word in every language; all other
+    // vars are canonical proper nouns, passed through.
+    const { sport: ofSport, position, nationality } = h.vars;
+    return t(`survival.hintBody.${h.key}`, {
+      ...h.vars,
+      ...(ofSport != null && { sport: t(`survival.sportName.${ofSport}`) }),
+      ...(position != null && { position: t(`survival.position.${position}`, { defaultValue: position }) }),
+      ...(nationality != null && { nationality: countryName(String(nationality), i18n?.language) }),
+    });
+  };
   /* Daily runs are one a day, so cashing out asks first. */
   const dialogs = (
     <>

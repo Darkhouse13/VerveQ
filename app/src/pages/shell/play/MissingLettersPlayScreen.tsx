@@ -29,6 +29,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useTranslation } from "react-i18next";
+import { countryName } from "@/lib/countryName";
 import { notify } from "@/lib/notify";
 import { CalendarDays, Check, Share2, Delete, Flame, Infinity as InfinityIcon, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -120,7 +121,7 @@ function boardLines(tiles: Array<string | null>): Cell[][] {
 const isLetterCell = (c: Cell) => c.char === null || /\p{L}/u.test(c.char);
 
 export default function MissingLettersPlayScreen() {
-  const { t } = useTranslation("play");
+  const { t, i18n } = useTranslation("play");
   const navigate = useNavigate();
   const { accountState } = useAuth();
   const [searchParams] = useSearchParams();
@@ -658,7 +659,7 @@ export default function MissingLettersPlayScreen() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="font-heading font-bold">{r.name}</span>{" "}
-                          <span className="text-muted-foreground">· {r.nation}</span>
+                          <span className="text-muted-foreground">· {countryName(r.nation, i18n?.language)}</span>
                         </span>
                         <span className="shrink-0 font-mono text-eyebrow uppercase text-muted-foreground">
                           {t(`missingLetters.tier.${r.tier}`)}
@@ -742,12 +743,12 @@ export default function MissingLettersPlayScreen() {
   const board = reveal
     ? {
         tier: reveal.tier,
-        nation: reveal.nation,
+        nation: countryName(reveal.nation, i18n?.language),
         tiles: [...reveal.name.toUpperCase()],
         blanks: reveal.hidden,
       }
     : view.pending
-      ? { tier: view.pending.tier, nation: view.pending.nation, tiles: view.pending.tiles, blanks }
+      ? { tier: view.pending.tier, nation: countryName(view.pending.nation, i18n?.language), tiles: view.pending.tiles, blanks }
       : null;
   if (!board) return null;
 

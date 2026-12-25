@@ -8,6 +8,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { countryName } from "@/lib/countryName";
 import type { VerveGridViewModel } from "@/hooks/useVerveGrid";
 import { clubKit } from "./clubKit";
 import { fitText, inkOn, useStage } from "./stage";
@@ -24,7 +25,7 @@ const shirtName = (name: string) => {
 };
 
 export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before?: ReactNode; after?: ReactNode }) {
-  const { t } = useTranslation("play");
+  const { t, i18n } = useTranslation("play");
   const cab = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const opened = useRef<number | null>(null);
@@ -160,7 +161,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
                   onClick={() => vm.selectPlayer({ externalId: player.externalId, name: player.name })}
                 >
                   {player.name}
-                  {(player.position || player.nationality) && <small>{[player.position, player.nationality].filter(Boolean).join(" · ")}</small>}
+                  {(player.position || player.nationality) && <small>{[player.position, player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}</small>}
                 </button>
               </li>
             ))

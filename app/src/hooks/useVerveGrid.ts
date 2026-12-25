@@ -29,6 +29,7 @@ import {
   abandonRun,
   noteQuestionAnswered,
 } from "@/lib/gameAnalytics";
+import { countryName } from "@/lib/countryName";
 import type { Difficulty } from "@/lib/difficulty";
 
 export const SUPPORTED_VERVE_GRID_SPORTS = new Set(["football"]);
@@ -161,8 +162,12 @@ export interface VerveGridViewModel {
   selectPlayer: (player: { externalId: string; name: string }) => void;
 }
 
+/** The headings as the player reads them: countries in their language, clubs as they are. */
+const inLanguage = (axis: GridAxis[], language: string | undefined) =>
+  axis.map((a) => (a.type === "team" || a.type === "club" ? a : { ...a, label: countryName(a.label, language) }));
+
 export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridViewModel {
-  const { t } = useTranslation("play");
+  const { t, i18n } = useTranslation("play");
   const { accountState } = useAuth();
   const isSupportedSport = SUPPORTED_VERVE_GRID_SPORTS.has(sport);
 
@@ -174,8 +179,11 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   const [loading, setLoading] = useState(true);
   const [startupState, setStartupState] = useState<GridStartupState | null>(null);
 
-  const [rows, setRows] = useState<GridAxis[]>([]);
-  const [cols, setCols] = useState<GridAxis[]>([]);
+  const [dealtRows, setRows] = useState<GridAxis[]>([]);
+  const [dealtCols, setCols] = useState<GridAxis[]>([]);
+  const language = i18n?.language;
+  const rows = useMemo(() => inLanguage(dealtRows, language), [dealtRows, language]);
+  const cols = useMemo(() => inLanguage(dealtCols, language), [dealtCols, language]);
   const [cells, setCells] = useState<GridCellState[]>([]);
   const [remainingGuesses, setRemainingGuesses] = useState(TOTAL_CELLS);
   const [correctCount, setCorrectCount] = useState(0);
