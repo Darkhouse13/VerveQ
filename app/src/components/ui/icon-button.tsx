@@ -1,16 +1,15 @@
-import { forwardRef, useState } from "react";
+import { Suspense, forwardRef, lazy, useEffect, useState } from "react";
 import { cva } from "class-variance-authority";
 import { ArrowLeft, LogOut, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "./dialog";
+import { afterFirstPaint } from "@/lib/afterFirstPaint";
+import { importWithReload } from "@/lib/lazyWithRetry";
+
+/** Lazy: the overlay kit weighs more than most screens, and few people leave mid-round. */
+const loadConfirm = () => import("./exit-confirm-dialog");
+const ExitConfirmDialog = lazy(() => importWithReload(loadConfirm));
 
 /**
  * The shell namespace (`SHELL_NS` in @/i18n), named here rather than imported:
@@ -105,7 +104,12 @@ export interface ExitButtonProps
 function ExitButton({ onExit, label, icon, confirm, className, ...props }: ExitButtonProps) {
   const { t } = useTranslation(SHELL_NS);
   const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false);
   const text = label ?? t("common.exit", { defaultValue: "Exit" });
+  const confirms = confirm !== undefined;
+  useEffect(() => {
+    if (confirms) afterFirstPaint(() => void loadConfirm().catch(() => undefined));
+  }, [confirms]);
 
   return (
     <>
@@ -113,35 +117,28 @@ function ExitButton({ onExit, label, icon, confirm, className, ...props }: ExitB
         variant="ghost"
         size="sm"
         className={cn("px-3", className)}
-        onClick={() => (confirm ? setOpen(true) : onExit())}
+        onClick={() => {
+          if (!confirm) return onExit();
+          setAsked(true);
+          setOpen(true);
+        }}
         {...props}
       >
         {icon ?? <LogOut aria-hidden="true" className="h-[18px] w-[18px]" />}
         {text}
       </Button>
-      {confirm && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{confirm.title}</DialogTitle>
-              {confirm.description && <DialogDescription>{confirm.description}</DialogDescription>}
-            </DialogHeader>
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button variant="secondary" onClick={() => setOpen(false)}>
-                {confirm.cancelLabel ?? t("common.cancel", { defaultValue: "Cancel" })}
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  setOpen(false);
-                  onExit();
-                }}
-              >
-                {confirm.confirmLabel ?? text}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+      {confirm && asked && (
+        <Suspense fallback={null}>
+          <ExitConfirmDialog
+            open={open}
+            onOpenChange={setOpen}
+            title={confirm.title}
+            description={confirm.description}
+            confirmLabel={confirm.confirmLabel ?? text}
+            cancelLabel={confirm.cancelLabel ?? t("common.cancel", { defaultValue: "Cancel" })}
+            onConfirm={onExit}
+          />
+        </Suspense>
       )}
     </>
   );

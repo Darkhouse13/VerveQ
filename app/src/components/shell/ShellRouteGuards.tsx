@@ -23,20 +23,17 @@
  *
  * Both render INSIDE `ShellGate`.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { Lock } from "lucide-react";
-import { NeoCard } from "@/components/neo/NeoCard";
-import { NeoButton } from "@/components/neo/NeoButton";
-import { Button } from "@/components/ui/button";
-import { ShellLayout } from "@/components/shell/ShellLayout";
-import { SHELL_ROUTES } from "@/lib/shellRoutes";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { accountChoiceUrl } from "@/lib/accountUrls";
+import { importWithReload } from "@/lib/lazyWithRetry";
 import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
 import { mayHaveSession } from "@/lib/guestPermit";
 import { isDailyPath } from "@/lib/dailyPaths";
-import { useAuth, type AccountState } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { InkLoader } from "@/components/shell/InkLoader";
+
+const FullAccountGate = lazy(() => importWithReload(() => import("./FullAccountGate")));
 
 function ShellLoader({ slowNote }: { slowNote?: boolean }) {
   return <InkLoader slowNote={slowNote} />;
@@ -44,14 +41,6 @@ function ShellLoader({ slowNote }: { slowNote?: boolean }) {
 
 function currentTarget(pathname: string, search: string): string {
   return `${pathname}${search}`;
-}
-
-function accountChoiceUrl(next: string): string {
-  return `${SHELL_ROUTES.account}?next=${encodeURIComponent(next)}`;
-}
-
-function upgradeUrl(next: string): string {
-  return `${SHELL_ROUTES.upgrade}?next=${encodeURIComponent(next)}`;
 }
 
 /**
@@ -154,79 +143,9 @@ export function FullAccountRoute({ children }: { children: ReactNode }) {
   if (isFullAccount) return <>{children}</>;
 
   const next = currentTarget(location.pathname, location.search);
-  return <FullAccountGate next={next} state={accountState} />;
-}
-
-/**
- * What a visitor without an account can play instead of the ranked mode they
- * asked for: that game's free daily. The server refuses ranked Quiz/Survival
- * runs to guests (quizSessions.createSession and survivalSessions.startGame
- * assert a full account), so the gate must never promise a casual run.
- */
-export function freeAlternative(next: string): { to: string; key: "altDaily" | "altSurvival" } | null {
-  const url = new URL(next, "https://verveq.invalid");
-  if (url.pathname === SHELL_ROUTES.quizPlay) {
-    const sport = url.searchParams.get("sport") ?? "football";
-    return { to: `${SHELL_ROUTES.dailyPlay}?sport=${encodeURIComponent(sport)}`, key: "altDaily" };
-  }
-  if (url.pathname === SHELL_ROUTES.survivalPlay) {
-    return { to: SHELL_ROUTES.dailySurvival, key: "altSurvival" };
-  }
-  return null;
-}
-
-function FullAccountGate({
-  next,
-  state,
-}: {
-  next: string;
-  state: AccountState;
-}) {
-  const navigate = useNavigate();
-  const { t } = useTranslation();
-  // A guest (a name, no password) creates an account in place and keeps
-  // everything. Anyone else goes through the chooser first.
-  const canUpgrade = state === "usernameOnly";
-  const alternative = freeAlternative(next);
-
   return (
-    <ShellLayout hideNav center back onBack={() => navigate(SHELL_ROUTES.home)}>
-      <div className="w-full max-w-sm mx-auto">
-        <NeoCard shadow="lg" className="p-6 text-center">
-          <div className="neo-border rounded-lg bg-muted w-fit p-3 mx-auto mb-4">
-            <Lock size={28} strokeWidth={2.5} />
-          </div>
-          <h1 className="text-title font-heading font-bold mb-2">
-            {alternative ? t("gate.title") : t("gate.titleOther")}
-          </h1>
-          <p className="text-body-sm text-muted-foreground mb-5">
-            {canUpgrade ? t("gate.bodyUpgrade") : t("gate.bodyCreate")}
-          </p>
-          <NeoButton
-            variant="primary"
-            size="full"
-            onClick={() => navigate(canUpgrade ? upgradeUrl(next) : accountChoiceUrl(next))}
-          >
-            {t("gate.cta")}
-          </NeoButton>
-          {alternative && (
-            <NeoButton
-              variant="secondary"
-              size="full"
-              className="mt-3"
-              onClick={() => navigate(alternative.to)}
-              data-testid="gate-free-alternative"
-            >
-              {alternative.key === "altDaily" ? t("gate.altDaily") : t("gate.altSurvival")}
-            </NeoButton>
-          )}
-          <p className="text-body-sm text-muted-foreground font-heading mt-3">
-            <Button variant="link" onClick={() => navigate(SHELL_ROUTES.home)}>
-              {t("gate.later")}
-            </Button>
-          </p>
-        </NeoCard>
-      </div>
-    </ShellLayout>
+    <Suspense fallback={<ShellLoader />}>
+      <FullAccountGate next={next} state={accountState} />
+    </Suspense>
   );
 }

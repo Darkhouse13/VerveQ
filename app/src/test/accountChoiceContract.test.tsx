@@ -43,7 +43,8 @@ vi.mock("react-i18next", () => ({
 }));
 
 import AccountChoiceScreen from "@/pages/shell/AccountChoiceScreen";
-import { FullAccountRoute, freeAlternative } from "@/components/shell/ShellRouteGuards";
+import { FullAccountRoute } from "@/components/shell/ShellRouteGuards";
+import { freeAlternative } from "@/lib/freeAlternative";
 import { activeTabKey } from "@/lib/shellTabs";
 import { COMPETE_MODE_TILES } from "@/pages/shell/competeModeTiles";
 
@@ -148,11 +149,11 @@ describe("FullAccountRoute gate", () => {
     expect(freeAlternative("/forge")).toBeNull();
   });
 
-  it("a guest gets Create account (in place) and today's daily, never a promised casual run", () => {
+  it("a guest gets Create account (in place) and today's daily, never a promised casual run", async () => {
     authContextMock.useAuth.mockReturnValue({ accountState: "usernameOnly", isFullAccount: false });
     renderGate("/quiz?sport=football&difficulty=easy");
     expect(screen.queryByText("RANKED_RUN")).toBeNull();
-    expect(screen.getByText("gate.title")).toBeInTheDocument();
+    expect(await screen.findByText("gate.title")).toBeInTheDocument();
     expect(screen.getByText("gate.bodyUpgrade")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("gate.cta"));
@@ -165,10 +166,10 @@ describe("FullAccountRoute gate", () => {
     expect(navigateSpy).toHaveBeenLastCalledWith("/home");
   });
 
-  it("someone without a name goes through the chooser; Survival offers Daily Survival", () => {
+  it("someone without a name goes through the chooser; Survival offers Daily Survival", async () => {
     authContextMock.useAuth.mockReturnValue({ accountState: "needsUsername", isFullAccount: false });
     renderGate("/survival?sport=football");
-    expect(screen.getByText("gate.bodyCreate")).toBeInTheDocument();
+    expect(await screen.findByText("gate.bodyCreate")).toBeInTheDocument();
     fireEvent.click(screen.getByText("gate.cta"));
     expect(navigateSpy).toHaveBeenLastCalledWith("/account?next=%2Fsurvival%3Fsport%3Dfootball");
     fireEvent.click(screen.getByText("gate.altSurvival"));

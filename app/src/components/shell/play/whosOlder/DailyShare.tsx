@@ -11,13 +11,12 @@
  * whose return path is the feed, not an inbox. It sits in the result screen's
  * quiet bottom line next to the email reminder.
  */
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
 import { Copy, ExternalLink, Image as ImageIcon, Instagram, Link2, MessageCircle, Send } from "lucide-react";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
-import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { track } from "@/lib/analytics";
@@ -25,6 +24,7 @@ import { noteHandoffTap } from "@/lib/endAsk";
 import type { DailyGame } from "./WhosOlderRetention";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHARE_UI, renderStoryImage, streakLinkUrl, tierGrid } from "@/lib/dailyShare";
 import { getShareBaseUrl } from "@/lib/shareBase";
+import { importWithReload } from "@/lib/lazyWithRetry";
 import {
   type HandoffPlatform,
   cacheToken,
@@ -34,6 +34,10 @@ import {
   readCachedToken,
 } from "@/lib/openInBrowser";
 import { api } from "../../../../../convex/_generated/api";
+
+/** Lazy: the overlay kit is not needed until the result, which asks for it (below). */
+const loadSheet = () => import("@/components/ui/sheet").then((m) => ({ default: m.Sheet }));
+const Sheet = lazy(() => importWithReload(loadSheet));
 
 // ── Share sheet ────────────────────────────────────────────────────────────
 
@@ -75,6 +79,9 @@ export function ShareSheet({
   const [story, setStory] = useState<{ blob: Blob; url: string } | null>(null);
   const [showImage, setShowImage] = useState(false);
   const opened = useRef(false);
+  const [asked, setAsked] = useState(open);
+  if (open && !asked) setAsked(true);
+  useEffect(() => void loadSheet().catch(() => undefined), []);
 
   const title = t(`${ui.ns}.title`);
   const standing =
@@ -182,70 +189,73 @@ export function ShareSheet({
     sent("image_sheet");
   };
 
+  if (!asked) return null;
   return (
-    <Sheet
-      open={open}
-      onOpenChange={onOpenChange}
-      mdCenter
-      eyebrow={`${title} #${result.edition}`}
-      title={t("dailyShare.sheetTitle")}
-      testId={`${ui.tid}-share-sheet`}
-    >
-      {showImage && story ? (
-        <div className="grid gap-3">
-          <img
-            src={story.url}
-            alt={t("dailyShare.storyAlt", { title, n: result.edition })}
-            className="mx-auto max-h-[55dvh] w-auto max-w-full rounded-md neo-border"
-            data-testid={`${ui.tid}-story-image`}
-          />
-          <p className="text-center text-body-sm">{t("dailyShare.storyHint")}</p>
-        </div>
-      ) : (
-        <div className="grid gap-3">
-          {noShareSheet && (
+    <Suspense fallback={null}>
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        mdCenter
+        eyebrow={`${title} #${result.edition}`}
+        title={t("dailyShare.sheetTitle")}
+        testId={`${ui.tid}-share-sheet`}
+      >
+        {showImage && story ? (
+          <div className="grid gap-3">
+            <img
+              src={story.url}
+              alt={t("dailyShare.storyAlt", { title, n: result.edition })}
+              className="mx-auto max-h-[55dvh] w-auto max-w-full rounded-md neo-border"
+              data-testid={`${ui.tid}-story-image`}
+            />
+            <p className="text-center text-body-sm">{t("dailyShare.storyHint")}</p>
+          </div>
+        ) : (
+          <div className="grid gap-3">
+            {noShareSheet && (
+              <Button
+                variant="primary"
+                size="lg"
+                block
+                disabled={!link}
+                onClick={() => {
+                  sent("whatsapp");
+                  window.location.assign(`https://wa.me/?text=${encodeURIComponent(`${shareText()}\n${link}`)}`);
+                }}
+                data-testid={`${ui.tid}-share-whatsapp`}
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+                {t("dailyShare.whatsapp")}
+              </Button>
+            )}
             <Button
-              variant="primary"
+              variant={noShareSheet ? "secondary" : "primary"}
               size="lg"
               block
+              onClick={sendToFriend}
               disabled={!link}
-              onClick={() => {
-                sent("whatsapp");
-                window.location.assign(`https://wa.me/?text=${encodeURIComponent(`${shareText()}\n${link}`)}`);
-              }}
-              data-testid={`${ui.tid}-share-whatsapp`}
+              data-testid={`${ui.tid}-share-friend`}
             >
-              <MessageCircle size={18} aria-hidden="true" />
-              {t("dailyShare.whatsapp")}
+              {noShareSheet ? <Copy size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
+              {noShareSheet ? t("dailyShare.copyMessage") : t("dailyShare.friend")}
             </Button>
-          )}
-          <Button
-            variant={noShareSheet ? "secondary" : "primary"}
-            size="lg"
-            block
-            onClick={sendToFriend}
-            disabled={!link}
-            data-testid={`${ui.tid}-share-friend`}
-          >
-            {noShareSheet ? <Copy size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
-            {noShareSheet ? t("dailyShare.copyMessage") : t("dailyShare.friend")}
-          </Button>
-          {(!picture || picture.blob) && (
-            <Button
-              variant="secondary"
-              size="lg"
-              block
-              onClick={postToStory}
-              disabled={!story}
-              data-testid={`${ui.tid}-share-story`}
-            >
-              <ImageIcon size={18} aria-hidden="true" />
-              {t("dailyShare.story")}
-            </Button>
-          )}
-        </div>
-      )}
-    </Sheet>
+            {(!picture || picture.blob) && (
+              <Button
+                variant="secondary"
+                size="lg"
+                block
+                onClick={postToStory}
+                disabled={!story}
+                data-testid={`${ui.tid}-share-story`}
+              >
+                <ImageIcon size={18} aria-hidden="true" />
+                {t("dailyShare.story")}
+              </Button>
+            )}
+          </div>
+        )}
+      </Sheet>
+    </Suspense>
   );
 }
 
