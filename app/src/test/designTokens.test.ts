@@ -19,7 +19,7 @@ describe("design tokens export", () => {
     expect(tokens.palette.lime.hex).toBe("#C6FF1A");
     expect(tokens.palette.blue.hex).toBe("#0084FF");
     expect(tokens.palette.pink.hex).toBe("#FF3DC5");
-    expect(tokens.theme.ink.background.hex).toBe(tokens.palette.ink.hex);
+    expect(tokens.theme.ink.background.hex).toBe("#0B0D14");
     expect(tokens.theme.ink.action.hex).toBe(tokens.palette.lime.hex);
     expect(tokens.theme.paper.background.hex).toBe(tokens.palette.cream.hex);
     expect(tokens.type.heading.family).toBe("Space Grotesk");

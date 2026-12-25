@@ -177,7 +177,7 @@ describe("pot-based scoring", () => {
     const { ctx } = makeCtx();
     const result = (await handlerOf(survivalSessions.submitGuess)(ctx, {
       sessionId: "surv_rl",
-      guess: "Zinedine Zidane",
+      guess: "Quincy Qzwvx",
     })) as Record<string, unknown>;
 
     expect(result).toMatchObject({
@@ -188,6 +188,35 @@ describe("pot-based scoring", () => {
       round: 2,
       gameOver: false,
     });
+  });
+});
+
+describe("a slip is not a miss", () => {
+  it("sends back a name with other initials, as often as it takes", async () => {
+    const { ctx, session } = makeCtx();
+    for (let i = 0; i < 3; i++) {
+      expect(await handlerOf(survivalSessions.submitGuess)(ctx, { sessionId: "surv_rl", guess: "Zinedine Zidane" })).toMatchObject({
+        correct: false,
+        closeCall: true,
+        wrongInitials: true,
+        lives: 3,
+        round: 1,
+        correctAnswer: null,
+      });
+    }
+    expect(session.lives).toBe(3);
+  });
+
+  it.each([
+    ["Kevin De Bruyne", "KDB", true],
+    ["De Bruyne", "KDB", true],
+    ["Bruyne", "KDB", true],
+    ["Eden Hazard", "TH", false],
+    ["Henry", "TH", true],
+    ["Øzil", "MO", true],
+    ["", "TH", false],
+  ])("%s for %s: %s", (guess, initials, fits) => {
+    expect(survivalSessions.fitsInitials(guess, initials)).toBe(fits);
   });
 });
 
@@ -244,6 +273,13 @@ describe("skips are free but budgeted", () => {
       gameOver: false,
     });
     expect(result.challenge).toBeTruthy();
+  });
+
+  it("a double tap skips once", async () => {
+    const { ctx, session } = makeCtx();
+    await handlerOf(survivalSessions.skipChallenge)(ctx, { sessionId: "surv_rl", round: 1 });
+    expect(await handlerOf(survivalSessions.skipChallenge)(ctx, { sessionId: "surv_rl", round: 1 })).toBeNull();
+    expect(session).toMatchObject({ skipsLeft: 2, round: 2 });
   });
 
   it("refuses to skip once the budget is spent", async () => {

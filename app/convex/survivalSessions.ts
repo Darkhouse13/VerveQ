@@ -64,6 +64,16 @@ export function initialsOf(name: string): string {
     .join("");
 }
 
+/**
+ * Could someone with these initials be called this? "De Bruyne" and "Kevin" both
+ * fit "KDB"; "Eden Hazard" does not fit "TH". Used to send a guess back for
+ * free instead of taking a life for a slip.
+ */
+export function fitsInitials(guess: string, initials: string): boolean {
+  const typed = initialsOf(guess.trim()).replace(/[^\p{L}]/gu, "");
+  return typed.length > 0 && initials.toUpperCase().includes(typed);
+}
+
 let knownCache: { byName: Map<string, KnownPlayer>; byInitials: Map<string, KnownPlayer[]> } | null = null;
 function known() {
   if (!knownCache) {
@@ -1437,6 +1447,7 @@ export const startDailyGame = mutation({
             potFloored,
           }),
           resumed: true,
+          correctCount: live.correctCount ?? 0,
           helpStage,
           clues,
         };
@@ -1622,6 +1633,31 @@ export const submitGuess = mutation({
     const helpStage = session.helpStage ?? 0;
     const potFloored = session.potFloorRound === session.round;
     const potValue = getPotValue(challenge.difficulty, helpStage, potFloored);
+
+    // The wrong initials altogether: say so, and let them try again.
+    if (!correct && !closeCall && !fitsInitials(guess, challenge.initials)) {
+      return {
+        correct: false,
+        closeCall: true,
+        wrongInitials: true,
+        ambiguousSurname: false,
+        typoAccepted: false,
+        surnameMatch: false,
+        matchDistance: distance,
+        correctAnswer: null,
+        pointsEarned: 0,
+        potValue,
+        lives: session.lives,
+        score: session.score,
+        round: session.round,
+        gameOver: false,
+        speedStreak: session.speedStreak ?? 0,
+        isOnFire: false,
+        earnedLife: false,
+        isHiddenAnswer: false,
+        nextChallenge: null,
+      };
+    }
 
     // Close call: one free retry per round, then it counts as a miss.
     // An ambiguous surname ("Silva" when several Silvas fit) rides the same
@@ -1894,8 +1930,9 @@ export const requestHelp = mutation({
 });
 
 export const skipChallenge = mutation({
-  args: { sessionId: v.id("survivalSessions") },
-  handler: async (ctx, { sessionId }) => {
+  // `round` is the round the player was looking at when they tapped.
+  args: { sessionId: v.id("survivalSessions"), round: v.optional(v.number()) },
+  handler: async (ctx, { sessionId, round }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const session = await ctx.db.get(sessionId);
@@ -1903,6 +1940,8 @@ export const skipChallenge = mutation({
     if (session.userId && session.userId !== userId) {
       throw new Error("Not authorized");
     }
+    // A second tap on the same skip: that round is gone already.
+    if (round !== undefined && round !== session.round) return null;
     if (session.gameOver) throw new Error("Invalid session");
     // Today's daily run waits as long as the day lasts.
     if (Date.now() > session.expiresAt && session.dailyDate !== getTodayUTC()) {

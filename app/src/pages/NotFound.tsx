@@ -1,3 +1,4 @@
+import { RoomBackdrop } from "@/components/ui/room-backdrop";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,8 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="relative isolate flex min-h-[100dvh] items-center justify-center bg-background px-4">
+      <RoomBackdrop />
       <Card elevation="lifted" padding="lg" className="w-full max-w-md text-center">
         <Badge tone="action" shape="tag" stamp className="mb-5 px-5 py-2 font-mono text-display">
           404

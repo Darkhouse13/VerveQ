@@ -224,13 +224,11 @@ describe("FR-1B claim prompt", () => {
 
   it("promises a board only where one exists", () => {
     // The solo modes' results live in one module (VerveQ ONE P3.1). The two
-    // dailies have no public board of their own, so they must not pass
-    // `board`; Blitz does, and its score row is already on file.
+    // dailies ask for a name with their one card (`nameAsk`), not a second
+    // time at the foot; Blitz has a board, and its score row is on file.
     const results = read("../components/shell/play/result/ModeResults.tsx");
     const prompts = results.match(/<ClaimNamePrompt[^>]*\/>/g) ?? [];
     expect(prompts).toEqual([
-      '<ClaimNamePrompt source="daily-quiz" />',
-      '<ClaimNamePrompt source="daily-survival" />',
       '<ClaimNamePrompt board="blitz" source="blitz" />',
     ]);
   });

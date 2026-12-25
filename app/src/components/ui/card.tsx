@@ -58,7 +58,7 @@ export type CardButtonProps = CardCommonProps &
 export type CardProps = CardDivProps | CardButtonProps;
 
 const interactiveClasses =
-  "block w-full text-left cursor-pointer transition duration-press enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed";
+  "block w-full text-left cursor-pointer transition duration-press enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:cursor-not-allowed";
 
 const Card = forwardRef<HTMLDivElement | HTMLButtonElement, CardProps>((props, ref) => {
   if (props.interactive) {

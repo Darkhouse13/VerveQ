@@ -1,5 +1,4 @@
 import { forwardRef } from "react";
-import { cn } from "@/lib/utils";
 import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui/button";
 
 /**
@@ -54,8 +53,6 @@ interface NeoButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 /**
  * @deprecated Use `Button` from `@/components/ui/button`. NeoButton is a thin
  * alias kept so existing call sites pick up the VerveQ ONE look unchanged.
- * It keeps the old all-caps labels (`uppercase tracking-wide`) until the copy
- * is rewritten to sentence case and each call site moves to Button.
  */
 const NeoButton = forwardRef<HTMLButtonElement, NeoButtonProps>(({ className, variant, size, ...props }, ref) => (
   <Button
@@ -63,7 +60,7 @@ const NeoButton = forwardRef<HTMLButtonElement, NeoButtonProps>(({ className, va
     variant={VARIANT_MAP[variant ?? "primary"]}
     size={SIZE_MAP[size ?? "md"]}
     block={size === "full"}
-    className={cn("uppercase tracking-wide", className)}
+    className={className}
     {...props}
   />
 ));

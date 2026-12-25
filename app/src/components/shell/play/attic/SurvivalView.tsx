@@ -14,6 +14,8 @@ export interface SurvivalViewProps {
   /** The best-known answer as far as the help has opened it; `null` before any help. */
   masked: string | null;
   note: string;
+  /** The note is a message or a clue, not the standing hint: it shows on the shortest screens too. */
+  say: boolean;
   close: boolean;
   guess: string;
   onGuessChange: (value: string) => void;
@@ -82,7 +84,7 @@ export function SurvivalView(p: SurvivalViewProps) {
           <span>{t("survival.whoHasInitials")}</span>
           <em>{p.pot}</em>
         </p>
-        <p className="at-note" aria-live="polite" data-testid="survival-note">
+        <p className="at-note" data-say={p.say ? "" : undefined} aria-live="polite" data-testid="survival-note">
           {/* The clues arrive as "Nationality: France | Position: Midfield": each stays whole on its line. */}
           {p.note.split(" | ").map((clue, i) => (
             <span key={i}>{i > 0 ? ` ${clue}` : clue}</span>

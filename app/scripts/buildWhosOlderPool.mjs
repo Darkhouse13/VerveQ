@@ -21,6 +21,17 @@ const CACHE = path.join(here, "..", "..", "tools", "content-factory", "lab", "ol
 const OUT = path.join(here, "..", "convex", "data", "whos_older_players.json");
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Casting name -> the source's own label, read by a person: the right man under
+// another name. Anything else that differs is a namesake until checked ("Raúl"
+// was Raúl Albiol until 2026-12-25).
+const SAME_MAN = {
+  "Dani Alves": "Daniel Alves",
+  "Juan Mata": "Juan Mata Pata",
+  "John Obi Mikel": "Mikel John Obi",
+  "Ronaldo Nazário": "Ronaldo",
+};
+const plain = (s) => (s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 const cache = JSON.parse(readFileSync(CACHE, "utf8"));
 const byQid = new Map();
 const dropped = [];
@@ -28,6 +39,7 @@ for (const [name, entry] of Object.entries(cache)) {
   const dob = entry.dob;
   const ok =
     typeof entry.qid === "string" &&
+    (plain(entry.label) === plain(name) || SAME_MAN[name] === entry.label) &&
     DATE_RE.test(dob ?? "") &&
     entry.wikipedia?.dob === dob &&
     /football(er| player)/i.test(entry.description ?? "");

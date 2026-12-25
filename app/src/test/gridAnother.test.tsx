@@ -5,7 +5,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 const start = vi.hoisted(() => vi.fn());
 const track = vi.hoisted(() => vi.fn());
 const error = vi.hoisted(() => vi.fn());
-vi.mock("convex/react", () => ({ useMutation: () => start, useQuery: () => undefined }));
+const query = vi.hoisted(() => vi.fn());
+const convex = vi.hoisted(() => ({ query: (...args: unknown[]) => query(...args) }));
+vi.mock("convex/react", () => ({ useMutation: () => start, useQuery: () => undefined, useConvex: () => convex }));
 vi.mock("react-i18next", () => {
   const t = (k: string) => k;
   return { initReactI18next: { type: "3rdParty", init: () => undefined }, useTranslation: () => ({ t, i18n: { language: "fr" } }) };
@@ -27,7 +29,8 @@ const deal = (label: string) => ({
 });
 
 beforeEach(() => {
-  [start, track, error].forEach((f) => f.mockReset());
+  [start, track, error, query].forEach((f) => f.mockReset());
+  localStorage.clear();
 });
 
 it("keeps the grid up until the next one is dealt, and counts it", async () => {
@@ -59,4 +62,36 @@ it("keeps the grid when another can't be fetched, and says so", async () => {
   expect(result.current).toMatchObject({ startupState: null, dealing: false });
   expect(result.current.cols[0].label).toBe("Espagne");
   expect(error).toHaveBeenCalledTimes(1);
+});
+
+it("a reload brings the grid back with its picks, and starts no new one", async () => {
+  start.mockResolvedValueOnce(deal("Spain"));
+  const first = renderHook(() => useVerveGrid("football", "easy"));
+  await waitFor(() => expect(first.result.current.cols).toHaveLength(1));
+  first.unmount();
+
+  query.mockResolvedValueOnce({
+    ...deal("Spain"),
+    _id: "s-live",
+    status: "active",
+    cells: [{ rowIdx: 0, colIdx: 0, correct: true, guessedPlayerName: "Cesc Fàbregas" }, { rowIdx: 0, colIdx: 1 }],
+    remainingGuesses: 8,
+    correctCount: 1,
+  });
+  const second = renderHook(() => useVerveGrid("football", "easy"));
+  await waitFor(() => expect(second.result.current.loading).toBe(false));
+  expect(second.result.current).toMatchObject({ remainingGuesses: 8, correctCount: 1, guessResults: [true] });
+  expect(second.result.current.cells[0].guessedPlayerName).toBe("Cesc Fàbregas");
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
+it("a grid that is over, or never touched, is not brought back", async () => {
+  for (const live of [{ status: "completed", correct: true }, { status: "active", correct: undefined }]) {
+    localStorage.setItem("gridLiveV1", JSON.stringify({ id: "old", key: "football|easy" }));
+    query.mockResolvedValueOnce({ ...deal("Spain"), status: live.status, cells: [{ rowIdx: 0, colIdx: 0, correct: live.correct }], correctCount: 0 });
+    start.mockResolvedValueOnce(deal("Germany"));
+    const { result, unmount } = renderHook(() => useVerveGrid("football", "easy"));
+    await waitFor(() => expect(result.current.cols[0]?.label).toBe("Allemagne"));
+    unmount();
+  }
 });

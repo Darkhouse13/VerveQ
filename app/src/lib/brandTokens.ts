@@ -19,11 +19,11 @@ export const BRAND_HSL = {
   right: [152, 100, 41],
   wrong: [1, 100, 60],
   /** `--card` on the ink ground: a raised panel. */
-  card: [0, 0, 12],
+  card: [226, 22, 12],
   /** `--muted-foreground` on the ink ground: secondary text. */
-  mutedText: [30, 20, 72],
+  mutedText: [32, 27, 80],
   /** `--neo-shadow-color` on the ink ground: the hard offset shadow. */
-  shadow: [0, 0, 0],
+  shadow: [225, 44, 3],
 } as const satisfies Record<string, Hsl>;
 
 export type BrandColor = keyof typeof BRAND_HSL;

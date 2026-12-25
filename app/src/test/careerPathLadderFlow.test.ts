@@ -23,9 +23,12 @@ function handlerOf<T>(fn: T): (ctx: unknown, args: unknown) => Promise<unknown> 
 function memoryDb() {
   const rows = new Map<string, Record<string, unknown>>();
   let sequence = 0;
+  // The player table knows nobody here: only the game's own lists count.
+  const table = { withSearchIndex: () => table, take: async () => [] };
   return {
     rows,
     db: {
+      query: () => table,
       insert: vi.fn(async (_table: string, value: Record<string, unknown>) => {
         const id = `career_session_${++sequence}`;
         rows.set(id, { _id: id, ...value });
@@ -121,5 +124,25 @@ describe("career ladder prepared flow", () => {
       "impossible", "impossible",
     ]);
     expect(store.rows.size).toBe(10);
+  });
+});
+
+describe("a slip costs no guess", () => {
+  it("takes a guess only for a footballer not tried yet", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const store = memoryDb();
+    const ctx = { db: store.db };
+    const guestToken = "career-classic-guest-123456";
+    const { sessionId } = (await handlerOf(careerPath.startChallenge)(ctx, { sport: "football", guestToken })) as { sessionId: string };
+    const answer = String(store.rows.get(sessionId)!.answerName);
+    const [one, two] = ["Zinedine Zidane", "Diego Maradona", "Cristiano Ronaldo"].filter((name) => name !== answer);
+    const guess = (name: string) => handlerOf(careerPath.submitGuess)(ctx, { sessionId, guess: name, guestToken });
+
+    expect(await guess("asdf qwerty")).toMatchObject({ free: "unknown", wrongGuessCount: 0, gameOver: false });
+    const missed = (await guess(one)) as Record<string, unknown>;
+    expect(missed).toMatchObject({ wrongGuessCount: 1 });
+    expect(missed.free).toBeUndefined();
+    expect(await guess(one.toUpperCase())).toMatchObject({ free: "repeat", wrongGuessCount: 1, score: missed.score });
+    expect(await guess(two)).toMatchObject({ wrongGuessCount: 2 });
   });
 });

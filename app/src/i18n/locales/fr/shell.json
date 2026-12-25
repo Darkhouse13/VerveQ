@@ -134,7 +134,7 @@
     },
     "higherLower": {
       "name": "Plus ou Moins",
-      "desc": "Compare les stats des joueurs"
+      "desc": "Quel chiffre est le plus grand ?"
     },
     "verveGrid": {
       "name": "VerveGrid",

@@ -45,7 +45,7 @@ export function SectionEmpty({ children }: { children: ReactNode }) {
 }
 
 const ROW =
-  "flex w-full min-h-14 items-center gap-3 rounded-lg bg-card p-3 text-left text-card-foreground neo-border neo-shadow transition duration-press hover:bg-muted active:translate-x-0.5 active:translate-y-0.5 active:neo-shadow-sm";
+  "flex w-full min-h-14 items-center gap-3 rounded-lg bg-card p-3 text-left text-card-foreground neo-border neo-shadow transition duration-press hover:bg-muted active:translate-y-0.5 active:neo-shadow-sm";
 
 /**
  * A tappable duel/rival row: title + meta line on the left, a badge or score

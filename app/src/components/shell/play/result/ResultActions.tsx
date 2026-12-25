@@ -109,7 +109,7 @@ export function NextTodayCard({
       data-target={key}
       className={cn(
         "flex min-h-14 items-center gap-3 rounded-lg bg-card p-3 text-card-foreground neo-border neo-shadow",
-        "transition duration-press active:translate-x-0.5 active:translate-y-0.5 active:neo-shadow-sm hover:bg-muted",
+        "transition duration-press active:translate-y-0.5 active:neo-shadow-sm hover:bg-muted",
       )}
     >
       <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-md neo-border", cls)} aria-hidden="true">

@@ -28,8 +28,10 @@ describe("Button", () => {
     render(<Button variant={variant}>Go</Button>);
     const button = screen.getByRole("button", { name: "Go" });
     expect(classesOf(button)).toEqual(expect.arrayContaining([fill, text]));
-    if (variant === "ghost") expect(classesOf(button)).not.toContain("neo-shadow");
-    else expect(classesOf(button)).toEqual(expect.arrayContaining(["neo-border", "neo-shadow"]));
+    // The two solid keys stand on their own darker side; the quiet one has an edge; ghost has neither.
+    const side = { primary: ["key-lime"], danger: ["key-red"], secondary: ["neo-border", "neo-shadow"], ghost: [] }[variant];
+    expect(classesOf(button)).toEqual(expect.arrayContaining(side));
+    if (variant !== "secondary") expect(classesOf(button)).not.toContain("neo-border");
   });
 
   it.each([
@@ -127,13 +129,14 @@ describe("NeoButton → Button mapping", () => {
     expect(classes.includes("w-full")).toBe(block);
   });
 
-  it("defaults: primary, md, type=button, legacy all-caps, ref forwarded", () => {
+  it("defaults: primary, md, type=button, sentence case, ref forwarded", () => {
     const ref = createRef<HTMLButtonElement>();
     render(<NeoButton ref={ref}>Go</NeoButton>);
     const button = screen.getByRole("button");
     expect(ref.current).toBe(button);
     expect(button).toHaveAttribute("type", "button");
-    expect(classesOf(button)).toEqual(expect.arrayContaining(["bg-primary", "min-h-12", "uppercase"]));
+    expect(classesOf(button)).toEqual(expect.arrayContaining(["bg-primary", "min-h-12"]));
+    expect(classesOf(button)).not.toContain("uppercase");
   });
 
   it("passes disabled and submit type through", () => {

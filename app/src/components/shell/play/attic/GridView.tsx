@@ -155,11 +155,13 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
                 <button
                   type="button"
                   className="at-paper"
-                  disabled={vm.submitting}
+                  disabled={vm.submitting || player.used}
                   onClick={() => vm.selectPlayer({ externalId: player.externalId, name: player.name })}
                 >
                   {player.name}
-                  {(player.position || player.nationality) && <small>{[player.position, player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}</small>}
+                  {player.used ? (
+                    <small>{t("grid.usedAlready")}</small>
+                  ) : (player.position || player.nationality) && <small>{[player.position, player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}</small>}
                 </button>
               </li>
             ))

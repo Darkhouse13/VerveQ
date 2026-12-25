@@ -421,9 +421,6 @@ export function DailyQuizResult({ result, review, onExit }: DailyResultProps<Dai
             {result.sport !== "football" && <StatRows rows={[[t("result.stat.topic"), topicLabel(result.sport)]]} />}
           </ResultDetails>
         }
-        // The Daily has no public board of its own, so no `board`: the copy
-        // promises none.
-        footer={<ClaimNamePrompt source="daily-quiz" />}
       />
     </ResultFrame>
   );
@@ -504,7 +501,7 @@ export function DailySurvivalResult({ result, review, onExit }: DailyResultProps
       score: result.score,
       rounds: result.rounds,
       emoji: squares,
-      url: resultShareUrl("/games/daily-football-quiz/", "daily_share"),
+      url: resultShareUrl("/games/football-survival/", "daily_share"),
     }),
     result.score,
   );
@@ -543,7 +540,6 @@ export function DailySurvivalResult({ result, review, onExit }: DailyResultProps
             />
           </ResultDetails>
         }
-        footer={<ClaimNamePrompt source="daily-survival" />}
       />
     </ResultFrame>
   );

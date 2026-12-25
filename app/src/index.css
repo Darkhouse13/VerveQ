@@ -1,3 +1,4 @@
+@import "./components/shell/play/forgottenClub/bowlby.css";
 /*
  * Brand fonts, self-hosted (VerveQ ONE decision 4): Space Grotesk for
  * display, headings and body; JetBrains Mono for numbers and eyebrow labels.
@@ -65,9 +66,10 @@
    *    kept so wrappers that set them need no edit, and so a surface nested in
    *    a `.theme-paper` card can switch back to ink.
    *
-   * Borders go warm-light so the brutalist chrome reads on ink; offset shadows
-   * stay near-black and lime never casts one (R4: lime halos were glare on
-   * phones). Lime is for the one action and small accents, never a large fill
+   * One look with the 3D attic (2026-12-25): the ground is night blue, panels
+   * are a lighter night with a quiet edge (no white outlines), and the one
+   * action is a solid lime key with a darker side. Lime never casts a halo
+   * (R4: glare on phones). Lime is for the one action and small accents, never a large fill
    * — mode identity comes from the mode accents (blue/pink/yellow/orange).
    *
    * Text on any colored fill is INK, never white: white measured 2.0–3.7:1 on
@@ -79,6 +81,8 @@
     --cream: 30 100% 97%;
     --lime: 75 100% 55%;       /* the one lime */
     --orange: 25 100% 50%;     /* mode accent (decision 12), no longer the primary */
+
+    --display: "Bowlby One", "Arial Black", sans-serif; /* page titles, scores, verdicts */
 
     /* Muted-cream scrollbar thumb on the ink ground (alpha set per use). */
     --scrollbar-thumb: 30 30% 62%;
@@ -98,17 +102,17 @@
   .theme-weekend,
   .theme-older,
   .theme-letters {
-    --background: 0 0% 7%;
+    --background: 228 29% 6%;
     --foreground: 30 100% 97%;
 
-    --card: 0 0% 12%;
+    --card: 226 22% 12%;
     --card-foreground: 30 100% 97%;
 
     --primary: 75 100% 55%;
     --primary-foreground: 0 0% 7%;
 
-    --muted: 0 0% 18%;
-    --muted-foreground: 30 20% 72%;
+    --muted: 226 18% 19%;
+    --muted-foreground: 32 27% 80%;
 
     --accent: 75 100% 55%;
     --accent-foreground: 0 0% 7%;
@@ -128,8 +132,8 @@
     --yellow: 47 100% 55%;
     --yellow-foreground: 0 0% 7%;
 
-    --border: 30 40% 90%;
-    --input: 30 40% 90%;
+    --border: 226 16% 24%;
+    --input: 226 12% 46%;
     --ring: 75 100% 55%;
 
     /* Roles used by the new primitives (components/ui). */
@@ -141,12 +145,14 @@
     --paper-foreground: var(--ink);
     --mode-accent: var(--orange);        /* set per mode on its frame */
 
-    --radius: 8px;
+    --radius: 12px;
 
     --neo-border: 2px;
-    --neo-shadow-x: 4px;
-    --neo-shadow-y: 4px;
-    --neo-shadow-color: 0 0% 0%;
+    --neo-shadow-x: 0px;
+    --neo-shadow-y: 3px;
+    --neo-shadow-color: 225 44% 3%;
+    --lime-edge: 74 100% 29%;            /* the side of the lime key */
+    --wrong-edge: 1 60% 36%;
   }
 
   /*
@@ -171,6 +177,8 @@
     --input: 0 0% 7%;
     --ring: 25 100% 50%;
 
+    --neo-shadow-x: 4px;
+    --neo-shadow-y: 4px;
     --neo-shadow-color: 0 0% 7%;
   }
 
@@ -212,6 +220,16 @@
     @apply font-heading font-bold;
   }
 
+  /* A page's title speaks in the attic's display face. */
+  html:not(.seo-static-page) h1:not(.sr-only) {
+    font-family: var(--display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 1.04;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
   /*
    * One visible focus ring for every keyboard-focused control (only 6 files
    * styled focus before). Uses the theme ring: lime on ink, orange on paper.
@@ -250,16 +268,49 @@
   }
 
   .neo-shadow-lg {
-    box-shadow: 6px 6px 0px 0px hsl(var(--neo-shadow-color));
+    box-shadow: 0 14px 40px hsl(var(--neo-shadow-color) / 0.6);
   }
 
   .neo-shadow-sm {
-    box-shadow: 2px 2px 0px 0px hsl(var(--neo-shadow-color));
+    box-shadow: 0 1px 0 hsl(var(--neo-shadow-color));
+  }
+
+  /* The solid key: a coloured face on its own darker side, pressed flat. */
+  .key-lime,
+  .key-red {
+    --key-edge: var(--lime-edge);
+    border: 0;
+    box-shadow: 0 4px 0 hsl(var(--key-edge)), 0 10px 24px hsl(var(--neo-shadow-color) / 0.5);
+  }
+
+  .key-red {
+    --key-edge: var(--wrong-edge);
+  }
+
+  .key-lime:enabled:active,
+  .key-red:enabled:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 hsl(var(--key-edge)), 0 3px 8px hsl(var(--neo-shadow-color) / 0.45);
   }
 
   .neo-shadow-pressed {
     box-shadow: 0px 0px 0px 0px hsl(var(--neo-shadow-color));
     transform: translate(var(--neo-shadow-x), var(--neo-shadow-y));
+  }
+
+  .room-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .room-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: brightness(0.32) saturate(0.85);
   }
 
   .neo-card {

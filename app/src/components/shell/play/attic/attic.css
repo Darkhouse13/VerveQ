@@ -191,7 +191,13 @@
 .at-play .at-card { margin: 0; padding: var(--s3) var(--s4) var(--s4); color: hsl(var(--ink)); font-weight: 700; font-size: 20px; line-height: 1.25; text-align: center; text-wrap: balance; min-height: 56px; max-height: clamp(84px, calc(var(--h) * 0.21px), 180px); display: grid; place-items: center; }
 .at-play .at-card small { display: block; font-size: 0.72em; opacity: 0.72; }
 .at-frame:not([data-tight="0"]) .at-play .at-card { padding: var(--s2) var(--s3) var(--s3); min-height: 48px; }
-.at-frame[data-tight="2"] .at-play .at-note { display: none; }
+.at-frame[data-tight="2"] .at-play .at-note:not([data-say]) { display: none; }
+/* No line to spare for it: a message or a paid clue stands just over the deck instead of going unseen. */
+.at-frame[data-tight="2"] .at-play .at-deck { position: relative; }
+.at-frame[data-tight="2"] .at-play .at-note[data-say] { position: absolute; z-index: 3; bottom: calc(100% + var(--s1)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; border-radius: 8px; background: hsl(var(--at-night) / 0.88); padding: var(--s1) var(--s3); }
+.at-frame[data-tight="2"] .at-play .at-ask:has(+ .at-note[data-say]) span { display: none; }
+.at-frame[data-tight="2"] .at-play .at-note[data-say="once"] { animation: at-say 3.2s ease-in forwards; }
+@keyframes at-say { 85% { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
 .at-shot { font: inherit; border: 0; padding: 0; background: none; width: 100%; height: 100%; pointer-events: auto; cursor: zoom-in; --border: var(--at-night); }
 /* a picture is printed on paper, whatever its own ground */
 .at-play .at-pic { height: clamp(56px, calc(var(--h) * 0.16px), 200px); border-radius: 12px; overflow: hidden; background: hsl(var(--at-paper)); --border: 0 0% 0% / 0; --card: 38 59% 88%; --muted: 38 59% 88%; --background: 38 59% 88%; }

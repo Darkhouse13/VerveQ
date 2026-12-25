@@ -9,7 +9,7 @@ import { bootTags } from "./src/lib/bootTags";
 // src/index.css. Drives the manifest's theme_color and the
 // <meta name="theme-color"> in index.html, so the browser chrome reads as the
 // frame around the app.
-const BRAND_INK = "#121212";
+const BRAND_INK = "#0b0d14";
 
 // The shell's actual canvas: since VerveQ ONE decision 1 every route paints
 // the ink ground (`:root --background` is `0 0% 7%`), so the splash screen is

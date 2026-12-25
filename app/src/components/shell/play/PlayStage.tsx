@@ -71,11 +71,6 @@ const MODE_ACCENT: Record<StageMode, string> = {
   draw: "var(--lime)",
 };
 
-/** The reel's 6% lime diagonal hatch, scaled from its 1080px frame to a phone. */
-const HEADER_TEXTURE: CSSProperties = {
-  backgroundImage: "repeating-linear-gradient(45deg, hsl(var(--lime) / 0.06) 0 2px, transparent 2px 22px)",
-};
-
 /** Each mode's place in the 3D attic (lib/attic). */
 const MODE_SCENE: Partial<Record<StageMode, AtticGame>> = {
   "whos-older": "older",
@@ -223,7 +218,7 @@ export function StageFrame({
       )}
     >
       {(title || onExit || headerRight || score) && (
-        <header className="shrink-0 w-full border-b-2 border-border bg-background" style={HEADER_TEXTURE}>
+        <header className="shrink-0 w-full bg-background">
           <div className="mx-auto w-full max-w-6xl grid grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-2 py-1.5 md:px-6">
             <div className="justify-self-start min-w-0">
               {onExit && (

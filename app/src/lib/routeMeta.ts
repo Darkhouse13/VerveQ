@@ -86,7 +86,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       "Read a footballer's club history in order and name him before you run out of guesses. Typo-friendly, hundreds of careers, no sign-up.",
   },
   "/verve-grid": {
-    title: "VerveGrid — Daily Football Grid | VerveQ",
+    title: "VerveGrid — Football Grid | VerveQ",
     description:
       "Nine cells, nine guesses. Name a player who fits both the row and the column — club, country or position. No player twice.",
   },

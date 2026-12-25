@@ -77,7 +77,8 @@ export function LobbyView({
   const active = room.players.filter((p) => !p.left);
   const isHost = !!userId && room.hostId === userId;
   const capacity = arenaModeCapacity(room.mode);
-  const allReady = active.length >= 2 && active.every((p) => p.ready);
+  // Pressing Start is the host's "ready".
+  const allReady = active.length >= 2 && active.every((p) => p.ready || p.userId === room.hostId);
   const teamCounts = useMemo(() => countTeams(active), [active]);
   const teamsValid =
     room.mode !== "2v2"
@@ -210,19 +211,17 @@ export function LobbyView({
         )}
 
         <div className="space-y-2.5">
-          <NeoButton
-            variant={me?.ready ? "secondary" : "primary"}
-            size="full"
-            onClick={handleReady}
-          >
-            {me?.ready ? (
-              <>
-                <Check size={16} strokeWidth={3} /> {t("arenaRoom.ready")}
-              </>
-            ) : (
-              t("arenaRoom.markReady")
-            )}
-          </NeoButton>
+          {!isHost && (
+            <NeoButton variant={me?.ready ? "secondary" : "primary"} size="full" onClick={handleReady}>
+              {me?.ready ? (
+                <>
+                  <Check size={16} strokeWidth={3} /> {t("arenaRoom.ready")}
+                </>
+              ) : (
+                t("arenaRoom.markReady")
+              )}
+            </NeoButton>
+          )}
 
           {isHost && (
             <NeoButton
@@ -287,7 +286,7 @@ function startBlockedReasons({
     reasons.push(t("arenaRoom.needTeams"));
   }
   if (active.length >= 2) {
-    const unready = active.filter((p) => !p.ready).map((p) => p.nameSnapshot);
+    const unready = active.filter((p) => !p.ready && !p.isHost).map((p) => p.nameSnapshot);
     if (unready.length > 0) {
       reasons.push(t("arenaRoom.notReadyList", { names: unready.join(", ") }));
     }
@@ -427,8 +426,8 @@ function PlayerRow({
               {t("arenaRoom.away")}
             </NeoBadge>
           ) : (
-            <NeoBadge color={player.ready ? "success" : "muted"} size="sm">
-              {player.ready ? t("arenaRoom.ready") : t("arenaRoom.notReady")}
+            <NeoBadge color={player.ready || player.isHost ? "success" : "muted"} size="sm">
+              {player.ready || player.isHost ? t("arenaRoom.ready") : t("arenaRoom.notReady")}
             </NeoBadge>
           )}
         </div>
@@ -748,7 +747,9 @@ function FinalSummaryView({
   const handleShareCard = async () => {
     const code = room.code;
     let text: string;
-    if (summary.isTeamMode && topTeam) {
+    if (tied) {
+      text = t("arenaRoom.shareTextDraw", { code, mine: myScore });
+    } else if (summary.isTeamMode && topTeam) {
       const myTeamScore = myTeamRow?.totalScore ?? 0;
       text = t("arenaRoom.shareTextTeam", {
         code,
@@ -781,7 +782,15 @@ function FinalSummaryView({
   const myRank = summary.isTeamMode ? myTeamRow?.rank : meAsPlayer?.rank;
   const field = summary.isTeamMode ? summary.rankings.teams.length : summary.rankings.players.length;
   const won = myRank === 1;
-  const winnerLine = summary.isTeamMode
+  // Level at the top is a draw, not a win for whoever comes first in the alphabet.
+  const first = summary.isTeamMode ? summary.rankings.teams : summary.rankings.players;
+  const tied = first.filter((row) => row.rank === 1).length > 1;
+  const quit = summary.isTeamMode ? [] : summary.rankings.players.filter((row) => row.left);
+  const winnerLine = tied
+    ? t("arenaRoom.drawLine", { count: topPlayer && !summary.isTeamMode ? topPlayer.totalScore : topTeam?.totalScore ?? 0 })
+    : won && quit.length === summary.rankings.players.length - 1 && quit.length > 0
+      ? t("arenaRoom.theyLeft", { names: quit.map((row) => row.nameSnapshot).join(", "), count: quit.length })
+      : summary.isTeamMode
     ? topTeam
       ? t("arenaRoom.winsWith", { name: topTeam.label, score: topTeam.totalScore })
       : t("arenaRoom.noScore")
@@ -801,7 +810,7 @@ function FinalSummaryView({
         >
           {myRank != null && (
             <HeroPill testId="arena-result-rank">
-              {won ? t("arenaRoom.youWin") : t("arenaRoom.rankOf", { rank: myRank, field })}
+              {won ? t(tied ? "arenaRoom.draw" : "arenaRoom.youWin") : t("arenaRoom.rankOf", { rank: myRank, field })}
             </HeroPill>
           )}
         </ResultHero>
@@ -949,7 +958,7 @@ function renderSoloStandings(
   return summary.rankings.players.map((row) => {
     const stats = playerStatsById.get(row.userId);
     const isMe = !!userId && row.userId === userId;
-    const isWinner = topScore !== null && row.totalScore === topScore;
+    const isWinner = topScore !== null && !row.left && row.totalScore === topScore;
     return (
       <StandingsRow
         key={String(row.userId)}

@@ -26,12 +26,13 @@ export default function ExitConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+        {/* Staying is the lime key and comes first; leaving is one plain tap below. */}
+        <div className="flex flex-col gap-3">
+          <Button size="lg" onClick={() => onOpenChange(false)}>
             {cancelLabel}
           </Button>
           <Button
-            variant="danger"
+            variant="secondary"
             onClick={() => {
               onOpenChange(false);
               onConfirm();

@@ -107,7 +107,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [closeCallShake, setCloseCallShake] = useState(false);
   // The verdict slot's last line: a close call or a miss with guesses left.
-  const [notice, setNotice] = useState<{ kind: "close" } | { kind: "miss"; left: number } | null>(null);
+  const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" } | { kind: "miss"; left: number } | null>(null);
   const [totalScore, setTotalScore] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
   const [finished, setFinished] = useState(false);
@@ -292,6 +292,12 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
     setPendingAction("guess");
     try {
       const response = await submitGuess({ sessionId, guess: submittedGuess, guestToken });
+      if (response.free) {
+        setNotice({ kind: response.free });
+        setCloseCallShake(true);
+        window.setTimeout(() => setCloseCallShake(false), 600);
+        return;
+      }
       if (response.closeCall) {
         setScore(response.score);
         setNotice({ kind: "close" });
@@ -452,7 +458,9 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
           note={
             notice?.kind === "close"
               ? t("careerPath.closeTryAgain")
-              : notice?.kind === "miss"
+              : notice?.kind === "repeat" || notice?.kind === "unknown"
+                ? t(`careerPath.free.${notice.kind}`)
+                : notice?.kind === "miss"
                 ? t("careerPath.wrongGuessesLeft", { count: notice.left })
                 : ""
           }
@@ -522,7 +530,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
           <>
             {/* The verdict row: a close call or a miss lands here. */}
             <VerdictSlot className="mt-3" testId="career-path-verdict-slot">
-              {notice?.kind === "close" ? (
+              {notice && notice.kind !== "miss" ? (
                 <Badge
                   tone="neutral"
                   shape="tag"
@@ -530,7 +538,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                   className={cn("text-body-sm normal-case", closeCallShake && "animate-shake-horizontal")}
                 >
                   <AlertTriangle size={16} aria-hidden="true" />
-                  {t("careerPath.closeTryAgain")}
+                  {notice.kind === "close" ? t("careerPath.closeTryAgain") : t(`careerPath.free.${notice.kind}`)}
                 </Badge>
               ) : notice?.kind === "miss" ? (
                 <VerdictBadge right={false} testId="career-path-miss">

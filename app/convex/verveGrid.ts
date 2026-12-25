@@ -366,8 +366,10 @@ export const searchPlayers = query({
     return rankRosterSearchResults(
       [...candidatesById.values()],
       queryText,
-      usedPlayerIds,
+      new Set<string>(),
     ).map((player) => ({
+      // Shown, but not to pick: he fills another box already.
+      used: usedPlayerIds.has(player.externalId) || undefined,
       externalId: player.externalId,
       // Show the recognisable full name ("Harry Kane"), not the stored "H. Kane".
       name: expandPlayerDisplayName(player.name, player.firstName, player.lastName),

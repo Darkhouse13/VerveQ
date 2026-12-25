@@ -175,7 +175,7 @@ export const CARD_COLORS = {
   ink: "#121212",
   cream: "#FFF7F0",
   lime: "#C6FF1A",
-  raised: "#1F1F1F",
+  raised: "#181B25",
 } as const;
 
 // Space Grotesk Bold advance widths for U+0020..U+007E, in 1/1000 em, read

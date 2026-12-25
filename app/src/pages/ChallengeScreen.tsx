@@ -298,7 +298,7 @@ export default function ChallengeScreen() {
                 <Link
                   key={r.opponent.userId}
                   to={SHELL_ROUTES.rivalDetail(r.opponent.userId)}
-                  className="min-h-14 min-w-36 shrink-0 rounded-lg bg-card px-3 py-2 text-left neo-border neo-shadow-sm transition duration-press hover:bg-muted active:translate-x-0.5 active:translate-y-0.5"
+                  className="min-h-14 min-w-36 shrink-0 rounded-lg bg-card px-3 py-2 text-left neo-border neo-shadow-sm transition duration-press hover:bg-muted active:translate-y-0.5"
                 >
                   <p className="truncate font-heading text-body-sm font-bold">@{r.opponent.username}</p>
                   <p className="mt-0.5 font-mono text-meta font-bold tabular-nums">

@@ -1,3 +1,4 @@
+import { RoomBackdrop } from "@/components/ui/room-backdrop";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
@@ -93,7 +94,7 @@ export function ShellLayout({
         theme,
         "w-full bg-background text-foreground shell-canvas-bg",
         // Fill the viewport and never scroll — on every device.
-        "fixed inset-0 z-frame h-[100dvh] overflow-hidden",
+        "fixed inset-0 z-frame isolate h-[100dvh] overflow-hidden",
         "flex flex-col",
         // iOS standalone runs this frame under the status bar. Padding the
         // frame (not the header) keeps the inset strip painted in the frame's
@@ -107,6 +108,7 @@ export function ShellLayout({
         hideNav && "safe-pb",
       )}
     >
+      <RoomBackdrop />
       {!hideNav && <ShellTopNav />}
 
       {/* Desktop canvas group: `contents` is a no-op below xl, keeping those

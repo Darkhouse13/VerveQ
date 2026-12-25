@@ -1,3 +1,4 @@
+import { RoomBackdrop } from "@/components/ui/room-backdrop";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ export default function ModeEndedScreen({ mode }: { mode: "weekend" | "duels" })
   const navigate = useNavigate();
   const { t } = useTranslation("shell");
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4" data-testid={`ended-${mode}`}>
+    <div className="relative isolate flex min-h-[100dvh] items-center justify-center bg-background px-4" data-testid={`ended-${mode}`}>
+      <RoomBackdrop />
       <Card elevation="lifted" padding="lg" className="w-full max-w-md text-center">
         <h1 className="font-heading text-title font-bold">{t(`ended.${mode}.title`)}</h1>
         <p className="mt-2 text-body-sm text-muted-foreground">{t(`ended.${mode}.body`)}</p>

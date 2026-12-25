@@ -350,7 +350,7 @@ export function HeadToHead({
 }) {
   const { t } = useTranslation("play");
   const { ns, tid } = GAME_UI[game];
-  const name = challenge.fromName ?? t(`${ns}.aFriend`);
+  const name = challenge.fromName ?? t(verdict === "lost" ? `${ns}.aFriend` : `${ns}.aFriendMid`);
   return (
     <Card
       elevation="lifted"

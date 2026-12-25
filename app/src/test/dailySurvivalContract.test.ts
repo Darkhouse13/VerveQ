@@ -95,6 +95,9 @@ const FULL_USER = {
   isGuest: false,
 };
 
+/** A name with the right initials that nobody has: a real miss, not a slip. */
+const nobody = (initials: string) => [...initials].map((c) => `${c}xqzwv`).join(" ");
+
 describe("Daily Survival contract", () => {
   it("shares a per-round emoji grid, like the daily quiz", () => {
     const screen = readFileSync(
@@ -211,9 +214,10 @@ describe("Daily Survival contract", () => {
 
     // Drop to the last life with banked points, then commit a wrong guess.
     await fake.db.patch(start.sessionId, { lives: 1, score: 240 });
+    const { initials } = (fake.docs.get(start.sessionId) as { currentChallenge: { initials: string } }).currentChallenge;
     const res = (await handlerOf(survivalSessions.submitGuess)(
       { db: fake.db },
-      { sessionId: start.sessionId, guess: "Zzz Qqq Xxx" },
+      { sessionId: start.sessionId, guess: nobody(initials) },
     )) as { correct: boolean; gameOver: boolean };
     expect(res.correct).toBe(false);
     expect(res.gameOver).toBe(true);
@@ -272,7 +276,7 @@ describe("Daily Survival contract", () => {
     await handlerOf(survivalSessions.submitGuess)({ db: fake.db }, { sessionId, guess: rounds[0].primaryPlayer });
     await handlerOf(survivalSessions.skipChallenge)({ db: fake.db }, { sessionId });
     await fake.db.patch(sessionId, { lives: 1 });
-    await handlerOf(survivalSessions.submitGuess)({ db: fake.db }, { sessionId, guess: "Zzz Qqq Xxx" });
+    await handlerOf(survivalSessions.submitGuess)({ db: fake.db }, { sessionId, guess: nobody(rounds[2].initials) });
 
     const review = (await handlerOf(dailyChallenge.getReview)({ db: fake.db }, { sport: "football", mode: "survival" })) as {
       correctCount: number;
@@ -282,7 +286,7 @@ describe("Daily Survival contract", () => {
     expect(review).toMatchObject({ correctCount: 1, forfeited: false });
     expect(review.items).toHaveLength(10);
     expect(review.items.slice(0, 4).map((r) => r.outcome)).toEqual(["right", "skip", "wrong", "none"]);
-    expect(review.items[2]).toMatchObject({ prompt: rounds[2].initials, answer: rounds[2].primaryPlayer, yours: "Zzz Qqq Xxx" });
+    expect(review.items[2]).toMatchObject({ prompt: rounds[2].initials, answer: rounds[2].primaryPlayer, yours: nobody(rounds[2].initials) });
   });
 
   it("completeSurvival refuses daily sessions — no ELO from the daily", async () => {

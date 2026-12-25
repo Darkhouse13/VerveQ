@@ -12,7 +12,7 @@
  * and reuses the existing, proven Lobby/Countdown/RoundBreak/Final views for the
  * non-in-game phases. No arena backend, schema, or grading is touched.
  */
-import { friendlyError } from "@/lib/errors";
+import { convexErrorCode, friendlyError } from "@/lib/errors";
 import {
   useCallback,
   useEffect,
@@ -214,7 +214,12 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
         await joinMut({ code });
         setJoinError(null);
       } catch (e) {
-        setJoinError(friendlyError(e, t("arena.joinFailed")));
+        const why = convexErrorCode(e);
+        setJoinError(
+          why === "arena_not_found" || why === "arena_started" || why === "arena_full"
+            ? t(`arena.join.${why}`)
+            : friendlyError(e, t("arena.joinFailed")),
+        );
       }
     })();
   }, [code, joinMut, room, t]);
@@ -288,11 +293,11 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
 
   const standings: StandingEntry[] = [...active]
     .sort((a, b) => b.totalScore - a.totalScore)
-    .map((p, i) => ({
+    .map((p, _, all) => ({
       id: String(p.userId),
       name: p.nameSnapshot,
       score: p.totalScore,
-      rank: i + 1,
+      rank: all.findIndex((other) => other.totalScore === p.totalScore) + 1,
       isMe: p.userId === userId,
     }));
 
@@ -515,7 +520,11 @@ function useArenaAnswer(room: Room) {
     setPending(opt);
     setSubmitting(true);
     try {
-      await submitAnswer({ arenaId: room.arenaId, answer: opt });
+      const res = await submitAnswer({ arenaId: room.arenaId, answer: opt });
+      if ("result" in res && res.result === "late") {
+        setPending(null);
+        notify.info(t("arena.tooLate"));
+      }
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Submit failed";
       if (!/already answered/i.test(msg)) {
@@ -533,6 +542,10 @@ function useArenaAnswer(room: Room) {
     setLogoFeedback(null);
     try {
       const res = await submitAnswer({ arenaId: room.arenaId, answer: guess });
+      if ("result" in res && res.result === "late") {
+        notify.info(t("arena.tooLate"));
+        return;
+      }
       if ("result" in res && res.result === "wrong") {
         setLogoFeedback(res.close ? "close" : "wrong");
         setLogoGuess("");

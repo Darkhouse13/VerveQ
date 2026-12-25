@@ -1,7 +1,7 @@
 /**
- * Slur filter for public names (usernames, display names). Every public name
+ * Slur and swear-word filter for public names (usernames, display names). Every public name
  * shows on leaderboards, duel cards and crew tables to strangers, so a name
- * built from a slur is a moderation problem, not a matter of taste.
+ * built from one is a moderation problem, not a matter of taste.
  *
  * Two lists, chosen to avoid the Scunthorpe problem:
  *  - SUBSTRINGS are long and unambiguous enough to block anywhere in a name
@@ -30,6 +30,14 @@ const SUBSTRINGS = [
   "kkk",
   "whitepower",
   "gaschamber",
+  // Swear words, in the three languages the site speaks.
+  "fuck",
+  "enculer",
+  "connard",
+  "connasse",
+  "salope",
+  "hijodeputa",
+  "gilipollas",
 ];
 
 const TOKENS = new Set([
@@ -52,6 +60,28 @@ const TOKENS = new Set([
   "dyke",
   "fag",
   "fags",
+  "cunt",
+  "cunts",
+  "shit",
+  "bitch",
+  "whore",
+  "slut",
+  "penis",
+  "pussy",
+  "porn",
+  "rape",
+  "rapist",
+  "pute",
+  "putes",
+  "putain",
+  "encule",
+  "merde",
+  "puta",
+  "puto",
+  "mierda",
+  "cabron",
+  "pendejo",
+  "maricon",
 ]);
 
 const LEET: Record<string, string> = {
@@ -76,7 +106,7 @@ function unleet(value: string): string {
     .join("");
 }
 
-/** True when a public name contains a slur. */
+/** True when a public name contains a slur or a swear word. */
 export function isBlockedName(raw: string): boolean {
   if (!raw) return false;
   const lower = raw.toLowerCase();

@@ -23,7 +23,8 @@
     "startFailedToast": "Impossible de démarrer le Blitz",
     "tabSwitchWrong": "Tu as quitté la page : 3 secondes perdues.",
     "tabSwitchWarning": "Quitter la page coûte 3 secondes.",
-    "title": "Blitz"
+    "title": "Blitz",
+    "leaveBody": "Le chrono continue, et la partie s’arrête si tu pars."
   },
   "verveGrid": {
     "building": "Construction de ta grille…",
@@ -154,7 +155,8 @@
       "round": "Manche {{round}} sur 10",
       "leaveRule": "Quitter la page : manche à 10 points.",
       "leftPage": "Tu as quitté la page : cette manche vaut le minimum."
-    }
+    },
+    "wrongInitials": "Ses initiales ne sont pas {{initials}}. Réessaie, aucune vie perdue."
   },
   "careerPath": {
     "modePickerSubtitle": "Choisis ta façon de jouer",
@@ -227,7 +229,11 @@
     "itWas": "C'était {{name}}",
     "pointsEarned": "Points gagnés",
     "nextPlayer": "Joueur suivant",
-    "title": "Career Path"
+    "title": "Career Path",
+    "free": {
+      "repeat": "Tu l’as déjà essayé. Celui-là ne compte pas.",
+      "unknown": "On ne connaît pas ce joueur. Vérifie le nom, aucun essai perdu."
+    }
   },
   "stage": {
     "exit": "Quitter",
@@ -314,7 +320,13 @@
     "missed": "Manqué",
     "pointsGained": "+{{points}}",
     "wrong": "Faux",
-    "nextUp": "Suite dans un instant…"
+    "nextUp": "Suite dans un instant…",
+    "tooLate": "Trop tard, le temps était écoulé.",
+    "join": {
+      "arena_not_found": "Aucun salon n’a ce code. Vérifie-le avec ton ami et réessaie.",
+      "arena_started": "Ce match a déjà commencé. Demande un nouveau salon à ton ami.",
+      "arena_full": "Ce salon est complet. Demande-en un nouveau à ton ami."
+    }
   },
   "attic": {
     "typeName": "Tape un nom"
@@ -359,7 +371,8 @@
     "lockInReassurance": "⚠ Choisis n'importe quel joueur qui correspond aux deux. Tu ne sais s'il compte — et à quel point il est rare — <strong>qu'une fois validé.</strong>",
     "tierRare": "Rare",
     "tierUncommon": "Peu commun",
-    "tierCommon": "Commun"
+    "tierCommon": "Commun",
+    "usedAlready": "Déjà dans ta grille"
   },
   "ambient": {
     "seconds": "{{seconds}}s",
@@ -474,7 +487,8 @@
     "challengeSubtitle": "Défi · #{{n}}",
     "playToday": "Jouer le #{{n}} du jour",
     "aFriend": "Un ami",
-    "you": "Toi"
+    "you": "Toi",
+    "aFriendMid": "un ami"
   },
   "missingLetters": {
     "quit": "Quitter",
@@ -544,7 +558,8 @@
     "backspace": "Effacer la lettre",
     "blankLabel": "Lettre manquante {{n}}",
     "itWas": "C'était {{name}}",
-    "oneTry": "Un seul essai par grille — remplis toutes les cases, puis vérifie."
+    "oneTry": "Un seul essai par grille — remplis toutes les cases, puis vérifie.",
+    "aFriendMid": "un ami"
   },
   "forgottenClub": {
     "title": "Club oublié",
@@ -642,7 +657,8 @@
     "leadNone_other": "{{name}} a eu {{count}} clubs. Le chat les garde tous.",
     "missed": "Joue un jour passé :",
     "allTomorrow": "Tous les clubs de ces cinq joueurs sortent demain",
-    "allOut": "Tous les clubs de ces cinq joueurs"
+    "allOut": "Tous les clubs de ces cinq joueurs",
+    "aFriendMid": "un ami"
   },
   "dailyShare": {
     "cta": "Partager le résultat",

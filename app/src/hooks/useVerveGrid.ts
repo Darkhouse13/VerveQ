@@ -16,7 +16,7 @@
  * player has already correctly filled. Empty/missed cells expose nothing.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
 import { track } from "@/lib/analytics";
@@ -74,6 +74,8 @@ export interface GridSearchResult {
   photo?: string;
   position?: string;
   nationality?: string;
+  /** He fills another box of this grid. */
+  used?: boolean;
 }
 
 /**
@@ -91,6 +93,26 @@ export interface GridVerdict {
   name: string;
   correct: boolean;
   points?: number;
+}
+
+/** The grid being played, so a reload finds it again. One at a time; the server keeps it for an hour. */
+const LIVE_GRID = "gridLiveV1";
+type LiveGrid = { id: string; key: string };
+function liveGrid(key: string): string | null {
+  try {
+    const live = JSON.parse(localStorage.getItem(LIVE_GRID) ?? "null") as LiveGrid | null;
+    return live?.key === key ? live.id : null;
+  } catch {
+    return null;
+  }
+}
+function keepGrid(live: LiveGrid | null) {
+  try {
+    if (live) localStorage.setItem(LIVE_GRID, JSON.stringify(live));
+    else localStorage.removeItem(LIVE_GRID);
+  } catch {
+    /* private mode: a reload starts a new grid */
+  }
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -174,6 +196,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   const { accountState } = useAuth();
   const isSupportedSport = SUPPORTED_VERVE_GRID_SPORTS.has(sport);
 
+  const convex = useConvex();
   const startSessionMut = useMutation(api.verveGrid.startSession);
   const submitGuessMut = useMutation(api.verveGrid.submitGuess);
 
@@ -246,6 +269,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
         accountState: accountStateRef.current,
       });
       setSessionId(result.sessionId);
+      keepGrid({ id: result.sessionId, key: `${sport}|${difficulty}` });
       setRows(result.rows as GridAxis[]);
       setCols(result.cols as GridAxis[]);
       setCells(
@@ -301,13 +325,40 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   // hand out a new `t`, re-creating anything holding it. Re-running the effect
   // then minted a SECOND server session and orphaned the first, which reported
   // an abandon it never earned.
+  /** Puts the grid that was being played back up; false when there is none worth keeping. */
+  const resume = useCallback(async (): Promise<boolean> => {
+    const id = liveGrid(`${sport}|${difficulty}`);
+    if (!id) return false;
+    try {
+      const live = await withTimeout(
+        convex.query(api.verveGrid.getSession, { sessionId: id as Id<"verveGridSessions"> }),
+        START_SESSION_TIMEOUT_MS,
+      );
+      const played = live?.cells.filter((cell) => cell.correct !== undefined) ?? [];
+      if (!live || live.status !== "active" || played.length === 0) return false;
+      setSessionId(live._id);
+      setRows(live.rows as GridAxis[]);
+      setCols(live.cols as GridAxis[]);
+      setCells((live.cells as GridCellState[]).map((cell) => ({ ...cell, rarityTier: normalizeTier(cell.rarityTier) })));
+      setRemainingGuesses(live.remainingGuesses);
+      setCorrectCount(live.correctCount);
+      setGuessResults(played.map((cell) => cell.correct === true));
+      setLoading(false);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [convex, sport, difficulty]);
+
   const autoStartedForRef = useRef<string | null>(null);
   useEffect(() => {
     const key = `${sport}|${difficulty}`;
     if (autoStartedForRef.current === key) return;
     autoStartedForRef.current = key;
-    startGame();
-  }, [sport, difficulty, startGame]);
+    void resume().then((back) => {
+      if (!back) startGame();
+    });
+  }, [sport, difficulty, startGame, resume]);
 
   // Leaving mid-game. Reads the session through a ref so the cleanup sees the
   // session that was live at unmount rather than the one captured at mount.
@@ -393,6 +444,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
 
         if ("gameOver" in result && result.gameOver) {
           setGameOver(true);
+          keepGrid(null);
           setAllSolved("allSolved" in result ? !!result.allSolved : false);
         }
         setActiveCellIndex(null);

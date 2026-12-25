@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * Button — the VerveQ ONE action primitive.
  *
- * - `primary` is THE action on a screen (orange on cream hubs, lime on ink).
+ * - `primary` is THE action on a screen: the solid lime key.
  *   One per screen.
  * - `link` is an inline text action inside a sentence ("… · Sign in"): no
  *   box, an underline, the surrounding type. Inline links are the one place a
@@ -25,9 +25,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "neo-border bg-primary text-primary-foreground",
+        primary: "bg-primary text-primary-foreground",
         secondary: "neo-border bg-card text-card-foreground",
-        danger: "neo-border bg-destructive text-destructive-foreground",
+        danger: "bg-destructive text-destructive-foreground",
         ghost: "border-2 border-transparent bg-transparent text-foreground",
         link: "bg-transparent underline underline-offset-4 hover:text-foreground",
       },
@@ -46,13 +46,10 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      // The hard offset shadow and the pressed state (translate 2px, shadow
-      // shrinks to 2px) belong to the bordered variants only.
-      {
-        variant: ["primary", "secondary", "danger"],
-        inert: false,
-        class: "neo-shadow enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm",
-      },
+      // The solid keys stand on their own darker side; the quiet one on a thin one.
+      { variant: "primary", inert: false, class: "key-lime" },
+      { variant: "danger", inert: false, class: "key-red" },
+      { variant: "secondary", inert: false, class: "neo-shadow enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm" },
       { variant: ["primary", "danger"], inert: false, class: "hover:brightness-105" },
       { variant: ["secondary", "ghost"], inert: false, class: "hover:bg-muted" },
       { variant: "ghost", inert: true, class: "bg-transparent" },

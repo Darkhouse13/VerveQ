@@ -140,7 +140,7 @@ export function PathView(p: PathViewProps) {
             ))}
           </span>
         </div>
-        <p className="at-note" aria-live="polite" data-testid="career-path-verdict-slot">
+        <p key={`${p.note}${p.missed.length}`} className="at-note" data-say={p.note ? "once" : undefined} aria-live="polite" data-testid="career-path-verdict-slot">
           {p.note}
           {p.missed.map((name, i) => (
             <s key={i}>{name}</s>

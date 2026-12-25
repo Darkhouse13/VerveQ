@@ -691,8 +691,8 @@ export default function WhosOlderPlayScreen() {
           isOlder ? "neo-shadow-lg -translate-y-1" : "neo-shadow",
           pickedRight && "!border-4 !border-verdict-right",
           pickedWrong && "!border-4 !border-verdict-wrong animate-shake-horizontal",
-          !reveal && "enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm",
-          pendingPick === side && "translate-x-0.5 translate-y-0.5 neo-shadow-sm",
+          !reveal && "enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm",
+          pendingPick === side && "translate-y-0.5 neo-shadow-sm",
         )}
       >
         {/* The younger card dims under a scrim — not via opacity, which the

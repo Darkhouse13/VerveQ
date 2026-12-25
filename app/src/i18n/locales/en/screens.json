@@ -647,6 +647,12 @@
     "noScoresYet": "No scores yet",
     "back": "Back",
     "inviteText": "Join my VerveQ arena — code {{code}}",
-    "inviteTitle": "VerveQ arena"
+    "inviteTitle": "VerveQ arena",
+    "draw": "It's a draw",
+    "drawLine_one": "Level on {{count}} pt",
+    "drawLine_other": "Level on {{count}} pts",
+    "theyLeft_one": "{{names}} left the match",
+    "theyLeft_other": "{{names}} left the match",
+    "shareTextDraw": "VerveQ arena {{code}}: a draw at {{mine}} pts. Rematch?"
   }
 }

@@ -1,0 +1,51 @@
+/**
+ * Nothing is lost by a slip (2026-12-25): the phone's Back button asks, a
+ * reload keeps the grid, and a name that cannot be right costs no life.
+ */
+import { expect, test } from "@playwright/test";
+
+test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("verveq_lang_chosen", "1");
+    localStorage.setItem("i18nextLng", "en");
+  });
+});
+
+test("Back asks before a run is thrown away", async ({ page }) => {
+  await page.goto("/home");
+  await page.goto("/blitz");
+  await expect(page.locator(".at-opt").first()).toBeVisible({ timeout: 45_000 });
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toContainText("Quit this run?");
+  await page.getByRole("button", { name: "Keep playing" }).click();
+  await expect(page).toHaveURL(/\/blitz/);
+  await page.goBack();
+  await page.getByRole("dialog").getByRole("button", { name: "Quit run" }).click();
+  await expect(page).toHaveURL(/\/home|\/$/);
+});
+
+test("a reload keeps the grid", async ({ page }) => {
+  await page.goto("/verve-grid");
+  const board = page.getByTestId("grid-board");
+  await board.getByRole("button").first().click({ timeout: 45_000 });
+  for (const k of "HENRY") await page.locator(`button:text-is("${k}")`).first().click();
+  await page.locator(".at-fl button").first().click();
+  await expect(board).toContainText("Henry");
+  await page.reload();
+  await expect(board).toContainText("Henry", { timeout: 45_000 });
+});
+
+test("a name with other initials costs no life, and says so on a short phone", async ({ page }) => {
+  await page.goto("/daily-survival");
+  await expect(page.getByTestId("survival-input")).toBeVisible({ timeout: 45_000 });
+  const initials = (await page.locator("p.sr-only").first().innerText()).replace(/\s/g, "");
+  const other = [..."QXZJKW"].find((c) => !initials.includes(c))!;
+  for (let i = 0; i < 4; i++) await page.locator(`button:text-is("${other}")`).first().click();
+  await page.getByTestId("survival-guess").click();
+  await expect(page.getByTestId("survival-note")).toHaveText(`His initials are not ${initials}. Try again, no life lost.`);
+  await expect(page.getByTestId("survival-note")).toBeInViewport({ ratio: 1 });
+  await page.getByTestId("survival-skip").dblclick();
+  await expect(page.getByTestId("survival-skip")).toContainText("(2)");
+});

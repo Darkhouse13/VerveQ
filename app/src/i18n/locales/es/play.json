@@ -23,7 +23,8 @@
     "startFailedToast": "No se pudo iniciar el Blitz",
     "tabSwitchWrong": "Saliste de la página: 3 segundos menos.",
     "tabSwitchWarning": "Salir de la página cuesta 3 segundos.",
-    "title": "Blitz"
+    "title": "Blitz",
+    "leaveBody": "El reloj sigue corriendo y la partida termina si te vas."
   },
   "verveGrid": {
     "building": "Construyendo tu cuadrícula…",
@@ -154,7 +155,8 @@
       "round": "Ronda {{round}} de 10",
       "leaveRule": "Salir de la página: ronda a 10 puntos.",
       "leftPage": "Saliste de la página: esta ronda vale el mínimo."
-    }
+    },
+    "wrongInitials": "Sus iniciales no son {{initials}}. Prueba otra vez, no pierdes vida."
   },
   "careerPath": {
     "modePickerSubtitle": "Elige cómo quieres jugar",
@@ -227,7 +229,11 @@
     "itWas": "Era {{name}}",
     "pointsEarned": "Puntos ganados",
     "nextPlayer": "Siguiente jugador",
-    "title": "Career Path"
+    "title": "Career Path",
+    "free": {
+      "repeat": "Ya lo has probado. Este no cuenta.",
+      "unknown": "No conocemos a ese jugador. Revisa el nombre, no pierdes intento."
+    }
   },
   "stage": {
     "exit": "Salir",
@@ -314,7 +320,13 @@
     "missed": "Fallado",
     "pointsGained": "+{{points}}",
     "wrong": "Incorrecto",
-    "nextUp": "Siguiente en un momento…"
+    "nextUp": "Siguiente en un momento…",
+    "tooLate": "Demasiado tarde, se acabó el tiempo.",
+    "join": {
+      "arena_not_found": "Ninguna sala tiene este código. Compruébalo con tu amigo y prueba otra vez.",
+      "arena_started": "Este partido ya ha empezado. Pide a tu amigo una sala nueva.",
+      "arena_full": "Esta sala está llena. Pide a tu amigo una nueva."
+    }
   },
   "attic": {
     "typeName": "Escribe un nombre"
@@ -359,7 +371,8 @@
     "lockInReassurance": "⚠ Elige cualquier jugador que encaje en ambos. Solo sabrás si cuenta — y lo raro que es — <strong>después de bloquearlo.</strong>",
     "tierRare": "Raro",
     "tierUncommon": "Poco común",
-    "tierCommon": "Común"
+    "tierCommon": "Común",
+    "usedAlready": "Ya está en tu cuadrícula"
   },
   "ambient": {
     "seconds": "{{seconds}}s",
@@ -474,7 +487,8 @@
     "challengeSubtitle": "Reto · #{{n}}",
     "playToday": "Jugar el #{{n}} de hoy",
     "aFriend": "Un amigo",
-    "you": "Tú"
+    "you": "Tú",
+    "aFriendMid": "un amigo"
   },
   "missingLetters": {
     "quit": "Salir",
@@ -544,7 +558,8 @@
     "backspace": "Borrar letra",
     "blankLabel": "Letra perdida {{n}}",
     "itWas": "Era {{name}}",
-    "oneTry": "Un intento por tablero: rellena todos los huecos y comprueba."
+    "oneTry": "Un intento por tablero: rellena todos los huecos y comprueba.",
+    "aFriendMid": "un amigo"
   },
   "forgottenClub": {
     "title": "Club olvidado",
@@ -642,7 +657,8 @@
     "leadNone_other": "{{name}} tuvo {{count}} clubes. El gato se los queda.",
     "missed": "Juega un día anterior:",
     "allTomorrow": "Todos los clubes de estos cinco jugadores salen mañana",
-    "allOut": "Todos los clubes de estos cinco jugadores"
+    "allOut": "Todos los clubes de estos cinco jugadores",
+    "aFriendMid": "un amigo"
   },
   "dailyShare": {
     "cta": "Compartir resultado",

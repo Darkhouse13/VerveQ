@@ -647,6 +647,12 @@
     "noScoresYet": "Pas encore de scores",
     "back": "Retour",
     "inviteText": "Rejoins mon arène VerveQ — code {{code}}",
-    "inviteTitle": "Arène VerveQ"
+    "inviteTitle": "Arène VerveQ",
+    "draw": "Match nul",
+    "drawLine_one": "Égalité à {{count}} pt",
+    "drawLine_other": "Égalité à {{count}} pts",
+    "theyLeft_one": "{{names}} a quitté le match",
+    "theyLeft_other": "{{names}} ont quitté le match",
+    "shareTextDraw": "Arena VerveQ {{code}} : match nul à {{mine}} pts. Revanche ?"
   }
 }

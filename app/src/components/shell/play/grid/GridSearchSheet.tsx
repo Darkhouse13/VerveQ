@@ -126,7 +126,7 @@ export function GridSearchSheet({
             interactive
             elevation="flat"
             padding="none"
-            disabled={submitting}
+            disabled={submitting || player.used}
             onClick={() => onSelect({ externalId: player.externalId, name: player.name })}
             className="enabled:hover:bg-muted p-2.5 flex items-center gap-3 disabled:is-dimmed"
           >

@@ -7,7 +7,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "./_generated/api";
 import { normalizeAnswer } from "./lib/scoring";
@@ -1660,13 +1660,18 @@ async function advanceArena(
   }
 }
 
+/** Places in a sorted list: equal rows share one, and the next place is skipped ("1, 1, 3"). */
+function withPlaces<T>(sorted: T[], same: (a: T, b: T) => boolean): Array<T & { rank: number }> {
+  let rank = 1;
+  return sorted.map((row, index) => {
+    if (index > 0 && !same(row, sorted[index - 1])) rank = index + 1;
+    return { ...row, rank };
+  });
+}
+
 function sortedLeaderboard(rows: LeaderboardRow[]) {
-  return rows
-    .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
-    .map((row, index) => ({
-      rank: index + 1,
-      ...row,
-    }));
+  const sorted = rows.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+  return withPlaces(sorted, (a, b) => a.score === b.score);
 }
 
 function aggregateScores(arena: Arena, scoreByUser: Map<Id<"users">, number>) {
@@ -1808,15 +1813,17 @@ function buildSummaryPlayer(
 }
 
 function rankedSummaryPlayers(players: ArenaSummaryPlayer[]) {
-  return [...players]
-    .sort(
-      (a, b) =>
-        b.totalScore - a.totalScore ||
-        a.nameSnapshot.localeCompare(b.nameSnapshot) ||
-        String(a.userId).localeCompare(String(b.userId)),
-    )
-    .map((player, index) => ({
-      rank: index + 1,
+  // Whoever walked out comes after everyone who stayed, whatever the points.
+  const sorted = [...players].sort(
+    (a, b) =>
+      Number(a.left) - Number(b.left) ||
+      b.totalScore - a.totalScore ||
+      a.nameSnapshot.localeCompare(b.nameSnapshot) ||
+      String(a.userId).localeCompare(String(b.userId)),
+  );
+  return withPlaces(sorted, (a, b) => a.left === b.left && a.totalScore === b.totalScore)
+    .map((player) => ({
+      rank: player.rank,
       userId: player.userId,
       nameSnapshot: player.nameSnapshot,
       team: player.team,
@@ -1833,6 +1840,8 @@ function rankedSummaryTeams(players: ArenaSummaryPlayer[]) {
       label: string;
       totalScore: number;
       playerIds: Id<"users">[];
+      /** Nobody of this team is still here. */
+      left: boolean;
     }
   >();
 
@@ -1843,23 +1852,24 @@ function rankedSummaryTeams(players: ArenaSummaryPlayer[]) {
       label: teamId === "A" || teamId === "B" ? `Team ${teamId}` : teamId,
       totalScore: 0,
       playerIds: [],
+      left: true,
     };
+    team.left &&= player.left;
     team.totalScore += player.totalScore;
     team.playerIds.push(player.userId);
     teams.set(teamId, team);
   }
 
-  return [...teams.values()]
-    .sort(
-      (a, b) =>
-        b.totalScore - a.totalScore ||
-        a.label.localeCompare(b.label) ||
-        a.id.localeCompare(b.id),
-    )
-    .map((team, index) => ({
-      rank: index + 1,
-      ...team,
-    }));
+  const sorted = [...teams.values()].sort(
+    (a, b) =>
+      Number(a.left) - Number(b.left) ||
+      b.totalScore - a.totalScore ||
+      a.label.localeCompare(b.label) ||
+      a.id.localeCompare(b.id),
+  );
+  return withPlaces(sorted, (a, b) => a.left === b.left && a.totalScore === b.totalScore).map(
+    ({ left: _left, ...team }) => team,
+  );
 }
 
 function summaryIdentity(player: ArenaSummaryPlayer) {
@@ -2014,8 +2024,10 @@ export const join = mutation({
     const user = await assertUsernameRequiredUser(ctx, userId);
 
     const arena = await getArenaByCode(ctx, code);
-    if (!arena) throw new Error("Arena not found");
-    assertLobby(arena);
+    // Codes, not messages: production hides the text of a plain Error, and a
+    // mistyped code was reported as an expired room.
+    if (!arena) throw new ConvexError({ code: "arena_not_found", message: "Arena not found" });
+    if (arena.status !== "lobby") throw new ConvexError({ code: "arena_started", message: "Arena is not in the lobby" });
 
     const now = Date.now();
     const existingIndex = findPlayerIndex(arena, userId);
@@ -2031,7 +2043,7 @@ export const join = mutation({
     }
 
     if (activePlayers(arena).length >= modeCapacity(arena.mode)) {
-      throw new Error("Arena is full");
+      throw new ConvexError({ code: "arena_full", message: "Arena is full" });
     }
 
     const teamCounts = { A: 0, B: 0 };
@@ -2161,11 +2173,20 @@ export const leave = mutation({
       return { status: "abandoned" };
     }
 
+    // Nobody left to play against: the match is over and whoever stayed has won,
+    // instead of waiting out every clock alone.
+    const side = (player: ArenaPlayer) => player.team ?? String(player.userId);
+    const over =
+      arena.status !== "lobby" &&
+      arena.status !== "final" &&
+      new Set(arena.players.map(side)).size > 1 &&
+      new Set(remaining.map(side)).size === 1;
     await ctx.db.patch(arenaId, {
       players,
       hostId: arena.hostId === userId ? remaining[0].userId : arena.hostId,
+      ...(over ? { status: "final" as const, phase: "final" as const, questionStartedAt: undefined } : {}),
     });
-    return { status: arena.status };
+    return { status: over ? ("final" as const) : arena.status };
   },
 });
 
@@ -2200,7 +2221,10 @@ export const start = mutation({
     const now = Date.now();
     let players = arena.players;
     const currentActive = activePlayers(arena);
-    const allReady = currentActive.length >= 2 && currentActive.every((player) => player.ready);
+    const allReady = 
+      currentActive.length >= 2 &&
+      // Pressing Start is the host's "ready".
+      currentActive.every((player) => player.ready || player.userId === arena.hostId);
 
     if (!allReady) {
       if (!force || now < arena.createdAt + FORCE_START_GRACE_MS) {
@@ -2280,6 +2304,8 @@ export const submitAnswer = mutation({
 
     const arena = await ctx.db.get(arenaId);
     if (!arena) throw new Error("Arena not found");
+    // The answers are being turned over already: a tap a moment too late.
+    if (arena.status === "active" && arena.phase === "reveal") return { result: "late" as const };
     if (arena.status !== "active" || arena.phase !== "question") {
       throw new Error("Arena is not accepting answers");
     }
@@ -2291,8 +2317,9 @@ export const submitAnswer = mutation({
 
     const serverTimeMs = Math.max(0, Date.now() - arena.questionStartedAt);
     if (serverTimeMs > arena.questionWindowMs) {
+      // Returned, not thrown: a throw would undo the closing above.
       await closeQuestionNow(ctx, arena, arena.currentRound, arena.currentQuestionIndex);
-      throw new Error("Question timed out");
+      return { result: "late" as const };
     }
 
     const existingAnswers = await answersForQuestion(

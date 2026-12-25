@@ -313,6 +313,7 @@ function SurvivalRun({
           if (data.resumed) {
             setHelpStage(data.helpStage);
             setClues(data.clues);
+            correctCountRef.current = "correctCount" in data ? data.correctCount : 0;
           }
         } else {
           const data = await startGameMut({ sport });
@@ -474,9 +475,12 @@ function SurvivalRun({
         setTimeout(() => setCloseCallShake(false), 600);
         setVerdict({
           kind: "close",
-          message: res.ambiguousSurname
-            ? t("survival.ambiguousSurname")
-            : t("survival.closeCheckSpelling"),
+          message:
+            "wrongInitials" in res && res.wrongInitials
+              ? t("survival.wrongInitials", { initials: challenge?.initials ?? "" })
+              : res.ambiguousSurname
+                ? t("survival.ambiguousSurname")
+                : t("survival.closeCheckSpelling"),
         });
         setSubmitting(false);
         return;
@@ -550,10 +554,15 @@ function SurvivalRun({
     }
   };
 
+  const skipping = useRef(false);
   const handleSkip = async () => {
-    if (!sessionId || skipsLeft <= 0) return;
+    // One tap, one skip: the next round has to be up before another counts.
+    if (!sessionId || skipsLeft <= 0 || skipping.current || submitting || (verdict && verdict.kind !== "close")) return;
+    skipping.current = true;
+    window.setTimeout(() => (skipping.current = false), 700);
     try {
-      const res = await skipMut({ sessionId });
+      const res = await skipMut({ sessionId, round });
+      if (!res) return;
       if (daily) dailyOutcomesRef.current.push("⬜");
       setSkipsLeft(res.skipsLeft);
       setVerdict(null);
@@ -691,6 +700,7 @@ function SurvivalRun({
                   ? ""
                   : t("survival.anyPlayerCounts")
           }
+          say={verdict?.kind === "close" || clues.length > 0}
           close={closeCallShake}
           guess={guess}
           onGuessChange={setGuess}

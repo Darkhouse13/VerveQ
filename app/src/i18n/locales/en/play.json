@@ -23,7 +23,8 @@
     "startFailedToast": "Failed to start blitz",
     "tabSwitchWrong": "You left the page: 3 seconds lost.",
     "tabSwitchWarning": "Leaving the page costs 3 seconds.",
-    "title": "Blitz"
+    "title": "Blitz",
+    "leaveBody": "The clock keeps running, and this run ends if you leave."
   },
   "verveGrid": {
     "building": "Building your grid…",
@@ -154,7 +155,8 @@
       "round": "Round {{round}} of 10",
       "leaveRule": "Leaving the page drops the round to 10 points.",
       "leftPage": "You left the page, so this round is worth the minimum."
-    }
+    },
+    "wrongInitials": "His initials are not {{initials}}. Try again, no life lost."
   },
   "careerPath": {
     "modePickerSubtitle": "Choose how you want to play",
@@ -227,7 +229,11 @@
     "itWas": "It was {{name}}",
     "pointsEarned": "Points earned",
     "nextPlayer": "Next player",
-    "title": "Career Path"
+    "title": "Career Path",
+    "free": {
+      "repeat": "You tried him already. That one is free.",
+      "unknown": "We don't know that player. Check the name, no guess lost."
+    }
   },
   "stage": {
     "exit": "Quit",
@@ -314,7 +320,13 @@
     "missed": "Missed",
     "pointsGained": "+{{points}}",
     "wrong": "Wrong",
-    "nextUp": "Next up in a moment…"
+    "nextUp": "Next up in a moment…",
+    "tooLate": "Too late, the time was up.",
+    "join": {
+      "arena_not_found": "No room has this code. Check it with your friend and try again.",
+      "arena_started": "This match has already started. Ask your friend for a new room.",
+      "arena_full": "This room is full. Ask your friend for a new one."
+    }
   },
   "attic": {
     "typeName": "Type a name"
@@ -359,7 +371,8 @@
     "lockInReassurance": "⚠ Pick any player who fits both. You only learn if it counts — and how rare it is — <strong>after you lock it in.</strong>",
     "tierRare": "Rare",
     "tierUncommon": "Uncommon",
-    "tierCommon": "Common"
+    "tierCommon": "Common",
+    "usedAlready": "Already in your grid"
   },
   "ambient": {
     "seconds": "{{seconds}}s",
@@ -474,7 +487,8 @@
     "challengeSubtitle": "Challenge · #{{n}}",
     "playToday": "Play today's #{{n}}",
     "aFriend": "A friend",
-    "you": "You"
+    "you": "You",
+    "aFriendMid": "a friend"
   },
   "missingLetters": {
     "quit": "Quit",
@@ -544,7 +558,8 @@
     "backspace": "Delete letter",
     "blankLabel": "Missing letter {{n}}",
     "itWas": "It was {{name}}",
-    "oneTry": "One try per board — fill every blank, then check."
+    "oneTry": "One try per board — fill every blank, then check.",
+    "aFriendMid": "a friend"
   },
   "forgottenClub": {
     "title": "Forgotten Club",
@@ -642,7 +657,8 @@
     "leadNone_other": "{{name}} had {{count}} clubs to choose from. The cat keeps them.",
     "missed": "Play an earlier day:",
     "allTomorrow": "Every club of these five players comes out tomorrow",
-    "allOut": "Every club of these five players"
+    "allOut": "Every club of these five players",
+    "aFriendMid": "a friend"
   },
   "dailyShare": {
     "cta": "Share result",

@@ -932,15 +932,15 @@
  },
  "Pep Guardiola": {
   "name": "Pep Guardiola",
-  "qid": "Q696463",
-  "label": "Néstor Gorosito",
-  "description": "Argentine association football player",
-  "dob": "1964-05-14",
-  "ref": "https://www.wikidata.org/wiki/Q696463#P569",
+  "qid": "Q164038",
+  "label": "Pep Guardiola",
+  "description": "Spanish association football manager and player",
+  "dob": "1971-01-18",
+  "ref": "https://www.wikidata.org/wiki/Q164038#P569",
   "wikipedia": {
-   "title": "Néstor Gorosito",
-   "dob": "1964-05-14",
-   "ref": "https://en.wikipedia.org/wiki/N%C3%A9stor_Gorosito"
+   "title": "Pep Guardiola",
+   "dob": "1971-01-18",
+   "ref": "https://en.wikipedia.org/wiki/Pep_Guardiola"
   }
  },
  "George Weah": {
@@ -1368,15 +1368,15 @@
  },
  "Raúl": {
   "name": "Raúl",
-  "qid": "Q4599",
-  "label": "Raúl Albiol",
+  "qid": "Q11576",
+  "label": "Raúl",
   "description": "Spanish association football player",
-  "dob": "1985-09-04",
-  "ref": "https://www.wikidata.org/wiki/Q4599#P569",
+  "dob": "1977-06-27",
+  "ref": "https://www.wikidata.org/wiki/Q11576#P569",
   "wikipedia": {
-   "title": "Raúl Albiol",
-   "dob": "1985-09-04",
-   "ref": "https://en.wikipedia.org/wiki/Ra%C3%BAl_Albiol"
+   "title": "Raúl González",
+   "dob": "1977-06-27",
+   "ref": "https://en.wikipedia.org/wiki/Ra%C3%BAl_Gonz%C3%A1lez"
   }
  },
  "Hugo Lloris": {

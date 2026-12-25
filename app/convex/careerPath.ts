@@ -7,6 +7,8 @@ import { findBestMatch } from "./lib/fuzzy";
 import { incrementTotalGames } from "./lib/playCount";
 import type { CareerPathClub } from "./lib/careerPathClubs";
 import careerPathEntries from "./data/football_career_paths.json";
+import knownPlayers from "./data/known_players.json";
+import { normalizeAnswer } from "./lib/scoring";
 
 /**
  * Career Path (solo, casual) — guess the player from the chronological list of
@@ -328,7 +330,24 @@ type SubmitGuessResult = {
   guesses?: CareerPathGuess[];
   resolution?: "guessed" | "timed_out";
   nextRound?: PreparedLadderRound;
+  /** A guess that cost nothing: already tried on this path, or no footballer we know. */
+  free?: "repeat" | "unknown";
 };
+
+/** Is this the name of a footballer, on this game's lists or in the player table? */
+async function isKnownFootballer(ctx: Pick<MutationCtx, "db">, guess: string): Promise<boolean> {
+  const names = [...ENTRIES.map((e) => e.answerName), ...(knownPlayers as { name: string }[]).map((p) => p.name)];
+  if (findBestMatch(guess, names, { acceptSurname: true }).matched) return true;
+  const words = normalizeAnswer(guess);
+  if (!words) return false;
+  const hits = await ctx.db
+    .query("sportsPlayers")
+    .withSearchIndex("search_text", (q) => q.search("searchText", words).eq("sport", "football"))
+    .take(12);
+  const found = hits.flatMap((h) => [h.name, [h.firstName, h.lastName].filter(Boolean).join(" ")]).filter(Boolean);
+  const best = findBestMatch(guess, found, { acceptSurname: true });
+  return best.matched || best.ambiguousSurname;
+}
 
 async function incrementCompletedCareerGame(
   ctx: MutationCtx,
@@ -503,6 +522,27 @@ export const submitGuess = mutation({
         gameOver: false,
         wrongGuessCount: session.wrongGuessCount,
         maxGuesses: session.maxGuesses,
+      };
+    }
+
+    // Only a footballer he could have been costs a guess.
+    const typed = normalizeAnswer(guess);
+    const free = session.guesses.some((g) => !g.closeCall && normalizeAnswer(g.guessName) === typed)
+      ? ("repeat" as const)
+      : (await isKnownFootballer(ctx, guess))
+        ? null
+        : ("unknown" as const);
+    if (free) {
+      return {
+        correct: false,
+        closeCall: false,
+        typoAccepted: false,
+        free,
+        score: session.score,
+        gameOver: false,
+        wrongGuessCount: session.wrongGuessCount,
+        maxGuesses: session.maxGuesses,
+        guesses: session.guesses,
       };
     }
 

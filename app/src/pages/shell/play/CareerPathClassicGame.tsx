@@ -118,7 +118,7 @@ export default function CareerPathClassicGame() {
   const [closeCallShake, setCloseCallShake] = useState(false);
   // The verdict slot's last line: a close call (fix the spelling) or a miss
   // with the guesses left. Wrong guesses land here, never in a toast.
-  const [notice, setNotice] = useState<{ kind: "close" } | { kind: "miss"; left: number } | null>(null);
+  const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" } | { kind: "miss"; left: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -268,6 +268,13 @@ export default function CareerPathClassicGame() {
     try {
       const res = await submitGuessMut({ sessionId, guess: submittedGuess, guestToken });
 
+      if (res.free) {
+        setNotice({ kind: res.free });
+        setCloseCallShake(true);
+        window.setTimeout(() => setCloseCallShake(false), 600);
+        setSubmitting(false);
+        return;
+      }
       if (res.closeCall) {
         setScore(res.score);
         setNotice({ kind: "close" });
@@ -421,7 +428,9 @@ export default function CareerPathClassicGame() {
           note={
             notice?.kind === "close"
               ? t("careerPath.closeTryAgain")
-              : notice?.kind === "miss"
+              : notice?.kind === "repeat" || notice?.kind === "unknown"
+                ? t(`careerPath.free.${notice.kind}`)
+                : notice?.kind === "miss"
                 ? t("careerPath.wrongGuessesLeft", { count: notice.left })
                 : ""
           }
@@ -485,7 +494,7 @@ export default function CareerPathClassicGame() {
 
         {/* The verdict row: a close call or a miss lands here. */}
         <VerdictSlot className="mt-3" testId="career-path-verdict-slot">
-          {notice?.kind === "close" ? (
+          {notice && notice.kind !== "miss" ? (
             <Badge
               tone="neutral"
               shape="tag"
@@ -493,7 +502,7 @@ export default function CareerPathClassicGame() {
               className={cn("text-body-sm normal-case", closeCallShake && "animate-shake-horizontal")}
             >
               <AlertTriangle size={16} aria-hidden="true" />
-              {t("careerPath.closeTryAgain")}
+              {notice.kind === "close" ? t("careerPath.closeTryAgain") : t(`careerPath.free.${notice.kind}`)}
             </Badge>
           ) : notice?.kind === "miss" ? (
             <VerdictBadge right={false} testId="career-path-miss">

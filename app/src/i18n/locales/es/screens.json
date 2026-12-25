@@ -647,6 +647,12 @@
     "noScoresYet": "Aún no hay puntuaciones",
     "back": "Volver",
     "inviteText": "Únete a mi arena de VerveQ: código {{code}}",
-    "inviteTitle": "Arena VerveQ"
+    "inviteTitle": "Arena VerveQ",
+    "draw": "Empate",
+    "drawLine_one": "Empate a {{count}} pt",
+    "drawLine_other": "Empate a {{count}} pts",
+    "theyLeft_one": "{{names}} ha dejado el partido",
+    "theyLeft_other": "{{names}} han dejado el partido",
+    "shareTextDraw": "Arena VerveQ {{code}}: empate a {{mine}} pts. ¿Revancha?"
   }
 }

@@ -80,6 +80,12 @@ function BlitzRun({ onFinish, onExit }: { onFinish: (result: BlitzResultData) =>
       subtitle={t("blitz.subtitle")}
       onExit={onExit}
       exitLabel={t("blitz.quit")}
+      exitConfirm={{
+        title: t("stage.quitRun.title"),
+        description: t("blitz.leaveBody"),
+        confirmLabel: t("stage.quitRun.confirm"),
+        cancelLabel: t("stage.quitRun.cancel"),
+      }}
       score={
         <StageScore
           icon={<Zap size={16} strokeWidth={3} />}

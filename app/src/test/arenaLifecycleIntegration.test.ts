@@ -1731,6 +1731,48 @@ describe("challenge arena lifecycle integration", () => {
     ]);
   });
 
+  it("level scores share first place, and whoever left comes last", async () => {
+    const db = new FakeDb();
+    seedUsers(db);
+    const arenaId = "arena_summary_level";
+    seedSummaryArena(db, arenaId, "ffa3", [
+      { userId: "user_a", nameSnapshot: "Alice" },
+      { userId: "user_b", nameSnapshot: "Blake" },
+      { userId: "user_c", nameSnapshot: "Casey" },
+    ]);
+    seedSummaryAnswer(db, "c", { arenaId, userId: "user_c", round: 0, questionIndex: 0, serverTimeMs: 900, correct: true, points: 90 });
+    const row = db.row<ArenaRow>(arenaId);
+    await db.patch(arenaId, { players: row.players.map((p) => (p.userId === "user_c" ? { ...p, left: true } : p)) });
+
+    setAuth("user_a");
+    const summary = (await handlerOf(challengeArenas.getArenaSummary)(makeCtx(db), { arenaId })) as ArenaSummary;
+    expect(summary.rankings.players.map((p) => [p.rank, p.userId])).toEqual([
+      [1, "user_a"],
+      [1, "user_b"],
+      [3, "user_c"],
+    ]);
+  });
+
+  it("ends the match when nobody is left to play against", async () => {
+    const db = makeSeededDb();
+    const { arenaId } = await createJoinedArena(db, "ffa3", ["user_a", "user_b", "user_c"]);
+    // The host presses Start; only the others say they are ready.
+    await readyUsers(db, arenaId, ["user_b", "user_c"]);
+    setAuth("user_a");
+    await handlerOf(challengeArenas.start)(makeCtx(db), { arenaId });
+    await openFromCountdown(db, arenaId);
+
+    setAuth("user_a");
+    await handlerOf(challengeArenas.leave)(makeCtx(db), { arenaId });
+    expect(db.row<ArenaRow>(arenaId).status).toBe("active");
+    setAuth("user_b");
+    expect(await handlerOf(challengeArenas.leave)(makeCtx(db), { arenaId })).toEqual({ status: "final" });
+
+    setAuth("user_c");
+    const summary = (await handlerOf(challengeArenas.getArenaSummary)(makeCtx(db), { arenaId })) as ArenaSummary;
+    expect(summary.rankings.players[0]).toMatchObject({ rank: 1, userId: "user_c" });
+  });
+
   it("returns null averages and empty superlatives when no final answers are eligible", async () => {
     const db = new FakeDb();
     seedUsers(db);
@@ -2203,12 +2245,13 @@ describe("challenge arena lifecycle integration", () => {
     });
     expect(db.row<ArenaRow>(arenaId).phase).toBe("reveal");
 
+    // A tap a moment too late is told so; it is not an error.
     await expect(
       handlerOf(challengeArenas.submitAnswer)(makeCtx(db), {
         arenaId,
         answer: firstQuestion.correctAnswer,
       }),
-    ).rejects.toThrow(/not accepting/);
+    ).resolves.toEqual({ result: "late" });
 
     const room = (await handlerOf(challengeArenas.getRoom)(makeCtx(db), {
       arenaId,

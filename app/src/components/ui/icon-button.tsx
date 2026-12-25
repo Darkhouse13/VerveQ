@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { afterFirstPaint } from "@/lib/afterFirstPaint";
+import { askOnBack } from "@/lib/backAsks";
 import { importWithReload } from "@/lib/lazyWithRetry";
 
 /** Lazy: the overlay kit weighs more than most screens, and few people leave mid-round. */
@@ -29,9 +30,9 @@ const iconButtonVariants = cva(
       variant: {
         ghost: "border-2 border-transparent bg-transparent text-foreground enabled:hover:bg-muted",
         secondary:
-          "neo-border neo-shadow bg-card text-card-foreground enabled:hover:bg-muted enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:shadow-none",
+          "neo-border neo-shadow bg-card text-card-foreground enabled:hover:bg-muted enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:shadow-none",
         primary:
-          "neo-border neo-shadow bg-primary text-primary-foreground enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:neo-shadow-sm disabled:bg-muted disabled:shadow-none",
+          "key-lime bg-primary text-primary-foreground disabled:bg-muted disabled:shadow-none",
       },
       size: {
         sm: "h-11 w-11 [&_svg]:h-[18px] [&_svg]:w-[18px]",
@@ -109,6 +110,14 @@ function ExitButton({ onExit, label, icon, confirm, className, ...props }: ExitB
   const confirms = confirm !== undefined;
   useEffect(() => {
     if (confirms) afterFirstPaint(() => void loadConfirm().catch(() => undefined));
+  }, [confirms]);
+  // The phone's Back button asks the same question.
+  useEffect(() => {
+    if (!confirms) return;
+    return askOnBack(() => {
+      setAsked(true);
+      setOpen(true);
+    });
   }, [confirms]);
 
   return (
