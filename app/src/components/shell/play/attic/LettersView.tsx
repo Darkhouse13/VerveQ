@@ -16,8 +16,9 @@ export interface LettersViewProps {
   blanks: ReadonlyArray<number>;
   tier: string;
   nation: string;
-  /** Said once, over the first board. */
+  /** The rule, over the first board; what is left, on a second try. */
   hint?: string;
+  again?: boolean;
   typed: ReadonlyArray<string | null>;
   cursor: number;
   nudge: boolean;
@@ -114,7 +115,7 @@ export function LettersView(p: LettersViewProps) {
       )}
       <div className="at-deck at-keys">
         {p.hint && !isTold && (
-          <p className="at-hint" data-testid="missing-letters-one-try">
+          <p className="at-hint" data-again={p.again || undefined} aria-live="polite" data-testid="missing-letters-one-try">
             {p.hint}
           </p>
         )}

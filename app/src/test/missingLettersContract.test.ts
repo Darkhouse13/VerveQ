@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import players from "../../convex/data/missing_letters_players.json";
@@ -16,9 +16,14 @@ import {
   pickEndlessBoard,
   pickHidden,
   publicTiles,
+  secondGuess,
+  stillBlank,
 } from "../../convex/lib/missingLetters";
+import { guess } from "../../convex/missingLetters";
 import { seededRandom } from "../../convex/lib/whosOlder";
 import { missingLettersShortLinkTarget } from "@/lib/playShortLink";
+
+vi.mock("@convex-dev/auth/server", () => ({ getAuthUserId: async () => "u1" }));
 
 const appDir = path.resolve(__dirname, "..", "..");
 const read = (rel: string) => readFileSync(path.join(appDir, rel), "utf8");
@@ -87,6 +92,58 @@ describe("Missing Letters boards", () => {
   });
 });
 
+describe("Missing Letters second try", () => {
+  const board = { name: "David Silva", hidden: [1, 3, 7, 10] }; // D_V_D S_LV_
+
+  it("leaves only the blanks the first try got wrong", () => {
+    expect(stillBlank(board, undefined)).toEqual([1, 3, 7, 10]);
+    expect(stillBlank(board, "AIIO")).toEqual([10]);
+    expect(stillBlank(board, "XXXX")).toEqual([1, 3, 7, 10]);
+    expect(publicTiles({ ...board, hidden: stillBlank(board, "AIIO") }).join("")).toBe("DAVID SILV");
+  });
+
+  it("puts the second try's letters beside the ones that stand", () => {
+    expect(secondGuess(board, "AIIO", "A")).toBe("AIIA");
+    expect(isCorrectGuess(board, secondGuess(board, "AIIO", "A"))).toBe(true);
+    expect(secondGuess(board, "XIXX", "AIA")).toBe("AIIA");
+    expect(isCorrectGuess(board, secondGuess(board, "XIXX", "AIO"))).toBe(false);
+  });
+
+  /** Plays the real mutation against one stored session. */
+  const table = (over: object = {}) => {
+    const round = { id: "Q1", nation: "Spain", tier: "easy", ...board };
+    const row = { _id: "s1", userId: "u1", kind: "daily", dateKey: "2026-12-25", rounds: [round, { ...round, id: "Q2" }], current: 0, score: 0, status: "active", startedAt: 0, ...over };
+    const ctx = { db: { get: async (id: string) => (id === "s1" ? structuredClone(row) : { _id: id }), patch: async (_: string, f: object) => void Object.assign(row, structuredClone(f)) } };
+    const run = (guess as unknown as { _handler: (c: unknown, a: object) => Promise<{ applied: boolean; reveal: null | { correct: boolean; first: string | null; guess: string | null }; session: { roundIndex: number; score: number; pending: { attempt: number; kept: number; tiles: Array<string | null> } | null } }> })._handler;
+    return { row, play: (a: object) => run(ctx, { sessionId: "s1", roundIndex: 0, ...a }) };
+  };
+
+  it("keeps the right letters, tells no name, and scores a right second try", async () => {
+    const { play } = table();
+    const one = await play({ letters: "AIIO", attempt: 1 });
+    expect(one).toMatchObject({ applied: true, reveal: null, session: { roundIndex: 0, score: 0, pending: { attempt: 2, kept: 3 } } });
+    expect(one.session.pending!.tiles.filter((c) => c === null)).toHaveLength(1);
+    expect(JSON.stringify(one)).not.toContain("David");
+    // The same request again (a retry) is not the second try.
+    expect(await play({ letters: "AIIO", attempt: 1 })).toMatchObject({ applied: false, reveal: null, session: { roundIndex: 0 } });
+    const two = await play({ letters: "A", attempt: 2 });
+    expect(two).toMatchObject({ applied: true, reveal: { correct: true, first: "AIIO", guess: "AIIA" }, session: { roundIndex: 1, score: 1 } });
+  });
+
+  it("ends the name at the second miss, and at a give-up in between", async () => {
+    const miss = table();
+    await miss.play({ letters: "XXXX", attempt: 1 });
+    expect(await miss.play({ letters: "XXXX", attempt: 2 })).toMatchObject({ reveal: { correct: false }, session: { roundIndex: 1, score: 0 } });
+    const out = table();
+    await out.play({ letters: "AIIO", attempt: 1 });
+    expect(await out.play({ forfeit: "skip" })).toMatchObject({ reveal: { correct: false, guess: null }, session: { roundIndex: 1 } });
+  });
+
+  it("an app opened before the change still has its one try", async () => {
+    expect(await table().play({ letters: "AIIO" })).toMatchObject({ reveal: { correct: false, first: null }, session: { roundIndex: 1 } });
+  });
+});
+
 describe("Missing Letters daily", () => {
   it("is identical for everyone on the same date and differs across dates", () => {
     expect(buildDailyBoards(players, "2026-10-14")).toEqual(buildDailyBoards(players, "2026-10-14"));
@@ -142,7 +199,9 @@ describe("Missing Letters wiring", () => {
 
   it("never sends the name of the board still being answered", () => {
     const view = server.slice(server.indexOf("function publicView"), server.indexOf("async function loadOwned"));
-    expect(view).toContain("{ tier: pending.tier, nation: pending.nation, tiles: publicTiles(pending) }");
+    expect(view).toContain("tiles: publicTiles({ name: pending.name, hidden: stillBlank(pending, pending.first) })");
+    // The name goes in, only tiles come out.
+    expect(view.match(/pending\.name/g)).toHaveLength(1);
     expect(view).toContain("session.rounds.slice(0, session.current)");
   });
 

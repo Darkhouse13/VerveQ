@@ -159,7 +159,8 @@
 .at-play .at-ask { text-wrap: balance; }
 .at-play .at-two2 { flex-direction: column; gap: var(--s1); }
 .at-play .at-hint { font-size: 14px; line-height: 1.3; text-align: center; text-wrap: balance; text-shadow: var(--shade); }
-.at-frame[data-tight="2"] .at-hint { display: none; }
+.at-play .at-hint[data-again] { justify-self: center; align-self: center; width: fit-content; margin-inline: auto; padding: var(--s1) var(--s3); border-radius: 8px; background: hsl(var(--at-night) / 0.72); font-size: 16px; font-weight: 700; }
+.at-frame[data-tight="2"] .at-hint:not([data-again]) { display: none; }
 .at-play .at-hq { margin: 0; text-align: center; font-size: var(--words); line-height: 1.25; text-wrap: balance; text-shadow: var(--shade); }
 .at-play h2.at-hq { font-size: calc(22px * var(--k)); font-weight: 700; }
 .at-play .at-note { min-height: 0; text-align: center; font-size: 15px; line-height: 1.3; font-weight: 700; text-wrap: balance; text-shadow: var(--shade); }

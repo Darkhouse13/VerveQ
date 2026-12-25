@@ -560,7 +560,10 @@
     "backspace": "Borrar letra",
     "blankLabel": "Letra perdida {{n}}",
     "itWas": "Era {{name}}",
-    "oneTry": "Un intento por tablero: rellena todos los huecos y comprueba.",
+    "oneTry": "Dos intentos por nombre. Rellena todos los huecos y comprueba.",
+    "secondTry_one": "Casi. Queda {{count}} letra, último intento.",
+    "secondTry_other": "Casi. Quedan {{count}} letras, último intento.",
+    "secondTryNone": "Ninguna acertada. Último intento.",
     "aFriendMid": "un amigo",
     "blank": "hueco"
   },

@@ -560,7 +560,10 @@
     "backspace": "Effacer la lettre",
     "blankLabel": "Lettre manquante {{n}}",
     "itWas": "C'était {{name}}",
-    "oneTry": "Un seul essai par grille — remplis toutes les cases, puis vérifie.",
+    "oneTry": "Deux essais par nom. Remplis toutes les cases, puis valide.",
+    "secondTry_one": "Presque. Encore {{count}} lettre, dernier essai.",
+    "secondTry_other": "Presque. Encore {{count}} lettres, dernier essai.",
+    "secondTryNone": "Aucune bonne lettre. Dernier essai.",
     "aFriendMid": "un ami",
     "blank": "vide"
   },

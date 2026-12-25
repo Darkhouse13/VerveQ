@@ -17,6 +17,8 @@ import {
   normalizeGuess,
   pickEndlessBoard,
   publicTiles,
+  secondGuess,
+  stillBlank,
   type LettersBoard,
   type MissingLettersPlayer,
 } from "./lib/missingLetters";
@@ -59,6 +61,7 @@ function revealOf(round: Round) {
     tier: round.tier,
     hidden: round.hidden,
     guess: round.guess ?? null,
+    first: round.first ?? null,
     forfeit: round.forfeit ?? null,
     correct: round.correct ?? false,
   };
@@ -78,7 +81,14 @@ function publicView(session: SessionDoc) {
     roundIndex: session.current,
     totalRounds: session.kind === "endless" ? null : session.rounds.length,
     pending: pending
-      ? { tier: pending.tier, nation: pending.nation, tiles: publicTiles(pending) }
+      ? {
+          tier: pending.tier,
+          nation: pending.nation,
+          // On a second try the letters the first got right are on the board.
+          tiles: publicTiles({ name: pending.name, hidden: stillBlank(pending, pending.first) }),
+          attempt: pending.first === undefined ? 1 : 2,
+          kept: pending.first === undefined ? 0 : pending.hidden.length - stillBlank(pending, pending.first).length,
+        }
       : null,
     history: session.rounds.slice(0, session.current).map(revealOf),
   };
@@ -284,6 +294,11 @@ export const startEndless = mutation({
  * `roundIndex` must name the round the client is looking at: a double submit
  * or a retried request for a round already answered is a no-op that returns
  * the current state, never an answer to the NEXT board.
+ *
+ * Two tries per name since 2026-12-25: a third of the wrong answers were one
+ * letter off, and after two misses in a row one player in ten left. A wrong
+ * first try keeps its right letters and returns no reveal. `attempt` says which
+ * try the client is on; an app from before that sends none and has one try.
  */
 export const guess = mutation({
   args: {
@@ -291,8 +306,9 @@ export const guess = mutation({
     roundIndex: v.number(),
     letters: v.optional(v.string()),
     forfeit: v.optional(v.union(v.literal("skip"), v.literal("timeout"))),
+    attempt: v.optional(v.number()),
   },
-  handler: async (ctx, { sessionId, roundIndex, letters, forfeit }) => {
+  handler: async (ctx, { sessionId, roundIndex, letters, forfeit, attempt }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const session = await loadOwned(ctx, sessionId, userId);
@@ -302,11 +318,21 @@ export const guess = mutation({
 
     const rounds = [...session.rounds];
     const round = rounds[session.current];
-    const typed = forfeit ? null : normalizeGuess(letters ?? "");
-    if (typed !== null && typed.length !== round.hidden.length) {
+    const { first } = round;
+    if (!forfeit && attempt !== undefined && attempt !== (first === undefined ? 1 : 2)) {
+      return { applied: false, reveal: null, session: publicView(session) };
+    }
+    const letterKeys = forfeit ? null : normalizeGuess(letters ?? "");
+    if (letterKeys !== null && letterKeys.length !== stillBlank(round, first).length) {
       throw new Error("Fill every blank before checking");
     }
+    const typed = letterKeys !== null && first !== undefined ? secondGuess(round, first, letterKeys) : letterKeys;
     const correct = typed !== null && isCorrectGuess(round, typed);
+    if (typed !== null && !correct && first === undefined && attempt === 1) {
+      rounds[session.current] = { ...round, first: typed };
+      await ctx.db.patch(sessionId, { rounds });
+      return { applied: true, reveal: null, session: publicView({ ...session, rounds }) };
+    }
     rounds[session.current] = {
       ...round,
       ...(typed !== null ? { guess: typed } : { forfeit: forfeit! }),
@@ -461,7 +487,7 @@ export const startChallenge = mutation({
       kind: "challenge",
       dateKey: challenge.dateKey,
       challengeId,
-      rounds: source.rounds.map(({ guess: _g, forfeit: _f, correct: _c, ...board }) => board),
+      rounds: source.rounds.map(({ guess: _g, first: _t, forfeit: _f, correct: _c, ...board }) => board),
       current: 0,
       score: 0,
       status: "active",

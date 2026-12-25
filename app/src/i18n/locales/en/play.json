@@ -560,7 +560,10 @@
     "backspace": "Delete letter",
     "blankLabel": "Missing letter {{n}}",
     "itWas": "It was {{name}}",
-    "oneTry": "One try per board — fill every blank, then check.",
+    "oneTry": "Two tries per name. Fill every blank, then check.",
+    "secondTry_one": "Close. {{count}} letter left, last try.",
+    "secondTry_other": "Close. {{count}} letters left, last try.",
+    "secondTryNone": "None of those. Last try.",
     "aFriendMid": "a friend",
     "blank": "blank"
   },

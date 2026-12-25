@@ -228,6 +228,19 @@ export function isCorrectGuess(board: Pick<LettersBoard, "name" | "hidden">, let
   return guess.length === board.hidden.length && board.hidden.every((idx, i) => chars[idx] === guess[i]);
 }
 
+/** The blanks a first try got wrong: the ones the second try is about. */
+export function stillBlank(board: Pick<LettersBoard, "name" | "hidden">, first: string | undefined): number[] {
+  if (first === undefined) return board.hidden;
+  const chars = boardText(board.name);
+  return board.hidden.filter((idx, i) => chars[idx] !== first[i]);
+}
+
+/** A second try fills those blanks only; the letters the first got right stand. */
+export function secondGuess(board: Pick<LettersBoard, "name" | "hidden">, first: string, letters: string): string {
+  const left = stillBlank(board, first);
+  return board.hidden.map((idx, i) => (left.includes(idx) ? letters[left.indexOf(idx)] : first[i])).join("");
+}
+
 /** What the client sees before it answers: every tile, blanks as null. */
 export function publicTiles(board: Pick<LettersBoard, "name" | "hidden">): Array<string | null> {
   const blank = new Set(board.hidden);

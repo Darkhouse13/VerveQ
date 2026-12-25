@@ -9,7 +9,8 @@
  * the blanks on the on-screen keyboard (or a real one), Check, and the board
  * flips into the reveal — the missing letters land green when right, red when
  * wrong — which
- * holds for a beat and deals the next name. Tapping skips the wait. Only plain
+ * holds for a beat and deals the next name. A wrong first Check keeps the right
+ * letters on the board and gives one more go. Tapping skips the wait. Only plain
  * A–Z letters are ever blank (lib/missingLetters.ts), so 26 keys always suffice.
  *
  * Daily first: everyone gets the same ten boards per UTC date, one attempt,
@@ -300,7 +301,7 @@ export default function MissingLettersPlayScreen() {
     () => (pending ? pending.tiles.flatMap((c, i) => (c === null ? [i] : [])) : []),
     [pending],
   );
-  const boardKey = view ? `${view.sessionId}:${view.roundIndex}` : "";
+  const boardKey = view ? `${view.sessionId}:${view.roundIndex}:${pending?.attempt ?? ""}` : "";
   useEffect(() => {
     setTyped(blanks.map(() => null));
     setCursor(0);
@@ -315,8 +316,10 @@ export default function MissingLettersPlayScreen() {
         const res = await guessMut({
           sessionId: view.sessionId,
           roundIndex: view.roundIndex,
+          ...("letters" in answer ? { attempt: view.pending?.attempt } : {}),
           ...answer,
         });
+        if (res.applied && !res.reveal) setFlash("wrong");
         if (res.applied && res.reveal) {
           noteQuestionAnswered(view.sessionId);
           revealedAt.current = Date.now();
@@ -730,12 +733,26 @@ export default function MissingLettersPlayScreen() {
   // During a reveal the server has already moved on, so the board on screen
   // is rebuilt from the reveal: the name's own letters, blanks marked.
   const shownIndex = reveal ? view.roundIndex - 1 : view.roundIndex;
+  // The second try is its own deal: fewer blanks, the right letters in place.
+  const again = reveal ? reveal.first !== null : view.pending?.attempt === 2;
+  const shownKey = `${view.sessionId}-${shownIndex}${again ? "-2" : ""}`;
+  const kept = view.pending?.kept ?? 0;
+  const hint = reveal
+    ? undefined
+    : again
+      ? kept > 0
+        ? t("missingLetters.secondTry", { count: blanks.length })
+        : t("missingLetters.secondTryNone")
+      : view.history.length === 0
+        ? t("missingLetters.oneTry")
+        : undefined;
   const board = reveal
     ? {
         tier: reveal.tier,
         nation: countryName(reveal.nation, i18n?.language),
         tiles: [...reveal.name.toUpperCase()],
-        blanks: reveal.hidden,
+        // What the last try was about: letters the first got right were given by then.
+        blanks: reveal.hidden.filter((idx, i) => reveal.first?.[i] !== reveal.name.toUpperCase()[idx]),
       }
     : view.pending
       ? { tier: view.pending.tier, nation: countryName(view.pending.nation, i18n?.language), tiles: view.pending.tiles, blanks }
@@ -767,7 +784,7 @@ export default function MissingLettersPlayScreen() {
       );
     }
     if (reveal) {
-      const guessed = reveal.guess?.[slot] ?? null;
+      const guessed = reveal.guess?.[reveal.hidden.indexOf(cell.index)] ?? null;
       const right = guessed === cell.char;
       return (
         <span
@@ -834,19 +851,20 @@ export default function MissingLettersPlayScreen() {
         <>
           {challengeHere && <div className="at-banner"><ChallengeBanner game="letters" challenge={challengeHere} /></div>}
           <LettersView
-            boardKey={`${view.sessionId}-${shownIndex}`}
+            boardKey={shownKey}
             round={shownIndex}
             tiles={reveal ? board.tiles.map((c, i) => (blankSlot.has(i) ? null : c)) : board.tiles}
             blanks={board.blanks}
             tier={t(`missingLetters.tier.${board.tier}`)}
             nation={board.nation}
-            hint={view.history.length === 0 ? t("missingLetters.oneTry") : undefined}
+            hint={hint}
+            again={again}
             typed={typed}
             cursor={cursor}
             nudge={nudgeEmpty}
             told={
               reveal && verdict
-                ? { name: reveal.name, blanks: reveal.hidden, guess: reveal.hidden.map((_, i) => reveal.guess?.[i] ?? null), correct: reveal.correct, verdict: verdict.label }
+                ? { name: reveal.name, blanks: board.blanks, guess: board.blanks.map((idx) => reveal.guess?.[reveal.hidden.indexOf(idx)] ?? null), correct: reveal.correct, verdict: verdict.label }
                 : null
             }
             busy={busy}
@@ -911,7 +929,7 @@ export default function MissingLettersPlayScreen() {
 
         {/* The board. Container-sized: tiles shrink to fit the longest line. */}
         <div
-          key={`${view.sessionId}-${shownIndex}`}
+          key={shownKey}
           className="flex-1 min-h-[9rem] flex flex-col justify-center gap-2.5 py-4 animate-older-in-top"
           style={{ containerType: "inline-size" }}
           data-testid="missing-letters-board"
@@ -923,11 +941,10 @@ export default function MissingLettersPlayScreen() {
           ))}
         </div>
 
-        {/* The session's first board says the one rule a first-timer can't
-            guess: a wrong check loses the board. */}
-        {!reveal && view.history.length === 0 && (
+        {/* The first board says the rule a first-timer can't guess; a second try says what is left. */}
+        {hint && (
           <p className="shrink-0 pb-2 text-center text-meta text-muted-foreground" data-testid="missing-letters-one-try">
-            {t("missingLetters.oneTry")}
+            {hint}
           </p>
         )}
 

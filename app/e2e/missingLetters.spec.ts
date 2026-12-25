@@ -56,14 +56,20 @@ async function nextBoard(page: Page): Promise<boolean> {
   throw new Error("no board and no result");
 }
 
-/** Fill every blank with the on-screen A key, then Check. */
+/** Fill every blank with the on-screen A key and Check, twice: a wrong first try leaves one more. */
 async function guessBlind(page: Page) {
-  const blanks = await page.getByTestId("missing-letters-blank").count();
-  expect(await check(page).isDisabled()).toBe(true);
-  for (let i = 0; i < blanks; i++) await page.getByTestId("missing-letters-key-A").click();
-  await expect(check(page)).toBeEnabled();
-  await check(page).click();
-  await expect(page.getByTestId("missing-letters-answer")).toBeVisible({ timeout: 10_000 });
+  const answer = page.getByTestId("missing-letters-answer");
+  const last = page.getByTestId("missing-letters-one-try").filter({ hasText: /last try/i });
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const blanks = await page.getByTestId("missing-letters-blank").count();
+    expect(await check(page).isDisabled()).toBe(true);
+    for (let i = 0; i < blanks; i++) await page.getByTestId("missing-letters-key-A").click();
+    await expect(check(page)).toBeEnabled();
+    await check(page).click();
+    await expect(answer.or(last).first()).toBeVisible({ timeout: 10_000 });
+    if (await answer.isVisible()) return;
+  }
+  await expect(answer).toBeVisible({ timeout: 10_000 });
 }
 
 /** The letters each blank needs, given the full name: tiles render in name order, spaces dropped. */

@@ -1384,6 +1384,8 @@ export default defineSchema({
         // Absent until answered: the letters typed into the blanks, in order,
         // or a forfeit ("skip" = gave up, "timeout" = left the tab).
         guess: v.optional(v.string()),
+        // The first of two tries, when it was wrong (all blanks, in order).
+        first: v.optional(v.string()),
         forfeit: v.optional(v.union(v.literal("skip"), v.literal("timeout"))),
         correct: v.optional(v.boolean()),
       }),

@@ -49,11 +49,13 @@ test("a reload keeps the player being guessed in Career Path", async ({ page }) 
   await page.getByText("One at a time").click();
   const clubs = page.getByTestId("career-path-clubs");
   await expect(clubs).toBeVisible({ timeout: 45_000 });
-  const before = await clubs.innerText();
+  // Not innerText: each scarf counts as hidden until it has unrolled.
+  const before = await clubs.textContent();
+  expect(before).toBeTruthy();
   await page.reload();
   await page.getByText("One at a time").click();
   await expect(clubs).toBeVisible({ timeout: 45_000 });
-  expect(await clubs.innerText()).toBe(before);
+  expect(await clubs.textContent()).toBe(before);
 });
 
 test("a wrong room code is said before a name is asked for", async ({ page }) => {

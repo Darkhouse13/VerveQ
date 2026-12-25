@@ -119,7 +119,7 @@ const COPY = {
       h1: "Missing Letters: guess the footballer's name",
       lede: "<strong>Missing Letters is a free daily game where you name a footballer with half his letters gone.</strong> You get his country as a clue and fill in the gaps. Ten names a day, from easy to impossible.",
       play: "Play today's ten", endless: "Play unlimited", how: "How to play",
-      rules: ["<strong>Ten names a day,</strong> the same ten for everyone.", "<strong>Three easy, three medium, three hard, one impossible.</strong> The last one hides even the initials.", "<strong>His country is always shown.</strong>", "<strong>Accents don't matter.</strong> Type Ozil for Özil.", "<strong>Unlimited mode.</strong> New names until your first mistake."],
+      rules: ["<strong>Ten names a day,</strong> the same ten for everyone.", "<strong>Three easy, three medium, three hard, one impossible.</strong> The last one hides even the initials.", "<strong>His country is always shown.</strong>", "<strong>Two tries per name.</strong> The letters you got right stay on the board for the second.", "<strong>Accents don't matter.</strong> Type Ozil for Özil.", "<strong>Unlimited mode.</strong> New names until your first mistake."],
       tipsHead: "How to solve the hard ones", tips: "Start from the country and the length of the surname, then look at the endings. An -SKI, an -INHO or an -IĆ narrows it to a handful of names. On the impossible board, count the letters of the first name before anything else.",
       faqs: [
         ["How does Missing Letters work?", "You see a footballer's name with some letters blank and the country he played for. Fill the gaps to score. There are ten names a day."],
@@ -170,7 +170,7 @@ const COPY = {
       h1: "Lettres manquantes : devine le nom du footballeur",
       lede: "<strong>Lettres manquantes est un jeu quotidien et gratuit : trouve un footballeur dont la moitié des lettres a disparu.</strong> Son pays te sert d'indice, à toi de remplir les trous. Dix noms par jour, de facile à impossible.",
       play: "Jouer les dix du jour", endless: "Jouer en illimité", how: "Comment jouer",
-      rules: ["<strong>Dix noms par jour,</strong> les mêmes pour tout le monde.", "<strong>Trois faciles, trois moyens, trois difficiles, un impossible.</strong> Le dernier cache même les initiales.", "<strong>Son pays est toujours affiché.</strong>", "<strong>Les accents ne comptent pas.</strong> Tape Ozil pour Özil.", "<strong>Mode illimité.</strong> De nouveaux noms jusqu'à ta première erreur."],
+      rules: ["<strong>Dix noms par jour,</strong> les mêmes pour tout le monde.", "<strong>Trois faciles, trois moyens, trois difficiles, un impossible.</strong> Le dernier cache même les initiales.", "<strong>Son pays est toujours affiché.</strong>", "<strong>Deux essais par nom.</strong> Les bonnes lettres restent en place pour le second.", "<strong>Les accents ne comptent pas.</strong> Tape Ozil pour Özil.", "<strong>Mode illimité.</strong> De nouveaux noms jusqu'à ta première erreur."],
       tipsHead: "Comment trouver les plus durs", tips: "Pars du pays et de la longueur du nom, puis regarde les terminaisons. Un -SKI, un -INHO ou un -IĆ réduit la liste à quelques joueurs. Sur l'impossible, compte d'abord les lettres du prénom.",
       faqs: [
         ["Comment marche Lettres manquantes ?", "Tu vois le nom d'un footballeur avec des lettres en moins et le pays pour lequel il a joué. Remplis les trous pour marquer. Il y a dix noms par jour."],
@@ -221,7 +221,7 @@ const COPY = {
       h1: "Letras perdidas: adivina el jugador por sus letras",
       lede: "<strong>Letras perdidas es un juego diario y gratis: adivina un futbolista al que le falta la mitad de las letras.</strong> Su país te sirve de pista y tú rellenas los huecos, como en un ahorcado de fútbol. Diez nombres al día, de fácil a imposible.",
       play: "Jugar los diez de hoy", endless: "Jugar sin límite", how: "Cómo se juega",
-      rules: ["<strong>Diez nombres al día,</strong> los mismos para todos.", "<strong>Tres fáciles, tres medios, tres difíciles y uno imposible.</strong> El último esconde hasta las iniciales.", "<strong>Su país siempre se ve.</strong>", "<strong>Las tildes no importan.</strong> Escribe Ozil por Özil.", "<strong>Modo sin límite.</strong> Nombres nuevos hasta tu primer fallo."],
+      rules: ["<strong>Diez nombres al día,</strong> los mismos para todos.", "<strong>Tres fáciles, tres medios, tres difíciles y uno imposible.</strong> El último esconde hasta las iniciales.", "<strong>Su país siempre se ve.</strong>", "<strong>Dos intentos por nombre.</strong> Las letras acertadas se quedan en el tablero para el segundo.", "<strong>Las tildes no importan.</strong> Escribe Ozil por Özil.", "<strong>Modo sin límite.</strong> Nombres nuevos hasta tu primer fallo."],
       tipsHead: "Cómo resolver los difíciles", tips: "Empieza por el país y la longitud del apellido, y mira las terminaciones. Un -SKI, un -INHO o un -IĆ lo reduce a unos pocos nombres. En el imposible, cuenta primero las letras del nombre de pila.",
       faqs: [
         ["¿Cómo funciona Letras perdidas?", "Ves el nombre de un futbolista con letras en blanco y el país con el que jugó. Rellena los huecos para puntuar. Hay diez nombres al día."],
