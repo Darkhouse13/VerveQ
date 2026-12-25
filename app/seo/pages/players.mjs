@@ -10,7 +10,7 @@
  */
 import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
 import { breadcrumbLd, clubStop, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
-import { loadPlayers, readMore } from "../data.mjs";
+import { loadPlayers, readGames, readMore } from "../data.mjs";
 
 const HOME = { name: "VerveQ", path: "/" };
 const WPF = { name: "Who played for", path: "/who-played-for/" };
@@ -72,6 +72,26 @@ function famous(rows) {
 /** Players our games have a career for: they decide which lists deserve a page. */
 const ownCount = (list) => list.filter((p) => p.id).length;
 
+const gamesText = (n) => `${n} ${n === 1 ? "game" : "games"}`;
+/** A second, quieter line in a table cell. */
+const under = (text) => (text ? `<br><span class="seo-under">${esc(text)}</span>` : "");
+/** A spell cell: the years (a line may break between spells, never inside one), then the league games. */
+const spellCell = (c) => `${(c.spellText || "—").split(", ").map((x) => `<span class="seo-keep">${esc(x)}</span>`).join(", ")}${c.games == null ? "" : under(gamesText(c.games))}`;
+
+/**
+ * Who played most, best first: at least three clear places, five at most. A
+ * player without a number stops the list at the first place he could hold, so
+ * a gap in the numbers never names the wrong man.
+ */
+export function mostGames(rows, clubsOf) {
+  const sum = (r, key) => clubsOf(r).reduce((n, c) => n + (c[key] ?? NaN), 0);
+  const counted = rows.map((r) => ({ r, n: sum(r, "games") })).filter((x) => !Number.isNaN(x.n)).sort((x, y) => y.n - x.n || x.r.p.name.localeCompare(y.r.p.name));
+  const reach = Math.max(0, ...rows.filter((r) => Number.isNaN(sum(r, "games"))).map((r) => sum(r, "gamesAtMost")));
+  const top = counted.filter((x) => x.n > reach && x.n > 0).slice(0, 5);
+  if (top.length < 3 || top[0].n === top[1].n) return null;
+  return { counted: counted.length, top };
+}
+
 function titleFit(...candidates) {
   return candidates.find((t) => t.length <= 60) ?? candidates[candidates.length - 1];
 }
@@ -80,6 +100,8 @@ function titleFit(...candidates) {
 const descFit = (...candidates) => candidates.find((d) => d.length <= 155) ?? candidates[candidates.length - 1].slice(0, 155);
 
 export function buildPlayerPages({ quizQuestions = [] } = {}) {
+  const checked = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${readGames().checked}T00:00:00Z`));
+  const gamesNote = (most, n) => `League games only, from the career table on each player's Wikipedia page, checked on ${checked}. ${most.counted === n ? `Counted for all ${n} players` : `Counted for ${most.counted} of the ${n} players`} on this page.`;
   const { players, careerPaths } = loadPlayers();
   const pagesBefore = new Set(readMore().pages);
   const clubMeta = new Map(); // slug -> {name, count}
@@ -120,18 +142,22 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
     const mostRecent = rows[0];
     const earliest = [...rows].sort((x, y) => Math.min(x.ca.firstYear, x.cb.firstYear) - Math.min(y.ca.firstYear, y.cb.firstYear))[0];
     const n = rows.length;
+    const most = mostGames(rows, (r) => [r.ca, r.cb]);
     const faqs = [
       { q: `Who played for both ${A.name} and ${B.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} all played for both clubs. This is not a complete list: it covers the players in VerveQ's games.` },
       { q: `Who is the most recent player to play for ${A.name} and ${B.name}?`, a: `${mostRecent.p.name}: ${A.name} ${mostRecent.ca.spellText || "(years unknown)"}, ${B.name} ${mostRecent.cb.spellText || "(years unknown)"}.` },
+      ...(most
+        ? [{ q: `Which player has the most combined appearances for ${A.name} and ${B.name}?`, a: `${most.top[0].r.p.name}, with ${most.top[0].n} league games: ${most.top[0].r.ca.games} for ${A.name} and ${most.top[0].r.cb.games} for ${B.name}. Next are ${listJoin(most.top.slice(1, 3).map((x) => `${x.r.p.name} (${x.n})`))}. This covers the players on this page, league games only.` }]
+        : []),
       ...(direct.length
         ? [{ q: `Which players moved directly between ${A.name} and ${B.name}?`, a: `${listJoin(direct.slice(0, 6).map((r) => r.p.name))}${direct.length > 6 ? ` and ${direct.length - 6} more` : ""} moved straight from one club to the other.` }]
         : []),
       { q: `Who can I use for ${A.name} × ${B.name} in a football grid?`, a: `Any player on this list fits ${article(A.name)} ${A.name} × ${B.name} cell. Well-known answers are ${listJoin(famous(rows).slice(0, 2))}; for a rarer pick try ${rows[rows.length - 1].p.name}.` },
     ];
     const crumbs = [HOME, WPF, { name: `${A.name} and ${B.name}`, path }];
-    const table = `<div class="seo-scroll"><table><thead><tr><th>Player</th><th>${esc(A.name)}</th><th>${esc(B.name)}</th><th>Nation · position</th></tr></thead><tbody>${rows
-      .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong></td><td>${esc(r.ca.spellText || "—")}</td><td>${esc(r.cb.spellText || "—")}</td><td>${esc([r.p.nation, r.p.position].filter(Boolean).join(" · ") || "—")}</td></tr>`)
-      .join("")}</tbody></table></div>`;
+    const table = `<table class="seo-fit"><thead><tr><th>Player</th><th>${esc(A.name)}</th><th>${esc(B.name)}</th></tr></thead><tbody>${rows
+      .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong>${under([r.p.nation, r.p.position].filter(Boolean).join(", "))}</td><td>${spellCell(r.ca)}</td><td>${spellCell(r.cb)}</td></tr>`)
+      .join("")}</tbody></table>`;
     pairPages.push({
       key,
       clubs: [sa, sb],
@@ -150,6 +176,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
           `${A.name} & ${B.name} Players`,
         ),
         description: descFit(
+          ...(most ? [`${n} players who played for both ${A.name} and ${B.name}, with their years and games at each club. Most games: ${most.top[0].r.p.name}, ${most.top[0].n}.`] : []),
           `${n > 2 ? `${n} players` : "Players"} who played for both ${A.name} and ${B.name}, with their years at each club: ${listJoin(famous(rows).slice(0, 3))}.`,
           `${n > 2 ? `${n} players` : "Players"} who played for both ${A.name} and ${B.name}, with their years at each club.`,
         ),
@@ -169,11 +196,14 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
         ],
         body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>Who played for ${esc(A.name)} and ${esc(B.name)}?</h1>
-<p class="seo-lede"><strong>${n} players</strong> from VerveQ's games played for both ${esc(A.name)} and ${esc(B.name)}. The most recent of them is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}</p>
+<p class="seo-lede"><strong>${n} players</strong> from VerveQ's games played for both ${esc(A.name)} and ${esc(B.name)}. The most recent of them is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}${most ? ` <strong>${esc(most.top[0].r.p.name)}</strong> played the most league games for the two clubs combined: ${most.top[0].n}.` : ""}</p>
 <div id="seo-try"></div></div>
 <h2>Players who played for both clubs</h2>
 <p>Years are each player's spells at the club (loans included), from Wikidata and the players' Wikipedia pages. Most recent first. Others may have played for both: this covers the players in VerveQ's games, not every squad ever.</p>
 ${table}
+${most ? `<h2>Most games for ${esc(A.name)} and ${esc(B.name)} combined</h2><ol>${most.top
+          .map((x) => `<li><strong>${esc(x.r.p.name)}</strong>: ${gamesText(x.n)} (${esc(A.name)} ${x.r.ca.games}, ${esc(B.name)} ${x.r.cb.games})</li>`)
+          .join("")}</ol><p class="seo-note">${esc(gamesNote(most, n))}</p>` : ""}
 ${direct.length ? `<h2>Players who moved directly between ${esc(A.name)} and ${esc(B.name)}</h2><ul>${direct
           .map((r) => `<li><strong>${esc(r.p.name)}</strong>: ${r.moves.map((m) => `${m.from === sa ? `${esc(A.name)} → ${esc(B.name)}` : `${esc(B.name)} → ${esc(A.name)}`} (${m.year})`).join(", ")}</li>`)
           .join("")}</ul>` : ""}
@@ -207,9 +237,13 @@ ${faqSection(faqs)}
         .sort(byRecency);
       const n = rows.length;
       const crumbs = [HOME, WPF, { name: `${adj} players at ${club.name}`, path }];
+      const most = mostGames(rows, (r) => [r.c]);
       const faqs = [
         { q: `Which ${adj} players have played for ${club.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} among others. This is not a complete list: it covers the players in VerveQ's games.` },
         { q: `Who is the most recent ${adj} player at ${club.name}?`, a: `${rows[0].p.name} (${club.name} ${rows[0].c.spellText || "years unknown"}).` },
+        ...(most
+          ? [{ q: `Which ${adj} player has the most appearances for ${club.name}?`, a: `${most.top[0].r.p.name}, with ${most.top[0].n} league games, ahead of ${listJoin(most.top.slice(1, 3).map((x) => `${x.r.p.name} (${x.n})`))}. This covers the players on this page, league games only.` }]
+          : []),
         { q: `Who can I use for ${club.name} × ${nation} in a football grid?`, a: `Any player on this list fits ${article(club.name)} ${club.name} × ${nation} cell, for example ${listJoin(famous(rows).slice(0, 2))}.` },
       ];
       nationPages.push({
@@ -229,6 +263,7 @@ ${faqSection(faqs)}
             `${adj} Players at ${club.name}`,
           ),
           description: descFit(
+            ...(most ? [`${n} ${adj} footballers who played for ${club.name}, with their years and games. Most games: ${most.top[0].r.p.name}, ${most.top[0].n}.`] : []),
             `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(famous(rows).slice(0, 3))}.`,
             `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club.`,
           ),
@@ -249,13 +284,14 @@ ${faqSection(faqs)}
           ],
           body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>${esc(adj)} players who played for ${esc(club.name)}</h1>
-<p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.</p>
+<p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.${most ? ` <strong>${esc(most.top[0].r.p.name)}</strong> played the most league games: ${most.top[0].n}.` : ""}</p>
 <div id="seo-try"></div></div>
 <h2>${esc(adj)} ${esc(club.name)} players and their years</h2>
 <p>Others may have played there: this covers the players in VerveQ's games, not every squad ever.</p>
-<div class="seo-scroll"><table><thead><tr><th>Player</th><th>Years at ${esc(club.name)}</th><th>Position</th><th>Other clubs</th></tr></thead><tbody>${rows
-            .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong></td><td>${esc(r.c.spellText || "—")}</td><td>${esc(r.p.position ?? "—")}</td><td>${esc(r.p.clubs.filter((c) => c.slug !== slug).slice(0, 4).map((c) => c.name).join(", ") || "—")}</td></tr>`)
-            .join("")}</tbody></table></div>
+<table class="seo-fit"><thead><tr><th>Player</th><th>Years at ${esc(club.name)}</th><th>Other clubs</th></tr></thead><tbody>${rows
+            .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong>${under(r.p.position)}</td><td>${spellCell(r.c)}</td><td>${esc(r.p.clubs.filter((c) => c.slug !== slug).slice(0, 4).map((c) => c.name).join(", ") || "—")}</td></tr>`)
+            .join("")}</tbody></table>
+${most ? `<h2>${esc(adj)} players with the most games for ${esc(club.name)}</h2><ol>${most.top.map((x) => `<li><strong>${esc(x.r.p.name)}</strong>: ${gamesText(x.n)}</li>`).join("")}</ol><p class="seo-note">${esc(gamesNote(most, n))}</p>` : ""}
 ${faqSection(faqs)}
 <div id="seo-related"></div>`,
         },

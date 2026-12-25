@@ -345,6 +345,21 @@ function dropNamesakes(players) {
   for (const p of players) p.clubs = p.clubs.filter((c) => owner.get(c.slug) === c.qid);
 }
 
+/** seo/clubGames.json: league games per club, where Wikipedia's career table and our dates agree. */
+function addGames(players) {
+  const { games, doubtful = {} } = readGames();
+  for (const p of players) for (const c of p.clubs) {
+    const key = `${p.qid}|${c.qid}`;
+    c.games = games[key] ?? null;
+    // Without a number we trust, the most he can have played: 40 league games a year.
+    c.gamesAtMost = c.games ?? doubtful[key] ?? c.spells.reduce((sum, s) => sum + (s.start && (s.end || s.now) ? 40 * ((s.now ? new Date().getUTCFullYear() : s.end) - s.start + 1) : Infinity), 0);
+  }
+}
+
+export function readGames() {
+  return JSON.parse(readFileSync(path.join(HERE, "clubGames.json"), "utf8"));
+}
+
 let cache = null;
 
 /** seo/moreCareers.json: dated spells from Wikidata, and the lists that already have a page. */
@@ -428,6 +443,7 @@ export function loadPlayers() {
   }
   settleOpenSpells(players);
   dropNamesakes(players);
+  addGames(players);
   cache = { players, careerPaths };
   return cache;
 }

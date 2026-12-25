@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""League games per club for the players on the who-played-for pages: seo/clubGames.json.
+
+Run from app/, after a season or a transfer window:
+    python3 -I scripts/clubGames.py <work folder>
+Reads the career table on each player's own English Wikipedia page (its numbers
+are domestic league games). A club is left out unless the table and our own dates
+agree: every row for the club has a number and falls in a spell we know, and
+every spell we know has a row (years before the first row are youth years, and
+Wikipedia counts first teams only). What disagrees is kept apart in `doubtful`:
+never shown, it only stops a ranking that such a player could lead. Clubs are matched by what the table links to,
+never by a likely name (Real and Atlético, City and United). Empty the work folder for a fresh read.
+"""
+import collections,datetime,json,os,re,subprocess,sys
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lib'))
+from career_table import RES,ch,api,fetch,norm
+EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)).map(x=>[x.qid,x.name,x.clubs.map(c=>[c.qid,c.name,c.spells])])))})"""
+P=json.loads(subprocess.run(['node','--input-type=module','-e',EXPORT],capture_output=True,text=True,check=True).stdout)
+print(len(P),'players on pages',flush=True)
+YEAR=datetime.date.today().year
+def table(t):
+    """[(club names, first year, last year, games or None)], one per row of the senior career."""
+    t=re.sub(r'<!--.*?-->','',t,flags=re.S); t=re.sub(r'<ref[^>]*/>|<ref.*?</ref>','',t,flags=re.S)
+    t=re.sub(r'\{\{(?:0+|nbsp|spaces?)(?:\|[^{}]*)?\}\}|&nbsp;','',t,flags=re.I)
+    f={}
+    for m in re.finditer(r'\|\s*((?:years|clubs|caps)\d+)\s*=[ \t]*((?:\[\[.*?\]\]|\{\{.*?\}\}|[^|\n])*)',t): f.setdefault(m[1].lower(),m[2].strip())
+    out=[]
+    for k,c in f.items():
+        m=re.fullmatch(r'clubs(\d+)',k)
+        if not m or not c: continue
+        link=re.search(r'\[\[([^\]|#]+)',c); names=[z for l in re.findall(r'\[\[([^\]]*)\]\]',c) for z in l.split('|')] or [re.sub(r'[{}\[\]→]|\(.*?\)','',c)]
+        y=f.get('years'+m[1],''); z=[int(a) for a in re.findall(r'(?:18|19|20)\d\d',y)]
+        g=re.fullmatch(r"'*(\d{1,3})'*",f.get('caps'+m[1],'').strip())
+        still=bool(re.search(r'(?:–|-|—|dash\}\}|\{\{nd\}\}|\{\{snd\}\}|&ndash;|present)\s*(?:present)?\s*\}*$',y,re.I))
+        out.append((link[1].strip() if link else None,names,z[0] if z else None,(YEAR if still else z[-1]) if z else None,int(g[1]) if g else None))
+    return out
+T,W=fetch(sys.argv[1],[p[0] for p in P])
+# Which club each table link leads to.
+F=os.path.join(sys.argv[1],'clubs.json'); L=json.load(open(F)) if os.path.exists(F) else {}
+tables={p[0]:table(W[T[p[0]]]) for p in P if T.get(p[0]) in W}
+for i,b in enumerate(ch(sorted({x[0] for r in tables.values() for x in r if x[0]}-set(L)),50)):
+    d=api('en.wikipedia.org',action='query',prop='pageprops',ppprop='wikibase_item',titles='|'.join(b),redirects='1')['query']
+    to={x['from']:x['to'] for x in d.get('normalized',[])+d.get('redirects',[])}; q={x['title']:x.get('pageprops',{}).get('wikibase_item') for x in d['pages']}
+    for x in b:
+        z=x
+        for _ in range(3): z=to.get(z,z)
+        L[x]=q.get(z)
+    if i%10==9: json.dump(L,open(F,'w')); print(len(L),'clubs',flush=True)
+json.dump(L,open(F,'w'))
+OURS={c[0] for p in P for c in p[2]}
+plain=lambda x:sorted(set(norm(x))-{'fc','cf','afc','sc','ac','bc','the','football','club','de','futbol','calcio'})
+def is_club(x,cq,cn):
+    """The link's own club; or, for a club with two entries, the same name in full."""
+    if any(RES.search(z) for z in x[1]) and not RES.search(cn): return False
+    k=L.get(x[0]) if x[0] else None
+    return k==cq or (k not in OURS and any(plain(z)==plain(cn) for z in x[1]))
+R={}; D={}; n=collections.Counter(); ex=collections.defaultdict(list)
+for qid,name,clubs in P:
+    r=tables.get(qid)
+    for cq,cn,sp in clubs:
+        m=[x for x in r or [] if is_club(x,cq,cn)]
+        start=lambda s:s.get('start') or s.get('end')
+        end=lambda s:s.get('end') or (YEAR if s.get('now') else start(s))
+        meets=lambda x,s:start(s)-1<=x[3] and x[2]<=end(s)+1
+        v=('no page' if r is None else 'no table' if not r else 'no row' if not m else 'no dates' if any(x[2] is None for x in m)
+           else 'no number' if any(x[4] is None for x in m) else 'row outside our dates' if not all(any(meets(x,s) for s in sp) for x in m)
+           else 'our spell has no row' if not all(any(meets(x,s) for x in m) or end(s)<=min(x[2] for x in m) for s in sp) else sum(x[4] for x in m))
+        if v in('row outside our dates','our spell has no row') and all(x[4] is not None for x in m): D[f'{qid}|{cq}']=sum(x[4] for x in m)
+        if isinstance(v,int) and v>60*sum(max(1,x[3]-x[2]+1) for x in m): v='too many'
+        if isinstance(v,int): R[f'{qid}|{cq}']=v; n['kept']+=1
+        else: n[v]+=1; ex[v].append((name,cn,[(s.get('start'),s.get('end')) for s in sp],[(x[1][0],*x[2:]) for x in (m or r or [])][:6]))
+print(dict(n))
+for k,l in ex.items():
+    if k not in('no page','no table'): print(k,*l[::max(1,len(l)//12)][:12],sep='\n  ')
+json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)
