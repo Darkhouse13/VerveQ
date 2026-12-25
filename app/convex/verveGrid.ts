@@ -8,7 +8,7 @@ import { normalizeAnswer } from "./lib/scoring";
 import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { countMen, famousNamed, fits, isAmong, known, plainWords, sameMan, typedWords, weight } from "./lib/gridPeople";
-import { axisNames, closest } from "./lib/gridWanted";
+import { axisNames, closest, familiar } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -229,7 +229,8 @@ export const startSession = mutation({
       const asked = wanted?.length
         ? closest(catalog.entries.filter((e) => acceptedTiersFor(requested).has(tierOf(e))), (e) => e, wanted.slice(0, 2))
         : [];
-      const picked = pickFromPool(asked.length > 0 ? asked : catalog.entries, tierOf, requested);
+      const open = requested === "easy" ? familiar(catalog.entries.filter((e) => tierOf(e) === "easy"), (e) => e) : catalog.entries;
+      const picked = pickFromPool(asked.length > 0 ? asked : open.length > 0 ? open : catalog.entries, tierOf, requested);
       const board = picked ? await ctx.db.get(picked.item.id) : null;
       if (picked && board && board.sport === sport && isPlayableBoard(board)) {
         chosenBoard = board;

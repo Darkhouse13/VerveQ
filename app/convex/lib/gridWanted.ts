@@ -39,6 +39,28 @@ export function wantedScore({ r, c }: AxisNames, wanted: readonly string[]): num
   return Number(inA) + Number(has(r, b) || has(c, b));
 }
 
+/** Names everyone knows, as the grids spell them. */
+const EVERYONE_KNOWS = new Set([
+  "real-madrid", "barcelona", "atletico-madrid", "manchester-united", "manchester-city", "liverpool", "chelsea",
+  "arsenal", "tottenham-hotspur", "paris-saint-germain", "bayern-munich", "borussia-dortmund", "juventus",
+  "ac-milan", "inter-milan", "brazil", "argentina", "france", "england", "spain", "germany", "italy", "portugal",
+  "netherlands",
+]);
+
+/**
+ * Grids where at least half the clubs and countries are such names; all of them
+ * when none is. People swap a grid at a glance: with Real Madrid or Barcelona in
+ * it a third were kept, with a small club almost none.
+ */
+export function familiar<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>): T[] {
+  const known = items.filter((item) => {
+    const { r, c } = namesOf(item);
+    const names = [...(r ?? []), ...(c ?? [])];
+    return names.length > 0 && names.filter((n) => EVERYONE_KNOWS.has(n)).length * 2 >= names.length;
+  });
+  return known.length > 0 ? known : [...items];
+}
+
 /** The items closest to what was asked for; empty when none has any of it. */
 export function closest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, wanted: readonly string[]): T[] {
   let best = 1;
