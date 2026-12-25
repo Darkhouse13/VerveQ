@@ -35,6 +35,23 @@ async function visitor(browser: Browser, viewport = { width: 390, height: 844 },
   return context.newPage();
 }
 
+/**
+ * A picture for the record, not a check. With five browsers starting at once on
+ * one graphics chip, Chrome sometimes answers "Unable to capture screenshot"
+ * for a page that is fine (twice on 25 December; the next picture was good), so
+ * that one error gets a second go. Anything else still fails the test.
+ */
+async function photo(page: Page, options: { path: string; fullPage?: boolean }) {
+  try {
+    await page.screenshot(options);
+  } catch (error) {
+    if (!String(error).includes("Unable to capture screenshot")) throw error;
+    console.log(`photo taken again: ${options.path}`);
+    await page.waitForTimeout(500);
+    await page.screenshot(options);
+  }
+}
+
 const board = (page: Page) => page.getByTestId("missing-letters-board");
 const check = (page: Page) => page.getByTestId("missing-letters-check");
 
@@ -94,22 +111,22 @@ test("daily, challenge and endless", async ({ browser }) => {
   await expect(board(a)).toBeVisible({ timeout: 30_000 });
   await expect(a.getByTestId("missing-letters-tier")).toHaveText(/easy/i);
   await expect(a.getByTestId("missing-letters-clue")).not.toBeEmpty();
-  await a.screenshot({ path: `${SHOTS}/a-round1.png` });
+  await photo(a, { path: `${SHOTS}/a-round1.png` });
   await a.getByTestId("missing-letters-give-up").click();
   await expect(a.getByText("Gave up")).toBeVisible({ timeout: 10_000 });
-  await a.screenshot({ path: `${SHOTS}/a-reveal.png` });
+  await photo(a, { path: `${SHOTS}/a-reveal.png` });
   let rounds = 1;
   while (await nextBoard(a)) {
     rounds++;
     if (rounds === 10) {
       await expect(a.getByTestId("missing-letters-tier")).toHaveText(/impossible/i);
-      await a.screenshot({ path: `${SHOTS}/a-impossible.png` });
+      await photo(a, { path: `${SHOTS}/a-impossible.png` });
     }
     await guessBlind(a);
   }
   expect(rounds).toBe(10);
   await expect(a.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 15_000 });
-  await a.screenshot({ path: `${SHOTS}/a-result.png`, fullPage: true });
+  await photo(a, { path: `${SHOTS}/a-result.png`, fullPage: true });
   const names = (await a.getByTestId("missing-letters-answers").locator("li").allTextContents()).map(
     (t) => t.split("·")[0].trim(),
   );
@@ -126,9 +143,9 @@ test("daily, challenge and endless", async ({ browser }) => {
   // ── A: the story image (no file sharing in headless Chromium → the save sheet) ──
   await expect(a.getByTestId("missing-letters-share-sheet")).toHaveCount(0);
   await a.getByTestId("missing-letters-story-link").click();
-  await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
+  await photo(a, { path: `${SHOTS}/a-share-sheet.png` });
   await expect(a.getByTestId("missing-letters-story-image")).toBeVisible();
-  await a.screenshot({ path: `${SHOTS}/a-story-sheet.png` });
+  await photo(a, { path: `${SHOTS}/a-story-sheet.png` });
   await a.getByRole("button", { name: "Close" }).click();
   const challengePath = new URL(shared.url!).pathname + new URL(shared.url!).search;
 
@@ -142,19 +159,19 @@ test("daily, challenge and endless", async ({ browser }) => {
     expect(await nextBoard(b)).toBe(true);
     const letters = await blanksFor(b, names[i]);
     await b.keyboard.type(letters.toLowerCase());
-    if (i === 0) await b.screenshot({ path: `${SHOTS}/b-typed.png` });
+    if (i === 0) await photo(b, { path: `${SHOTS}/b-typed.png` });
     await b.keyboard.press("Enter");
     await expect(b.getByText("Correct")).toBeVisible({ timeout: 10_000 });
     await expect(b.getByTestId("missing-letters-answer")).toHaveText(names[i]);
   }
   await expect(b.getByTestId("missing-letters-head-to-head")).toContainText(/You beat/i, { timeout: 30_000 });
   await expect(b.getByText(/^10\/10$|10\s*\/10/).first()).toBeVisible();
-  await b.screenshot({ path: `${SHOTS}/b-head-to-head.png`, fullPage: true });
+  await photo(b, { path: `${SHOTS}/b-head-to-head.png`, fullPage: true });
 
   // A's card picks up B's answer live.
   await expect(a.getByTestId("missing-letters-challenge-results")).toContainText(/A friend 10\/10/, { timeout: 15_000 });
   await expect(a.getByTestId("missing-letters-challenge-results")).toContainText(/Beat you/i);
-  await a.screenshot({ path: `${SHOTS}/a-challenge-results.png`, fullPage: true });
+  await photo(a, { path: `${SHOTS}/a-challenge-results.png`, fullPage: true });
 
   // ── B: endless until the first miss ──
   await b.getByTestId("missing-letters-endless").click();
@@ -166,7 +183,7 @@ test("daily, challenge and endless", async ({ browser }) => {
   for (let i = 0; i < 5 && (await nextBoard(b)); i++) await guessBlind(b);
   await expect(b.getByText("Run over")).toBeVisible({ timeout: 15_000 });
   await expect(b.getByText(/^It was /)).toBeVisible();
-  await b.screenshot({ path: `${SHOTS}/b-endless-over.png` });
+  await photo(b, { path: `${SHOTS}/b-endless-over.png` });
 });
 
 /** Instagram's in-app browser on an iPhone, as PostHog records it. */
@@ -188,11 +205,11 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   // One tap leaves Instagram; if it is swallowed, the card then shows the link to copy.
   const card = a.getByTestId("missing-letters-open-in-browser");
   await expect(card).toBeVisible();
-  await a.screenshot({ path: `${SHOTS}/streak-link-offer.png`, fullPage: true });
+  await photo(a, { path: `${SHOTS}/streak-link-offer.png`, fullPage: true });
   await a.getByTestId("missing-letters-open-in-browser-cta").click();
   const link = await card.getByRole("textbox").inputValue({ timeout: 15_000 });
   expect(link).toMatch(/\/letters\?.*st=[a-f0-9]{64}/);
-  await a.screenshot({ path: `${SHOTS}/streak-link-copied.png` });
+  await photo(a, { path: `${SHOTS}/streak-link-copied.png` });
 
   // ── B: the phone's own browser opens it ──
   const b = await visitor(browser);
@@ -200,7 +217,7 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   await b.goto(`${target.pathname}${target.search}`);
   await expect(b.getByText("Streak connected. It follows you here now.")).toBeVisible({ timeout: 30_000 });
   await expect(b).not.toHaveURL(/st=/);
-  await b.screenshot({ path: `${SHOTS}/streak-link-claimed.png` });
+  await photo(b, { path: `${SHOTS}/streak-link-claimed.png` });
 
   // ── B: today's daily is already done in A — B opens on that result, not a new board ──
   await expect(b.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 30_000 });
@@ -209,7 +226,7 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   // Not inside Instagram: no follow card, no streak-link offer.
   await expect(b.getByTestId("missing-letters-streak-link")).toHaveCount(0);
   await expect(b.getByTestId("missing-letters-follow")).toHaveCount(0);
-  await b.screenshot({ path: `${SHOTS}/streak-link-b-result.png`, fullPage: true });
+  await photo(b, { path: `${SHOTS}/streak-link-b-result.png`, fullPage: true });
   // Endless stays unlocked from A's finished daily.
   await b.getByTestId("missing-letters-endless").click();
   await expect(board(b)).toBeVisible({ timeout: 15_000 });

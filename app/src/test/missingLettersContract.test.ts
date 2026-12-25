@@ -1,3 +1,5 @@
+import lettersEase from "../../convex/data/lettersEase.json";
+import lookalikes from "../../convex/data/lettersLookalikes.json";
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15,6 +17,8 @@ import {
   normalizeGuess,
   pickEndlessBoard,
   pickHidden,
+  alsoFits,
+  FAIR_BOARDS_SINCE,
   publicTiles,
   secondGuess,
   stillBlank,
@@ -161,6 +165,45 @@ describe("Missing Letters daily", () => {
         expect(bandOf(p.fame)).toBe(TIER_RULES[b.tier].band);
       }
     }
+  });
+
+  it("never asks for a name when another footballer fits the board too", () => {
+    const others = lookalikes as Record<string, string[]>;
+    expect(others[players.find((p) => p.name === "Mario Gómez")!.id]).toContain("MARIO GOTZE");
+    expect(alsoFits("Mario Gómez", [3, 4, 8, 9, 10], ["MARIO GOTZE"])).toEqual(["MARIO GOTZE"]);
+    for (let i = 0; i < 400; i++) {
+      const day = new Date(Date.parse(FAIR_BOARDS_SINCE) + i * 86_400_000).toISOString().slice(0, 10);
+      for (const b of buildDailyBoards(players, day)) expect(alsoFits(b.name, b.hidden, others[b.id] ?? []), `${day} ${b.name}`).toEqual([]);
+    }
+    for (const p of players) {
+      const hidden = pickHidden(p.name, "impossible", seededRandom(p.id), others[p.id] ?? []);
+      expect(alsoFits(p.name, hidden, others[p.id] ?? [])).toEqual([]);
+      expect(hidden.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("starts each tier with the name people get right most, and leaves earlier days as they were played", () => {
+    const ease = lettersEase as Record<string, number>;
+    const boards = buildDailyBoards(players, "2027-01-05");
+    for (const tier of ["easy", "medium", "hard"]) {
+      const of = boards.filter((b) => b.tier === tier).map((b) => ease[b.id] ?? 0);
+      expect(of).toEqual([...of].sort((a, b) => b - a));
+    }
+    // As played on 24 December: a change here would rewrite the public answers.
+    expect(buildDailyBoards(players, "2026-12-24").map((b) => `${b.name} ${b.hidden.join(",")}`)).toMatchInlineSnapshot(`
+      [
+        "Thibaut Courtois 2,4,9,12,14",
+        "Karim Benzema 1,2,3,10",
+        "Fernando Torres 2,5,10,11,13",
+        "Jérôme Boateng 4,5,8,10,12,13",
+        "Roberto Firmino 1,2,3,4,6,9,13",
+        "Vinícius Júnior 1,2,5,6,12,13,14",
+        "Bruno Fernandes 1,3,4,8,9,12,13,14",
+        "Per Mertesacker 1,2,6,8,9,11,12,13",
+        "Jamie Vardy 1,2,3,7,8,10",
+        "Sami Khedira 1,2,5,6,7,9,10,11",
+      ]
+    `);
   });
 
   it("does not repeat a name within two weeks", () => {

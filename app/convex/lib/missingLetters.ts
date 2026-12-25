@@ -19,6 +19,8 @@
  * band reshuffles. Endless draws fresh boards with Math.random.
  */
 
+import lettersEase from "../data/lettersEase.json";
+import lookalikes from "../data/lettersLookalikes.json";
 import { midnightUTCTimestamp } from "./daily";
 import { seededRandom } from "./whosOlder";
 
@@ -103,12 +105,40 @@ function wordStarts(chars: string[]): Set<number> {
   return starts;
 }
 
+/** Upper case without accents: how a name in lettersLookalikes.json is written. */
+const plain = (name: string) => [...name.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase()];
+
+/** Which of `others` the board fits as well, so that a fair answer would be marked wrong. */
+export function alsoFits(name: string, hidden: ReadonlyArray<number>, others: ReadonlyArray<string>): string[] {
+  const own = plain(name);
+  const blank = new Set(hidden);
+  return others.filter((o) => own.every((c, i) => blank.has(i) || c === o[i]));
+}
+
+/**
+ * The blanks for `name` at `tier`, such that only `name` fits the board: drawn
+ * again while one of `others` fits too, and in the end a letter that tells them
+ * apart goes back on the board. "MAR__ GÓ___" was Mario Gómez, and most people
+ * typed Mario Götze (scripts/buildLettersLookalikes.mjs).
+ */
+export function pickHidden(name: string, tier: LettersTier, rand: () => number, others: ReadonlyArray<string> = []): number[] {
+  let hidden = drawHidden(name, tier, rand);
+  for (let i = 0; i < 40 && alsoFits(name, hidden, others).length > 0; i++) hidden = drawHidden(name, tier, rand);
+  const own = plain(name);
+  for (let fits = alsoFits(name, hidden, others); fits.length > 0; fits = alsoFits(name, hidden, others)) {
+    const tells = hidden.find((i) => own[i] !== fits[0][i]);
+    if (tells === undefined) break;
+    hidden = hidden.filter((i) => i !== tells);
+  }
+  return hidden;
+}
+
 /**
  * Which tiles start blank for `name` at `tier`: share × the name's letters,
  * at least two, never a kept initial, never a non-A–Z letter, and always at
  * least two letters left showing so the board is still a name.
  */
-export function pickHidden(name: string, tier: LettersTier, rand: () => number): number[] {
+function drawHidden(name: string, tier: LettersTier, rand: () => number): number[] {
   const chars = boardText(name);
   const { share, initials } = TIER_RULES[tier];
   const letterCount = chars.filter((c) => /\p{L}/u.test(c)).length;
@@ -157,6 +187,18 @@ function rotation(
   return picks;
 }
 
+/**
+ * Boards from this day on fit one name only, and climb within each tier: of the
+ * day's three EASY names the one people get right most often comes first (the
+ * first board used to be missed more than the next two, and it is where most
+ * people leave). Earlier days stay as they were played.
+ */
+export const FAIR_BOARDS_SINCE = "2026-12-26";
+
+/** How much more often than its tier a name is got right, in points (our own answers; 0 = not known). */
+const easeOf = (p: MissingLettersPlayer) => (lettersEase as Record<string, number>)[p.id] ?? 0;
+const othersLike = (p: MissingLettersPlayer) => (lookalikes as Record<string, string[]>)[p.id] ?? [];
+
 /** Today's ten boards — identical for every player on the same UTC date. */
 export function buildDailyBoards(
   pool: ReadonlyArray<MissingLettersPlayer>,
@@ -169,22 +211,24 @@ export function buildDailyBoards(
     queues[band] = rotation(bandPlayers(pool, band), perDay, day, band);
   }
   const rand = seededRandom(`missing-letters:${dateKey}`);
-  const boards: LettersBoard[] = [];
+  const fair = dateKey >= FAIR_BOARDS_SINCE;
+  const dealt: { player: MissingLettersPlayer; tier: LettersTier }[] = [];
   for (const tier of DAILY_TIERS) {
     const player = queues[TIER_RULES[tier].band].shift();
     if (!player) break;
-    boards.push(boardFor(player, tier, rand));
+    dealt.push({ player, tier });
   }
-  return boards;
+  if (fair) dealt.sort((a, b) => DAILY_TIERS.indexOf(a.tier) - DAILY_TIERS.indexOf(b.tier) || easeOf(b.player) - easeOf(a.player));
+  return dealt.map(({ player, tier }) => boardFor(player, tier, rand, fair));
 }
 
-export function boardFor(player: MissingLettersPlayer, tier: LettersTier, rand: () => number): LettersBoard {
+export function boardFor(player: MissingLettersPlayer, tier: LettersTier, rand: () => number, fair = true): LettersBoard {
   return {
     id: player.id,
     name: player.name,
     nation: player.nation,
     tier,
-    hidden: pickHidden(player.name, tier, rand),
+    hidden: pickHidden(player.name, tier, rand, fair ? othersLike(player) : []),
   };
 }
 
