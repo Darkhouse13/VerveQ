@@ -1,3 +1,4 @@
+import { attic } from "@/lib/attic";
 import { track, trackOnExit } from "./analytics";
 import { getEntrySource } from "./entrySource";
 import type { AccountState } from "@/contexts/AuthContext";
@@ -143,6 +144,8 @@ export function startRun(
     is_authenticated: isRealIdentity(opts.accountState),
     account_state: opts.accountState,
     start_trigger: opts.startTrigger ?? "auto",
+    // How many still play over the still picture (no 3D, or a slow connection).
+    look: attic.status() === "on" ? "3d" : "still",
   });
 }
 

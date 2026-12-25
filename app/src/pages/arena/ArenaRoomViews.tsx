@@ -211,7 +211,7 @@ export function LobbyView({
           </NeoCard>
         )}
 
-        <div className="sticky -bottom-4 z-10 -mx-4 space-y-2.5 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-5 pt-6 md:static md:mx-0 md:bg-none md:p-0">
+        <div className="sticky -bottom-6 z-10 -mx-4 space-y-2.5 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-7 pt-6 md:static md:mx-0 md:bg-none md:p-0">
           {!isHost && (
             <NeoButton variant={me?.ready ? "secondary" : "primary"} size="full" onClick={handleReady}>
               {me?.ready ? (

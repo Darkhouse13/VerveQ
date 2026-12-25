@@ -29,6 +29,10 @@
   --at-hit: 1 100% 64%;
   --at-hot: 3 100% 77%;
   --at-lime-edge: 74 100% 29%;
+  --at-wood: 24 42% 26%;
+  --at-tile: 38 22% 34%;
+  --at-empty: 38 16% 22%;
+  --at-done: 152 80% 20%;
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -196,6 +200,8 @@
 .at-frame[data-tight="2"] .at-play .at-deck { position: relative; }
 .at-frame[data-tight="2"] .at-play .at-note[data-say] { position: absolute; z-index: 3; bottom: calc(100% + var(--s1)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; border-radius: 8px; background: hsl(var(--at-night) / 0.88); padding: var(--s1) var(--s3); }
 .at-frame[data-tight="2"] .at-play .at-ask:has(+ .at-note[data-say]) span { display: none; }
+/* on its side the deck is as tall as the screen: the message stands beside it, at the foot of the scene */
+.at-frame[data-tight="2"][data-side="true"] .at-play .at-note[data-say] { bottom: 0; left: auto; right: calc(100% + var(--s3)); transform: none; max-width: calc(var(--w) * 0.46px); font-size: 13px; }
 .at-frame[data-tight="2"] .at-play .at-note[data-say="once"] { animation: at-say 3.2s ease-in forwards; }
 @keyframes at-say { 85% { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
 .at-shot { font: inherit; border: 0; padding: 0; background: none; width: 100%; height: 100%; pointer-events: auto; cursor: zoom-in; --border: var(--at-night); }
@@ -229,7 +235,39 @@
 .at-play .at-toy { font: inherit; position: relative; background: none; border: 0; padding: 0; }
 .at-play .at-toy:focus-visible { outline-offset: -6px; border-radius: 16px; }
 .at-play .at-toy b { position: absolute; left: 0; right: 0; top: 0; height: clamp(56px, calc(var(--h) * 0.13px), 100px); padding: var(--s1) var(--s2) var(--s2); display: grid; align-content: center; justify-items: center; gap: var(--s1); border-radius: 12px; color: hsl(var(--ink)); font-size: min(calc(20px * var(--k)), calc((min(var(--w) * 1px, 640px) / 2 - 40px) / var(--n, 10) / 0.68), max(15px, calc(var(--h) * 0.03px))); line-height: 1.08; text-transform: uppercase; font-weight: 700; text-align: center; overflow-wrap: break-word; }
+.at-play .at-toy b[data-off] { color: hsl(var(--cream)); }
 .at-play .at-toy small { font-size: max(13px, 0.76em); line-height: 1.1; text-transform: none; font-variant-numeric: tabular-nums; animation: at-late 0.2s 0.15s backwards; }
+
+/* ---- without 3D: the boards and toys the scene would draw, painted by the page ---- */
+.at-play .at-flaps { --t: min(46px, calc((min(var(--room-w, 360px), 560px) - 44px) / var(--cols) - 4px), calc((var(--room-h, 240px) - var(--take, 0px) - 46px) / (var(--rows) * 1.32 + var(--head, 0)))); grid-area: 2 / 1; place-self: center; display: grid; gap: 6px; justify-items: center; padding: 14px; border-radius: 12px; border: 6px solid hsl(var(--at-wood)); background: hsl(var(--at-night) / 0.9); }
+.at-play .at-flaps:has([data-tone="head"]) { --head: 0.6; }
+/* the clue stands over the deck there: the board keeps clear of it */
+.at-frame[data-tight="2"] .at-play:has(.at-note[data-say]) .at-flaps { --take: 62px; align-self: start; }
+.at-play .at-flaps > div { display: flex; gap: 4px; }
+.at-play .at-flaps :is(i, button) { width: var(--t); height: calc(var(--t) * 1.14); display: grid; place-content: center; padding: 0; border: 0; border-radius: 6px; font-family: inherit; font-style: normal; font-weight: 700; font-size: calc(var(--t) * 0.66); line-height: 1; background: hsl(var(--at-tile)); color: hsl(var(--cream)); }
+.at-play .at-flaps i:empty { background: hsl(var(--at-empty)); }
+.at-play .at-flaps button { background: hsl(var(--at-paper)); color: hsl(var(--ink)); }
+.at-play .at-flaps button[data-at] { background: hsl(var(--lime)); }
+.at-play .at-flaps i[data-tone="right"] { background: hsl(var(--at-right)); color: hsl(var(--ink)); }
+.at-play .at-flaps i[data-tone="wrong"] { background: hsl(var(--at-wrong)); color: hsl(var(--ink)); }
+.at-play .at-flaps i[data-tone="head"] { width: calc(var(--t) * 1.5); height: calc(var(--t) * 1.7); font-size: var(--t); background: hsl(var(--at-paper)); color: hsl(var(--ink)); }
+.at-frame[data-attic="still"] .at-play .at-tag { position: static; grid-area: 2 / 1; align-self: center; width: calc(50% - var(--s2)); max-width: 280px; min-height: clamp(120px, calc(var(--h) * 0.26px), 220px); gap: var(--s2); }
+.at-frame[data-attic="still"] .at-play .at-tag.at-a { justify-self: start; }
+.at-frame[data-attic="still"] .at-play .at-tag.at-b { justify-self: end; }
+.at-play .at-num { font-family: var(--display); font-weight: 400; font-size: clamp(34px, calc(var(--h) * 0.07px), 60px); line-height: 1; }
+.at-frame[data-attic="still"] .at-play .at-toy { display: grid; align-content: center; }
+.at-frame[data-attic="still"] .at-play .at-toy b { position: static; height: clamp(130px, calc(var(--h) * 0.34px), 280px); }
+
+.at-frame[data-attic="still"] .at-play .at-toy b[data-off] { filter: none; background: hsl(var(--pad) / 0.4); }
+.at-frame[data-attic="still"] .at-play .at-tag { align-self: start; margin-top: calc(var(--h) * 0.05px); }
+.at-frame[data-attic="still"] .at-play [data-pad="scarf"] { border-radius: 4px; background: linear-gradient(90deg, var(--own2) 8px, var(--own) 8px calc(100% - 8px), var(--own2) calc(100% - 8px)); }
+.at-frame[data-attic="still"] .at-play .at-ax[data-pad] { background: var(--own, hsl(var(--pad))); }
+.at-frame[data-attic="still"] .at-play .at-cell { border-radius: 8px; background: hsl(var(--at-night) / 0.82); box-shadow: inset 0 0 0 2px hsl(var(--at-wood)); }
+.at-frame[data-attic="still"] .at-play .at-cell[data-lit="right"] { background: hsl(var(--at-done)); box-shadow: inset 0 0 0 2px hsl(var(--at-right)); }
+.at-frame[data-attic="still"] .at-play .at-cell[data-lit="wrong"] { box-shadow: inset 0 0 0 2px hsl(var(--at-wrong)); }
+.at-frame[data-attic="still"] .at-play .at-bsec { position: static; grid-area: 2 / 1; place-self: center; width: auto; font-size: clamp(56px, calc(var(--h) * 0.16px), 130px); }
+.at-frame[data-attic="still"] .at-play .at-names { position: static; grid-area: 2 / 1; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+.at-frame[data-attic="still"] .at-play .at-nm { position: static; width: auto; min-width: 84px; max-width: 46%; padding: var(--s2) var(--s3); border-radius: 8px; background: hsl(var(--at-night) / 0.82); }
 
 /* ---- letters ---- */
 .at-play .at-slots { position: absolute; inset: 0; pointer-events: none; }

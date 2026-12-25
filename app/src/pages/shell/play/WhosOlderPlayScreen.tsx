@@ -32,6 +32,7 @@ import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
+import { dayName } from "@/lib/dayName";
 import { CalendarDays, Check, Share2, Flame, Infinity as InfinityIcon, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -242,10 +243,11 @@ export default function WhosOlderPlayScreen() {
         setStatus("ready");
       } catch (err) {
         console.error("A past edition failed to start:", err);
+        if (dayParam) notify.info(t("result.noSuchDay"));
         await loadDaily();
       }
     },
-    [loadDaily],
+    [loadDaily, dayParam, t],
   );
 
   const startEndless = useCallback(async () => {
@@ -444,7 +446,11 @@ export default function WhosOlderPlayScreen() {
   const challengeHere = challenge && view.dateKey === challenge.dateKey && isDaily ? challenge : null;
   // A best of 0 is not worth a line; the streak only shows once it means something.
   const bestEndless = today?.bestEndless ? today.bestEndless : null;
-  const subtitle = isChallengeRun && challengeParam
+  /** Another day's board says which day it is. */
+  const day = isDaily && isChallengeRun ? t("result.pastSubtitle", { n: view.edition, date: dayName(view.dateKey, i18n?.language) }) : undefined;
+  const subtitle = day && !challengeParam
+    ? day
+    : isChallengeRun && challengeParam
     ? t("whosOlder.challengeSubtitle", { n: view.edition })
     : isDaily
       ? t("whosOlder.dailySubtitle", { n: view.edition })
@@ -781,6 +787,7 @@ export default function WhosOlderPlayScreen() {
       theme={THEME}
       title={t("whosOlder.title")}
       subtitle={subtitle}
+      day={isDaily ? day : t("whosOlder.endlessSubtitle")}
       onExit={exit}
       exitLabel={t("whosOlder.quit")}
       exitConfirm={exitConfirm}

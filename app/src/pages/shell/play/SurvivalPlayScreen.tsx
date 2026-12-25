@@ -46,8 +46,7 @@ import {
   DailySurvivalResult,
   SurvivalResult,
   type DailySurvivalResultData,
-  type SurvivalResultData,
-} from "@/components/shell/play/result/ModeResults";
+  type SurvivalResultData } from "@/components/shell/play/result/ModeResults";
 import { cn } from "@/lib/utils";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useAuth } from "@/contexts/AuthContext";
@@ -679,6 +678,8 @@ function SurvivalRun({
     </>
   );
   const graded = verdict && verdict.kind !== "close" ? verdict : null;
+  /** Nothing tried yet: the one rule a first-timer can't guess. */
+  const fresh = round === 1 && score === 0 && lives === 3;
 
   return (
     <>
@@ -698,9 +699,9 @@ function SurvivalRun({
                 ? clues.map(clueText).join(" · ")
                 : helpStage > 0
                   ? ""
-                  : t("survival.anyPlayerCounts")
+                  : t(fresh ? "survival.firstRule" : "survival.anyPlayerCounts")
           }
-          say={verdict?.kind === "close" || clues.length > 0}
+          say={verdict?.kind === "close" || clues.length > 0 || fresh}
           close={closeCallShake}
           guess={guess}
           onGuessChange={setGuess}

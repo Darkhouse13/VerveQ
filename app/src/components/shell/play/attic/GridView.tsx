@@ -88,7 +88,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   const plate = (label: string, axis: "row" | "col", i: number) => {
     const kit = clubKit(label);
     return (
-      <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={kit ? inkOn(kit.a) : "dark"}>
+      <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={kit ? inkOn(kit.a) : "dark"} style={kit ? ({ "--own": kit.a } as React.CSSProperties) : undefined}>
         <span>{label}</span>
       </div>
     );

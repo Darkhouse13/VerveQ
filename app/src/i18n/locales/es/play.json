@@ -47,7 +47,7 @@
     "unsupportedTitle": "Solo fútbol por ahora",
     "unsupportedMessage": "Más o Menos está disponible actualmente solo para fútbol. Elige fútbol para empezar una ronda.",
     "startFailedTitle": "No se pudo iniciar la ronda",
-    "startFailedMessage": "Higher or Lower no se pudo cargar ahora. Inténtalo de nuevo o vuelve a Jugar.",
+    "startFailedMessage": "Más o Menos no se pudo cargar ahora. Inténtalo de nuevo o vuelve a Jugar.",
     "playFootball": "Jugar fútbol",
     "tryAgain": "Reintentar",
     "backToCompete": "Volver",
@@ -156,7 +156,8 @@
       "leaveRule": "Salir de la página: ronda a 10 puntos.",
       "leftPage": "Saliste de la página: esta ronda vale el mínimo."
     },
-    "wrongInitials": "Sus iniciales no son {{initials}}. Prueba otra vez, no pierdes vida."
+    "wrongInitials": "Sus iniciales no son {{initials}}. Prueba otra vez, no pierdes vida.",
+    "firstRule": "Vale cualquier jugador con estas iniciales. Un nombre equivocado cuesta una vida."
   },
   "careerPath": {
     "modePickerSubtitle": "Elige cómo quieres jugar",
@@ -201,7 +202,7 @@
     "unsupportedTitle": "Solo fútbol por ahora",
     "unsupportedMessage": "Trayectoria está disponible actualmente solo para fútbol. Elige fútbol para empezar una ronda.",
     "startFailedTitle": "No se pudo iniciar la ronda",
-    "startFailedMessage": "No pudimos iniciar una ronda de Career Path ahora. Inténtalo de nuevo o vuelve a Jugar.",
+    "startFailedMessage": "Trayectoria no se pudo iniciar ahora. Inténtalo de nuevo o vuelve a Jugar.",
     "wrongGuessesLeft_one": "Incorrecto — queda {{count}} intento",
     "wrongGuessesLeft_other": "Incorrecto — quedan {{count}} intentos",
     "loading": "Cargando la trayectoria…",
@@ -229,7 +230,7 @@
     "itWas": "Era {{name}}",
     "pointsEarned": "Puntos ganados",
     "nextPlayer": "Siguiente jugador",
-    "title": "Career Path",
+    "title": "Trayectoria",
     "free": {
       "repeat": "Ya lo has probado. Este no cuenta.",
       "unknown": "No conocemos a ese jugador. Revisa el nombre, no pierdes intento."
@@ -783,7 +784,9 @@
       "none": "Sin respuesta",
       "skip": "Saltada",
       "helped": "Con ayuda"
-    }
+    },
+    "pastSubtitle": "{{date}} · n.º {{n}}",
+    "noSuchDay": "Ese día no está aquí. Este es el juego de hoy."
   },
   "run": {
     "day_one": "Día {{count}}",

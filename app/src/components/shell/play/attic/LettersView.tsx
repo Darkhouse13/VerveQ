@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Keys } from "../keyboard/Keys";
+import { useIn3d } from "@/lib/attic";
+import { boardLines } from "./boardLines";
+import { StillBoard } from "./StillBoard";
 import { moveTo, useStage } from "./stage";
 
 export interface LettersViewProps {
@@ -30,6 +33,7 @@ export interface LettersViewProps {
 
 export function LettersView(p: LettersViewProps) {
   const { t } = useTranslation("play");
+  const in3d = useIn3d();
   const slots = useRef<HTMLDivElement>(null);
   const stage = useStage({
     place(m) {
@@ -71,6 +75,19 @@ export function LettersView(p: LettersViewProps) {
   }, [isTold]);
   const press = useCallback((key: Element | null) => stage.current?.press(key), [stage]);
 
+  const blank = (slot: number) => (
+    <button
+      key={`${boardKey}-${slot}`}
+      type="button"
+      data-s={slot}
+      data-at={slot === cursor ? "" : undefined}
+      aria-label={[t("missingLetters.blankLabel", { n: slot + 1 }), typed[slot]].filter(Boolean).join(": ")}
+      onClick={() => p.onCursor(slot)}
+      data-testid="missing-letters-blank"
+    >
+      {in3d ? null : typed[slot]}
+    </button>
+  );
   return (
     <>
       {isTold && <div className="at-skip" onClick={p.onSkip} />}
@@ -78,19 +95,23 @@ export function LettersView(p: LettersViewProps) {
         {!isTold &&
           p.tiles.map((c, i) => c ?? (p.blanks.includes(i) ? t("missingLetters.blank") : "")).join(" ")}
       </p>
-      <div ref={slots} className="at-slots" data-testid="missing-letters-board">
-        {!isTold &&
-          p.blanks.map((_, slot) => (
-            <button
-              key={`${boardKey}-${slot}`}
-              type="button"
-              data-s={slot}
-              aria-label={[t("missingLetters.blankLabel", { n: slot + 1 }), typed[slot]].filter(Boolean).join(": ")}
-              onClick={() => p.onCursor(slot)}
-              data-testid="missing-letters-blank"
-            />
-          ))}
-      </div>
+      {in3d ? (
+        <div ref={slots} className="at-slots" data-testid="missing-letters-board">
+          {!isTold && p.blanks.map((_, slot) => blank(slot))}
+        </div>
+      ) : (
+        <StillBoard
+          testId="missing-letters-board"
+          rows={boardLines(told ? [...told.name.toUpperCase()] : p.tiles).map((line) =>
+            line.map(({ char, index }) => {
+              const slot = (told?.blanks ?? p.blanks).indexOf(index);
+              if (slot < 0) return { char };
+              if (!told) return { char, tap: blank(slot) };
+              return { char, tone: told.guess[slot] === char ? "right" : "wrong" };
+            }),
+          )}
+        />
+      )}
       <div className="at-deck at-keys">
         {p.hint && !isTold && (
           <p className="at-hint" data-testid="missing-letters-one-try">

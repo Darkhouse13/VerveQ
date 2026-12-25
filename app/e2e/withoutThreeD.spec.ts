@@ -1,0 +1,61 @@
+/**
+ * A phone that cannot show the 3D attic plays the same games in the same look
+ * (2026-12-25: until then it got the old flat screens): the page over a still
+ * picture, with every board the scene would have drawn, and all of it in sight.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("verveq_lang_chosen", "1");
+    localStorage.setItem("i18nextLng", "en");
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+});
+
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('.at-frame[data-attic="still"]')).toBeVisible({ timeout: 45_000 });
+}
+
+test("Missing Letters: the board, a check, the verdict", async ({ page }) => {
+  await open(page, "/missing-letters");
+  const blanks = page.getByTestId("missing-letters-blank");
+  await expect(blanks.first()).toBeInViewport({ ratio: 1 });
+  const n = await blanks.count();
+  for (let i = 0; i < n; i++) await page.getByTestId("missing-letters-key-A").click();
+  await expect(blanks.first()).toHaveText("A");
+  await page.getByTestId("missing-letters-check").click();
+  await expect(page.getByTestId("missing-letters-answer")).toBeVisible();
+});
+
+test("Who's Older and Higher or Lower: a tap is answered", async ({ page }) => {
+  await open(page, "/whos-older");
+  await page.getByTestId("whos-older-card-a").click();
+  await expect(page.locator(".at-pv")).toBeVisible();
+  await open(page, "/higher-lower");
+  const b = page.getByTestId("higher-lower-card-b");
+  await expect(b).toContainText("?");
+  await page.getByTestId("higher-lower-higher").click();
+  await expect(b).toContainText(/\d/);
+});
+
+test("Survival, the grid, Career Path and 60 Seconds show what they ask", async ({ page }) => {
+  await open(page, "/daily-survival");
+  await expect(page.locator(".at-flaps")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("survival-guess")).toBeInViewport({ ratio: 1 });
+  await open(page, "/verve-grid");
+  await expect(page.locator(".at-cell")).toHaveCount(9);
+  await open(page, "/career-path");
+  await page.getByText("One at a time").click();
+  await expect(page.getByTestId("career-path-clubs")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("career-path-guess")).toBeInViewport({ ratio: 1 });
+  await open(page, "/blitz");
+  await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".at-opt").last()).toBeInViewport({ ratio: 1 });
+});

@@ -13,9 +13,9 @@ import type { DrawRules } from "@/lib/drawApi/types";
 
 /**
  * What a bust would leave: the engine pays out cumulative × bustKeep on a
- * failed round. Floored — the result screen shows whole points, and rounding a
- * consolation payout UP would overstate what a bust actually keeps.
+ * failed round. Rounded exactly as the result screen rounds it: "keeps 112" and
+ * then 113 points looked like a mistake.
  */
 export function bustKeepValue(cumulative: number, rules: DrawRules): number {
-  return Math.floor(cumulative * rules.bustKeep);
+  return Math.round(cumulative * rules.bustKeep);
 }

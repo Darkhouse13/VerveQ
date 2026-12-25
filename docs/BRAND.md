@@ -44,7 +44,7 @@ emails, static pages, reels.
 |---|---|---|
 | ink | `#121212` | The text color on any colored fill, and the ground of share images and reels. |
 | night | `#0B0D14` | The ground of every page (since 2026-12-25). Panels are `#181B25` with a quiet `#333849`-like edge, never a white outline. |
-| cream | `#FFF7F0` | Text on ink. The ground of long-form reading cards (rules, legal, SEO articles). |
+| cream | `#FFF7F0` | Text on ink and night. |
 | lime | `#C6FF1A` | **The one action color**: the thing to tap, plus small accents. Never a large fill, and it never casts a shadow. |
 | blue | `#0084FF` | Mode accent: Who's Older |
 | pink | `#FF3DC5` | Mode accent: Missing Letters |

@@ -117,8 +117,13 @@ export function AskView({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim()) onShoot();
-    else line.current?.focus();
+    if (text.trim()) return onShoot();
+    const el = line.current;
+    if (!el) return;
+    if (!own) el.focus();
+    el.classList.remove("fc-bad");
+    void el.offsetWidth;
+    el.classList.add("fc-bad");
   };
 
   const message =

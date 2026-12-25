@@ -14,7 +14,7 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 
 const SHOTS = "e2e/artifacts/missing-letters";
 
-// The rules, read off the flat tiles: in 3D the letters are drawn, not elements.
+// The rules, read off the board of a phone without 3D: in 3D the letters are drawn, not elements.
 test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
 
 /** A fresh visitor whose `navigator.share` records what it was handed. */
@@ -70,7 +70,7 @@ async function guessBlind(page: Page) {
 async function blanksFor(page: Page, name: string): Promise<string> {
   const letters = [...name.toUpperCase()].filter((c) => c !== " ");
   const kinds = await board(page).evaluate((el) =>
-    [...el.querySelectorAll(":scope > div > *")].map((t) => t.getAttribute("data-testid") === "missing-letters-blank"),
+    [...el.querySelectorAll(":scope > div > *")].map((t) => t.querySelector('[data-testid="missing-letters-blank"]') !== null),
   );
   expect(kinds.length, `board for ${name}`).toBe(letters.length);
   return kinds.flatMap((blank, i) => (blank ? [letters[i]] : [])).join("");

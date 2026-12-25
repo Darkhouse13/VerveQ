@@ -25,6 +25,7 @@ import { api } from "../../../../../convex/_generated/api";
 import { ResultDetails, ResultScreen } from "./ResultScreen";
 import { HeroPill, ResultHero } from "./ResultHero";
 import { NextTodayCard, ResultActions, type ResultAction } from "./ResultActions";
+import { firstThing } from "./firstThing";
 import { useNextToday } from "./useNextToday";
 import type { TodayGame } from "./nextToday";
 import { answerGrid, resultShareUrl, useResultShare, type ShareMode } from "./shareResult";
@@ -84,6 +85,7 @@ export interface BlitzResultData {
   score: number;
   correctCount: number;
   wrongCount: number;
+  answers?: ReadonlyArray<ReviewItem>;
   sport: string;
 }
 
@@ -223,6 +225,7 @@ function AnswerList({ rows }: { rows: ReadonlyArray<AnswerRow> }) {
 
 /** What the server says about a finished daily (dailyChallenge.getReview). */
 export type DailyReview = FunctionReturnType<typeof api.dailyChallenge.getReview>;
+export type ReviewItem = NonNullable<DailyReview>["items"][number];
 
 const OUTCOME = {
   right: { fill: "bg-verdict-right", icon: <Check size={14} strokeWidth={3.5} /> },
@@ -232,7 +235,7 @@ const OUTCOME = {
 } as const;
 
 /** Every question of a finished daily: the right answer, and yours when it was another. */
-function ReviewList({ items }: { items: NonNullable<DailyReview>["items"] }) {
+function ReviewList({ items }: { items: ReadonlyArray<ReviewItem> }) {
   const { t } = useTranslation("play");
   return (
     <ol data-testid="result-answers">
@@ -460,9 +463,8 @@ export function SurvivalResult({
         status={<RatingLine {...result} />}
         actions={
           <ResultActions
-            primary={ShareAction(share, t("dailyShare.cta"))}
+            {...firstThing(result.score, ShareAction(share, t("dailyShare.cta")), PlayAgainAction(onPlayAgain, t("result.playAgain")))}
             next={<NextTodayFor from={null} mode="survival" />}
-            secondary={[PlayAgainAction(onPlayAgain, t("result.playAgain"))]}
           />
         }
         details={
@@ -577,13 +579,13 @@ export function BlitzResult({
         }
         actions={
           <ResultActions
-            primary={ShareAction(share, t("dailyShare.cta"))}
+            {...firstThing(result.score, ShareAction(share, t("dailyShare.cta")), PlayAgainAction(onPlayAgain, t("result.playAgain")))}
             next={<NextTodayFor from={null} mode="blitz" />}
-            secondary={[PlayAgainAction(onPlayAgain, t("result.playAgain"))]}
           />
         }
         details={
-          <ResultDetails summary={t("result.details")} testId="result-details">
+          <ResultDetails summary={t(result.answers?.length ? "result.answers" : "result.details")} testId="result-details">
+            {result.answers && result.answers.length > 0 && <ReviewList items={result.answers} />}
             <StatRows
               rows={[
                 [t("result.stat.correct"), result.correctCount],

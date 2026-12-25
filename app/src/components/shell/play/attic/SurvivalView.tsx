@@ -1,6 +1,9 @@
 /** Survival in 3D: two letters on the board, three bulbs for lives, and the cat counting on you to miss. */
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useIn3d } from "@/lib/attic";
+import { boardLines } from "./boardLines";
+import { StillBoard } from "./StillBoard";
 import { useStage } from "./stage";
 import { Typing } from "./Typing";
 import { Verdict } from "./Verdict";
@@ -31,6 +34,7 @@ export interface SurvivalViewProps {
 export function SurvivalView(p: SurvivalViewProps) {
   const { t } = useTranslation("play");
   const input = useRef<HTMLInputElement>(null);
+  const in3d = useIn3d();
   const stage = useStage({ show: (m) => m.show && { box: m.show, above: m.cat } });
   const s = () => stage.current;
   const lives = useRef(p.lives);
@@ -79,6 +83,14 @@ export function SurvivalView(p: SurvivalViewProps) {
   return (
     <>
       <p className="sr-only">{p.challenge?.initials.split("").join(" ")}</p>
+      {!in3d && p.challenge && (
+        <StillBoard
+          rows={[
+            [...p.challenge.initials].map((char) => ({ char, tone: "head" as const })),
+            ...(p.masked ? boardLines([...p.masked.toUpperCase()].map((c) => (/[\p{L} '-]/u.test(c) ? c : null))) : []),
+          ]}
+        />
+      )}
       <div className="at-deck">
         <p className="at-ask">
           <span>{t("survival.whoHasInitials")}</span>
@@ -86,7 +98,7 @@ export function SurvivalView(p: SurvivalViewProps) {
         </p>
         <p className="at-note" data-say={p.say ? "" : undefined} aria-live="polite" data-testid="survival-note">
           {/* The clues arrive as "Nationality: France | Position: Midfield": each stays whole on its line. */}
-          {p.note.split(" | ").map((clue, i) => (
+          {p.note !== "" && p.note.split(" | ").map((clue, i) => (
             <span key={i}>{i > 0 ? ` ${clue}` : clue}</span>
           ))}
         </p>

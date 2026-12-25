@@ -38,6 +38,8 @@ export interface AtticFrameProps {
   score?: ReactNode;
   headerRight?: ReactNode;
   tabRule: string | null;
+  /** Which run this is, when it is not today's: another day's board, or the endless one. */
+  day?: string;
   /** The game's 3D view; without one, `children` go on the sheet. */
   view?: ReactNode;
   /** "ask" while a question is open, "told" while its answer is on show. */
@@ -56,6 +58,7 @@ export function AtticFrame({
   score,
   headerRight,
   tabRule,
+  day,
   view,
   state = "ask",
   children,
@@ -267,6 +270,7 @@ export function AtticFrame({
         <div className="at-mid">
           {progress ?? score}
           {progress && score && <div className="at-score">{score}</div>}
+          {day && <p className="at-rule" data-testid="stage-day">{day}</p>}
           {tabRule && playing && (
             <p className="at-rule" data-testid="stage-tab-rule">
               {tabRule}

@@ -119,7 +119,7 @@ export function PathView(p: PathViewProps) {
               data-wait={i * 90}
               data-ink={inkOn(a)}
               // Room for the whole name: a cut club is a lost clue.
-              style={{ "--len": row.name.length + (row.loan ? 7 : 0) } as React.CSSProperties}
+              style={{ "--len": row.name.length + (row.loan ? 7 : 0), "--own": a, "--own2": isPale(a) && isPale(b) ? INK : b } as React.CSSProperties}
             >
               <i>{row.position}</i>
               <span>{row.name}</span>

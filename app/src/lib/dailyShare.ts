@@ -5,6 +5,7 @@
 import type { DailyGame } from "@/components/shell/play/whosOlder/WhosOlderRetention";
 import { drawBrandLockup } from "@/lib/brandCanvas";
 import { brandColor } from "@/lib/brandTokens";
+import roomTall from "@/components/shell/home/img/front-tall.webp";
 
 export const INSTAGRAM_HANDLE = "playverveq";
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
@@ -54,15 +55,7 @@ export function visibleStandingPct(standing: { below: number; finishers: number 
 
 // ── Story image ────────────────────────────────────────────────────────────
 
-/**
- * The story's colors are the brand tokens (lib/brandTokens.ts mirrors
- * src/index.css): ink ground, cream type, lime brand line and link, the
- * game's mode accent as the score card over the other game's as its offset.
- */
-const STORY_PALETTE = {
-  older: { card: brandColor("blue"), offset: brandColor("pink") },
-  letters: { card: brandColor("pink"), offset: brandColor("blue") },
-} as const;
+/** The story is set in the attic the games are played in, with the pages' own title face. */
 const INK = brandColor("ink");
 const CREAM = brandColor("cream");
 const LIME = brandColor("lime");
@@ -98,6 +91,25 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
+/** The attic behind the story, dimmed so type reads on it. Without it (a lost connection) the ground stays ink. */
+async function drawRoom(ctx: CanvasRenderingContext2D, w: number, h: number): Promise<void> {
+  const room = new Image();
+  room.src = roomTall;
+  try {
+    if (!room.decode) return;
+    await room.decode();
+  } catch {
+    return;
+  }
+  const k = Math.max(w / room.naturalWidth, h / room.naturalHeight);
+  const dw = room.naturalWidth * k, dh = room.naturalHeight * k;
+  ctx.drawImage(room, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  ctx.globalAlpha = 0.52;
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalAlpha = 1;
+}
+
 /** Shrinks the font until `text` fits `maxWidth`. */
 function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, size: number, family: string, maxWidth: number) {
   let s = size;
@@ -114,11 +126,11 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, si
  */
 export async function renderStoryImage(input: StoryInput): Promise<Blob> {
   const W = 1080, H = 1920, SIDE = 60, TOP = 220, BOTTOM = 320;
-  const p = STORY_PALETTE[input.game];
   const HEAD = "'Space Grotesk', sans-serif";
+  const DISPLAY = "'Bowlby One', 'Arial Black', sans-serif";
   const MONO = "'JetBrains Mono', monospace";
   try {
-    await Promise.all([document.fonts.load(`700 100px ${HEAD}`), document.fonts.load(`700 40px ${MONO}`)]);
+    await Promise.all([document.fonts.load(`700 100px ${HEAD}`), document.fonts.load(`700 40px ${MONO}`), document.fonts.load(`400 100px ${DISPLAY}`)]);
   } catch {
     // A missing webfont falls back to the stack; the image still renders.
   }
@@ -129,46 +141,37 @@ export async function renderStoryImage(input: StoryInput): Promise<Blob> {
   if (!ctx) throw new Error("no 2d context");
   ctx.fillStyle = INK;
   ctx.fillRect(0, 0, W, H);
+  await drawRoom(ctx, W, H);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
   // Brand lockup + game title
   drawBrandLockup(ctx, { x: W / 2, y: TOP + 50, cap: 40, align: "center" });
   ctx.fillStyle = CREAM;
-  fitFont(ctx, input.title.toUpperCase(), 700, 110, HEAD, W - SIDE * 2);
+  fitFont(ctx, input.title.toUpperCase(), 400, 104, DISPLAY, W - SIDE * 2);
   ctx.fillText(input.title.toUpperCase(), W / 2, TOP + 190);
   ctx.font = `700 52px ${MONO}`;
   ctx.fillText(`#${input.edition}`, W / 2, TOP + 270);
 
-  // Score card: the mode's color over the other game's offset, ink border —
-  // the reel's card, its cream score dropping an ink shadow.
-  const cx = SIDE + 60, cy = TOP + 340, cw = W - (SIDE + 60) * 2, ch = 420, r = 28;
-  ctx.fillStyle = p.offset;
-  roundRect(ctx, cx + 18, cy + 18, cw, ch, r);
-  ctx.fill();
-  ctx.fillStyle = p.card;
-  roundRect(ctx, cx, cy, cw, ch, r);
-  ctx.fill();
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = INK;
-  ctx.stroke();
+  // The score, as large as the picture allows.
+  const cy = TOP + 340, ch = 420;
   const scoreText = String(input.score);
-  ctx.font = `700 260px ${HEAD}`;
-  const scoreW = ctx.measureText(scoreText).width;
-  ctx.font = `700 120px ${HEAD}`;
   const totalText = `/${input.total}`;
+  ctx.font = `400 330px ${DISPLAY}`;
+  const scoreW = ctx.measureText(scoreText).width;
+  ctx.font = `400 130px ${DISPLAY}`;
   const totalW = ctx.measureText(totalText).width;
   const startX = W / 2 - (scoreW + totalW) / 2;
   ctx.textAlign = "left";
-  ctx.fillStyle = INK;
-  ctx.font = `700 260px ${HEAD}`;
-  ctx.fillText(scoreText, startX + 8, cy + 300 + 8);
+  ctx.shadowColor = INK;
+  ctx.shadowOffsetY = 12;
   ctx.fillStyle = CREAM;
-  ctx.fillText(scoreText, startX, cy + 300);
-  ctx.globalAlpha = 0.85;
-  ctx.font = `700 120px ${HEAD}`;
-  ctx.fillText(totalText, startX + scoreW, cy + 300);
-  ctx.globalAlpha = 1;
+  ctx.font = `400 330px ${DISPLAY}`;
+  ctx.fillText(scoreText, startX, cy + 330);
+  ctx.font = `400 130px ${DISPLAY}`;
+  ctx.fillText(totalText, startX + scoreW, cy + 330);
+  ctx.shadowColor = "transparent";
+  ctx.shadowOffsetY = 0;
   ctx.textAlign = "center";
 
   // The grid, grouped by tier.

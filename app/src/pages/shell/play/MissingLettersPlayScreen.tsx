@@ -31,6 +31,7 @@ import type { FunctionReturnType } from "convex/server";
 import { useTranslation } from "react-i18next";
 import { countryName } from "@/lib/countryName";
 import { notify } from "@/lib/notify";
+import { dayName } from "@/lib/dayName";
 import { CalendarDays, Check, Share2, Flame, Infinity as InfinityIcon, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -67,6 +68,7 @@ import {
   completeRun,
   abandonRun,
 } from "@/lib/gameAnalytics";
+import { boardLines } from "@/components/shell/play/attic/boardLines";
 import { cn } from "@/lib/utils";
 import { api } from "../../../../convex/_generated/api";
 
@@ -100,23 +102,6 @@ function emojiRow(history: Reveal[]): string {
 }
 
 type Cell = { char: string | null; index: number };
-
-/**
- * The board's lines: one per word, and a long hyphenated word breaks after its
- * hyphen ("PIERRE-" / "EMERICK") so a phone never shrinks tiles to slivers.
- */
-function boardLines(tiles: Array<string | null>): Cell[][] {
-  const words: Cell[][] = [[]];
-  tiles.forEach((char, index) => {
-    if (char === " ") words.push([]);
-    else words[words.length - 1].push({ char, index });
-  });
-  return words.flatMap((word) => {
-    const hyphen = word.findIndex((c) => c.char === "-");
-    if (word.length <= 10 || hyphen < 0) return [word];
-    return [word.slice(0, hyphen + 1), word.slice(hyphen + 1)];
-  });
-}
 
 const isLetterCell = (c: Cell) => c.char === null || /\p{L}/u.test(c.char);
 
@@ -233,10 +218,11 @@ export default function MissingLettersPlayScreen() {
         setStatus("ready");
       } catch (err) {
         console.error("A past edition failed to start:", err);
+        if (dayParam) notify.info(t("result.noSuchDay"));
         await loadDaily();
       }
     },
-    [loadDaily],
+    [loadDaily, dayParam, t],
   );
 
   const startEndless = useCallback(async () => {
@@ -523,7 +509,11 @@ export default function MissingLettersPlayScreen() {
   const challengeHere = challenge && view.dateKey === challenge.dateKey && isDaily ? challenge : null;
   // A best of 0 is not worth a line.
   const bestEndless = today?.bestEndless ? today.bestEndless : null;
-  const subtitle = isChallengeRun && challengeParam
+  /** Another day's board says which day it is. */
+  const day = isDaily && isChallengeRun ? t("result.pastSubtitle", { n: view.edition, date: dayName(view.dateKey, i18n?.language) }) : undefined;
+  const subtitle = day && !challengeParam
+    ? day
+    : isChallengeRun && challengeParam
     ? t("missingLetters.challengeSubtitle", { n: view.edition })
     : isDaily
       ? t("missingLetters.dailySubtitle", { n: view.edition })
@@ -873,6 +863,7 @@ export default function MissingLettersPlayScreen() {
       theme={THEME}
       title={t("missingLetters.title")}
       subtitle={subtitle}
+      day={isDaily ? day : t("missingLetters.endlessSubtitle")}
       onExit={exit}
       exitLabel={t("missingLetters.quit")}
       exitConfirm={exitConfirm}

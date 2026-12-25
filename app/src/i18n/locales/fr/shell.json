@@ -251,10 +251,10 @@
       "knowledge": "Culture générale"
     },
     "supportHeading": "Aide & communauté",
-    "supportDescription": "Contactez-nous pour de l'aide ou suivez-nous pour les actualités.",
+    "supportDescription": "Écris-nous pour de l'aide, ou suis-nous pour les nouvelles.",
     "supportFollowX": "Suivre sur X",
     "supportContact": "Contacter le support",
-    "supportCoffee": "Offrez-nous un café",
+    "supportCoffee": "Offre-nous un café",
     "dailySaveFailed": "Impossible d'enregistrer le thème de ton Quiz du jour."
   },
   "arenaHub": {
@@ -320,11 +320,11 @@
       "description": "Une partie de survie par jour, la même pour tous : trouve des joueurs à partir de leurs initiales jusqu'à ne plus avoir de vies. Une tentative."
     },
     "whosOlder": {
-      "title": "Who's Older? — Le jeu d'âge foot du jour | VerveQ",
+      "title": "Qui est le plus âgé ? Le jeu d'âge foot du jour | VerveQ",
       "description": "Deux footballeurs : touche le plus âgé. Dix manches par jour, et l'écart passe des années aux jours. Les mêmes duos pour tous, puis le mode sans fin."
     },
     "missingLetters": {
-      "title": "Missing Letters — Trouve le footballeur du jour | VerveQ",
+      "title": "Lettres manquantes : trouve le footballeur du jour | VerveQ",
       "description": "Trouve le footballeur à partir des lettres manquantes. Dix noms par jour, du facile à l'impossible, avec sa nation en indice. Puis le mode sans fin."
     },
     "blitz": {
@@ -332,11 +332,11 @@
       "description": "Soixante secondes pour répondre à un maximum de questions de foot. Pas de joker, pas de seconde chance — juste ta vitesse de réflexion. Gratuit."
     },
     "higherLower": {
-      "title": "Higher or Lower — Le jeu des stats foot | VerveQ",
+      "title": "Plus ou Moins : le jeu des stats foot | VerveQ",
       "description": "La stat du joueur suivant est-elle plus haute ou plus basse ? Buts, matchs et trophées, un choix à la fois. Une erreur et la série s'arrête."
     },
     "careerPath": {
-      "title": "Career Path — Trouve le joueur par ses clubs | VerveQ",
+      "title": "Parcours de carrière : trouve le joueur par ses clubs | VerveQ",
       "description": "Lis le parcours d'un footballeur club par club et trouve-le avant d'épuiser tes essais. Les fautes de frappe passent, des centaines de carrières."
     },
     "verveGrid": {

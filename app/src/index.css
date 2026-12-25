@@ -193,17 +193,6 @@
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--scrollbar-thumb) / 0.35) transparent;
   }
-
-  /*
-   * The static SEO pages (seo/build.mjs) are cream documents with their own
-   * scoped stylesheet; the app CSS loads underneath them and must not paint
-   * the ink ground around their block. SeoPageHost sets the class while the
-   * static block is the visible page.
-   */
-  html.seo-static-page,
-  html.seo-static-page body {
-    background-color: hsl(var(--cream));
-  }
 }
 
 @layer base {

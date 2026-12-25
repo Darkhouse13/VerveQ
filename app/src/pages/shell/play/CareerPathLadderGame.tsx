@@ -351,7 +351,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
 
   const correctCount = results.filter((item) => item.correct).length;
   const guessesRemaining = Math.max(0, maxGuesses - wrongGuessCount);
-  const metrics = { score: totalScore + (result ? 0 : score), lives: guessesRemaining };
+  const metrics = { score: totalScore, lives: guessesRemaining };
   const exit = () => navigate(SHELL_ROUTES.home);
 
   const handleShare = async () => {

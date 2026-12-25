@@ -209,7 +209,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
   const letters = ["A", "B", "C", "D", "E", "F"];
   const renderQ = (q, n, from = null) => {
     const img = q.imageUrl
-      ? `<p><img src="${esc(q.imageUrl)}" alt="${esc(loc.imageAlt(n))}" loading="lazy" decoding="async" width="400" height="240" style="width:100%;max-width:400px;height:240px;object-fit:contain;border:2px solid #121212;border-radius:8px;background:#fff"></p>`
+      ? `<p><img src="${esc(q.imageUrl)}" alt="${esc(loc.imageAlt(n))}" loading="lazy" decoding="async" width="400" height="240" style="width:100%;max-width:400px;height:240px;object-fit:contain;border-radius:8px;background:#fff"></p>`
       : "";
     const idx = q.options.indexOf(q.correctAnswer);
     return `<div class="seo-q"><h3>${n}. ${esc(q.question)}</h3>${img}<ol>${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>

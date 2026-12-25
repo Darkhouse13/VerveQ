@@ -156,7 +156,8 @@
       "leaveRule": "Leaving the page drops the round to 10 points.",
       "leftPage": "You left the page, so this round is worth the minimum."
     },
-    "wrongInitials": "His initials are not {{initials}}. Try again, no life lost."
+    "wrongInitials": "His initials are not {{initials}}. Try again, no life lost.",
+    "firstRule": "Any player with these initials counts. A wrong name costs a life."
   },
   "careerPath": {
     "modePickerSubtitle": "Choose how you want to play",
@@ -783,7 +784,9 @@
       "none": "No answer",
       "skip": "Skipped",
       "helped": "With help"
-    }
+    },
+    "pastSubtitle": "{{date}} · #{{n}}",
+    "noSuchDay": "That day isn't here. This is today's game."
   },
   "run": {
     "day_one": "Day {{count}}",

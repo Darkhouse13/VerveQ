@@ -13,6 +13,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
+import { firstThing } from "@/components/shell/play/result/firstThing";
 import { RevealedAnswer, VerdictBadge } from "@/components/shell/play/StageSignals";
 import { cn } from "@/lib/utils";
 import { clubsForDisplay, type CareerPathClub } from "../../../../../convex/lib/careerPathClubs";
@@ -104,20 +105,21 @@ export function CareerPathClassicResult({
       }
       actions={
         <ResultActions
-          primary={{
-            label: t("careerPath.shareResult"),
-            icon: <Share2 size={18} aria-hidden="true" />,
-            onClick: onShare,
-            testId: "career-path-share",
-          }}
-          secondary={[
+          {...firstThing(
+            correct ? score : 0,
+            {
+              label: t("careerPath.shareResult"),
+              icon: <Share2 size={18} aria-hidden="true" />,
+              onClick: onShare,
+              testId: "career-path-share",
+            },
             {
               label: t("careerPath.nextPlayer"),
               icon: <ArrowRight size={18} aria-hidden="true" />,
               onClick: onNext,
               testId: "career-path-next",
             },
-          ]}
+          )}
         />
       }
       footer={onAccount ? <GuestFooter onAccount={onAccount} /> : undefined}

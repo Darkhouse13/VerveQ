@@ -79,8 +79,7 @@ type LandingPhase =
   | "intro"
   | "playing"
   | "completed_guest"
-  | "completed_account"
-  | "error";
+  | "completed_account";
 
 function topicLabel(view: DuelView, t: (key: string) => string) {
   if (view.mode === "came_first") return t("duelLink.topicCameFirst");
@@ -103,7 +102,6 @@ export default function DuelLinkScreen() {
 
   const [phase, setPhase] = useState<LandingPhase>("loading");
   const [view, setView] = useState<DuelView | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [guestToken, setGuestToken] = useState<string | null>(null);
 
   // Wait for auth to stabilise before claiming — otherwise a refreshing user
@@ -169,8 +167,9 @@ export default function DuelLinkScreen() {
         }
       } catch (e) {
         if (cancelled) return;
-        setErrorMsg(friendlyError(e, t("duelLink.errorLoadFailed")));
-        setPhase("error");
+        // No such duel, or one long gone: the page that says duels have ended, and what there is instead.
+        console.error("Duel link failed:", e);
+        navigate("/duels", { replace: true });
       }
     })();
     return () => {
@@ -187,20 +186,6 @@ export default function DuelLinkScreen() {
     return (
       <DuelFrame onExit={goHome}>
         <LoadingLine>{t("duelLink.loading")}</LoadingLine>
-      </DuelFrame>
-    );
-  }
-
-  if (phase === "error") {
-    return (
-      <DuelFrame onExit={goHome}>
-        <Card elevation="lifted" padding="lg" className="mt-6 text-center" data-testid="duel-link-error">
-          <p className="mb-2 font-heading text-title-sm font-bold">{t("duelLink.linkUnavailableTitle")}</p>
-          <p className="mb-5 break-words text-body-sm text-muted-foreground">{errorMsg}</p>
-          <Button variant="primary" size="lg" block onClick={goHome}>
-            {t("duelLink.goHome")}
-          </Button>
-        </Card>
       </DuelFrame>
     );
   }

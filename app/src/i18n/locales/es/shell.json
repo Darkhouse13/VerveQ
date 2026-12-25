@@ -320,11 +320,11 @@
       "description": "Una partida de survival al día, igual para todos: nombra jugadores por sus iniciales hasta quedarte sin vidas. Un solo intento."
     },
     "whosOlder": {
-      "title": "Who's Older? — El juego diario de edades | VerveQ",
+      "title": "¿Quién es mayor? El juego diario de edades | VerveQ",
       "description": "Dos futbolistas: toca el mayor. Diez rondas al día y la diferencia baja de años a días. Las mismas parejas para todos y después, modo infinito."
     },
     "missingLetters": {
-      "title": "Missing Letters — Adivina el futbolista del día | VerveQ",
+      "title": "Letras perdidas: adivina el futbolista del día | VerveQ",
       "description": "Adivina el futbolista con las letras que faltan. Diez nombres al día, de fácil a imposible, con su país como pista. Después, modo infinito."
     },
     "blitz": {
@@ -332,11 +332,11 @@
       "description": "Sesenta segundos para responder todas las preguntas de fútbol que puedas. Sin comodines ni segundas oportunidades. Gratis."
     },
     "higherLower": {
-      "title": "Higher or Lower — El juego de estadísticas | VerveQ",
+      "title": "Más o Menos: el juego de estadísticas | VerveQ",
       "description": "¿La estadística del siguiente jugador es mayor o menor? Goles, partidos y títulos, de uno en uno. Un fallo y se acaba la racha."
     },
     "careerPath": {
-      "title": "Career Path — Nombra al jugador por sus clubes | VerveQ",
+      "title": "Trayectoria: nombra al jugador por sus clubes | VerveQ",
       "description": "Lee la trayectoria de un futbolista club a club y nómbralo antes de quedarte sin intentos. Se perdonan erratas, cientos de carreras."
     },
     "verveGrid": {

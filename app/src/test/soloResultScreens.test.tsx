@@ -278,3 +278,37 @@ describe("in-play verdict pattern (source contracts)", () => {
     }
   });
 });
+
+describe("what a run leaves behind", () => {
+  it("60 Seconds lists every answer given, with the right one", () => {
+    const row = { timeTaken: null, explanation: null, helped: false, points: 0 };
+    render(
+      <MemoryRouter>
+        <BlitzResult
+          result={{
+            score: 100, correctCount: 1, wrongCount: 1, sport: "football",
+            answers: [
+              { ...row, prompt: "Who won Euro 2004?", answer: "Greece", yours: "Greece", outcome: "right" },
+              { ...row, prompt: "Who won Euro 1992?", answer: "Denmark", yours: "Germany", outcome: "wrong" },
+            ],
+          }}
+          onPlayAgain={() => {}}
+          onExit={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    const list = screen.getByTestId("result-answers");
+    expect(list.textContent).toContain("Denmark");
+    expect(list.textContent).toContain("You said Germany");
+  });
+
+  it("after a zero, another go is the first button", () => {
+    render(
+      <MemoryRouter>
+        <BlitzResult result={{ score: 0, correctCount: 0, wrongCount: 5, sport: "football" }} onPlayAgain={() => {}} onExit={() => {}} />
+      </MemoryRouter>,
+    );
+    const again = screen.getByTestId("result-play-again");
+    expect(again.compareDocumentPosition(screen.getByTestId("result-share")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

@@ -26,6 +26,7 @@ import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/pl
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
+import { firstThing } from "@/components/shell/play/result/firstThing";
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import { buildHigherLowerSharePayload, shareResult } from "@/lib/gameShare";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
@@ -397,6 +398,17 @@ export default function HigherLowerPlayScreen() {
         <HigherLowerResult
           score={score}
           poolExhausted={endReason === "pool_exhausted"}
+          last={
+            feedback && playerAName && playerBName
+              ? {
+                  what: [formatStatKey(statKey), displayLabel, seasonDisplay].filter(Boolean).join(", "),
+                  pair: [
+                    [playerAName, playerAValue],
+                    [playerBName, feedback.value],
+                  ],
+                }
+              : undefined
+          }
           onShare={() => void handleShare()}
           onPlayAgain={startGame}
         />
@@ -583,11 +595,14 @@ export default function HigherLowerPlayScreen() {
 export function HigherLowerResult({
   score,
   poolExhausted,
+  last,
   onShare,
   onPlayAgain,
 }: {
   score: number;
   poolExhausted: boolean;
+  /** The two that ended the run, with both numbers. */
+  last?: { what: string; pair: ReadonlyArray<readonly [string, number]> };
   onShare: () => void;
   onPlayAgain: () => void;
 }) {
@@ -600,22 +615,36 @@ export function HigherLowerResult({
           {poolExhausted && <HeroPill>{t("higherLower.poolExhausted")}</HeroPill>}
         </ResultHero>
       }
+      status={
+        last && (
+          <dl className="mx-auto w-full max-w-sm text-body-sm" data-testid="higher-lower-last">
+            <dt className="mb-1 text-center text-muted-foreground">{last.what}</dt>
+            {last.pair.map(([name, value]) => (
+              <dd key={name} className="flex justify-between gap-4 py-1 font-bold">
+                <span className="min-w-0 break-words">{name}</span>
+                <span className="tabular-nums">{value.toLocaleString()}</span>
+              </dd>
+            ))}
+          </dl>
+        )
+      }
       actions={
         <ResultActions
-          primary={{
-            label: t("dailyShare.cta"),
-            icon: <Share2 size={18} aria-hidden="true" />,
-            onClick: onShare,
-            testId: "higher-lower-share",
-          }}
-          secondary={[
+          {...firstThing(
+            score,
+            {
+              label: t("dailyShare.cta"),
+              icon: <Share2 size={18} aria-hidden="true" />,
+              onClick: onShare,
+              testId: "higher-lower-share",
+            },
             {
               label: t("higherLower.playAgain"),
               icon: <RotateCcw size={18} aria-hidden="true" />,
               onClick: onPlayAgain,
               testId: "higher-lower-play-again",
             },
-          ]}
+          )}
         />
       }
     />

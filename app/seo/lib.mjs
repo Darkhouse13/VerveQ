@@ -253,79 +253,71 @@ export function linkGrid(links, { spa = false } = {}) {
 // fonts load late (after first paint) and swapping them in reflowed every
 // heading — measured CLS 0.13 on the live pages.
 export const SEO_CSS = `
-html,body{margin:0;background:#FFF7F0}
-#seo{--ink:#121212;--cream:#FFF7F0;--lime:#C6FF1A;--orange:#FF6A00;--yellow:#FFCD1A;--muted:#555;color:var(--ink);background:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;font-size:16px}
+html,body{margin:0;background:#0B0D14}
+#seo{--ink:#121212;--night:#0B0D14;--panel:#181B25;--line:#333849;--cream:#FFF7F0;--lime:#C6FF1A;--muted:#B5B3B8;color:var(--cream);background:var(--night);color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;font-size:16px}
 #seo *{box-sizing:border-box}
-#seo a{color:var(--ink)}
-#seo .seo-top{background:var(--ink);color:var(--cream);margin-bottom:14px}
+#seo a{color:var(--cream);text-underline-offset:3px}
+#seo .seo-top{background:var(--ink);color:var(--cream);margin-bottom:14px;border-bottom:1px solid var(--line)}
 #seo .seo-top-in{max-width:880px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
 #seo .seo-brand{display:flex;align-items:center;min-height:44px;text-decoration:none;flex:none}
 #seo .seo-lockup{display:block;width:auto;height:36px}
 #seo .seo-nav{display:flex;gap:14px;flex-wrap:wrap;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #seo .seo-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--cream);text-decoration:none;border-bottom:2px solid transparent}
-#seo .seo-nav a:hover{border-color:var(--lime)}
+#seo .seo-nav a:hover{border-color:var(--cream)}
 #seo .seo-main{max-width:880px;margin:0 auto;padding:8px 20px 48px}
 #seo .crumbs{font-size:13px;color:var(--muted);margin:4px 0 14px}
 #seo .crumbs a{color:var(--muted)}
-#seo h1,#seo h2,#seo h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.15;margin:0}
-#seo h1{font-size:clamp(28px,6vw,40px);font-weight:700;text-transform:uppercase;margin:6px 0 12px}
-#seo h2{font-size:22px;font-weight:700;text-transform:uppercase;margin:34px 0 10px}
+#seo h1,#seo h2,#seo h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+#seo h1{font-size:clamp(28px,6vw,40px);font-weight:800;margin:6px 0 12px}
+#seo h2{font-size:22px;font-weight:700;margin:34px 0 10px}
 #seo h3{font-size:18px;font-weight:700;margin:20px 0 6px}
 #seo p{margin:0 0 12px}
 #seo ul,#seo ol{margin:0 0 14px 22px;padding:0}#seo ul{list-style:disc}#seo ol{list-style:decimal}#seo .seo-scroll{overflow-x:auto;margin:8px 0 18px}#seo .seo-scroll table{margin:0;min-width:520px}
 #seo li{margin-bottom:6px}
-#seo .seo-tag{display:inline-block;border:2px solid var(--ink);border-radius:999px;background:var(--yellow);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:2px 10px}
+#seo .seo-tag{display:inline-block;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--cream);font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:3px 12px}
 #seo .seo-lede{font-size:18px;max-width:680px}
-#seo .seo-cta{display:inline-block;border:3px solid var(--ink);border-radius:10px;background:var(--lime);color:var(--ink);font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;padding:14px 26px;text-decoration:none;box-shadow:4px 4px 0 var(--ink);margin:6px 10px 6px 0}
-#seo .seo-cta-2{background:#fff}
-#seo .seo-cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
-#seo .seo-box{border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:5px 5px 0 var(--ink);padding:16px 18px;margin:18px 0}
+#seo .seo-cta{display:inline-block;border-radius:10px;background:var(--lime);color:var(--ink);font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:15px 26px;text-decoration:none;box-shadow:0 5px 0 #7FA80A;margin:6px 10px 11px 0}
+#seo .seo-cta-2{background:var(--panel);color:var(--cream);box-shadow:0 5px 0 var(--ink),inset 0 0 0 1px var(--line)}
+#seo .seo-cta:active{transform:translateY(3px);box-shadow:0 2px 0 #7FA80A}
+#seo .seo-cta-2:active{box-shadow:0 2px 0 var(--ink),inset 0 0 0 1px var(--line)}
+#seo a:focus-visible,#seo summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+#seo .seo-box{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px 18px;margin:18px 0}
 #seo .seo-hero{margin:4px 0 8px}
 #seo .seo-note{font-size:14px;color:var(--muted)}
 #seo .seo-links{list-style:none;margin:10px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-#seo .seo-links a{display:block;height:100%;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:10px 12px;text-decoration:none}
-#seo .seo-links a:hover{background:var(--lime)}
+#seo .seo-links li{margin:0}
+#seo .seo-links a{display:block;height:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;text-decoration:none}
+#seo .seo-links a:hover{border-color:var(--cream)}
 #seo .seo-links span{display:block;font-size:13px;color:var(--muted)}
-#seo .seo-faq{border:2px solid var(--ink);border-radius:10px;background:#fff;margin:0 0 10px;padding:0}
+#seo .seo-faq{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:0 0 10px;padding:0}
 #seo .seo-faq summary{cursor:pointer;font-weight:700;padding:12px 14px}
 #seo .seo-faq>div{padding:0 14px 12px}
-#seo table{width:100%;border-collapse:collapse;margin:8px 0 18px;background:#fff;border:2px solid var(--ink);font-size:15px}
-#seo th,#seo td{text-align:left;padding:8px 10px;border-bottom:1px solid #ddd;vertical-align:top}
-#seo th{background:var(--ink);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600}
+#seo table{width:100%;border-collapse:collapse;margin:8px 0 18px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+#seo th,#seo td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#seo th{background:#232735;color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600}
 #seo .seo-keep{white-space:nowrap}
 #seo .seo-fit{table-layout:auto;overflow-wrap:break-word}#seo .seo-fit code{font-size:14px;letter-spacing:.06em}@media (max-width:420px){#seo .seo-fit{font-size:14px}#seo .seo-fit th,#seo .seo-fit td{padding:8px}}
 #seo .seo-path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-#seo .seo-loan{font-family:var(--mono,monospace);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
-#seo .seo-club{border:2px solid var(--ink);border-radius:8px;background:#fff;padding:3px 9px;font-weight:600;font-size:14px}
+#seo .seo-loan{font-size:12px;font-weight:600;color:var(--muted)}
+#seo .seo-club{border-radius:8px;background:#2A2F40;padding:4px 10px;font-weight:600;font-size:14px}
 #seo .seo-arrow{color:var(--muted)}
-#seo .seo-q{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:14px 16px;margin:0 0 14px}
+#seo .seo-q{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 16px;margin:0 0 14px}
 #seo .seo-q h3{margin:0 0 8px}
 #seo .seo-q ol{list-style:upper-alpha}
-#seo .seo-reveal summary{cursor:pointer;font-weight:700;color:var(--orange)}
-#seo .seo-reveal[open] summary{color:var(--ink)}
+#seo .seo-reveal summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 #seo .seo-grid3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:10px 0 16px}
-#seo .seo-grid3 div{border:2px solid var(--ink);border-radius:8px;background:#fff;min-height:58px;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;padding:4px}
-#seo .seo-grid3 .h{background:var(--yellow)}
-#seo .seo-grid3 .x{background:transparent;border-color:transparent}
-#seo .seo-foot{max-width:880px;margin:0 auto;padding:20px;font-size:13px;color:var(--muted);border-top:2px solid #ddd}
+#seo .seo-grid3 div{border-radius:8px;background:var(--panel);min-height:58px;display:grid;place-items:center;text-align:center;font-size:13px;font-weight:700;padding:4px}
+#seo .seo-grid3 .h{background:#2A2F40}
+#seo .seo-grid3 .x{background:transparent}
+#seo .seo-foot{max-width:880px;margin:0 auto;padding:20px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 #seo .seo-foot-links{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:10px}
-#seo .seo-foot-links a{display:inline-flex;align-items:center;min-height:44px}
-#seo .seo-foot a{color:var(--ink)}
-@media (max-width:520px){#seo .seo-nav{gap:10px;font-size:13px}#seo .seo-cta{display:block;text-align:center;margin:8px 0}}
-html:has(#seo[data-seo-path="/"]),html:has(#seo[data-seo-path="/"]) body{background:#121212}
-#seo[data-seo-path="/"]{--muted:rgba(255,247,240,.66);--line:rgba(255,247,240,.14);color:var(--cream);background:transparent;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#seo .seo-foot-links a,#seo .seo-foot p a{display:inline-flex;align-items:center;min-height:44px}
+#seo .seo-foot a{color:var(--muted)}
+@media (max-width:520px){#seo .seo-nav{gap:0 14px}#seo .seo-cta{display:block;text-align:center;margin:8px 0 13px}}
+#seo[data-seo-path="/"]{background:transparent;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #seo[data-seo-path="/"] .seo-main,#seo[data-seo-path="/"] .seo-foot{max-width:1064px}
-#seo[data-seo-path="/"] a{color:var(--cream)}
 #seo[data-seo-path="/"] h1,#seo[data-seo-path="/"] h2,#seo[data-seo-path="/"] h3,#seo[data-seo-path="/"] strong,#seo[data-seo-path="/"] summary{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#seo[data-seo-path="/"] h2{font-size:12px;letter-spacing:.12em;color:var(--muted);margin:40px 0 12px}
 #seo[data-seo-path="/"] .seo-main>h2:first-child,#seo[data-seo-path="/"] .seo-main>section:first-child>h2:first-child{margin-top:8px}
-#seo[data-seo-path="/"] .seo-links a,#seo[data-seo-path="/"] .seo-faq,#seo[data-seo-path="/"] .seo-box,#seo[data-seo-path="/"] .seo-q,#seo[data-seo-path="/"] table{background:#1f1f1f;border-color:var(--line);box-shadow:none}
-#seo[data-seo-path="/"] .seo-links a:hover{background:#1f1f1f;border-color:var(--lime)}
-#seo[data-seo-path="/"] .seo-links strong{color:var(--cream)}
-#seo[data-seo-path="/"] th{background:#2a2a2a;color:var(--cream)}
-#seo[data-seo-path="/"] th,#seo[data-seo-path="/"] td{border-bottom-color:var(--line)}
-#seo[data-seo-path="/"] .seo-foot{border-top-color:var(--line)}
-#seo[data-seo-path="/"] .seo-foot a{color:var(--muted)}
 `
   .replace(/\n/g, "")
   .trim();

@@ -24,7 +24,7 @@ import {
   noteQuestionAnswered,
 } from "@/lib/gameAnalytics";
 import type { Id } from "../../convex/_generated/dataModel";
-import type { BlitzResultData } from "@/components/shell/play/result/ModeResults";
+import type { BlitzResultData, ReviewItem } from "@/components/shell/play/result/ModeResults";
 
 interface QuestionData {
   question: string;
@@ -93,6 +93,8 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
 
   const sessionRef = useRef<Id<"blitzSessions"> | null>(null);
   const answerSubmitInFlight = useRef(false);
+  /** Every question answered, for the list under the result. */
+  const answered = useRef<ReviewItem[]>([]);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
 
@@ -128,6 +130,7 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
         score: res.score,
         correctCount: res.correctCount,
         wrongCount: res.wrongCount,
+        answers: answered.current,
         sport,
       });
     };
@@ -271,6 +274,19 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
         // the question it burns stays on screen and pickable, so counting it
         // there would tally the same question twice.
         noteQuestionAnswered(sessionId);
+        if (res.correctAnswer !== null) {
+          const right = question.optionValues.indexOf(res.correctAnswer);
+          answered.current.push({
+            prompt: question.question,
+            answer: question.options[right] ?? res.correctAnswer,
+            yours: question.options[idx],
+            outcome: res.correct ? "right" : "wrong",
+            points: 0,
+            helped: false,
+            timeTaken: null,
+            explanation: res.explanation,
+          });
+        }
         setScore(res.score);
         setEndTimeMs(res.endTimeMs);
         // Set the correct answer BEFORE revealing so the grading colours (green

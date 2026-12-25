@@ -47,7 +47,7 @@
     "unsupportedTitle": "Football uniquement pour l'instant",
     "unsupportedMessage": "Plus ou Moins n'est disponible que pour le football pour l'instant. Choisis le football pour lancer une manche.",
     "startFailedTitle": "Impossible de lancer une manche",
-    "startFailedMessage": "Higher or Lower n'a pas pu se charger. Réessaie, ou reviens à Jouer.",
+    "startFailedMessage": "Plus ou Moins n'a pas pu se charger. Réessaie, ou reviens à Jouer.",
     "playFootball": "Jouer au football",
     "tryAgain": "Réessayer",
     "backToCompete": "Retour",
@@ -156,7 +156,8 @@
       "leaveRule": "Quitter la page : manche à 10 points.",
       "leftPage": "Tu as quitté la page : cette manche vaut le minimum."
     },
-    "wrongInitials": "Ses initiales ne sont pas {{initials}}. Réessaie, aucune vie perdue."
+    "wrongInitials": "Ses initiales ne sont pas {{initials}}. Réessaie, aucune vie perdue.",
+    "firstRule": "N'importe quel joueur avec ces initiales compte. Un mauvais nom coûte une vie."
   },
   "careerPath": {
     "modePickerSubtitle": "Choisis ta façon de jouer",
@@ -201,7 +202,7 @@
     "unsupportedTitle": "Football uniquement pour l'instant",
     "unsupportedMessage": "Parcours de carrière n'est disponible que pour le football pour l'instant. Choisis le football pour lancer une manche.",
     "startFailedTitle": "Impossible de lancer une manche",
-    "startFailedMessage": "Impossible de lancer une partie de Career Path pour l'instant. Réessaie, ou reviens à Jouer.",
+    "startFailedMessage": "Parcours de carrière n'a pas pu se lancer. Réessaie, ou reviens à Jouer.",
     "wrongGuessesLeft_one": "Faux — {{count}} essai restant",
     "wrongGuessesLeft_other": "Faux — {{count}} essais restants",
     "loading": "Chargement du parcours…",
@@ -229,7 +230,7 @@
     "itWas": "C'était {{name}}",
     "pointsEarned": "Points gagnés",
     "nextPlayer": "Joueur suivant",
-    "title": "Career Path",
+    "title": "Parcours de carrière",
     "free": {
       "repeat": "Tu l’as déjà essayé. Celui-là ne compte pas.",
       "unknown": "On ne connaît pas ce joueur. Vérifie le nom, aucun essai perdu."
@@ -783,7 +784,9 @@
       "none": "Pas de réponse",
       "skip": "Passée",
       "helped": "Avec de l'aide"
-    }
+    },
+    "pastSubtitle": "{{date}} · n°{{n}}",
+    "noSuchDay": "Ce jour n'existe pas ici. Voici le jeu d'aujourd'hui."
   },
   "run": {
     "day_one": "Jour {{count}}",

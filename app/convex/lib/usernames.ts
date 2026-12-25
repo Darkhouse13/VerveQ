@@ -66,33 +66,19 @@ async function getActiveClaimsByUser(
   return claims.filter(activeClaim);
 }
 
+/**
+ * Who holds this name already. Names are only ever stored in the key's own
+ * spelling (checked over every account on 2026-12-25), so the index finds them
+ * all and a claim never reads the whole table.
+ */
 async function getExistingUsernameOwners(
   ctx: Pick<QueryCtx, "db"> | Pick<MutationCtx, "db">,
   key: string,
 ) {
-  const exact = await ctx.db
+  return await ctx.db
     .query("users")
     .withIndex("by_username", (q) => q.eq("username", key))
     .collect();
-  const owners = new Map<string, Pick<Doc<"users">, "_id" | "username">>();
-
-  for (const user of exact) {
-    if (typeof user.username === "string") {
-      owners.set(String(user._id), user);
-    }
-  }
-
-  const allUsers = await ctx.db.query("users").collect();
-  for (const user of allUsers) {
-    if (
-      typeof user.username === "string" &&
-      user.username.trim().toLowerCase() === key
-    ) {
-      owners.set(String(user._id), user);
-    }
-  }
-
-  return [...owners.values()];
 }
 
 /** Whether a name can still be had: asked before an account is made, so a taken name never leaves one without a name. */

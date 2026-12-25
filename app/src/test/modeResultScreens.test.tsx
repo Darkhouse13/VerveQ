@@ -40,18 +40,23 @@ function expectSinglePrimaryShare(root: HTMLElement, shareTestId: string) {
 const noop = () => {};
 
 describe("Career Path result screens", () => {
-  it("classic: one primary — Share — and the answer revealed with the verdict", () => {
+  it("classic, a miss: the next player comes first, sending it to a friend after; the answer is revealed", () => {
     const onShare = vi.fn();
     renderIn(
       <CareerPathClassicResult correct={false} answerName="Geremi" score={0} onShare={onShare} onNext={noop} onAccount={noop} />,
     );
     const root = screen.getByTestId("career-path-result");
-    expectSinglePrimaryShare(root, "career-path-share");
+    expectSinglePrimaryShare(root, "career-path-next");
     expect(screen.getByTestId("career-path-verdict")).toHaveAttribute("data-verdict", "wrong");
     expect(root.textContent).toContain("Geremi");
-    expect(screen.getByTestId("career-path-next")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("career-path-share"));
     expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  it("classic, solved: one primary — Share", () => {
+    renderIn(<CareerPathClassicResult correct answerName="Geremi" score={700} onShare={noop} onNext={noop} onAccount={noop} />);
+    expectSinglePrimaryShare(screen.getByTestId("career-path-result"), "career-path-share");
+    expect(screen.getByTestId("career-path-next")).toBeInTheDocument();
   });
 
   it("10 Path: one primary — Share — then Play again, answers folded", () => {

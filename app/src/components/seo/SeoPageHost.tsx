@@ -30,8 +30,7 @@ export function SeoPageHost() {
     if (!el) return;
     const visible = isOnStaticPage(pathname);
     el.style.display = visible ? "" : "none";
-    // The homepage's block sits under the app's ink hero and is drawn on ink
-    // (seo/lib.mjs); only the standalone article pages get the cream ground.
+    // The app's display face for titles stays off the reading pages (index.css).
     document.documentElement.classList.toggle("seo-static-page", visible && staticSeoPath() !== "/");
   }, [pathname]);
 

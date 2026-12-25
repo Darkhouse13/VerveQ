@@ -7,8 +7,8 @@
  *
  * Presentational: every result shown is the server's, handed in by the screen.
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as Swipe, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as Swipe, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ChevronRight, Coffee, Flame, LayoutGrid, Menu, Settings, User, Volume2, VolumeX } from "lucide-react";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -69,6 +69,9 @@ function untilReset(): { h: number; m: string } {
   return { h: Math.floor(min / 60), m: String(min % 60).padStart(2, "0") };
 }
 
+/** How far down the page was when it was left. */
+let leftAt = 0;
+
 export function HomeFront({ account, today = {}, names = {}, dailySport = "football", run, onPlay, foot }: HomeFrontProps) {
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -120,6 +123,13 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
   useEffect(() => {
     if (hash === MORE_HASH) toGames(false);
   }, [hash]);
+  // Back to this page: where it was left, not the top.
+  const cameBack = useNavigationType() === "POP";
+  useLayoutEffect(() => {
+    if (cameBack && leftAt > 0) road.current?.scrollTo?.({ top: leftAt });
+    else leftAt = 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on arrival only
+  }, []);
   // A phone's keyboard (the room code) covers the page in some browsers and shrinks it in others: the tabs make way either way.
   useEffect(() => {
     const vv = window.visualViewport;
@@ -307,7 +317,10 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
       <main
         ref={road}
         className="hf-road"
-        onScroll={(e) => setDown(e.currentTarget.scrollTop > e.currentTarget.clientHeight * 0.45)}
+        onScroll={(e) => {
+          leftAt = e.currentTarget.scrollTop;
+          setDown(e.currentTarget.scrollTop > e.currentTarget.clientHeight * 0.45);
+        }}
       >
         <section className="hf-top" aria-labelledby="home-today">
           <div
@@ -459,8 +472,8 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
               X
             </a>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{t("front.contact")}</a>
-            <a href="/privacy">{t("front.privacy")}</a>
-            <a href="/terms">{t("front.terms")}</a>
+            <Link to="/privacy">{t("front.privacy")}</Link>
+            <Link to="/terms">{t("front.terms")}</Link>
           </footer>
         </section>
       </main>

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TrendingDown, TrendingUp } from "lucide-react";
+import { useIn3d } from "@/lib/attic";
 import { carry, useStage } from "./stage";
 
 type Guess = "higher" | "lower";
@@ -24,6 +25,7 @@ const ROLLED_MS = 420;
 
 export function HighView(p: HighViewProps) {
   const { t } = useTranslation("play");
+  const in3d = useIn3d();
   const tags = useRef<{ a: HTMLDivElement | null; b: HTMLDivElement | null }>({ a: null, b: null });
   const started = useRef(false);
   const flip = useRef(false);
@@ -117,6 +119,7 @@ export function HighView(p: HighViewProps) {
         data-c={flipped ? "pink" : "blue"}
         data-testid="higher-lower-card-a"
       >
+        {!in3d && <b className="at-num">{p.a.value}</b>}
         {p.a.name}
       </div>
       <div
@@ -129,6 +132,7 @@ export function HighView(p: HighViewProps) {
         data-lit={verdict}
         data-testid="higher-lower-card-b"
       >
+        {!in3d && <b className="at-num">{p.told ? p.told.value : "?"}</b>}
         {p.b}
       </div>
       <div className="at-deck">

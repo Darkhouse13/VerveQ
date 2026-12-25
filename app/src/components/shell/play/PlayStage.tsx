@@ -88,13 +88,15 @@ const MODE_SCENE: Partial<Record<StageMode, AtticGame>> = {
 };
 
 /** Modes with one screen for every phone: without 3D, the same page over a still picture (AtticFrame). */
-const ONE_LOOK: ReadonlySet<StageMode> = new Set(["draw"]);
+const ONE_LOOK: ReadonlySet<StageMode> = new Set(Object.keys(MODE_SCENE) as StageMode[]);
 
 export interface StageFrameProps {
   /** Game title shown in the fixed header. */
   title?: string;
   /** Secondary line beside the wordmark (e.g. "Daily #24"). */
   subtitle?: string;
+  /** Another day's board, "23 December · #98": kept in sight in 3D, where the subtitle is not. */
+  day?: string;
   /** Exit affordance handler; renders the Exit button when provided. */
   onExit?: () => void;
   exitLabel?: string;
@@ -146,6 +148,7 @@ const RAIL = "hidden md:flex md:flex-col md:gap-4 md:overflow-y-auto md:py-2 md:
 export function StageFrame({
   title,
   subtitle,
+  day,
   onExit,
   exitLabel,
   exitDisabled = false,
@@ -193,6 +196,7 @@ export function StageFrame({
             score={score}
             headerRight={headerRight}
             tabRule={tabRule}
+            day={day}
             view={atticView}
             state={atticState}
           >
