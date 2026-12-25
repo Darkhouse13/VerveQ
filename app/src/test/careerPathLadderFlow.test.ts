@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const authMock = vi.hoisted(() => ({
@@ -55,6 +56,39 @@ describe("career ladder prepared flow", () => {
     expect(first).toEqual(second);
     expect(first).toHaveLength(10);
     expect(new Set(first).size).toBe(10);
+  });
+
+  it("climbs from players most people name to players few do, seven clubs at most", () => {
+    const ease = JSON.parse(readFileSync("convex/data/careerEase.json", "utf8")) as Record<string, number>;
+    const byId = new Map(careerPath.getCareerPathEntries().map((entry) => [entry.id, entry]));
+    const { LADDER_STEPS } = careerPath;
+    // Every rung is wide enough not to ask the same few players each time.
+    for (const { from, to } of LADDER_STEPS) {
+      const rung = [...byId.values()].filter((e) => !e.sameAs && e.clubs.length <= 7 && ease[e.id] >= from && ease[e.id] <= to);
+      expect(rung.length).toBeGreaterThanOrEqual(30);
+    }
+    for (let run = 0; run < 200; run++) {
+      const queue = careerPath.buildLadderEntryQueue();
+      expect(new Set(queue).size).toBe(10);
+      queue.forEach((id, i) => {
+        expect(ease[id]).toBeGreaterThanOrEqual(LADDER_STEPS[i].from);
+        expect(ease[id]).toBeLessThanOrEqual(LADDER_STEPS[i].to);
+        expect(byId.get(id)!.clubs.length).toBeLessThanOrEqual(7);
+        expect(byId.get(id)!.sameAs).toBeUndefined();
+      });
+    }
+  });
+
+  it("does not bring back players this account was just asked, until a rung runs out", () => {
+    const seen = new Set<string>();
+    for (let run = 0; run < 3; run++) {
+      for (const id of careerPath.buildLadderEntryQueue(Math.random, seen)) {
+        expect(seen.has(id)).toBe(false);
+        seen.add(id);
+      }
+    }
+    const everyone = new Set(careerPath.getCareerPathEntries().map((entry) => entry.id));
+    expect(careerPath.buildLadderEntryQueue(Math.random, everyone)).toHaveLength(10);
   });
 
   it("returns the next round atomically without exposing answer-bearing IDs", async () => {

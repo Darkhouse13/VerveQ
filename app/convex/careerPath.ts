@@ -7,6 +7,7 @@ import { findBestMatch } from "./lib/fuzzy";
 import { incrementTotalGames } from "./lib/playCount";
 import type { CareerPathClub } from "./lib/careerPathClubs";
 import careerPathEntries from "./data/football_career_paths.json";
+import careerEase from "./data/careerEase.json";
 import knownPlayers from "./data/known_players.json";
 import { normalizeAnswer } from "./lib/scoring";
 
@@ -135,39 +136,63 @@ function getEntriesForDifficulty(difficulty: string): CareerPathEntry[] {
 }
 
 /**
- * The social format promises complete, readable paths and an escalating final
- * pair. The source set has easy / medium / hard labels, so "impossible" draws
- * from the hard pool but is presented as the ladder's final tier. Seven clubs
- * is the same whole-path cap used by the reels; it is a selection rule, never
- * permission to truncate question content.
+ * The ladder climbs by how many people really name the player, in % within the
+ * 30 seconds (data/careerEase.json, from our own runs, fame and era). It used to
+ * draw each rung at random from a label: 46% got the first one, 1 in 10 any of
+ * the last five, and most who finished had 0 to 2 of 10. Nobody left after a
+ * right answer (0 of 442); 8-19% did after a miss.
  */
-function getLadderEntries(difficulty: LadderDifficulty): CareerPathEntry[] {
-  const sourceDifficulty = difficulty === "impossible" ? "hard" : difficulty;
-  const entries = getEntriesForDifficulty(sourceDifficulty).filter(
-    (entry) => entry.clubs.length <= 7,
-  );
+export const LADDER_STEPS: ReadonlyArray<{ from: number; to: number }> = [
+  { from: 66, to: 100 },
+  { from: 58, to: 78 },
+  { from: 50, to: 66 },
+  { from: 45, to: 58 },
+  { from: 40, to: 52 },
+  { from: 35, to: 45 },
+  { from: 29, to: 40 },
+  { from: 24, to: 33 },
+  { from: 17, to: 27 },
+  { from: 9, to: 18 },
+];
 
-  if (difficulty !== "impossible") return entries;
+/** A path added since the last count goes by its label. */
+const EASE_BY_LABEL: Record<string, number> = { easy: 50, medium: 28, hard: 12 };
+const easeOf = (entry: CareerPathEntry) =>
+  (careerEase as Record<string, number>)[entry.id] ?? EASE_BY_LABEL[entry.difficulty] ?? 28;
 
-  // Reserve the denser hard paths for the two final rungs. The fallback keeps
-  // the mode available if content curation ever temporarily thins this pool.
-  const densePaths = entries.filter((entry) => entry.clubs.length >= 5);
-  return densePaths.length >= 2 ? densePaths : entries;
-}
+/** Whole paths of at most seven clubs, the same cap as the reels: a selection rule, never a cut. */
+const LADDER_ENTRIES = ENTRIES.filter((entry) => !entry.sameAs && entry.clubs.length <= 7);
 
-/** Select the advertised 2/3/3/2 run once. The name-bearing IDs never leave
- * Convex; subsequent rounds inherit this queue through their session rows. */
-export function buildLadderEntryQueue(random: () => number = Math.random): string[] {
+/** Select the advertised run once. The name-bearing IDs never leave Convex;
+ * subsequent rounds inherit this queue through their session rows. `seen` is
+ * what this player was asked lately: skipped while a rung has anyone else. */
+export function buildLadderEntryQueue(
+  random: () => number = Math.random,
+  seen: ReadonlySet<string> = new Set(),
+): string[] {
   const used = new Set<string>();
-  return LADDER_ROUND_DIFFICULTIES.map((difficulty) => {
-    const candidates = getLadderEntries(difficulty).filter((entry) => !used.has(entry.id));
+  return LADDER_STEPS.map(({ from, to }) => {
+    const rung = LADDER_ENTRIES.filter((entry) => !used.has(entry.id) && easeOf(entry) >= from && easeOf(entry) <= to);
+    const fresh = rung.filter((entry) => !seen.has(entry.id));
+    const candidates = fresh.length > 0 ? fresh : rung;
     if (candidates.length === 0) {
-      throw new Error(`Not enough unique ${difficulty} career paths for the ladder`);
+      throw new Error(`Not enough career paths between ${from}% and ${to}% for the ladder`);
     }
     const entry = candidates[Math.floor(random() * candidates.length)];
     used.add(entry.id);
     return entry.id;
   });
+}
+
+/** The players this account was shown in its last runs. */
+async function recentlyAsked(ctx: Pick<MutationCtx, "db">, userId: Id<"users"> | null | undefined) {
+  if (!userId) return new Set<string>();
+  const last = await ctx.db
+    .query("careerPathSessions")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .order("desc")
+    .take(150);
+  return new Set(last.map((session) => session.entryId));
 }
 
 function chooseWeightedDifficultyPool<
@@ -243,7 +268,7 @@ export const startChallenge = mutation({
     let ladderEntryIds: string[] | undefined;
 
     if (mode === "ladder") {
-      ladderEntryIds = buildLadderEntryQueue();
+      ladderEntryIds = buildLadderEntryQueue(Math.random, await recentlyAsked(ctx, actor.userId));
       entry = ENTRIES.find((candidate) => candidate.id === ladderEntryIds![0])!;
       sessionDifficulty = LADDER_ROUND_DIFFICULTIES[0];
     } else if (difficulty) {
