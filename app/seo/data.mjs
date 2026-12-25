@@ -415,7 +415,8 @@ export function readMore() {
 export function loadPlayers() {
   if (cache) return cache;
   const sourced = readJson("playersSourced.json");
-  const careerPaths = readJson("football_career_paths.json");
+  // `sameAs`: a second row for a man who is already there; the game skips it too.
+  const careerPaths = readJson("football_career_paths.json").filter((c) => !c.sameAs);
   const heldBack = new Set(JSON.parse(readFileSync(path.join(HERE, "heldBack.json"), "utf8")).facts.map((x) => `${x.qid}|${x.clubQid}`));
   const cpById = new Map(careerPaths.map((c) => [c.id, c]));
   const players = [];

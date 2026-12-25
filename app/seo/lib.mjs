@@ -320,6 +320,8 @@ html,body{margin:0;background:#0B0D14}
 #seo .seo-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #seo .seo-pick label:has(:focus-visible){outline:3px solid var(--cream);outline-offset:2px}
 #seo .seo-pick .a{margin:4px 0 0}
+#seo .seo-pick .seo-club{background:none;box-shadow:inset 0 0 0 1px #3A4055}
+#seo .seo-pick .seo-path{margin-bottom:14px}
 @supports selector(:has(a)){#seo .seo-pick:not(:has(:checked)) .a,#seo .seo-pick:has(:checked) .s{display:none}}
 #seo .seo-pick:has(:checked) label{pointer-events:none}
 #seo .seo-pick li label:has(:checked){background:#FF3633;color:var(--ink)}

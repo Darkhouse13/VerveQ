@@ -8,12 +8,13 @@
  * Every list is framed as "in VerveQ's database": the pages are honest about
  * being a curated set, not an exhaustive register of every player ever.
  */
+import { careerQuestions } from "./careerPick.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
-import { breadcrumbLd, clubStop, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
+import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
 import { loadPlayers, readGames, readMore } from "../data.mjs";
 
 const HOME = { name: "VerveQ", path: "/" };
@@ -429,16 +430,6 @@ function pickTen(paths) {
   return out;
 }
 
-function renderPathQuiz(list) {
-  return list
-    .map(
-      (cp, i) => `<div class="seo-q"><h3>Player ${i + 1} <span class="seo-note">(${esc(cp.difficulty ?? "medium")})</span></h3>
-<div class="seo-path">${cp.clubs.map((c) => clubStop(c)).join('<span class="seo-arrow">→</span>')}</div>
-<details class="seo-reveal"><summary>Reveal the player</summary><p><strong>${esc(cp.answerName)}</strong></p></details></div>`,
-    )
-    .join("\n");
-}
-
 // Extra spellings a question may use for a club (display name always counts).
 const CLUB_ALIASES = {
   "manchester-united": ["Man Utd", "Man United"],
@@ -465,24 +456,24 @@ function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = n
     .filter((c) => c.paths.length >= 15)
     .sort((a, b) => b.paths.length - a.paths.length);
 
-  const mk = ({ slug, name, h1, lede, list, tag, extra = "", titleOverride = null }) => {
+  const mk = ({ slug, name, h1, lede, list, tag, questions = [], about = lede, extra = "", titleOverride = null }) => {
     const path = `/career-path-quiz/${slug}/`;
     const crumbs = [HOME, CPQ, { name, path }];
     const faqs = [
-      { q: "How does a career path quiz work?", a: "Each player is shown as the list of clubs he played for, in order. Name the player, then tap Reveal to check." },
+      { q: "How does a career path quiz work?", a: "Each player is shown as the list of clubs he played for, in order. Pick the player from four names: you see at once if you are right." },
       { q: "Can I play more career paths?", a: 'Yes. The <a href="/games/career-path/">Career Path game</a> has more than 1,300 careers, with scoring, three guesses per player and a 10 Path Challenge.' },
     ];
     pages.push({
       path,
       title: titleOverride ?? titleFit(`${h1} | VerveQ`, h1),
-      description: `${lede} Ten players, including ${list[0].answerName}'s path, with answers hidden until you reveal them.`.slice(0, 155),
+      description: `${about} Tap a name to check and keep your score.`.slice(0, 155),
       breadcrumbs: crumbs,
       jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
       body: `<div class="seo-hero"><span class="seo-tag">${esc(tag)}</span>
 <h1>${esc(h1)}</h1>
-<p class="seo-lede">${esc(lede)} Each player is shown as his clubs in order. Name him, then reveal the answer.</p>
+<p class="seo-lede">${esc(lede)} For each player you see his clubs in order: tap the right name.</p>
 ${cta("/career-path?ref=seo_cpq", "Play the full Career Path game")}</div>
-${renderPathQuiz(list)}
+${pickQuiz([...careerQuestions(list, careerPaths), ...questions], { href: "/career-path?ref=seo_cpq_score", label: "Play Career Path" })}
 ${extra}
 ${faqSection(faqs)}
 <div id="seo-cpq-links"></div>`,
@@ -493,9 +484,6 @@ ${faqSection(faqs)}
   for (const c of clubs.slice(0, 64)) {
     const qs = questionsAboutClub(c, quizQuestions).slice(0, 12);
     const extra = [
-      qs.length
-        ? `<h2>${esc(c.name)} quiz questions</h2><p>${qs.length} question${qs.length === 1 ? "" : "s"} about ${esc(c.name)} from VerveQ's <a href="/football-quiz/">daily football quiz archive</a>.</p>\n${pickQuiz(qs, { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz" })}`
-        : "",
       hubSlugs.has(c.slug)
         ? `<h2>Who played for ${esc(c.name)}?</h2><p>Grid answers for every club and nationality pairing: <a href="/who-played-for/${c.slug}/">${esc(c.name)} football grid answers</a>.</p>`
         : "",
@@ -505,10 +493,14 @@ ${faqSection(faqs)}
       name: `${c.name} quiz`,
       h1: `${c.name} Quiz: Guess the Player From His Career`,
       titleOverride: titleFit(`${c.name} Quiz: Guess the Player From His Career | VerveQ`, `${c.name} Quiz: Career Paths${qs.length ? " and Questions" : ""} | VerveQ`, `${c.name} Quiz: Guess the Player | VerveQ`, `${c.name} Quiz | VerveQ`),
-      lede: `Ten footballers who all played for ${c.name}, shown by their career paths${qs.length ? `, plus ${qs.length} ${c.name} quiz question${qs.length === 1 ? "" : "s"} with answers` : ""}.`,
+      lede: `Ten footballers who all played for ${c.name}${qs.length ? `, plus ${qs.length} ${c.name} quiz question${qs.length === 1 ? "" : "s"}` : ""}.`,
       list: pickTen(c.paths),
       tag: qs.length ? `10 players · ${qs.length} questions` : "10 players",
       extra,
+      questions: qs.map((q, i) =>
+        // Numbered on their own: they follow the ten players.
+        i ? { ...q, title: `${i + 1}. ${q.question}` } : { ...q, title: `1. ${q.question}`, above: `<h2>${esc(c.name)} quiz questions</h2><p>${qs.length} question${qs.length === 1 ? "" : "s"} about ${esc(c.name)} from VerveQ's <a href="/football-quiz/">daily football quiz archive</a>.</p>\n` },
+      ),
     });
   }
   for (const diff of ["easy", "medium", "hard"]) {
@@ -522,6 +514,7 @@ ${faqSection(faqs)}
         name: `${label} career path quiz #${part + 1}`,
         h1: `${label} Football Career Path Quiz #${part + 1}`,
         lede: `Ten ${diff} career paths${diff === "hard" ? " for people who watch the lower leagues" : diff === "easy" ? " to warm up with" : ""}.`,
+        about: `${label} career path quiz #${part + 1}: ten footballers, their clubs in order.`,
         list: slice,
         tag: `${label} · 10 players`,
       });

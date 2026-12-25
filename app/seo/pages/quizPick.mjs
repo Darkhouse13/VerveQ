@@ -15,7 +15,11 @@ const T = {
   es: { show: "Ver la respuesta", score: "Aciertos", of: "de", alt: (n) => `Imagen de la pregunta ${n}` },
 };
 
-/** One question. `n` is its number, or null for one that stands alone; `from` is trusted HTML. */
+/**
+ * One question. `n` is its number, or null for one that stands alone; `from` is
+ * trusted HTML, and so are `q.figure` (shown above the options) and `q.above`
+ * (put before the question, such as a heading). `q.title` replaces its words.
+ */
 export function pickQuestion(q, n, { lang = "en", from = "" } = {}) {
   const t = T[lang];
   const id = `q${n ?? 0}`;
@@ -24,7 +28,7 @@ export function pickQuestion(q, n, { lang = "en", from = "" } = {}) {
     ? `<p><img src="${esc(q.imageUrl)}" alt="${esc(t.alt(n ?? 1))}" loading="lazy" decoding="async" width="400" height="240" style="width:100%;max-width:400px;height:240px;object-fit:contain;border-radius:8px;background:#fff"></p>`
     : "";
   const options = q.options.map((o, i) => `<li${i === right ? ' class="r"' : ""}><label><input type="radio" name="${id}" />${esc(o)}</label></li>`).join("");
-  return `<div class="seo-q seo-pick" role="group" aria-labelledby="${id}"><h3 id="${id}">${n ? `${n}. ` : ""}${esc(q.question)}</h3>${img}<ol>${options}</ol>
+  return `${q.above ?? ""}<div class="seo-q seo-pick" role="group" aria-labelledby="${id}"><h3 id="${id}">${q.title ? esc(q.title) : `${n ? `${n}. ` : ""}${esc(q.question)}`}</h3>${q.figure ?? img}<ol>${options}</ol>
 <label class="s"><input type="radio" name="${id}" />${esc(t.show)}</label>
 <p class="a" aria-live="polite"><strong>${esc(q.correctAnswer)}</strong>.${q.explanation ? ` ${esc(q.explanation)}` : ""}${from ? ` <span class="seo-note">${from}</span>` : ""}</p></div>`;
 }

@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { ORIGIN, esc, renderBody, renderHead } from "./lib.mjs";
 import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
 import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
+import { careerQuestions } from "./pages/careerPick.mjs";
 import { buildQuizArchive } from "./pages/quizArchive.mjs";
 import { buildIntlQuizArchive, loadTranslations, questionKey } from "./pages/quizArchiveIntl.mjs";
 import { buildPairPages } from "./pages/pairs.mjs";
@@ -120,12 +121,12 @@ async function loadEditions({ refreshSnapshot }) {
 
 // ── Samples for the game pages ───────────────────────────────────────────────
 
+/** Ten careers most fans know something about, the plainest first. */
+const CAREER_SAMPLES = ["cp-beckham", "cp-rooney", "cp-lewandowski", "cp-kante", "cp-torres", "cp-seedorf", "cp-yaya-toure", "cp-van-nistelrooy", "cp-cannavaro", "cp-anelka"];
+
 function careerSamples(careerPaths) {
-  const ids = ["cp-ronaldo", "cp-zlatan", "cp-anelka"];
-  const picked = ids.map((id) => careerPaths.find((c) => c.id === id)).filter(Boolean);
-  const fallback = careerPaths.filter((c) => c.clubs?.length >= 4);
-  while (picked.length < 3 && fallback.length) picked.push(fallback.shift());
-  return picked;
+  const list = CAREER_SAMPLES.map((id) => careerPaths.find((c) => c.id === id)).filter(Boolean);
+  return Object.fromEntries(["en", "fr", "es"].map((lang) => [lang, careerQuestions(list, careerPaths, { lang })]));
 }
 
 function sampleGrid(players) {

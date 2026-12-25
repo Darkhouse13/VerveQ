@@ -7,8 +7,9 @@
  * Copy is written for each language's search phrasing ("quiz foot", "grille
  * foot", "adivina el futbolista"), not translated word for word.
  */
-import { clubStop, cta, esc, faqLd, faqSection, breadcrumbLd, linkGrid, ORIGIN } from "../lib.mjs";
+import { cta, esc, faqLd, faqSection, breadcrumbLd, linkGrid, ORIGIN } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
+import { pickQuiz } from "./quizPick.mjs";
 
 /** key -> path per language. x-default is the English page. */
 export const LANG_GROUPS = {
@@ -128,13 +129,6 @@ export function otherGames(lang, key) {
 
 export function buildIntlGamePages(ctx) {
   const out = [];
-  const cp = ctx.careerSamples
-    .map(
-      (p, i) => `<div class="seo-q"><h3>#${i + 1}</h3><div class="seo-path">${p.clubs.map((c) => clubStop(c, "{{LOAN}}")).join('<span class="seo-arrow">→</span>')}</div>
-<details class="seo-reveal"><summary>{{REVEAL}}</summary><p><strong>${esc(p.answerName)}</strong></p></details></div>`,
-    )
-    .join("\n");
-
   // ── Français ──────────────────────────────────────────────────────────────
   const fr = (key, def) => out.push(page("fr", key, def));
   fr("daily", {
@@ -171,11 +165,12 @@ ${ctx.ofTheDay.fr?.html ?? ""}
     description: "Jeu foot gratuit : on te montre le parcours d'un joueur club par club, tu dois deviner qui c'est. 3 essais, plus de 1 300 carrières.",
     body: `<div class="seo-hero"><span class="seo-tag">Gratuit · illimité</span>
 <h1>Devine le joueur de foot avec son parcours en clubs</h1>
-<p class="seo-lede">La liste des clubs d'un joueur, dans l'ordre. À toi de trouver qui a vécu cette carrière. Certains parcours sont évidents, d'autres sont des tours d'Europe qui séparent les fans des encyclopédies vivantes.</p>
+<p class="seo-lede">Tu vois les clubs d'un joueur, dans l'ordre. Qui est-ce ? Essaie avec dix joueurs ici, ou lance le jeu complet : plus de 1 300 carrières.</p>
 ${cta("/career-path?ref=seo_career_fr", "Jouer au parcours carrière")}
 <p class="seo-note">${UI.fr.free}</p></div>
 <h2>Essaie maintenant</h2>
-${cp.replace(/\{\{REVEAL\}\}/g, "Voir le joueur").replace(/\{\{LOAN\}\}/g, "prêt")}
+<p>Touche le bon nom. Dans le jeu, pas de choix : tu tapes le nom toi-même.</p>
+${pickQuiz(ctx.careerSamples.fr, { lang: "fr", href: "/career-path?ref=seo_career_score_fr", label: "Jouer" })}
 <h2>Les règles</h2>
 <ul>
 <li><strong>Tout le parcours est affiché d'emblée.</strong> Lis, réfléchis, tape le nom.</li>
@@ -348,11 +343,12 @@ ${ctx.ofTheDay.es?.html ?? ""}
     description: "Juego de fútbol gratis: ves los clubes de un jugador en orden y tienes que adivinar quién es. Tres intentos y más de 1.300 trayectorias.",
     body: `<div class="seo-hero"><span class="seo-tag">Gratis · ilimitado</span>
 <h1>Adivina el jugador por su trayectoria</h1>
-<p class="seo-lede">La lista de clubes de un jugador, en orden cronológico. Tú dices quién es. Algunas trayectorias son regalos; otras son vueltas por media Europa que separan a los aficionados de las enciclopedias.</p>
+<p class="seo-lede">Ves los clubes de un futbolista, en orden. ¿Quién es? Prueba con diez aquí o juega al juego completo, con más de 1.300 trayectorias.</p>
 ${cta("/career-path?ref=seo_career_es", "Jugar a adivinar el jugador")}
 <p class="seo-note">${UI.es.free}</p></div>
 <h2>Pruébalo ahora</h2>
-${cp.replace(/\{\{REVEAL\}\}/g, "Ver el jugador").replace(/\{\{LOAN\}\}/g, "cedido")}
+<p>Toca el nombre correcto. En el juego no hay opciones: escribes tú el nombre.</p>
+${pickQuiz(ctx.careerSamples.es, { lang: "es", href: "/career-path?ref=seo_career_score_es", label: "Jugar" })}
 <h2>Reglas</h2>
 <ul>
 <li><strong>Toda la trayectoria desde el principio.</strong> Lee, piensa y escribe.</li>

@@ -7,7 +7,6 @@
  * and an FAQ as server-rendered HTML.
  */
 import {
-  clubStop,
   cta,
   esc,
   faqLd,
@@ -17,6 +16,7 @@ import {
   ORIGIN,
 } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
+import { pickQuiz } from "./quizPick.mjs";
 
 const GAMES_CRUMB = { name: "Games", path: "/games/" };
 const HOME_CRUMB = { name: "VerveQ", path: "/" };
@@ -72,17 +72,6 @@ function moreGames(exceptSlug) {
   return `<section><h2>More free football games</h2>${linkGrid(
     MORE_GAMES.filter((g) => !g.href.includes(`/${exceptSlug}/`)),
   )}</section>`;
-}
-
-function careerPathSample(ctx) {
-  const picks = ctx.careerSamples;
-  return picks
-    .map(
-      (p, i) => `<div class="seo-q"><h3>Player ${i + 1} <span class="seo-note">(${esc(p.difficulty)})</span></h3>
-<div class="seo-path">${p.clubs.map((c) => clubStop(c)).join('<span class="seo-arrow">→</span>')}</div>
-<details class="seo-reveal"><summary>Reveal the player</summary><p><strong>${esc(p.answerName)}</strong></p></details></div>`,
-    )
-    .join("\n");
 }
 
 function gridSample(ctx) {
@@ -207,11 +196,12 @@ ${moreGames("football-grid")}`,
       genre: ["Trivia", "Sports", "Guessing game"],
       body: `<div class="seo-hero"><span class="seo-tag">Unlimited · free</span>
 <h1>Guess the Footballer by Career Path</h1>
-<p class="seo-lede">A chronological list of clubs. You name the player who lived that career. Some paths are one-club giveaways; some are journeyman epics that separate the fans from the encyclopedias. Play as many as you like, one after another.</p>
+<p class="seo-lede">You see the clubs a footballer played for, in order. Who is he? Try ten below, or play the full game with more than 1,300 careers.</p>
 ${cta("/career-path?ref=seo_career", "Play Career Path — free")}
 <p class="seo-note">No sign-up. Choose one-at-a-time with no clock, or the 10 Path Challenge: ten careers, 30 seconds each.</p></div>
-<h2>Try three career paths now</h2>
-${careerPathSample(ctx)}
+<h2>Try ten career paths now</h2>
+<p>Tap the name you think is right. In the game there are no names to choose from: you type yours.</p>
+${pickQuiz(ctx.careerSamples.en, { href: "/career-path?ref=seo_career_score", label: "Play Career Path" })}
 <h2>How it works</h2>
 <ul>
 <li><strong>The whole path is shown up front.</strong> No drip-feed: read it, think, type.</li>
@@ -222,7 +212,7 @@ ${careerPathSample(ctx)}
 </ul>
 <h2>Why no autocomplete?</h2>
 <p>Because autocomplete turns a recall game into a recognition game. Scrolling a dropdown until a name looks familiar isn't knowing football. On VerveQ you type the name you remember, and the fuzzy matching handles the spelling, not the remembering.</p>
-${careerSetLinks.length ? `<h2>Career path quizzes by club</h2><p>Ten career paths per quiz, answers hidden until you reveal them. Browse all of them in the <a href="/career-path-quiz/">career path quiz</a> section.</p>${linkGrid(careerSetLinks)}` : ""}
+${careerSetLinks.length ? `<h2>Career path quizzes by club</h2><p>Ten career paths per quiz, with your score. Browse all of them in the <a href="/career-path-quiz/">career path quiz</a> section.</p>${linkGrid(careerSetLinks)}` : ""}
 ${moreGames("career-path")}`,
       faqs: [
         { q: "What is a football career path quiz?", a: "You see the clubs a footballer played for, in order, and you have to name the player. It is also called guess the footballer by transfers or by career." },
@@ -230,7 +220,7 @@ ${moreGames("career-path")}`,
         { q: "Is there a daily limit?", a: "No. Career Path is unlimited: when one player is done, the next is dealt straight away." },
         { q: "Do I need to spell the name perfectly?", a: "No. The answer check forgives typos and flags near misses, but there is no autocomplete. You have to remember the player yourself." },
         { q: "Is the career path game free?", a: "Yes. Career Path is free and playable instantly in your browser with no account." },
-        { q: "Can I practise career paths with answers?", a: 'Yes. The <a href="/career-path-quiz/">career path quiz</a> section has sets of ten paths by club and difficulty, with answers you can reveal.' },
+        { q: "Can I practise career paths with answers?", a: 'Yes. The <a href="/career-path-quiz/">career path quiz</a> section has sets of ten paths by club and difficulty. Tap a name to see if you are right.' },
       ],
     }),
   );
