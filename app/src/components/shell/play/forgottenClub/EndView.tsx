@@ -5,6 +5,8 @@
  */
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useConvex } from "convex/react";
+import { api } from "../../../../../convex/_generated/api";
 import { CalendarDays, Share2 } from "lucide-react";
 import { ResultDetails } from "@/components/shell/play/result/ResultScreen";
 import { NextTodayCard, ResultActions } from "@/components/shell/play/result/ResultActions";
@@ -26,6 +28,13 @@ import { useEndAsk } from "@/lib/endAsk";
 import { isInstagramInAppBrowser, isInstagramVisitor, visibleStandingPct } from "@/lib/dailyShare";
 import type { SessionView } from "./types";
 import { useRankName } from "./useRankName";
+
+/** Last week's days with every club, made at night (seo/pages/dailies.mjs). */
+const ANSWERS_PAGE: Record<string, string> = {
+  en: "/games/forgotten-club/",
+  fr: "/fr/jeux/club-oublie/",
+  es: "/es/juegos/club-olvidado/",
+};
 
 export function EndView({
   view,
@@ -66,10 +75,23 @@ export function EndView({
   onShare: () => void;
   makeLink: () => Promise<string>;
 }) {
-  const { t } = useTranslation("play");
+  const { t, i18n } = useTranslation("play");
   const [shareOpen, setShareOpen] = useState(false);
   useEffect(() => markGameFinished(), []);
   const rank = useRankName(view.score);
+  // Fresh when the page opens, then left alone: others play on all day.
+  const convex = useConvex();
+  const [shares, setShares] = useState<Array<number | null>>([]);
+  useEffect(() => {
+    let gone = false;
+    void convex.query(api.forgottenClub.answerShares, { sessionId: view.sessionId }).then(
+      (now) => !gone && setShares(now),
+      () => undefined, // the shares each answer came back with stay up
+    );
+    return () => {
+      gone = true;
+    };
+  }, [convex, view.sessionId]);
   const lost = view.history.filter((r) => r.pts === 0).length;
   const kept = view.history.length - lost;
   const tale =
@@ -109,7 +131,13 @@ export function EndView({
         {photo && <img src={photo} alt={t("forgottenClub.photoAlt", { rank, score: view.score, total })} />}
         <div className="fc-cap">
           <div className="min-w-0">
-            <h1 className="fc-big fc-rank" data-testid="forgotten-club-rank">{rank}</h1>
+            <h1
+              className="fc-big fc-rank"
+              style={{ ["--fc-n" as string]: Math.max(...rank.split(/\s/).map((w) => w.length)) }}
+              data-testid="forgotten-club-rank"
+            >
+              {rank}
+            </h1>
             <p className="fc-tale">{tale}</p>
           </div>
           <b className="fc-big fc-score" data-testid="forgotten-club-score">
@@ -168,13 +196,17 @@ export function EndView({
                     {r.club ? `${r.club.name} · ${r.pts}` : t("forgottenClub.theCat")}
                   </span>
                 </p>
-                <p className="mt-1 text-meta text-muted-foreground">
-                  {r.clubs.map((c) => `${c.name} (${c.pts})`).join(" · ")}
-                </p>
+                {r.club && (shares[i] ?? r.share) !== null && (
+                  <p className="mt-1 text-meta text-muted-foreground">{t("forgottenClub.shareShort", { pct: shares[i] ?? r.share })}</p>
+                )}
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-meta text-muted-foreground">{t("forgottenClub.sources")}</p>
+          <p className="mt-2 text-meta text-muted-foreground">
+            <a className="underline" href={ANSWERS_PAGE[(i18n.language ?? "en").slice(0, 2)] ?? ANSWERS_PAGE.en} data-testid="forgotten-club-all-answers">
+              {t(past ? "forgottenClub.allOut" : "forgottenClub.allTomorrow")}
+            </a>
+          </p>
         </ResultDetails>
         {!past && isInstagramVisitor() && (
           <div className="flex justify-center">

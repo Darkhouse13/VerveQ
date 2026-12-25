@@ -5,7 +5,7 @@ import { useStage } from "./stage";
 
 export function PathModesView({ onClassic, onLadder }: { onClassic: () => void; onLadder: () => void }) {
   const { t } = useTranslation("play");
-  const stage = useStage({});
+  const stage = useStage({ show: (m) => m.show && { box: m.show } });
   useEffect(() => {
     stage.current?.tell("deal", { i: 0 });
   }, [stage]);

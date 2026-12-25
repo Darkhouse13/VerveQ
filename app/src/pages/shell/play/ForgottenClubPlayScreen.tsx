@@ -16,7 +16,7 @@
  * the 3D world, or a flat drawing where that cannot run. The end of the day is
  * the other dailies' (streak, standing, share as a challenge link, next today).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "convex/react";
@@ -96,6 +96,9 @@ function slowConnection(): boolean {
   const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
 }
+
+/** The drawn pitch only moves up and down. */
+const FLAT_LIFT: Record<string, number | undefined> = { title: 0.13, ask: -0.12 };
 
 export default function ForgottenClubPlayScreen() {
   const { t } = useTranslation("play");
@@ -221,12 +224,54 @@ export default function ForgottenClubPlayScreen() {
 
   /** Keeps the scene clear of the ticket, the keyboard and the panels. */
   const settleLift = useCallback(() => {
-    if (now.current.phase === "ask") hostRef.current?.stage?.lift(kb.current ? -0.15 : wide?.matches ? 0 : -0.12);
+    const root = rootRef.current;
+    const s = hostRef.current?.stage;
+    const { phase: on, hit: shot } = now.current;
+    const what = on === "home" ? "title" : on === "ask" ? "ask" : on === "hit" && shot ? (shot.reveal.club ? "goal" : "cat") : null;
+    if (!root || !s || !what) return;
+    // By layout, not by sight: the ticket and the panels are still sliding in.
+    const edge = (q: string, side: "top" | "bottom") => {
+      const e = root.querySelector<HTMLElement>(q);
+      if (!e) return null;
+      let y = side === "bottom" ? e.offsetHeight : 0;
+      for (let o: HTMLElement | null = e; o && o !== root; o = o.offsetParent as HTMLElement | null) y += o.offsetTop;
+      return y;
+    };
+    const h = root.offsetHeight;
+    const side = wide?.matches ?? false;
+    const head = (edge(".fc-head", "bottom") ?? 0) + 4;
+    const room = { top: head, bottom: h - 16, width: root.offsetWidth - 16 };
+    if (side) return s.lift(0);
+    if (what === "title") room.bottom = (edge(".fc-dock > *", "top") ?? h) - 12;
+    else if (what === "ask") {
+      room.top = (edge(".fc-under > :first-child", "bottom") ?? edge(".fc-ticket", "bottom") ?? head) + 4;
+      room.bottom = h - 8;
+    } else {
+      const top = edge(".fc-sheet > *", "top");
+      if (top === null) return;
+      room.bottom = top - (what === "goal" ? 60 : 64);
+    }
+    s.frame(what, room, h, FLAT_LIFT[what] ?? Math.min(0.25, (h - room.bottom) / h / 2));
   }, [wide]);
+
+  // Once the page holds the new words, and not a moment before.
+  useLayoutEffect(() => {
+    if (phase !== "home" && phase !== "ask") return;
+    settleLift();
+    // The words change height when the font arrives, or when the server's part comes in.
+    const words = rootRef.current?.querySelector(phase === "home" ? ".fc-dock" : ".fc-ticket");
+    if (!words || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(settleLift);
+    watch.observe(words);
+    return () => watch.disconnect();
+  }, [phase, player, settleLift]);
 
   useEffect(() => {
     mounted.current = true;
-    const host = new StageHost(backRef.current!, lines, { progress: setProgress, swapped: restage });
+    const host = new StageHost(backRef.current!, lines, { progress: setProgress, swapped: () => {
+        restage();
+        settleLift();
+      } });
     hostRef.current = host;
     const root = rootRef.current!;
     const vv = window.visualViewport;
@@ -266,14 +311,14 @@ export default function ForgottenClubPlayScreen() {
     };
   }, [lines, calm, restage, settleLift, clearTimers]);
 
-  // ── Stickers: painted once per club, a few at a time while the scene plays ──
+  // ── Stickers: the club of each answer, painted once while the scene plays ──
   const stickers = useRef(new Map<string, HTMLCanvasElement>());
   const paint = useCallback((slot: string, index: number, reveal: Reveal, clubId: string) => {
     const key = `${slot}:${index}:${clubId}`;
     const have = stickers.current.get(key);
     if (have) return have;
-    const club = reveal.clubs.find((c) => c.id === clubId);
-    if (!club) return null;
+    const club = reveal.club;
+    if (club?.id !== clubId) return null;
     let figure: HTMLCanvasElement | null = null;
     try {
       figure = hostRef.current?.stage?.icon(index, club.kit, reveal) ?? null;
@@ -290,7 +335,6 @@ export default function ForgottenClubPlayScreen() {
     setPhase("home");
     const s = hostRef.current?.stage;
     s?.after();
-    s?.lift(0.13);
     s?.title();
     soundRef.current?.hush();
     bed({ attic_loop: 1, crowd_murmur: 0.5 });
@@ -374,12 +418,11 @@ export default function ForgottenClubPlayScreen() {
       const s = hostRef.current?.stage;
       s?.score(session.score);
       s?.ask(session.roundIndex, q);
-      s?.lift(kb.current ? -0.15 : wide?.matches ? 0 : -0.12);
       bed({ attic_loop: 1, crowd_murmur: 0.8 });
       cueScene();
       inputRef.current?.focus({ preventScroll: true });
     },
-    [bed, clearTimers, cueScene, wide],
+    [bed, clearTimers, cueScene],
   );
 
   const showHit = useCallback(
@@ -403,7 +446,7 @@ export default function ForgottenClubPlayScreen() {
       sceneEnd.current = end;
       bed({ attic_loop: 0.7, crowd_murmur: reveal.pts === 5 ? 0 : 0.8 });
       cueScene();
-      reveal.clubs.forEach((c, i) => later(() => paint("row", index, reveal, c.id), 250 + i * 130));
+      if (reveal.club) later(() => paint("row", index, reveal, reveal.club!.id), 250);
       if (calm?.matches) land(reveal);
       else later(() => land(reveal), end * 1000);
     },
@@ -429,10 +472,9 @@ export default function ForgottenClubPlayScreen() {
       const s = hostRef.current?.stage;
       if (!root || !s) return;
       root.style.setProperty("--fc-sheet", `${height - 56}px`);
-      const pts = now.current.hit?.reveal.pts ?? 0;
-      s.lift(wide?.matches ? 0 : Math.min(0.25, (height - 56 + (pts ? 58 : 0)) / root.offsetHeight / 2));
+      settleLift();
     },
-    [wide],
+    [settleLift],
   );
 
   // ── Arriving, and coming back ──

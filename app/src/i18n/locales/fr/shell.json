@@ -104,7 +104,8 @@
     "terms": "Conditions",
     "run": "Un jeu aujourd'hui et c'est le jour {{next}}.",
     "winBack": "Ta série de {{days}} jours est à une partie.",
-    "winBackGo": "Jouer celle d'hier"
+    "winBackGo": "Jouer celle d'hier",
+    "about": "À propos de VerveQ"
   },
   "home": {
     "more": {
@@ -158,7 +159,7 @@
     },
     "missingLetters": {
       "name": "Lettres manquantes",
-      "desc": "Trouvez le joueur — 10 par jour"
+      "desc": "Trouve le joueur — 10 par jour"
     },
     "arena": {
       "name": "Arène",

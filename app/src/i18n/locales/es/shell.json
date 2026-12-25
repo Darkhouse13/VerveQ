@@ -104,7 +104,8 @@
     "terms": "Términos",
     "run": "Un juego hoy y llegas al día {{next}}.",
     "winBack": "Tu racha de {{days}} días está a una partida.",
-    "winBackGo": "Jugar la de ayer"
+    "winBackGo": "Jugar la de ayer",
+    "about": "Sobre VerveQ"
   },
   "home": {
     "more": {

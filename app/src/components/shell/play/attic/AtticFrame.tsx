@@ -4,8 +4,9 @@
  * card) on a sheet that scrolls over the scene.
  *
  * Phone first: the frame is sized to the part of the screen that is really
- * visible, so nothing hides under the keyboard or the browser's bars, and the
- * camera makes way until everything in the scene stands clear of the answers.
+ * visible, so nothing hides under the keyboard or the browser's bars. The page
+ * lays out its words first; each game says what must be seen, and the camera
+ * fits that to the room that is left. No sizes for particular devices.
  */
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Volume2, VolumeX, ArrowLeft } from "lucide-react";
@@ -13,16 +14,16 @@ import { useTranslation } from "react-i18next";
 import type { AtticGame } from "@/attic/world.js";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
 import { attic, reducedMotion, toggleAtticSound, useAtticSound, useAtticSoundBack } from "@/lib/attic";
+import { frameTo } from "./framing";
 import { StageContext, type AtticStage, type SceneSpec } from "./stage";
 import "./attic.css";
 
 const WIDE = "(min-aspect-ratio: 1/1) and (min-width: 560px)";
 /** The camera needs this long to arrive before a scene's things may drop in. */
 const ARRIVE_MS = 650;
-/** The camera has settled: measure where everything ended up. */
-const SETTLED_S = 1.15;
-const MAX_EXTRA = 0.26;
-const MAX_LIFT = 0.31;
+const GUTTER = 16;
+/** Normal, then answers side by side, then without what is only nice to read. */
+const TIGHT = ["0", "1", "2"];
 
 export interface AtticFrameProps {
   scene: AtticGame;
@@ -60,6 +61,7 @@ export function AtticFrame({
   const { t } = useTranslation("play");
   const frame = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const space = useRef<HTMLDivElement>(null);
   const stage = useRef<AtticStage | null>(null);
   const soundOn = useAtticSound();
   const playing = view != null;
@@ -71,10 +73,9 @@ export function AtticFrame({
     if (!world) return;
     const unhang = attic.hang(el, "at-canvas");
     const wide = window.matchMedia(WIDE);
+    const side = () => el.dataset.side === "true";
     const vv = window.visualViewport;
     let specs: SceneSpec[] = [];
-    let base = 0;
-    let extra = 0;
     let solved = false;
     let gone = false;
     let raf = 0;
@@ -83,55 +84,22 @@ export function AtticFrame({
     const queue: Array<() => void> = [];
     const spec = () => specs[specs.length - 1];
     const deck = () => page.querySelector<HTMLElement>(".at-deck");
-    // The answers grew or shrank (a note, a longer question): make way again.
-    let watched: HTMLElement | null = null;
-    let deckHeight = 0;
-    const watch = new ResizeObserver(() => {
-      if (watched?.isConnected && Math.abs(watched.offsetHeight - deckHeight) > 2) fit();
-    });
     const kb = () => el.classList.contains("at-kbup");
 
-    /** Whatever the phone, nothing in the scene may end up behind the answers. */
-    const clear = () => {
+    /** What must be seen, as large as the room allows: over the answers, or beside them. */
+    const solve = () => {
       const s = spec();
-      if (solved || !s?.low || (world.when() < SETTLED_S && !reducedMotion())) return;
+      const all = s?.show && world.marks(0, 1);
+      const f = all && s?.show?.(all);
+      if (!f) return;
       solved = true;
-      const d = deck();
-      const top = !d || wide.matches ? page.clientHeight : d.offsetTop - 2;
-      const ok = (x: number) => (s.low?.(world.marks(base + x)) ?? 0) <= top;
-      if (ok(0)) extra = 0;
-      else {
-        let a = 0;
-        let b = MAX_EXTRA;
-        for (let k = 0; k < 8; k++) {
-          const c = (a + b) / 2;
-          if (ok(c)) b = c;
-          else a = c;
-        }
-        extra = b;
-      }
-      world.lift(base + extra);
-    };
-    /** The keyboard leaves little room: the camera moves in on the thing being answered. */
-    const read = () => {
-      const f = spec()?.read;
-      const d = deck();
-      if (gone || !f || !d || !kb()) return;
-      const top = 40;
-      // Beside the scene the answers take none of its height.
-      const room = (wide.matches ? page.clientHeight : d.offsetTop) - top - 6;
-      let l = base;
-      let z = 1;
-      for (let k = 0; k < 7; k++) {
-        const r = f(world.marks(l, z));
-        if (!r) return;
-        const s = Math.min((page.clientWidth * (wide.matches ? 0.54 : 0.94)) / r.w, room / r.h);
-        z = Math.max(0.3, Math.min(1.2, z / (1 + (s - 1) * 0.8)));
-        l += ((r.y - (top + room / 2)) / page.clientHeight) * 0.8;
-      }
-      solved = true;
-      world.lift(l);
-      world.close(z);
+      const o = el.getBoundingClientRect();
+      const r = space.current!.getBoundingClientRect();
+      // The words keep the gutter, the picture may use some of it.
+      const room = { top: r.top - o.top, bottom: r.bottom - o.top, width: r.width + GUTTER };
+      const { lift, near } = frameTo(f, room, el.clientHeight);
+      world.lift(lift);
+      world.close(near);
     };
     const later = (fn: () => void, ms: number) => {
       const id = window.setTimeout(() => {
@@ -144,39 +112,51 @@ export function AtticFrame({
         timers.delete(id);
       };
     };
+    /** The words take less room, a step at a time, until the scene has enough. */
+    const make = () => {
+      const d = deck();
+      const need = kb() ? 84 : Math.max(120, el.clientHeight * 0.24);
+      for (const step of TIGHT) {
+        el.dataset.tight = step;
+        const cramped = side() ? (d?.offsetHeight ?? 0) > page.clientHeight : space.current!.offsetHeight < need;
+        if (!cramped) break;
+      }
+      const { offsetWidth: w, offsetHeight: h } = space.current!;
+      page.style.setProperty("--room-w", `${w}px`);
+      page.style.setProperty("--room-h", `${h}px`);
+    };
     const fit = () => {
       if (gone) return;
-      solved = false;
-      const d = deck();
       const s = spec();
-      world.close(1);
-      if (!s) {
+      make();
+      // Beside the answers, or beside the sheet.
+      world.side(side() && (!s || deck()) ? 0.21 : 0);
+      solved = !s?.show;
+      if (solved) {
         // A result or a card: the scene keeps the top of the screen.
-        world.side(wide.matches ? 0.21 : 0);
-        world.lift(wide.matches ? 0 : 0.24);
-        return;
-      }
-      world.side(wide.matches && d ? 0.21 : 0);
-      base = s.lift ? s.lift() : !d || wide.matches ? 0 : Math.min(MAX_LIFT, (d.offsetHeight - 20) / page.clientHeight / 2);
-      world.lift(base + extra);
-      if (d) {
-        deckHeight = d.offsetHeight;
-        page.style.setProperty("--deck", `${deckHeight}px`);
-        if (watched !== d) {
-          watch.disconnect();
-          watched = d;
-          watch.observe(d);
-        }
-      }
-      if (d && s.read && kb()) later(read, 30);
+        world.close(1);
+        world.lift(s?.lift ? s.lift() : s || side() ? 0 : 0.24);
+      } else solve();
       world.pads.touch();
     };
+    // The answers grew or shrank (a note, a longer question): frame again, on the next picture.
+    // Not at once: that changes sizes while the browser is still reporting them, which it logs as an error.
+    let stale = false;
+    const watch = new ResizeObserver(() => (stale = true));
     const follow = () => {
       raf = requestAnimationFrame(follow);
+      if (stale) {
+        stale = false;
+        fit();
+      }
       const s = spec();
       if (!s || attic.world() !== world) return;
-      s.place?.(world.marks());
-      clear();
+      if (!solved) solve();
+      if (!s.place) return;
+      const m = world.marks();
+      const down = page.offsetTop;
+      for (const k in m) m[k]!.y -= down;
+      s.place(m);
     };
     const send = (what: string, facts?: Record<string, unknown>) => {
       if (attic.world() === world) attic.cues(world.tell(what, facts ?? {}));
@@ -194,14 +174,14 @@ export function AtticFrame({
       later,
       press: (e) => world.pads.press(e),
       touch: () => world.pads.touch(),
-      wide: () => wide.matches,
+      wide: side,
+      room: () => ({ w: space.current?.offsetWidth ?? 0, h: space.current?.offsetHeight ?? 0 }),
       calm: reducedMotion,
       use(s) {
         specs.push(s);
         fit();
         return () => {
           specs = specs.filter((x) => x !== s);
-          extra = 0;
           fit();
         };
       },
@@ -219,6 +199,10 @@ export function AtticFrame({
       // Most browsers lay the keyboard over the page; some shrink the page instead.
       el.classList.toggle("at-kbup", tallest - h > 120);
       page.classList.toggle("at-kb", tallest - h > 120);
+      el.dataset.side = String(wide.matches);
+      // Plain numbers, so every size can be worked out from the room there really is.
+      el.style.setProperty("--w", String(width));
+      el.style.setProperty("--h", String(h));
       el.style.setProperty("--at-h", `${h}px`);
       el.style.setProperty("--at-top", `${zoomed || !vv ? 0 : vv.offsetTop}px`);
       world.size(width, h);
@@ -227,6 +211,7 @@ export function AtticFrame({
     world.pads.use(page);
     world.open(scene);
     size();
+    watch.observe(space.current!);
     follow();
     attic.loadSound();
     if (attic.soundOn()) attic.bed({ attic_loop: 1, crowd_murmur: 0.5 });
@@ -290,6 +275,7 @@ export function AtticFrame({
         </button>
       </header>
       <main ref={root} className="at-play" data-game={scene} data-state={playing ? state : "sheet"}>
+        <div ref={space} className="at-room" aria-hidden="true" />
         <StageContext.Provider value={stage}>
           {view ?? (
             <div className="at-sheet">

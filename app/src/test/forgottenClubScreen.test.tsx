@@ -9,9 +9,12 @@ import { MemoryRouter } from "react-router-dom";
 import { getFunctionName } from "convex/server";
 
 type Mutation = Mock<(args: unknown) => Promise<unknown>>;
+const shares = vi.hoisted(() => ({ query: async () => [] as Array<number | null> }));
 const backend = vi.hoisted(() => ({ queries: {} as Record<string, unknown>, mutations: {} as Record<string, unknown> }));
 vi.mock("convex/react", () => ({
   useQuery: (ref: unknown, args: unknown) => (args === "skip" ? undefined : backend.queries[getFunctionName(ref as never)]),
+  // The end page asks once how common each answer is by now.
+  useConvex: () => shares,
   useMutation: (ref: unknown) => backend.mutations[getFunctionName(ref as never)] ?? (async () => ({})),
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ accountState: "anonymous" }) }));

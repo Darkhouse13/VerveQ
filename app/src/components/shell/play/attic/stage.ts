@@ -4,23 +4,26 @@
  * scene what happened, and pins its words to where the scene says things are.
  */
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
-import type { AtticMark, AtticMarks, AtticWorld } from "@/attic/world.js";
+import type { AtticMarks, AtticWorld } from "@/attic/world.js";
+import type { Shown } from "./framing";
+
+export { around } from "./framing";
 
 export interface SceneSpec {
   /** Every picture: put the words on the things they belong to. */
   place?: (marks: AtticMarks) => void;
-  /** Lowest point (px) of what must stay in sight above the answers. */
-  low?: (marks: AtticMarks) => number | undefined;
-  /** How far the scene sits up the screen; default: the middle of the room the answers leave. */
+  /** What must be in sight. The camera fits it to the room the page leaves, on any screen. */
+  show?: (marks: AtticMarks) => Shown | undefined;
+  /** For a scene behind a sheet: how far it sits up the screen. */
   lift?: () => number;
-  /** With the phone's keyboard up: what the player is answering, so the camera moves in on it. */
-  read?: (marks: AtticMarks) => AtticMark | undefined;
 }
 
 export interface AtticStage {
   readonly root: HTMLElement;
   world(): AtticWorld | null;
   tell(what: string, facts?: Record<string, unknown>): void;
+  /** The room the page leaves for the scene, in px. */
+  room(): { w: number; h: number };
   /** The page changed shape (new question): frame the scene again. */
   fit(): void;
   /** Runs `fn` later unless the game has been left. Returns the undo. */
@@ -50,9 +53,8 @@ export function useStage(spec: SceneSpec): { current: AtticStage | null } {
       const has = (k: keyof SceneSpec) => latest.current[k] !== undefined;
       undo = ref.current?.use({
         place: has("place") ? (m) => latest.current.place?.(m) : undefined,
-        low: has("low") ? (m) => latest.current.low?.(m) : undefined,
+        show: has("show") ? (m) => latest.current.show?.(m) : undefined,
         lift: has("lift") ? () => latest.current.lift?.() ?? 0 : undefined,
-        read: has("read") ? (m) => latest.current.read?.(m) : undefined,
       });
     });
     return () => {
@@ -96,3 +98,6 @@ const luma = (h: string) => {
 /** Readable words on a painted thing. */
 export const inkOn = (hex: string): "dark" | "light" => (luma(hex) > 0.42 ? "dark" : "light");
 export const isPale = (hex: string) => luma(hex) > 0.8;
+
+/** Keeps a score or a season ("2-1", "2023/24") on one line. */
+export const whole = (text: string) => text.replace(/(\d)([-–/])(?=\d)/g, "$1\u2060$2\u2060");

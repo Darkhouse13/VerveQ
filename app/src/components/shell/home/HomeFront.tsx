@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as Swipe, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronRight, Coffee, Flame, LayoutGrid, Menu, Settings, User, Volume2, VolumeX } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Coffee, Flame, LayoutGrid, Menu, Settings, User, Volume2, VolumeX } from "lucide-react";
 import { HomeDrawCard } from "@/components/draw/HomeDrawCard";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { BrandMark } from "@/components/ui/BrandMark";
@@ -85,6 +85,7 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
   const soundOn = useAtticSound();
 
   const nameOf = (key: string) => names[key] ?? t(`modes.${key}.name`);
+  const [reading, setReading] = useState(false);
   const target = (key: string, to: (sport: string) => string) => to(key === "daily" ? dailySport : "football");
 
   // ── You against the cat, today ──
@@ -412,7 +413,20 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
               {coffee("home-coffee")}
             </div>
           </div>
-          {foot}
+          {foot && (
+            <>
+              {/* Seven phone screens of reading: folded there, open on a computer. */}
+              <button type="button" className="hf-line hf-about" aria-expanded={reading} aria-controls="hf-text" onClick={() => setReading(!reading)} data-testid="home-about">
+                <span>
+                  <b>{t("front.about")}</b>
+                </span>
+                <ChevronDown aria-hidden />
+              </button>
+              <div id="hf-text" className="hf-text" data-open={reading}>
+                {foot}
+              </div>
+            </>
+          )}
           <footer className="hf-foot">
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer noopener">
               Instagram

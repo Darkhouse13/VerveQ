@@ -33,7 +33,8 @@ export function HighView(p: HighViewProps) {
   const stage = useStage({
     place(m) {
       if (!m.footA || !m.footB) return;
-      const w = Math.min(210, m.footB.x - m.footA.x - 8, 2 * m.footA.x - 8);
+      // As wide as they can be side by side, inside the page's edges.
+      const w = Math.min(280, m.footB.x - m.footA.x - 8, 2 * (m.footA.x - 16));
       const resize = Math.abs(w - width.current) > 2;
       for (const [k, mark] of [["a", m.footA], ["b", m.footB]] as const) {
         const el = tags.current[k];
@@ -46,7 +47,7 @@ export function HighView(p: HighViewProps) {
         stage.current?.touch();
       }
     },
-    low: (m) => m.footA && m.footA.y + (tags.current.a?.offsetHeight ?? 54) + 4,
+    show: (m) => m.show && { box: m.show, under: (tags.current.a?.offsetHeight ?? 48) + 4 },
   });
   const s = () => stage.current;
   const pair = `${p.a.name}|${p.a.value}|${p.b}`;

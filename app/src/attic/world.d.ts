@@ -45,14 +45,16 @@ export interface AtticWorld {
   open(name: AtticGame): void;
   /** What just happened in it; returns the sounds that go with it. */
   tell(what: string, facts?: Record<string, unknown>): AtticCue[];
-  /** Where its things are on the page, in px (with `lift`/`near`: where they would be). */
-  marks(lift?: number, near?: number): AtticMarks;
+  /** Where its things are on the page, in px. */
+  marks(): AtticMarks;
+  /** Where they will be once the camera has arrived; `null` while the scene is not up yet. */
+  marks(lift: number, near: number): AtticMarks | null;
   /** Seconds since the camera arrived. */
   when(): number;
   /** Moves the scene sideways, for answers beside it. */
   side(k: number): void;
   /** Camera distance: 1 is normal, less is closer. */
-  close(k: number): void;
+  close(k: number, now?: boolean): void;
   /** Stops drawing while no page shows it. */
   pause(v: boolean): void;
   pads: {

@@ -124,6 +124,38 @@ export function answerInTime(args: {
   return givenInTime && lateMs <= args.lateLeftMs ? { ok: true, lateMs } : { ok: false, lateMs: 0 };
 }
 
+// ── How rare, by what players really say ────────────────────────────────────
+
+/** Below this many right answers a percentage would be noise: none is shown. */
+export const SHARE_MIN_ANSWERS = 20;
+/** Our own estimate counts as much as this many players' answers. */
+const ESTIMATE_WEIGHT = 40;
+
+/** 1 (nearly everyone says it) to 5 (almost nobody does), from the share of right answers. */
+function crowdPoints(share: number): number {
+  if (share >= 0.35) return 1;
+  if (share >= 0.18) return 2;
+  if (share >= 0.08) return 3;
+  return share >= 0.03 ? 4 : 5;
+}
+
+/**
+ * What a club is worth right now. It starts at our estimate and moves to what
+ * players really answer as they answer: `said` named this club before, out of
+ * `answers` right answers about this player.
+ */
+export function livePoints(estimate: number, said: number, answers: number): number {
+  if (answers <= 0) return estimate;
+  const crowd = answers / (answers + ESTIMATE_WEIGHT);
+  return Math.min(5, Math.max(1, Math.round((1 - crowd) * estimate + crowd * crowdPoints(said / answers))));
+}
+
+/** Percent of right answers that named this club, never 0 for one somebody gave. Null while too few have played. */
+export function sharePct(said: number, answers: number): number | null {
+  if (answers < SHARE_MIN_ANSWERS || said <= 0) return null;
+  return Math.max(1, Math.round((said / answers) * 100));
+}
+
 // ── Titles ──────────────────────────────────────────────────────────────────
 
 /** Day tripper, Season ticket, Away-day regular, Club historian, Keeper of the archive. */

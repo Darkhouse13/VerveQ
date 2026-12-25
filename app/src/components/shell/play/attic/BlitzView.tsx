@@ -6,7 +6,7 @@ import { ImageZoomModal } from "@/components/ImageZoomModal";
 import { cn } from "@/lib/utils";
 import type { AnswerState } from "../answerState";
 import { Choices } from "./Choices";
-import { fitText, moveTo, useStage } from "./stage";
+import { fitText, moveTo, useStage, whole } from "./stage";
 
 const WINDOW_S = 60;
 const HURRY_S = 10;
@@ -33,8 +33,9 @@ export function BlitzView(p: BlitzViewProps) {
   const [left, setLeft] = useState(() => Math.max(0, Math.ceil((p.endTimeMs - Date.now()) / 1000)));
   const stage = useStage({
     place(m) {
-      if (m.clock && clock.current) moveTo(clock.current, m.clock.x - 50, m.clock.y - 24);
+      if (m.clock && clock.current) moveTo(clock.current, m.clock.x - 50, m.clock.y - 20);
     },
+    show: (m) => m.show && { box: m.show },
   });
   const s = () => stage.current;
   const { endTimeMs, onExpired } = p;
@@ -86,7 +87,7 @@ export function BlitzView(p: BlitzViewProps) {
           </button>
         )}
         <p ref={card} className="at-card" data-pad="plate" data-c="cream">
-          {p.question}
+          {whole(p.question)}
         </p>
         <Choices options={p.options} states={p.states} disabled={p.disabled} onPick={p.onPick} stage={stage} />
       </div>

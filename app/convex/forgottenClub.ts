@@ -15,7 +15,9 @@ import {
   clockLeftMs,
   forgottenEditionForDate,
   isExpired,
+  livePoints,
   pickDay,
+  sharePct,
   weekScore,
   weekStart,
   type ForgottenData,
@@ -38,7 +40,9 @@ import type { Doc, Id } from "./_generated/dataModel";
  *    opening it starts the server's thirty seconds;
  *  - no reply sent while a question is open says anything about its clubs, not
  *    even how many there are: a miss names only the club the player typed;
- *  - every club and its points arrive together, in the reveal, once it is over.
+ *  - the reveal says how rare the player's OWN club is and how many others
+ *    there were, never which: those are published the day after (seo/).
+ * What a club is worth starts at our estimate and follows what players answer.
  * Every mutation is safe to repeat: a retried guess on a question already over
  * returns that question's reveal and never touches the next one.
  */
@@ -75,17 +79,22 @@ function toRound(q: ForgottenQuestion): Round {
 
 const playerOf = (r: Round) => ({ first: r.first, last: r.last, no: r.no, look: r.look });
 
-/** A question that is over: the player, how it went, and every club with its points. */
+/** A question that is over: the player, how it went, and only the club they named. */
 function revealOf(round: Round) {
+  const club = round.club ? publicClub(round.club) : null;
+  const pts = round.pts ?? 0;
   return {
     ...playerOf(round),
     end: round.end ?? ("timeout" as const),
-    pts: round.pts ?? 0,
+    pts,
     fixed: round.fixed ?? false,
-    club: round.club ? publicClub(round.club) : null,
-    clubs: [...round.clubs]
-      .sort((a, b) => a.pts - b.pts)
-      .map(({ c, pts }) => ({ ...publicClub(c), pts })),
+    club,
+    /** Percent of players who said the same, once enough have answered. */
+    share: round.share ?? null,
+    /** How many of his clubs were not named. */
+    others: round.clubs.length - (club ? 1 : 0),
+    // What the page loaded before this rule reads: the named club, nothing else.
+    clubs: club ? [{ ...club, pts }] : [],
   };
 }
 
@@ -216,6 +225,20 @@ function scanDailyFinishers(ctx: Pick<QueryCtx, "db">, dateKey: string) {
     .collect();
 }
 
+/** Counts one more answer and says what it is worth, by the players before this one. */
+async function countAnswer(ctx: MutationCtx, questionId: string, club: string, estimate: number) {
+  const rows = await ctx.db
+    .query("forgottenClubAnswers")
+    .withIndex("by_question", (q) => q.eq("questionId", questionId))
+    .collect();
+  const answers = rows.reduce((sum, r) => sum + r.count, 0);
+  const mine = rows.find((r) => r.club === club);
+  const said = mine?.count ?? 0;
+  if (mine) await ctx.db.patch(mine._id, { count: said + 1 });
+  else await ctx.db.insert("forgottenClubAnswers", { questionId, club, count: 1 });
+  return { pts: livePoints(estimate, said, answers), share: sharePct(said + 1, answers + 1) };
+}
+
 /** Ends the pending question, and the run with it when it was the last. */
 async function endRound(
   ctx: MutationCtx,
@@ -225,14 +248,17 @@ async function endRound(
   lateMs = 0,
 ): Promise<SessionDoc> {
   const rounds = [...session.rounds];
+  const worth = answer ? await countAnswer(ctx, rounds[session.current].id, answer.club, answer.pts) : null;
+  const pts = worth?.pts ?? 0;
   rounds[session.current] = {
     ...rounds[session.current],
     end,
-    pts: answer?.pts ?? 0,
+    pts,
     ...(answer ? { club: answer.club, fixed: answer.fixed } : {}),
+    ...(worth?.share != null ? { share: worth.share } : {}),
   };
   const current = session.current + 1;
-  const score = session.score + (answer?.pts ?? 0);
+  const score = session.score + pts;
   const finished = current >= rounds.length;
   await ctx.db.patch(session._id, {
     rounds,
@@ -331,6 +357,25 @@ export const getToday = query({
       streak: await dailyRun(ctx, await streakUserIds(ctx, "forgotten", userId), dateKey),
       challenges: await myChallenges(ctx, userId),
     };
+  },
+});
+
+/** How many players say what this run's answers were, as it stands now. Asked once, not watched. */
+export const answerShares = query({
+  args: { sessionId: v.id("forgottenClubSessions") },
+  handler: async (ctx, { sessionId }) => {
+    const session = await ctx.db.get(sessionId);
+    if (!session || session.status !== "completed") return [];
+    return Promise.all(
+      session.rounds.map(async (round) => {
+        if (!round.club) return null;
+        const rows = await ctx.db
+          .query("forgottenClubAnswers")
+          .withIndex("by_question", (q) => q.eq("questionId", round.id))
+          .collect();
+        return sharePct(rows.find((r) => r.club === round.club)?.count ?? 0, rows.reduce((sum, r) => sum + r.count, 0));
+      }),
+    );
   },
 });
 

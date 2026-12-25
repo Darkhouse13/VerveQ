@@ -15,7 +15,7 @@
   --fc-orange-ink: 22 100% 36%;
   --fc-white: 0 0% 100%;
   --fc-pencil: 33 15% 32%;
-  --fc-side: max(12px, calc(50% - 250px));
+  --fc-side: max(16px, calc(50% - 250px));
   color-scheme: dark;
   position: fixed;
   left: 0;
@@ -48,8 +48,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 22px calc(12px + env(safe-area-inset-left));
-  background: linear-gradient(hsl(var(--fc-night) / 0.72), hsl(var(--fc-night) / 0.4) 55%, transparent);
+  padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));
+  background: hsl(var(--fc-night) / 0.8);
   z-index: 5;
   pointer-events: none;
 }
@@ -63,7 +63,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  background: hsl(var(--fc-night) / 0.55);
+  background: hsl(var(--cream) / 0.1);
   color: inherit;
 }
 .fc-round svg { width: 22px; height: 22px; }
@@ -158,7 +158,7 @@
 /* ---- ask: one matchday ticket, the club is the blank to fill in ---- */
 .fc-ticket {
   position: absolute;
-  top: calc(58px + env(safe-area-inset-top));
+  top: calc(68px + env(safe-area-inset-top));
   left: var(--fc-side);
   right: var(--fc-side);
   display: grid;
@@ -170,7 +170,7 @@
 .fc-who {
   container-type: inline-size;
   min-height: 78px;
-  padding: 11px 12px 10px 16px;
+  padding: 12px 12px 8px 16px;
   border-radius: 10px 0 0 0;
   -webkit-mask: radial-gradient(circle 8px at 100% 0, transparent 97%, black);
   mask: radial-gradient(circle 8px at 100% 0, transparent 97%, black);
@@ -183,7 +183,7 @@
   -webkit-mask: radial-gradient(circle 8px at 0 0, transparent 97%, black);
   mask: radial-gradient(circle 8px at 0 0, transparent 97%, black);
 }
-.fc-ticket form { grid-column: 1 / -1; display: flex; gap: 8px; padding: 12px 12px 14px 14px; border-radius: 0 0 10px 10px; }
+.fc-ticket form { grid-column: 1 / -1; display: flex; gap: 8px; padding: 12px 16px 16px; border-radius: 0 0 10px 10px; }
 .fc-first { font-size: 17px; line-height: 1.15; font-weight: 700; min-height: 1.15em; }
 .fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 48px); overflow-wrap: anywhere; margin-top: 4px; line-height: 1; }
 .fc-clock { font-size: 36px; font-variant-numeric: tabular-nums; }
@@ -207,11 +207,11 @@
 .fc .fc-answer.fc-bad { border-color: hsl(var(--fc-red)); box-shadow: 0 0 0 3px hsl(var(--fc-red)); animation: fc-shake 0.32s; }
 @keyframes fc-shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
 .fc-ticket .fc-go { min-height: 54px; padding: 0 18px; border-radius: 9px; }
-.fc-under { grid-column: 1 / -1; position: absolute; top: calc(100% + 6px); left: 0; right: 0; display: grid; gap: 8px; }
+.fc-under { grid-column: 1 / -1; position: absolute; top: calc(100% + 4px); left: 0; right: 0; display: grid; gap: 8px; }
 .fc-under > div:first-child { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; text-shadow: 0 1px 6px hsl(var(--fc-night)), 0 0 2px hsl(var(--fc-night)); }
 .fc-feedback { flex: 1; min-width: 0; font-size: 15px; line-height: 1.3; padding-top: 12px; overflow-wrap: break-word; }
 .fc-under .fc-plain { flex: none; font-size: 15px; text-shadow: inherit; }
-.fc-slips { display: flex; flex-wrap: wrap; gap: 7px; }
+.fc-slips { display: flex; flex-wrap: wrap; gap: 8px; }
 .fc-slip { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 14px; font-size: 15px; font-weight: 700; }
 .fc-kb[data-phase="ask"] .fc-head { display: none; }
 .fc-kb .fc-ticket { top: 8px; }
@@ -281,21 +281,19 @@
 }
 .fc-up .fc-word { white-space: nowrap; font-size: var(--fc-up); }
 .fc-up .fc-points { display: none; }
-.fc-sheet { padding-top: 56px; animation: fc-up 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.fc-sheet { padding-top: 56px; background: linear-gradient(transparent, hsl(var(--fc-night) / 0.8) 72px, hsl(var(--fc-night) / 0.92)); animation: fc-up 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes fc-up { from { transform: translateY(60%); opacity: 0; } }
-.fc-lead { font-size: 17px; text-shadow: 0 1px 6px hsl(var(--fc-night)); }
+.fc-lead { font-size: 17px; line-height: 1.3; text-wrap: balance; text-shadow: 0 1px 6px hsl(var(--fc-night)); }
+.fc-sheet > .fc-lead { text-align: center; padding: 8px 0 4px; }
 
-/* football stickers */
-.fc-row {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  margin: 0 calc(-1 * var(--fc-side));
-  padding: 10px var(--fc-side) 8px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-.fc-row::-webkit-scrollbar { display: none; }
+/* the answer: its sticker, and how rare it is */
+.fc-yours { display: flex; gap: 16px; align-items: center; padding: 8px 0 4px; }
+.fc-rare { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.fc-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.fc-scale i { height: 14px; border-radius: 4px; background: hsl(var(--cream) / 0.22); }
+.fc-scale .fc-on { background: hsl(var(--orange)); }
+.fc-scale span { font-size: 13px; font-weight: 700; line-height: 1.2; grid-column: 1 / 3; }
+.fc-scale span:last-child { grid-column: 3 / -1; text-align: right; }
 .fc-sticker {
   position: relative;
   flex: 0 0 92px;
@@ -304,7 +302,6 @@
   line-height: 1.12;
   padding: 7px 5px 9px;
   border-radius: 7px;
-  scroll-snap-align: center;
   font-weight: 700;
   box-shadow: 0 5px 12px hsl(var(--fc-night) / 0.45);
   display: grid;
@@ -317,38 +314,29 @@
 }
 .fc-pic { width: 82px; height: 82px; margin: 0 auto; border-radius: 4px; overflow: hidden; background: hsl(var(--ink) / 0.14); }
 .fc-pic canvas { width: 100%; height: 100%; display: block; }
-.fc-sticker b {
-  position: absolute;
-  top: -7px;
-  right: -3px;
-  min-width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: hsl(var(--orange));
-  color: hsl(var(--ink));
-  font: 400 15px/28px "Bowlby One", "Arial Black", sans-serif;
-}
-.fc-sticker:not(.fc-you) { filter: brightness(0.8); }
 .fc-you { outline: 3px solid hsl(var(--lime)); }
 
 /* ---- the end: the team photo, then everything else below it ---- */
-.fc-end { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: calc(60px + env(safe-area-inset-top)) max(16px, calc(50% - 215px)) calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, hsl(var(--fc-night) / 0.7) 60%); display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.fc-end { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: calc(76px + env(safe-area-inset-top)) max(16px, calc(50% - 215px)) calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, hsl(var(--fc-night) / 0.7) 60%); display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .fc-photo {
   width: min(100%, calc((var(--fc-h, 100dvh) - 300px) * 0.8), 430px);
   min-width: 240px;
   justify-self: center;
   transform: rotate(-1.8deg);
-  padding: 11px 11px 0;
+  padding: 12px 12px 0;
   border-radius: 3px;
   box-shadow: 0 18px 44px hsl(var(--fc-night) / 0.65);
   animation: fc-drop 0.6s cubic-bezier(0.2, 1.1, 0.4, 1);
 }
 @keyframes fc-drop { from { transform: translateY(-120%) rotate(9deg); } }
 .fc-photo img { width: 100%; aspect-ratio: 1 / 1; display: block; object-fit: cover; background: hsl(var(--ink)); }
-.fc-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 3px 12px; }
-.fc-rank { font-size: clamp(19px, 6.2vw, 28px); overflow-wrap: break-word; }
+.fc-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 4px 16px; }
+.fc-cap > div { container-type: inline-size; }
+.fc-photo { container: fc-photo / inline-size; }
+/* the longest word of the rank fits on one line, in any language */
+.fc-rank { font-size: clamp(14px, calc(118cqw / var(--fc-n, 9)), 28px); }
 .fc-tale { font-size: 14px; line-height: 1.25; margin-top: 4px; }
-.fc-score { font-size: clamp(26px, 9vw, 42px); color: hsl(var(--fc-orange-ink)); white-space: nowrap; }
+.fc-score { font-size: clamp(24px, 11cqw, 40px); color: hsl(var(--fc-orange-ink)); white-space: nowrap; }
 .fc-rest { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .fc-status { border-radius: 10px; padding: 8px 12px; background: hsl(var(--fc-night) / 0.72); }
 .fc-answers li { border-bottom: 1px solid hsl(var(--cream) / 0.18); padding: 10px 0; }
@@ -359,8 +347,7 @@
 @media (min-aspect-ratio: 1/1) and (min-width: 900px) {
   .fc-ticket { left: 4%; right: auto; width: min(33%, 430px); top: 24%; }
   .fc-kb .fc-ticket { top: 8px; }
-  .fc-sheet { left: auto; right: 3%; width: 32%; padding: 0; bottom: 8%; background: none; max-height: 80%; overflow-y: auto; }
-  .fc-row { flex-wrap: wrap; margin: 0; padding: 10px 4px; overflow: visible; }
+  .fc-sheet { left: auto; right: 3%; width: 32%; padding: 16px; bottom: 8%; border-radius: 14px; background: hsl(var(--fc-night) / 0.8); max-height: 80%; overflow-y: auto; }
   .fc-sticker { flex-basis: 88px; --fc-fit: 119px; }
   .fc-home .fc-dock { background: none; }
   .fc-stamp,

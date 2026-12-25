@@ -29,7 +29,7 @@ export interface SurvivalViewProps {
 export function SurvivalView(p: SurvivalViewProps) {
   const { t } = useTranslation("play");
   const input = useRef<HTMLInputElement>(null);
-  const stage = useStage({ read: (m) => m.board && { ...m.board, y: m.board.y + 4 } });
+  const stage = useStage({ show: (m) => m.show && { box: m.show, above: m.cat } });
   const s = () => stage.current;
   const lives = useRef(p.lives);
   useEffect(() => {

@@ -1,7 +1,7 @@
 /** Who's Older in 3D: half the screen is each player, so a thumb cannot miss. */
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { carry, useStage } from "./stage";
+import { around, carry, useStage } from "./stage";
 
 type Side = "a" | "b";
 const SIDES = ["a", "b"] as const;
@@ -32,15 +32,16 @@ export function OlderView({ round, names, tier, prompt, picked, told, busy, onTa
   const plates = useRef<Record<Side, HTMLElement | null>>({ a: null, b: null });
   const stage = useStage({
     place(m) {
-      for (const [s, mark] of [["a", m.footA], ["b", m.footB]] as const) {
+      for (const s of SIDES) {
         const plate = plates.current[s];
-        if (!plate || !mark) continue;
-        plate.parentElement!.style.setProperty("--foot", `${mark.y.toFixed(0)}px`);
-        carry(plate, 0, mark.y);
+        if (!plate || !m.toys) continue;
+        carry(plate, 0, m.toys.y + m.toys.h / 2 - plate.parentElement!.offsetTop);
       }
     },
-    lift: () => (stage.current?.wide() ? 0.03 : 0.1),
-    low: (m) => m.footA && m.footA.y + ((stage.current?.root.clientHeight ?? 800) < 480 ? 78 : 176),
+    show(m) {
+      const box = around(m.toys, m.bell);
+      return box && { box, under: plates.current.a?.offsetHeight };
+    },
   });
   const s = () => stage.current;
   useEffect(() => {
@@ -86,9 +87,9 @@ export function OlderView({ round, names, tier, prompt, picked, told, busy, onTa
               data-lit={told && told.guess === side ? (told.correct ? "right" : "wrong") : undefined}
               data-off={told && told.guess !== side && told.older !== side ? "" : undefined}
             >
-              {names[side]}
+              <span>{names[side]}</span>
+              {told && <small>{told.dates[side]}</small>}
             </b>
-            <span>{told?.dates[side]}</span>
           </button>
         ))}
       </div>

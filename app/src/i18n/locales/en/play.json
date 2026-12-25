@@ -603,12 +603,7 @@
       "5": "Forgotten club"
     },
     "fixed": "{{club}} (spelling fixed)",
-    "points_one": "{{count}} point",
-    "points_other": "{{count}} points",
     "late": "Your answer arrived too late. The connection was gone for too long.",
-    "leadFive": "You remembered the one nobody does",
-    "leadSome": "{{name}} also wore these",
-    "leadNone": "Any of these would have saved {{name}}",
     "next": "Next player",
     "takePhoto": "Take the team photo",
     "rank": {
@@ -625,7 +620,6 @@
     "taleSome_other": "{{kept}} remembered, {{count}} lost to the cat.",
     "photoAlt": "Your team photo: {{rank}}, {{score}} out of {{total}}",
     "theCat": "The cat",
-    "sources": "Youth clubs and loans included, checked against Wikipedia and Wikidata.",
     "editionLabel": "Forgotten Club #{{n}}",
     "failedLoad": "Forgotten Club couldn't load. Check your connection and try again.",
     "tryAgain": "Try again",
@@ -644,7 +638,19 @@
     "challengeTieShort": "Tie",
     "playToday": "Play today's #{{n}}",
     "aFriend": "A friend",
-    "you": "You"
+    "you": "You",
+    "common": "Common",
+    "rare": "Rare",
+    "rarity": "Rarity {{n}} out of 5",
+    "share": "{{pct}}% of players said {{club}}",
+    "shareSoon": "Too few answers for a percentage yet",
+    "shareShort": "{{pct}}% said the same",
+    "others_one": "He had {{count}} other club",
+    "others_other": "He had {{count}} other clubs",
+    "leadNone_one": "{{name}} had {{count}} club to name. The cat keeps it.",
+    "leadNone_other": "{{name}} had {{count}} clubs to choose from. The cat keeps them.",
+    "allTomorrow": "Every club of these five players comes out tomorrow",
+    "allOut": "Every club of these five players"
   },
   "dailyShare": {
     "cta": "Share result",

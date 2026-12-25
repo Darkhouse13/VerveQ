@@ -4,11 +4,26 @@
  * phone that cannot run it, loses it half way, or whose player will not wait.
  * The screen talks to either through this one interface and never asks which.
  */
-import type { AtticCue } from "@/attic/world.js";
+import type { AtticCue, AtticMark, AtticMarks } from "@/attic/world.js";
 import { attic } from "@/lib/attic";
+import { around, frameTo, type Room, type Shown } from "../attic/framing";
 import { brandColor } from "@/lib/brandTokens";
 import { BARE_KIT, drawShirt } from "./shirt";
 import type { Club, Kit, Player, Reveal } from "./types";
+
+/** The banner over the pitch, the player to come, the scorer under his banner, the cat with the board. */
+export type Framed = "title" | "ask" | "goal" | "cat";
+
+/** Smaller than this the pitch looks far away. */
+const MIN_SIZE = 0.72;
+
+const SHOWN: Record<Framed, (m: AtticMarks) => Shown | undefined> = {
+  title: (m) => boxed(around(m.banner, m.goal)),
+  ask: (m) => boxed(m.hero, around(m.hero, m.goal)),
+  goal: (m) => boxed(around(m.banner, m.bust)),
+  cat: (m) => boxed(around(m.board, m.cat)),
+};
+const boxed = (box: AtticMark | undefined, above?: AtticMark): Shown | undefined => box && { box, above };
 
 export interface Stage {
   readonly flat: boolean;
@@ -21,6 +36,8 @@ export interface Stage {
   left(k: number, perSecond?: number): void;
   /** Moves the scene up or down to keep it clear of the panels. */
   lift(k: number): void;
+  /** Fits what matters now to the room the page leaves (`height`: the whole page). `flat`: the lift that does it without 3D. */
+  frame(what: Framed, room: Room, height: number, flat: number): void;
   /** The finishes: seconds until the verdict may be shown. */
   shot(i: number, player: Player, pts: number, club: Club): number;
   cat(i: number, player: Player, lit: boolean): number;
@@ -57,6 +74,8 @@ export async function loadWorldStage(
   });
   const banner = lines.map((l) => l.toUpperCase());
   let unhang: (() => void) | null = null;
+  /** Counts the framings: only the last one asked for goes on. */
+  let framing = 0;
   const stage: Stage = {
     flat: false,
     title: () => world.title(banner),
@@ -65,7 +84,34 @@ export async function loadWorldStage(
     ask: (i, p) => world.ask(i, p.no, [], p.look),
     nope: () => world.nope(),
     left: (k, perSecond) => world.left(k, perSecond),
-    lift: (k) => world.lift(k),
+    lift: (k) => {
+      framing++;
+      world.lift(k);
+      world.close(1);
+    },
+    frame: (what, room, height) => {
+      const mine = ++framing;
+      // A new scene has no picture yet, and its camera takes a moment to settle; behind the scorer it goes on moving.
+      const until = performance.now() + 1500;
+      const fit = () => {
+        if (gone || mine !== framing || attic.world() !== world) return;
+        const marks = world.marks(0, 1);
+        let shown = marks && SHOWN[what](marks);
+        // Too low a room for both (a phone on its side): the banner's words come first.
+        let min = MIN_SIZE;
+        if (shown && marks?.banner && (what === "title" || what === "goal") && (room.bottom - room.top) / shown.box.h < MIN_SIZE) {
+          shown = { box: marks.banner };
+          min = 0.5;
+        }
+        if (shown) {
+          const { lift, near } = frameTo(shown, room, height, { min, max: 1.12 });
+          world.lift(lift);
+          world.close(near);
+        }
+        if (!shown || what === "goal" || performance.now() < until) requestAnimationFrame(fit);
+      };
+      fit();
+    },
     shot: (i, p, pts, club) => world.shot(i, p.no, pts, club.kit, club.short ?? club.name, p.look),
     cat: (i, p, lit) => world.cat(i, p.no, lit, p.look),
     team: (history, score) =>
@@ -79,6 +125,7 @@ export async function loadWorldStage(
     size: (w, h) => world.size(w, h),
     dispose: () => {
       gone = true;
+      world.close(1);
       stopLost();
       unhang?.();
     },
@@ -247,6 +294,10 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
     again();
   };
 
+  const moveBy = (k: number) => {
+    lift = k;
+    again();
+  };
   return {
     flat: true,
     title: () => start({ kind: "title" }),
@@ -264,10 +315,8 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
       left = k;
       again();
     },
-    lift: (k) => {
-      lift = k;
-      again();
-    },
+    frame: (_what, _room, _height, flat) => moveBy(flat),
+    lift: moveBy,
     shot: (_i, player, pts, club) => {
       start({ kind: "shot", player, pts, club });
       return SHOT_S;

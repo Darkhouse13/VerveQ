@@ -226,7 +226,7 @@ export const ALLOWLIST = [
   {
     file: "src/components/shell/home/HomeFront.tsx",
     pattern: "rawButton",
-    count: 17,
+    count: 18,
     reason: "the home page over the 3D attic wears the attic's own look (home/front.css), not the flat screens' Button and Card",
   },
 ];

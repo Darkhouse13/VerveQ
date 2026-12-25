@@ -5,6 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { attic, reducedMotion, slowConnection, useAtticSoundBack, useAtticStatus } from "@/lib/attic";
+import { frameTo } from "../play/attic/framing";
 import { CLUB_NAME } from "./frontGames";
 
 const WIDE = "(min-aspect-ratio: 1/1) and (min-width: 560px)";
@@ -27,6 +28,7 @@ export function useFrontRoom({
   const on = useAtticStatus() === "on";
   const now = useRef({ stop, board });
   now.current = { stop, board };
+  const placing = useRef<(() => void) | null>(null);
   useAtticSoundBack();
 
   // The words and the pictures of the page come first, then the room.
@@ -50,13 +52,45 @@ export function useFrontRoom({
       // A keyboard shrinks some browsers' pages: the room keeps its size behind it.
       if (document.activeElement instanceof HTMLInputElement && !first) return;
       world.size(window.innerWidth, h);
-      const top = card.current ? card.current.offsetTop + 40 : h * 0.6;
-      world.lift(wide.matches ? 0.1 : Math.max(0.12, Math.min(0.27, 0.5 - (top + 30) / h / 2)), first);
+      place(first);
     };
+    // What the stop is about stands between the top bar and the words, however tall the screen.
+    let waiting = 0;
+    const place = (first = false) => {
+      cancelAnimationFrame(waiting);
+      if (wide.matches) {
+        world.close(1);
+        return world.lift(0.1, first);
+      }
+      const h = window.innerHeight;
+      const words = card.current?.querySelector<HTMLElement>("h1");
+      const bar = el.parentElement?.querySelector(".hf-head");
+      const marks = world.marks(0, 1);
+      if (!marks?.show || !words) {
+        if (first) world.lift(0.18, true);
+        // The camera has not turned to the new stop yet: ask again on the next picture.
+        waiting = requestAnimationFrame(() => place());
+        return;
+      }
+      // Measured by layout, not by sight: the words slide in, and the page may be scrolled.
+      const road = words.closest<HTMLElement>(".hf-road");
+      let wordsTop = road?.getBoundingClientRect().top ?? 0;
+      for (let e: HTMLElement | null = words; e && e !== road; e = e.offsetParent as HTMLElement | null) wordsTop += e.offsetTop;
+      const room = {
+        top: (bar?.getBoundingClientRect().bottom ?? 60) - 4,
+        bottom: wordsTop - 8,
+        width: window.innerWidth - 16,
+      };
+      const { lift, near } = frameTo({ box: marks.show, above: marks.above }, room, h, { min: 0.7, max: 1.25 });
+      world.lift(lift, first);
+      world.close(near, first);
+    };
+    placing.current = place;
     frame(true);
     world.after();
     world.visit(now.current.stop, true);
     world.home(BANNER, now.current.board);
+    place(true);
     const resize = () => frame();
     window.addEventListener("resize", resize);
     const watch = new ResizeObserver(resize);
@@ -71,16 +105,23 @@ export function useFrontRoom({
     if (attic.soundOn()) attic.bed({ attic_loop: 1, crowd_murmur: 0.5 });
     return () => {
       watch.disconnect();
+      cancelAnimationFrame(waiting);
+      placing.current = null;
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", gaze);
       attic.hush();
-      if (attic.world() === world) world.lift(0);
+      if (attic.world() === world) {
+        world.lift(0);
+        world.close(1);
+      }
       unhang();
     };
   }, [on, room, card]);
 
   useEffect(() => {
-    if (on) attic.world()?.visit(stop);
+    if (!on) return;
+    attic.world()?.visit(stop);
+    placing.current?.();
   }, [on, stop]);
   useEffect(() => {
     if (on) attic.world()?.board(board);

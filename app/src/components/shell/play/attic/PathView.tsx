@@ -1,19 +1,21 @@
 /** Career Path in 3D: his clubs are scarves on a washing line; the answer walks out in his last shirt. */
-import { useEffect, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { AtticKit } from "@/attic/world.js";
 import { clubsForDisplay, clubName, type CareerPathClub } from "../../../../../convex/lib/careerPathClubs";
 import { brandColor } from "@/lib/brandTokens";
 import { clubKit } from "./clubKit";
-import { inkOn, isPale, useStage } from "./stage";
+import { around, inkOn, isPale, useStage } from "./stage";
 import { Typing } from "./Typing";
 import { Verdict } from "./Verdict";
 
 const UNKNOWN = "#8c8276";
 const CREAM = brandColor("cream");
 const INK = brandColor("ink");
-/** More scarves than this hang closer together, and in two columns over a phone's keyboard. */
-const LONG = 7;
+/** Scarves thinner than this (px) hang in two columns. */
+const THIN = 25;
+/** Room (px) the window needs over them to be worth looking at. */
+const WINDOW = 110;
 
 /** The last shirt he wore that we know the colours of. */
 function lastShirt(clubs: CareerPathClub[]): AtticKit {
@@ -49,9 +51,25 @@ export interface PathViewProps {
 
 export function PathView(p: PathViewProps) {
   const { t } = useTranslation("play");
-  const stage = useStage({});
-  const s = () => stage.current;
+  const line = useRef<HTMLOListElement>(null);
   const rows = clubsForDisplay(p.clubs);
+  const stage = useStage({
+    // The window over the scarves, as long as there is room for one; he steps out in front of it.
+    show(m) {
+      const room = stage.current?.room();
+      const el = line.current;
+      if (!room || !el || !m.show) return undefined;
+      const half = Math.ceil(rows.length / 2);
+      const two = room.h / rows.length < THIN;
+      el.toggleAttribute("data-two", two);
+      const cloth = Math.min(el.offsetHeight, two ? half * 42 : rows.length * 46) + 8;
+      const full = room.h - cloth < WINDOW;
+      el.toggleAttribute("data-full", full);
+      if (p.told && full) return { box: around(m.show, m.man)! };
+      return { box: p.told ? around(m.show, m.man)! : m.show, under: full ? Math.max(0, room.h - WINDOW) : cloth };
+    },
+  });
+  const s = () => stage.current;
   useEffect(() => {
     s()?.tell("deal", { i: 0 });
     s()?.fit();
@@ -62,6 +80,7 @@ export function PathView(p: PathViewProps) {
     if (!p.told) return;
     p.inputRef.current?.blur();
     s()?.tell("reveal", { correct: p.told.correct, kit: lastShirt(p.clubs) });
+    s()?.fit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTold]);
   useEffect(() => {
@@ -72,7 +91,8 @@ export function PathView(p: PathViewProps) {
     <>
       <ol
         key={p.pathKey}
-        className={rows.length > LONG ? "at-line at-long" : "at-line"}
+        ref={line}
+        className="at-line"
         style={{ "--rows": rows.length, "--half": Math.ceil(rows.length / 2) } as React.CSSProperties}
         aria-label={t("careerPath.clubsHeading")}
         data-testid="career-path-clubs"

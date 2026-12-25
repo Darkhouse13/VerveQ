@@ -91,6 +91,13 @@ async function toSheet(page: Page) {
   await at(page, "skip-scene").click({ timeout: 3000 }).catch(() => undefined); // the scene may just have ended
   await expect(at(page, "sheet")).toBeVisible();
 }
+/** What the answer was worth. It follows what players say, so it moves as these tests play: the sums are in the unit tests. */
+async function worth(page: Page) {
+  const p = Number(await at(page, "scale").getAttribute("data-p"));
+  expect([1, 2, 3, 4, 5]).toContain(p);
+  await expect(at(page, "verdict")).toContainText(`+${p}`);
+  return p;
+}
 async function nextPlayer(page: Page) {
   await at(page, "next").click();
   await expect(at(page, "player")).toBeVisible();
@@ -128,11 +135,14 @@ for (const [size, options] of [["phone", PHONE], ["desktop", WIDE]] as const) {
       await expect(at(page, "feedback")).toContainText(nameOf(stranger(q)));
       await expectFits(page);
       await shoot(page, nameOf(rarest(q).c));
-      score += rarest(q).pts;
       await expect(at(page, "verdict")).toBeVisible({ timeout: 20_000 }); // the whole scene, not skipped
       await expect(at(page, "sheet")).toBeVisible();
       await expectFits(page);
-      for (const c of q.clubs) await expect(at(page, "sheet")).toContainText(DATA.clubs[c.c].short ?? nameOf(c.c));
+      // Only his own club is named, on a scale of five.
+      const mine = rarest(q).c;
+      await expect(at(page, "sheet")).toContainText(DATA.clubs[mine].short ?? nameOf(mine));
+      score += await worth(page);
+      for (const c of q.clubs) if (c.c !== mine) await expect(at(page, "sheet")).not.toContainText(nameOf(c.c));
 
       // 2: no idea.
       await nextPlayer(page);
@@ -149,24 +159,24 @@ for (const [size, options] of [["phone", PHONE], ["desktop", WIDE]] as const) {
       await expect(at(page, "answer")).toHaveValue(nameOf(rarest(q).c));
       expect(Number(await at(page, "clock").textContent())).toBeLessThan(28);
       await at(page, "shoot").click();
-      score += rarest(q).pts;
       await toSheet(page);
+      score += await worth(page);
 
       // 4: the word in the box counts when the time runs out.
       await nextPlayer(page);
       q = await current(page);
       await at(page, "answer").fill(nameOf(rarest(q).c));
       await expect(at(page, "hit")).toBeVisible({ timeout: 40_000 });
-      score += rarest(q).pts;
       await toSheet(page);
+      score += await worth(page);
 
       // 5: two taps on Shoot are one answer.
       await nextPlayer(page);
       q = await current(page);
       await at(page, "answer").fill(nameOf(rarest(q).c));
       await at(page, "shoot").dblclick();
-      score += rarest(q).pts;
       await toSheet(page);
+      score += await worth(page);
 
       await at(page, "next").click();
       await expect(at(page, "result")).toBeVisible({ timeout: 20_000 });
@@ -263,7 +273,7 @@ test("an answer given while the connection is gone still counts", async ({ brows
   await page.context().setOffline(false);
   await expect(at(page, "hit")).toBeVisible({ timeout: 40_000 });
   await toSheet(page);
-  await expect(at(page, "verdict")).toContainText(`+${rarest(q).pts}`);
+  await worth(page);
   expect(errors).toEqual([]);
 });
 

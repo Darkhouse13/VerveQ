@@ -1438,6 +1438,8 @@ export default defineSchema({
         club: v.optional(v.string()),
         pts: v.optional(v.number()),
         fixed: v.optional(v.boolean()),
+        // Percent of players who gave this answer, as it stood then.
+        share: v.optional(v.number()),
       }),
     ),
     current: v.number(),
@@ -1455,6 +1457,14 @@ export default defineSchema({
   // The five questions dealt on each UTC date, written by the day's first
   // player. History is what stops a question coming back before the pool is
   // used, and what keeps a date's five fixed when the pool grows.
+  // How many players answered each club for each player: what decides how rare
+  // an answer is (lib/forgottenClub.ts livePoints).
+  forgottenClubAnswers: defineTable({
+    questionId: v.string(),
+    club: v.string(),
+    count: v.number(),
+  }).index("by_question", ["questionId", "club"]),
+
   forgottenClubDays: defineTable({
     dateKey: v.string(),
     questionIds: v.array(v.string()),

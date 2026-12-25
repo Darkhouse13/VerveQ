@@ -14,6 +14,8 @@ import {
   FORGOTTEN_EPOCH_DATE_KEY,
   FORGOTTEN_ROUNDS,
   GRACE_MS,
+  livePoints,
+  sharePct,
   LATE_ALLOWANCE_MS,
   MAX_TRIES,
   QUESTION_MS,
@@ -296,14 +298,50 @@ describe("a day on the server", () => {
     for (let i = 0; i < MAX_TRIES; i++) await call(game.guess, { sessionId, roundIndex: 0, text });
     expect(await call(game.guess, { sessionId, roundIndex: 0, text })).toEqual({ status: "limit" });
   });
-  it("the reveal lists every club with its points, easiest first", async () => {
+  it("the reveal names only the player's own club and counts the others", async () => {
     const { sessionId } = await start();
     const { reveal } = await call(game.giveUp, { sessionId, roundIndex: 0 });
+    const first = (await rowOf(sessionId)).rounds[0];
+    expect(reveal).toMatchObject({ end: "skip", pts: 0, club: null, clubs: [], share: null, others: first.clubs.length });
+    await call(game.openQuestion, { sessionId, roundIndex: 1 });
+    const mine = await best(sessionId, 1);
+    const res = await call(game.guess, { sessionId, roundIndex: 1, clubId: mine.c });
+    const second = (await rowOf(sessionId)).rounds[1];
+    expect(res.reveal).toMatchObject({ club: { id: mine.c }, others: second.clubs.length - 1 });
+    expect(res.reveal.clubs.map((c: any) => c.id)).toEqual([mine.c]);
+    const said = JSON.stringify(res);
+    for (const { c } of second.clubs) if (c !== mine.c) expect(said).not.toContain(`"${c}"`);
+  });
+});
+
+describe("how rare an answer is", () => {
+  it("starts at our estimate and follows what players say", () => {
+    for (let p = 1; p <= 5; p++) expect(livePoints(p, 0, 0)).toBe(p);
+    expect(livePoints(5, 1, 1)).toBe(5); // one player proves nothing
+    expect(livePoints(5, 300, 400)).toBe(1); // we thought it obscure, nearly everyone says it
+    expect(livePoints(1, 2, 400)).toBe(5); // and the other way round
+    expect(sharePct(5, 19)).toBeNull();
+    expect(sharePct(5, 20)).toBe(25);
+    expect(sharePct(1, 5000)).toBe(1);
+  });
+  it("counts every right answer once, scores by the ones before it and says the share", async () => {
+    const { sessionId } = await start();
     const round = (await rowOf(sessionId)).rounds[0];
-    expect(reveal).toMatchObject({ end: "skip", pts: 0, club: null });
-    expect(reveal.clubs).toHaveLength(round.clubs.length);
-    expect(reveal.clubs.map((c: any) => c.pts)).toEqual([...reveal.clubs.map((c: any) => c.pts)].sort());
-    for (const c of reveal.clubs) expect(Object.keys(c).sort()).toEqual(["id", "kit", "name", "pts", "short"]);
+    const mine = await best(sessionId, 0);
+    const other = round.clubs.find((c: any) => c.c !== mine.c).c;
+    await db.insert("forgottenClubAnswers", { questionId: round.id, club: mine.c, count: 299 });
+    await db.insert("forgottenClubAnswers", { questionId: round.id, club: other, count: 100 });
+    const res = await call(game.guess, { sessionId, roundIndex: 0, clubId: mine.c });
+    expect(res.reveal).toMatchObject({ pts: livePoints(mine.pts, 299, 399), share: 75 });
+    expect(res.session.score).toBe(res.reveal.pts);
+    const counts = () => db.tables.get("forgottenClubAnswers")!.map((r) => r.count);
+    expect(counts()).toEqual([300, 100]);
+    await call(game.guess, { sessionId, roundIndex: 0, clubId: mine.c });
+    expect(counts()).toEqual([300, 100]);
+  });
+  it("tells how many say the same now, once the day is over", async () => {
+    const { sessionId } = await start();
+    expect(await call(game.answerShares, { sessionId })).toEqual([]);
   });
 });
 

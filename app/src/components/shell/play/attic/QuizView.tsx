@@ -4,7 +4,7 @@ import { QuestionImage } from "@/components/QuestionImage";
 import { ImageZoomModal } from "@/components/ImageZoomModal";
 import type { AnswerState } from "../answerState";
 import { Choices } from "./Choices";
-import { fitText, moveTo, useStage } from "./stage";
+import { fitText, moveTo, useStage, whole } from "./stage";
 
 export interface QuizViewProps {
   /** The question on screen; a new one changes the channel. */
@@ -40,10 +40,12 @@ export function QuizView(p: QuizViewProps) {
       }
       if (refit.current && words.current) {
         refit.current = false;
-        fitText(words.current, 30, 11);
+        fitText(words.current, Math.max(24, Math.min(46, Math.round(w * 0.108))), 11);
       }
       moveTo(el, r.x - box.current[0] / 2, r.y - box.current[1] / 2);
     },
+    // The screen with the wood around it.
+    show: (m) => m.screen && { box: { ...m.screen, w: m.screen.w * 1.13, h: m.screen.h * 1.15 } },
   });
   const s = () => stage.current;
   useLayoutEffect(() => {
@@ -75,12 +77,12 @@ export function QuizView(p: QuizViewProps) {
                 {p.told.why && (
                   <>
                     <br />
-                    {p.told.why}
+                    {whole(p.told.why)}
                   </>
                 )}
               </>
             ) : (
-              p.question
+              whole(p.question)
             )}
           </p>
         )}
@@ -88,7 +90,7 @@ export function QuizView(p: QuizViewProps) {
       <div className="at-deck">
         {p.image && (
           <p className="at-card" data-pad="plate" data-c="cream">
-            {p.question}
+            {whole(p.question)}
           </p>
         )}
         <Choices options={p.options} states={p.states} disabled={p.disabled} onPick={p.onPick} stage={stage} />

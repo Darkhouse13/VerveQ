@@ -5,7 +5,7 @@ export type SessionView = FunctionReturnType<typeof api.forgottenClub.startDaily
 export type Question = NonNullable<SessionView["question"]>;
 /** Who is on the ticket. */
 export type Player = Pick<Question, "first" | "last" | "no" | "look">;
-/** A question that is over: how it went and every club with its points. */
+/** A question that is over: how it went and the club they named. */
 export type Reveal = SessionView["history"][number];
 export type Club = NonNullable<Reveal["club"]>;
 export type Kit = Club["kit"];

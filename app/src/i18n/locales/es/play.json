@@ -603,12 +603,7 @@
       "5": "Club olvidado"
     },
     "fixed": "{{club}} (ortografía corregida)",
-    "points_one": "{{count}} punto",
-    "points_other": "{{count}} puntos",
     "late": "Tu respuesta llegó demasiado tarde. La conexión se cortó demasiado tiempo.",
-    "leadFive": "Te acordaste del que nadie recuerda",
-    "leadSome": "{{name}} también vistió estas camisetas",
-    "leadNone": "Cualquiera de estos habría salvado a {{name}}",
     "next": "Siguiente jugador",
     "takePhoto": "Hacer la foto de equipo",
     "rank": {
@@ -625,7 +620,6 @@
     "taleSome_other": "Recordados: {{kept}}. Para el gato: {{count}}.",
     "photoAlt": "Tu foto de equipo: {{rank}}, {{score}} de {{total}}",
     "theCat": "El gato",
-    "sources": "Clubes juveniles y cesiones incluidos, verificados en Wikipedia y Wikidata.",
     "editionLabel": "Club olvidado n.º {{n}}",
     "failedLoad": "El juego no se pudo cargar. Revisa tu conexión e inténtalo de nuevo.",
     "tryAgain": "Reintentar",
@@ -644,7 +638,19 @@
     "challengeTieShort": "Empate",
     "playToday": "Jugar el #{{n}} de hoy",
     "aFriend": "Un amigo",
-    "you": "Tú"
+    "you": "Tú",
+    "common": "Común",
+    "rare": "Raro",
+    "rarity": "Rareza {{n}} de 5",
+    "share": "El {{pct}} % de los jugadores dijo {{club}}",
+    "shareSoon": "Aún hay pocas respuestas para dar un porcentaje",
+    "shareShort": "El {{pct}} % dijo lo mismo",
+    "others_one": "Tuvo {{count}} club más",
+    "others_other": "Tuvo {{count}} clubes más",
+    "leadNone_one": "{{name}} tuvo {{count}} club. El gato se lo queda.",
+    "leadNone_other": "{{name}} tuvo {{count}} clubes. El gato se los queda.",
+    "allTomorrow": "Todos los clubes de estos cinco jugadores salen mañana",
+    "allOut": "Todos los clubes de estos cinco jugadores"
   },
   "dailyShare": {
     "cta": "Compartir resultado",

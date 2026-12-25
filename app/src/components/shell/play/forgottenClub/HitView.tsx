@@ -1,6 +1,7 @@
 /**
  * The finish: tap to skip while the scene plays, the stamp when it lands, then
- * every club he wore as a row of stickers with what each was worth.
+ * how rare the answer was: the club's sticker, a scale of five, and how many
+ * players say the same. His other clubs are counted, never named.
  */
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,9 +11,6 @@ import { PropButton } from "./PropButton";
 import type { Reveal } from "./types";
 
 export type HitStep = "scene" | "stamp" | "sheet";
-
-/** Tilts, in a fixed order so the stickers never move between renders. */
-const TILT = [-1.4, 0.7, 0, 1.4, -0.7];
 
 export function HitView({
   reveal,
@@ -48,26 +46,18 @@ export function HitView({
   ][reveal.pts];
   const longest = Math.min(16, word.length);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const rowRef = useRef<HTMLUListElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
     if (step !== "sheet") return;
     onSheet(sheetRef.current?.offsetHeight ?? 0);
-    const you = rowRef.current?.querySelector<HTMLElement>(".fc-you");
-    if (you && rowRef.current) rowRef.current.scrollLeft = you.offsetLeft - rowRef.current.clientWidth / 2 + 46;
   }, [step, onSheet]);
   useEffect(() => {
     if (step === "sheet") nextRef.current?.focus({ preventScroll: true });
   }, [step]);
 
-  const lead = late
-    ? t("forgottenClub.late")
-    : reveal.pts === 5
-      ? t("forgottenClub.leadFive")
-      : reveal.pts > 0
-        ? t("forgottenClub.leadSome", { name: reveal.last })
-        : t("forgottenClub.leadNone", { name: reveal.last });
+  const { club, share, others } = reveal;
+  const longestWord = club ? Math.max(...(club.short ?? club.name).split(/\s/).map((w) => w.length)) : 0;
 
   return (
     <main className="fc-view" data-testid="forgotten-club-hit" data-step={step}>
@@ -96,24 +86,31 @@ export function HitView({
       </div>
       {step === "sheet" && (
         <div className="fc-dock fc-sheet" ref={sheetRef} data-testid="forgotten-club-sheet">
-          <p className="fc-lead">{lead}</p>
-          <ul className="fc-row" ref={rowRef}>
-            {reveal.clubs.map((c, i) => (
-              <li
-                key={c.id}
-                className={cn("fc-sticker fc-paper", c.id === reveal.club?.id && "fc-you")}
-                style={{
-                  ["--fc-tilt" as string]: `${TILT[(i * 2) % TILT.length]}deg`,
-                  ["--fc-w" as string]: Math.max(...(c.short ?? c.name).split(/\s/).map((w) => w.length)),
-                }}
-              >
-                <Paint className="fc-pic block" canvas={stickerOf(c.id)} />
-                <span lang="en">{c.short ?? c.name}</span>
-                <b aria-hidden="true">{c.pts}</b>
-                <span className="sr-only">{t("forgottenClub.points", { count: c.pts })}</span>
-              </li>
-            ))}
-          </ul>
+          {club ? (
+            <div className="fc-yours">
+              <div className="fc-sticker fc-paper fc-you" style={{ ["--fc-tilt" as string]: "-1.4deg", ["--fc-w" as string]: longestWord }}>
+                <Paint className="fc-pic block" canvas={stickerOf(club.id)} />
+                <span lang="en">{club.short ?? club.name}</span>
+              </div>
+              <div className="fc-rare">
+                <div className="fc-scale" role="img" aria-label={t("forgottenClub.rarity", { n: reveal.pts })} data-testid="forgotten-club-scale" data-p={reveal.pts}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <i key={n} className={cn(n <= reveal.pts && "fc-on")} />
+                  ))}
+                  <span>{t("forgottenClub.common")}</span>
+                  <span>{t("forgottenClub.rare")}</span>
+                </div>
+                <p className="fc-lead" data-testid="forgotten-club-share">
+                  {share !== null ? t("forgottenClub.share", { pct: share, club: club.short ?? club.name }) : t("forgottenClub.shareSoon")}
+                </p>
+                {others > 0 && <p className="fc-small">{t("forgottenClub.others", { count: others })}</p>}
+              </div>
+            </div>
+          ) : (
+            <p className="fc-lead">
+              {late ? t("forgottenClub.late") : t("forgottenClub.leadNone", { name: reveal.last, count: others })}
+            </p>
+          )}
           <PropButton ref={nextRef} className="fc-wide" onClick={onNext} aria-disabled={busy} data-testid="forgotten-club-next">
             {last ? t("forgottenClub.takePhoto") : t("forgottenClub.next")}
           </PropButton>

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { QuestionImage } from "@/components/QuestionImage";
 import type { AnswerState } from "../answerState";
 import { Choices } from "./Choices";
-import { fitText, moveTo, useStage, useStageRef } from "./stage";
+import { fitText, moveTo, useStage, useStageRef, whole } from "./stage";
 import { Verdict } from "./Verdict";
 
 /** The pitch holds five: the room's limit (convex/lib arena capacity). */
@@ -75,7 +75,7 @@ export function ArenaView(p: ArenaViewProps) {
   const names = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLParagraphElement>(null);
   const stage = useStage({
-    low: (m) => m.p0 && m.p0.y + 36,
+    show: (m) => m.show && { box: m.show, under: 40 },
     place(m) {
       [...(names.current?.children ?? [])].forEach((el, i) => {
         const r = m[`p${i}`];
@@ -116,7 +116,7 @@ export function ArenaView(p: ArenaViewProps) {
   }, [p.questionKey]);
   return (
     <>
-      <div ref={names} data-testid="arena-players">
+      <div ref={names} className="at-names" data-testid="arena-players">
         {p.players.slice(0, BOXES).map((x) => (
           <div key={x.id} className={x.isMe ? "at-nm at-me" : "at-nm"}>
             <b>{x.name}</b>
@@ -135,7 +135,7 @@ export function ArenaView(p: ArenaViewProps) {
           <p ref={card} className="at-card" data-pad="plate" data-c="cream">
             <span>
               {p.eyebrow && <small>{p.eyebrow}</small>}
-              {p.question}
+              {whole(p.question)}
             </span>
           </p>
         )}

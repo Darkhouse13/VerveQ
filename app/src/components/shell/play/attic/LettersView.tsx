@@ -47,6 +47,7 @@ export function LettersView(p: LettersViewProps) {
         b.style.height = `${h}px`;
       }
     },
+    show: (m) => m.board && { box: m.board, above: m.cat },
   });
   const s = () => stage.current;
   const { boardKey, told, typed, cursor, nudge } = p;
@@ -83,7 +84,8 @@ export function LettersView(p: LettersViewProps) {
   const act = (k: string) => (k === "<" ? p.onDelete() : p.onLetter(k));
   const keyOf = (e: React.SyntheticEvent) => (e.target as Element).closest<HTMLButtonElement>("button[data-k]:not([disabled])")?.dataset.k;
   return (
-    <div className="at-fill" onClick={isTold ? p.onSkip : undefined}>
+    <>
+      {isTold && <div className="at-skip" onClick={p.onSkip} />}
       <div ref={slots} className="at-slots" data-testid="missing-letters-board">
         {!isTold &&
           p.blanks.map((_, slot) => (
@@ -97,12 +99,12 @@ export function LettersView(p: LettersViewProps) {
             />
           ))}
       </div>
-      {p.hint && !isTold && (
-        <p className="at-hint" data-testid="missing-letters-one-try">
-          {p.hint}
-        </p>
-      )}
       <div className="at-deck at-keys">
+        {p.hint && !isTold && (
+          <p className="at-hint" data-testid="missing-letters-one-try">
+            {p.hint}
+          </p>
+        )}
         <p className="at-ask">
           <em data-testid="missing-letters-tier">{p.tier}</em>
           <span>{t("missingLetters.clue")}</span>
@@ -170,7 +172,7 @@ export function LettersView(p: LettersViewProps) {
       </div>
       <div className="at-live" aria-live="polite">
         {told && (
-          <div className="at-pv at-col" data-ok={told.correct}>
+          <div className="at-pv" data-ok={told.correct}>
             <b className="at-big">{told.verdict}</b>
             <span className="at-paper" data-testid="missing-letters-answer">
               {told.name}
@@ -178,6 +180,6 @@ export function LettersView(p: LettersViewProps) {
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }
