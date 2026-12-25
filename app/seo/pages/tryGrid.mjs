@@ -25,9 +25,10 @@ export function seedOf(text) {
 }
 
 /** `at` words a club for the question ("au PSG"), `years` the spells for the proof. */
-export function tryGrid({ path, lang = "en", ref = "seo_wpf", boxes, at = (club) => club, years = (text) => text }) {
+export function tryGrid({ path, lang = "en", ref = "seo_wpf", clubs = [], boxes, at = (club) => club, years = (text) => text }) {
   const t = T[lang];
-  const play = cta(`/verve-grid?ref=${ref}`, t.play);
+  // The first grid has the clubs of the page on it (convex/lib/gridWanted.ts).
+  const play = cta(`/verve-grid?ref=${ref}${clubs.length ? `&with=${clubs.join(",")}` : ""}`, t.play);
   if (boxes.length < 3) return play;
   const questions = boxes.slice(0, 3).map((x, i) => {
     const names = [{ name: x.right.name, right: true }, ...x.wrong.map((name) => ({ name, right: false }))]

@@ -8,6 +8,7 @@ import { normalizeAnswer } from "./lib/scoring";
 import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { countMen, famousNamed, fits, isAmong, known, plainWords, sameMan, typedWords, weight } from "./lib/gridPeople";
+import { axisNames, closest } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -47,7 +48,7 @@ async function writeBoardCatalog(
 ): Promise<void> {
   const entries = boards
     .filter(isPlayableBoard)
-    .map((board) => ({ id: board._id, d: boardTier(board) }));
+    .map((board) => ({ id: board._id, d: boardTier(board), ...axisNames(board) }));
   // Too many to hold in one doc: no catalog, starts keep the full read.
   const existing = await ctx.db
     .query("verveGridBoardCatalogs")
@@ -200,8 +201,9 @@ function publicCellMetadata(cell: { rowIdx: number; colIdx: number; validPlayerI
 }
 
 export const startSession = mutation({
-  args: { sport: v.string(), difficulty: difficultyArg },
-  handler: async (ctx, { sport, difficulty }) => {
+  // `wanted`: up to two clubs (or a country) the visitor just looked up.
+  args: { sport: v.string(), difficulty: difficultyArg, wanted: v.optional(v.array(v.string())) },
+  handler: async (ctx, { sport, difficulty, wanted }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     // Identity tier: casual mode, no username read anywhere in the run.
@@ -223,7 +225,11 @@ export const startSession = mutation({
       .withIndex("by_sport", (q) => q.eq("sport", sport))
       .first();
     if (catalog) {
-      const picked = pickFromPool(catalog.entries, (e) => e.d as DifficultyLevel, requested);
+      const tierOf = (e: (typeof catalog.entries)[number]) => e.d as DifficultyLevel;
+      const asked = wanted?.length
+        ? closest(catalog.entries.filter((e) => acceptedTiersFor(requested).has(tierOf(e))), (e) => e, wanted.slice(0, 2))
+        : [];
+      const picked = pickFromPool(asked.length > 0 ? asked : catalog.entries, tierOf, requested);
       const board = picked ? await ctx.db.get(picked.item.id) : null;
       if (picked && board && board.sport === sport && isPlayableBoard(board)) {
         chosenBoard = board;

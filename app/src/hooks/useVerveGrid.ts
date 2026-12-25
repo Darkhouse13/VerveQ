@@ -174,7 +174,8 @@ export interface VerveGridViewModel {
 const inLanguage = (axis: GridAxis[], language: string | undefined) =>
   axis.map((a) => (a.type === "team" || a.type === "club" ? a : { ...a, label: countryName(a.label, language) }));
 
-export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridViewModel {
+/** @param wanted clubs the first grid should have ("arsenal,lille", from a search page's button) */
+export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: string | null): VerveGridViewModel {
   const { t, i18n } = useTranslation("play");
   const { accountState } = useAuth();
   const isSupportedSport = SUPPORTED_VERVE_GRID_SPORTS.has(sport);
@@ -229,6 +230,8 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   const accountStateRef = useRef(accountState);
   accountStateRef.current = accountState;
 
+  // For the first grid only: "New" must bring another one.
+  const wantedRef = useRef(wanted);
   // A grid already up stays on screen until the next one is dealt over it.
   const hasGrid = useRef(false);
   hasGrid.current = dealtRows.length > 0;
@@ -243,9 +246,10 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
     setStartupState(null);
     try {
       const result = await withTimeout(
-        startSessionMut({ sport, difficulty }),
+        startSessionMut({ sport, difficulty, ...(wantedRef.current ? { wanted: wantedRef.current.split(",").slice(0, 2) } : {}) }),
         START_SESSION_TIMEOUT_MS,
       );
+      wantedRef.current = null;
       // A game genuinely began — the server minted a session. Keyed on that id,
       // so a real replay counts as its own game while a bare navigation here
       // mints nothing and stays silent.

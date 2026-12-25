@@ -1,0 +1,54 @@
+/**
+ * "A grid with Bayern Munich in it": the clubs a reader of a who-played-for page
+ * just looked up, by the names in the page's address, matched to the names on
+ * the grids. One that fits nothing is ignored: the visitor gets a grid anyway.
+ */
+import { plainWords } from "./gridPeople";
+
+/** Clubs the search pages and the grids call by unrelated names. */
+const ON_GRIDS: Record<string, string> = {
+  "fc-koln": "cologne",
+  "hamburger-sv": "hamburg",
+  qpr: "queens-park-rangers",
+  "west-brom": "west-bromwich-albion",
+  "vfb-stuttgart": "stuttgart",
+};
+
+export type AxisNames = { r: string[]; c: string[] };
+type Axis = { type: string; label: string };
+
+/** The clubs and countries down the side and along the top. */
+export function axisNames(board: { rows: Axis[]; cols: Axis[] }): AxisNames {
+  const names = (axis: Axis[]) => axis.filter((a) => a.type !== "position").map((a) => plainWords(a.label).join("-"));
+  return { r: names(board.rows), c: names(board.cols) };
+}
+
+const has = (names: string[], wanted: string) => {
+  const name = ON_GRIDS[wanted] ?? wanted;
+  // "west-ham" is West Ham United.
+  return names.some((n) => n === name || n.startsWith(`${name}-`));
+};
+
+/** 3: the very box that was looked up. 2: both, not crossing. 1: one of them. 0: neither. */
+export function wantedScore({ r, c }: AxisNames, wanted: readonly string[]): number {
+  const [a, b] = wanted;
+  if (!a) return 0;
+  const inA = has(r, a) || has(c, a);
+  if (!b) return inA ? 1 : 0;
+  if ((has(r, a) && has(c, b)) || (has(r, b) && has(c, a))) return 3;
+  return Number(inA) + Number(has(r, b) || has(c, b));
+}
+
+/** The items closest to what was asked for; empty when none has any of it. */
+export function closest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, wanted: readonly string[]): T[] {
+  let best = 1;
+  let out: T[] = [];
+  for (const item of items) {
+    const { r, c } = namesOf(item);
+    if (!r || !c) continue;
+    const score = wantedScore({ r, c }, wanted);
+    if (score > best) [best, out] = [score, []];
+    if (score === best) out.push(item);
+  }
+  return out;
+}

@@ -119,3 +119,15 @@ test("while an answer is out, its name stays in the box and no other grid or lev
   link.go();
   await expect(page.locator('.at-play [data-lit="right"], .at-play [data-lit="wrong"], [data-testid*="result"]').first()).toBeVisible({ timeout: 15_000 });
 });
+
+test("a grid opened from a search page has the clubs that were looked up, and New brings another", async ({ page }) => {
+  await open(page, "/verve-grid?ref=seo_wpf&with=bayern-munich,barcelona");
+  const plates = page.getByTestId("grid-board");
+  await expect(plates).toContainText("Bayern Munich");
+  await expect(plates).toContainText("Barcelona");
+  // Drawn at random from then on, so not always at the first press.
+  await expect(async () => {
+    await page.getByRole("button", { name: "New grid" }).click();
+    await expect(plates).not.toContainText("Bayern Munich", { timeout: 1_000 });
+  }).toPass({ timeout: 25_000 });
+});

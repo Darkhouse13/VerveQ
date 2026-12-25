@@ -285,11 +285,11 @@ ${faqSection(faqs)}
   };
   // Boxes to tap (tryGrid.mjs), between the clubs people know best.
   const source = boxSource(players, hubSlugs);
-  const tryFor = (path, clubs) => tryGrid({ path, boxes: pickBoxes({ path, clubs, source }) });
+  const tryFor = (path, clubs, country) => tryGrid({ path, clubs: [...clubs, ...(country ? [slugify(country)] : [])], boxes: pickBoxes({ path, clubs, source }) });
   for (const pp of [...pairPages, ...nationPages]) {
     pp.page.body = pp.page.body
       .replace('<div id="seo-related"></div>', () => related(pp))
-      .replace('<div id="seo-try"></div>', () => tryFor(pp.path, pp.clubs ?? [pp.club]));
+      .replace('<div id="seo-try"></div>', () => tryFor(pp.path, pp.clubs ?? [pp.club], pp.nation));
   }
 
   const hubPages = clubHubs.map(({ slug, club, list }) => {

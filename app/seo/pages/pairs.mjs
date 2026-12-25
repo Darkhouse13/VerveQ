@@ -120,7 +120,7 @@ function boxesFor(lang) {
   const idOf = new Map(ids.map((c) => [inGames(c), c]));
   const source = { ...boxSource(loadPlayers().players, new Set(idOf.keys()), 30), nameOf: (slug) => CLUBS[idOf.get(slug)].name };
   const at = new Map(ids.map((c) => [CLUBS[c].name, atOf(c, lang)]));
-  return (path, clubs) => tryGrid({ path, lang, ref: `seo_pair_${lang}`, boxes: pickBoxes({ path, clubs: clubs.map(inGames), source }), at: (name) => at.get(name), years: (text) => text.replace(/(\d{4})–present/g, lang === "fr" ? "depuis $1" : "desde $1").replace(/from (\d{4})/g, lang === "fr" ? "dès $1" : "desde $1") });
+  return (path, clubs) => tryGrid({ path, lang, ref: `seo_pair_${lang}`, clubs: clubs.map(inGames), boxes: pickBoxes({ path, clubs: clubs.map(inGames), source }), at: (name) => at.get(name), years: (text) => text.replace(/(\d{4})–present/g, lang === "fr" ? "depuis $1" : "desde $1").replace(/from (\d{4})/g, lang === "fr" ? "dès $1" : "desde $1") });
 }
 
 export function buildPairPages() {

@@ -39,7 +39,7 @@ export default function VerveGridPlayScreen() {
     [params, setParams],
   );
 
-  const vm = useVerveGrid(sport, difficulty);
+  const vm = useVerveGrid(sport, difficulty, params.get("with"));
   // Board untouched — no cell locked in yet, so re-tiering is still free.
   const preRun = !vm.gameOver && vm.emptyCount === vm.totalCells;
 
