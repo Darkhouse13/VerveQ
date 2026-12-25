@@ -460,12 +460,12 @@ export default function MissingLettersPlayScreen() {
   useAntiCheat(
     useCallback(() => {
       if (status !== "ready" || !view || view.status !== "active" || reveal) return;
-      notify.error(t("missingLetters.tabSwitchForfeit"));
+      notify.info(t("leftPage"));
       void submit({ forfeit: "timeout" });
     }, [status, view, reveal, submit, t]),
     // The rule line counts only once a round is live, so re-opening a
     // finished daily doesn't use up the session's one statement of it.
-    { warningMessage: t("missingLetters.tabSwitchWarning"), active: view?.status === "active" },
+    { warningMessage: t("leaveRule"), active: view?.status === "active" },
   );
 
   // Sharing a finished daily IS the challenge: the link replays the same ten

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { claimFirstTabRule, setTabRule } from "@/lib/tabRule";
 
 interface UseAntiCheatOptions {
@@ -14,21 +14,24 @@ interface UseAntiCheatOptions {
    * result never uses up the session's one statement of the rule.
    */
   active?: boolean;
-  /** Delay before applying the penalty, so transient mobile visibility flickers do not count. */
-  hiddenGraceMs?: number;
+  /** A look at a message does not count: only being away for longer than this does. */
+  awayMs?: number;
 }
 
-const DEFAULT_WARNING =
-  "Don't switch tabs — it counts as a penalty";
-
 /**
- * Calls `onTabAway` whenever the user switches away from the tab.
- * Used to forfeit / mark wrong during active games. The rule is stated in the
- * game frame (lib/tabRule) so it isn't a hidden gotcha.
+ * Calls `onTabAway` when the player comes back after leaving the page for more
+ * than a moment. Judged on the way back, not while the page is hidden: a phone
+ * freezes hidden pages, and the player should see what it cost. Somebody who
+ * never returns loses nothing.
+ *
+ * Leaving costs at most the question that was open, never the game. The rule is
+ * stated in the game frame (lib/tabRule) so it isn't a hidden gotcha. Games
+ * with no board and no daily set (VerveGrid, Higher or Lower, Career Path) have
+ * nothing to protect and don't use this.
  */
 export function useAntiCheat(
   onTabAway: () => void,
-  { warningMessage = DEFAULT_WARNING, active = true, hiddenGraceMs = 1000 }: UseAntiCheatOptions = {},
+  { warningMessage = null, active = true, awayMs = 4000 }: UseAntiCheatOptions = {},
 ) {
   // Decided once per mount: this game states the rule, or it doesn't. Keeping
   // it for the whole game means the stage never jumps mid-round, and before
@@ -45,20 +48,20 @@ export function useAntiCheat(
     return () => setTabRule(null);
   }, [states, warningMessage]);
 
+  const away = useRef(onTabAway);
+  away.current = onTabAway;
   useEffect(() => {
-    let penaltyTimer: number | undefined;
+    let left = 0;
     const handler = () => {
       if (document.visibilityState === "hidden") {
-        penaltyTimer = window.setTimeout(onTabAway, hiddenGraceMs);
-      } else if (penaltyTimer !== undefined) {
-        window.clearTimeout(penaltyTimer);
-        penaltyTimer = undefined;
+        left = Date.now();
+      } else if (left) {
+        const gone = Date.now() - left;
+        left = 0;
+        if (gone >= awayMs) away.current();
       }
     };
     document.addEventListener("visibilitychange", handler);
-    return () => {
-      if (penaltyTimer !== undefined) window.clearTimeout(penaltyTimer);
-      document.removeEventListener("visibilitychange", handler);
-    };
-  }, [onTabAway, hiddenGraceMs]);
+    return () => document.removeEventListener("visibilitychange", handler);
+  }, [awayMs]);
 }

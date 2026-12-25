@@ -3,8 +3,8 @@
     "title": "Quiz",
     "loadQuestionFailed": "Échec du chargement de la question",
     "startSessionFailed": "Impossible de démarrer la session de quiz",
-    "tabSwitchEnded": "Quiz terminé — tu as changé d'onglet",
-    "tabSwitchWarning": "Ne change pas d'onglet — ton quiz se terminera",
+    "tabSwitchEnded": "Tu as quitté la page : le quiz est terminé.",
+    "tabSwitchWarning": "Quitter la page termine le quiz.",
     "checkFailedToast": "Échec de la vérification de la réponse",
     "cameFirstBadge": "Lequel est venu en premier",
     "timeUp": "Temps écoulé"
@@ -12,10 +12,7 @@
   "dailyQuiz": {
     "title": "Quiz du jour",
     "loadingLabel": "Chargement du Quiz du jour…",
-    "alreadyPlayed": "Tu as déjà joué le Quiz du jour.",
     "startFailedToast": "Impossible de lancer le Quiz du jour.",
-    "forfeitedTabSwitch": "Changement d'onglet — le quiz du jour est terminé.",
-    "tabSwitchWarning": "Reste sur cet onglet — le quitter met fin au quiz du jour",
     "checkFailedToast": "Échec de la vérification de la réponse"
   },
   "blitz": {
@@ -24,8 +21,8 @@
     "quit": "Quitter",
     "imageAlt": "Image pour : {{question}}",
     "startFailedToast": "Impossible de démarrer le Blitz",
-    "tabSwitchWrong": "Changement d'onglet — compté comme une mauvaise réponse (-3 s)",
-    "tabSwitchWarning": "Ne change pas d'onglet — ça compte comme une mauvaise réponse (-3 s)",
+    "tabSwitchWrong": "Tu as quitté la page : 3 secondes perdues.",
+    "tabSwitchWarning": "Quitter la page coûte 3 secondes.",
     "title": "Blitz"
   },
   "verveGrid": {
@@ -37,8 +34,6 @@
     "unsupportedMessage": "VerveGrid n'est disponible que pour le football pour l'instant. Choisis le football pour charger une grille.",
     "startFailedTitle": "Impossible de lancer une grille",
     "startFailedMessage": "VerveGrid n'a pas pu se charger. Réessaie, ou reviens à Jouer.",
-    "tabSwitchEnded": "Grille terminée — tu as changé d'onglet",
-    "tabSwitchWarning": "Ne change pas d'onglet — ta grille se terminera",
     "alreadyUsed": "Déjà utilisé dans une autre case",
     "submitFailed": "Impossible d'enregistrer ce choix — réessaie",
     "title": "VerveGrid"
@@ -55,8 +50,6 @@
     "playFootball": "Jouer au football",
     "tryAgain": "Réessayer",
     "backToCompete": "Retour",
-    "tabSwitchEnded": "Partie terminée — tu as changé d'onglet",
-    "tabSwitchWarning": "Ne change pas d'onglet — ta partie va se terminer",
     "ask": "Plus ou moins que {{value}} ?",
     "higher": "Plus",
     "lower": "Moins",
@@ -159,9 +152,8 @@
     "daily": {
       "title": "Survie du jour",
       "round": "Manche {{round}} sur 10",
-      "playedTitle": "Tu as déjà joué la partie du jour",
-      "playedBody": "Tout le monde affronte les mêmes 10 manches chaque jour — une seule tentative. La nouvelle partie arrive à minuit UTC (dans {{time}}).",
-      "forfeited": "Partie du jour perdue — quitter l'onglet y met fin."
+      "leaveRule": "Quitter la page : manche à 10 points.",
+      "leftPage": "Tu as quitté la page : cette manche vaut le minimum."
     }
   },
   "careerPath": {
@@ -208,8 +200,6 @@
     "unsupportedMessage": "Parcours de carrière n'est disponible que pour le football pour l'instant. Choisis le football pour lancer une manche.",
     "startFailedTitle": "Impossible de lancer une manche",
     "startFailedMessage": "Impossible de lancer une partie de Career Path pour l'instant. Réessaie, ou reviens à Jouer.",
-    "tabSwitchEnded": "Tentative terminée — tu as changé d'onglet",
-    "tabSwitchWarning": "Ne change pas d'onglet — ta tentative va se terminer",
     "wrongGuessesLeft_one": "Faux — {{count}} essai restant",
     "wrongGuessesLeft_other": "Faux — {{count}} essais restants",
     "loading": "Chargement du parcours…",
@@ -429,7 +419,7 @@
     "gapYears_other": "{{count}} ans",
     "correct": "Bonne réponse",
     "wrong": "Raté",
-    "forfeited": "Manche perdue",
+    "forfeited": "Manche manquée",
     "editionLabel": "Qui est le plus âgé ? n°{{n}}",
     "standing_one": "Mieux que {{pct}} % des {{count}} joueurs du jour",
     "standing_other": "Mieux que {{pct}} % des {{count}} joueurs du jour",
@@ -445,8 +435,6 @@
     "streakLabel": "Série",
     "playAgain": "Rejouer",
     "backToDaily": "Résultat du jour",
-    "tabSwitchWarning": "Ne change pas d'onglet — quitter fait perdre la manche",
-    "tabSwitchForfeit": "Manche perdue — tu as quitté l'onglet",
     "guessFailed": "Ta réponse n'est pas passée — réessaie",
     "startFailedTitle": "Impossible de charger le jeu du jour",
     "startFailedMessage": "Le jeu n'a pas pu se charger. Réessaie dans un instant.",
@@ -493,7 +481,7 @@
     "endlessSubtitle": "Infini",
     "correct": "Bonne réponse",
     "wrong": "Raté",
-    "forfeited": "Manche perdue",
+    "forfeited": "Manche manquée",
     "standing_one": "Mieux que {{pct}} % des {{count}} joueurs du jour",
     "standing_other": "Mieux que {{pct}} % des {{count}} joueurs du jour",
     "nextIn": "Prochaine édition dans {{time}}",
@@ -506,7 +494,6 @@
     "streakLabel": "Série",
     "playAgain": "Rejouer",
     "backToDaily": "Résultat du jour",
-    "tabSwitchForfeit": "Manche perdue — tu as quitté l'onglet",
     "guessFailed": "Ta réponse n'est pas passée — réessaie",
     "startFailedTitle": "Impossible de charger le jeu du jour",
     "tryAgain": "Réessayer",
@@ -542,7 +529,6 @@
     "editionLabel": "Lettres manquantes n°{{n}}",
     "sources": "Noms vérifiés sur Wikidata et Wikipédia ; l'indice de nation vient de Wikidata.",
     "startFailedMessage": "Le jeu n'a pas pu se charger. Réessaie dans un instant.",
-    "tabSwitchWarning": "Ne change pas d'onglet — quitter fait perdre la manche",
     "tier": {
       "easy": "Facile",
       "medium": "Moyen",
@@ -747,8 +733,7 @@
     },
     "line": {
       "survival": "{{correct}} bonnes réponses · manche {{round}} atteinte",
-      "blitz": "{{correct}} bonnes · {{wrong}} mauvaises",
-      "forfeited": "Partie abandonnée"
+      "blitz": "{{correct}} bonnes · {{wrong}} mauvaises"
     },
     "stat": {
       "correct": "Bonnes réponses",
@@ -768,6 +753,12 @@
       "body": "Tes amis voient qui leur lance le défi quand tu partages. Pas d'e-mail, pas de mot de passe.",
       "pick": "Choisir un pseudo",
       "skip": "Passer"
+    },
+    "review": {
+      "you": "Tu as dit {{answer}}",
+      "none": "Pas de réponse",
+      "skip": "Passée",
+      "helped": "Avec de l'aide"
     }
   },
   "run": {
@@ -794,5 +785,7 @@
     "back": "Ta série est de retour.",
     "winBack_one": "Ta série de {{count}} jour est à une partie : joue celle d'hier",
     "winBack_other": "Ta série de {{count}} jours est à une partie : joue celle d'hier"
-  }
+  },
+  "leaveRule": "Quitter la page coûte la question.",
+  "leftPage": "Tu as quitté la page : la question compte comme ratée."
 }

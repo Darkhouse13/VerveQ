@@ -22,7 +22,6 @@ import { notify } from "@/lib/notify";
 import { track } from "@/lib/analytics";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   startRun,
@@ -177,7 +176,6 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
 
   const startSessionMut = useMutation(api.verveGrid.startSession);
   const submitGuessMut = useMutation(api.verveGrid.submitGuess);
-  const penalizeTabSwitchMut = useMutation(api.verveGrid.penalizeTabSwitch);
 
   const [sessionId, setSessionId] = useState<Id<"verveGridSessions"> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -318,21 +316,6 @@ export function useVerveGrid(sport: string, difficulty: Difficulty): VerveGridVi
   const liveSessionRef = useRef<string | null>(null);
   liveSessionRef.current = sessionId;
   useEffect(() => () => abandonRun(liveSessionRef.current), []);
-
-  useAntiCheat(
-    useCallback(() => {
-      if (!sessionId || gameOver || loading || startupState) return;
-      penalizeTabSwitchMut({ sessionId }).then((res) => {
-        if (res.penalized) {
-          setGameOver(true);
-          setAllSolved(false);
-          setCorrectCount(res.correctCount);
-          notify.error(t("verveGrid.tabSwitchEnded"));
-        }
-      });
-    }, [sessionId, gameOver, loading, startupState, penalizeTabSwitchMut, t]),
-    { warningMessage: t("verveGrid.tabSwitchWarning") },
-  );
 
   const openCell = useCallback(
     (cellIndex: number) => {

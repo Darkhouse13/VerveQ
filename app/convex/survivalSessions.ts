@@ -15,6 +15,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 /// <reference path="./textAssets.d.ts" />
 // Survival data loaded inline for Convex (no filesystem access in mutations)
 // These are imported at bundle time.
+import knownPlayers from "./data/known_players.json";
 import tennisData from "./data/survival_initials_map_tennis.json";
 import nbaData from "./data/nba_survival_data.json";
 import nbaMetadata from "./data/nba_player_metadata.json";
@@ -47,6 +48,35 @@ function footballMetadataMap(): Record<string, PlayerMetadata> {
     PlayerMetadata
   >;
   return footballMetadataCache;
+}
+
+/** A player our other games know (scripts/build-known-players.mjs), most famous first. */
+type KnownPlayer = { name: string; fame?: number; nation?: string; club?: string };
+
+/** "Kevin De Bruyne" → "KDB", as the big initials map writes them. */
+export function initialsOf(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[Øø]/g, "O")
+    .split(/\s+/)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+let knownCache: { byName: Map<string, KnownPlayer>; byInitials: Map<string, KnownPlayer[]> } | null = null;
+function known() {
+  if (!knownCache) {
+    knownCache = { byName: new Map(), byInitials: new Map() };
+    for (const p of knownPlayers as KnownPlayer[]) {
+      knownCache.byName.set(p.name, p);
+      const key = initialsOf(p.name);
+      const list = knownCache.byInitials.get(key);
+      if (list) list.push(p);
+      else knownCache.byInitials.set(key, [p]);
+    }
+  }
+  return knownCache;
 }
 
 const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -479,6 +509,10 @@ function getPotValue(
  * 6 letters") are exactly the noise the ladder must not sell.
  */
 function getClueStageCount(sport: string, primaryPlayer: string): number {
+  if (sport === "football" && !footballMetadataMap()[primaryPlayer]) {
+    const p = known().byName.get(primaryPlayer);
+    return p?.nation ? (p.club ? 2 : 1) : 0;
+  }
   return getMetadataMapForSport(sport)[primaryPlayer] ? CLUE_STAGES : 0;
 }
 
@@ -841,6 +875,9 @@ function buildFamousPlayerHint(
     if (stage === 2 && meta) {
       return `Played for ${cleanClubName(meta.club)} (${meta.era})`;
     }
+    const p = known().byName.get(primaryPlayer);
+    if (stage === 1 && p?.nation) return `Nationality: ${p.nation}`;
+    if (stage === 2 && p?.club) return `Played for ${p.club}`;
     if (stage === 3) {
       return `First name: ${getFirstName(primaryPlayer)}`;
     }
@@ -920,6 +957,9 @@ function buildFamousPlayerHintI18n(
     if (stage === 2 && meta) {
       return { key: "fmPlayedFor", vars: { club: cleanClubName(meta.club), era: meta.era } };
     }
+    const p = known().byName.get(primaryPlayer);
+    if (stage === 1 && p?.nation) return { key: "fmNationality", vars: { nationality: p.nation } };
+    if (stage === 2 && p?.club) return { key: "fmPlayedForTeam", vars: { team: p.club } };
     if (stage === 3) return { key: "fmFirstName", vars: { firstName: getFirstName(primaryPlayer) } };
     return fallbackHintI18n(primaryPlayer, sport, stage);
   }
@@ -952,9 +992,13 @@ function getChallengeValidGuessPlayers(
   challenge: Pick<SurvivalChallenge, "initials" | "validPlayers">,
 ): string[] {
   const allPlayersForInitials = getInitialsMap(sport)[challenge.initials] ?? [];
+  // The big map is a list of recent squads: Zidane, Henry and Maradona are not
+  // on it. Every name another of our games knows counts here too.
+  const knownHere =
+    sport === "football" ? (known().byInitials.get(challenge.initials) ?? []).map((p) => p.name) : [];
   return Array.from(
     new Set(
-      [...challenge.validPlayers, ...allPlayersForInitials].filter(
+      [...challenge.validPlayers, ...knownHere, ...allPlayersForInitials].filter(
         (player): player is string =>
           typeof player === "string" && player.trim().length > 0,
       ),
@@ -1087,11 +1131,41 @@ function generateFootballChallengeFallback(
   return generateLegacyChallenge("football", round, usedInitials);
 }
 
+/**
+ * How well known the best-known player with these initials must be, by round
+ * (fame rank, 1 = the most famous; the cut-offs are Missing Letters'). The
+ * rounds used to come from squad lists: "GX", "SDJ", one unknown defender each.
+ * 46% of daily runs ended without a single right answer (Nov–Dec 2026).
+ */
+function fameForRound(round: number): [number, number] {
+  if (round <= 4) return [1, 90];
+  if (round <= 8) return [91, 180];
+  return [181, Infinity];
+}
+
+function generateKnownFootballChallenge(round: number, usedInitials: string[]): SurvivalChallenge | null {
+  const used = new Set(usedInitials);
+  const [from, to] = fameForRound(round);
+  const all = [...known().byInitials].filter(([initials, players]) => players[0].fame && /^[A-Z]{2,3}$/.test(initials) && !used.has(initials));
+  const fits = all.filter(([, players]) => players[0].fame! >= from && players[0].fame! <= to);
+  const from2 = fits.length ? fits : all;
+  if (!from2.length) return null;
+  const [initials, players] = from2[Math.floor(Math.random() * from2.length)];
+  return {
+    initials,
+    round,
+    difficulty: getDifficulty(round).label,
+    validPlayers: players.map((p) => p.name),
+    primaryPlayer: players[0].name,
+  };
+}
+
 function generateFootballChallenge(
   round: number,
   usedInitials: string[],
 ): SurvivalChallenge | null {
   return (
+    generateKnownFootballChallenge(round, usedInitials) ??
     generateFootballChallengeFromCuratedIndex(round, usedInitials) ??
     generateFootballChallengeFallback(round, usedInitials)
   );
@@ -1157,6 +1231,7 @@ function buildChallengeResponse(
 // order. Username tier, one attempt per day, never touches ELO; the result
 // finalizes into the linked dailyAttempts row.
 
+const DAY_MS = 24 * 60 * 60 * 1000;
 const DAILY_SURVIVAL_ROUNDS = 10;
 const DAILY_SURVIVAL_SPORT = "football";
 
@@ -1200,7 +1275,12 @@ export async function ensureDailySurvivalChallenge(
   const existing = await getDailySurvivalRow(ctx, date);
   if (existing?.survivalChallenges?.length) return existing;
 
+  // Nothing from the last ten days comes back.
   const used: string[] = [];
+  for (let back = 1; back <= 10; back += 1) {
+    const day = await getDailySurvivalRow(ctx, new Date(Date.parse(date) - back * DAY_MS).toISOString().slice(0, 10));
+    for (const c of day?.survivalChallenges ?? []) used.push(c.initials);
+  }
   const queue: NonNullable<DailyChallengeRow["survivalChallenges"]> = [];
   for (let round = 1; round <= DAILY_SURVIVAL_ROUNDS; round += 1) {
     const challenge = generateChallenge(DAILY_SURVIVAL_SPORT, round, used);
@@ -1252,10 +1332,21 @@ async function nextChallengeForSession(
   return item ? { ...item, round: newRound } : null;
 }
 
+type DailyRound = NonNullable<Doc<"survivalSessions">["dailyLog"]>[number];
+
+/** A daily run keeps what became of each round, for "See your answers". */
+function logDailyRound(session: Doc<"survivalSessions">, round: DailyRound) {
+  return session.dailyDate ? { dailyLog: [...(session.dailyLog ?? []), round] } : {};
+}
+
+/** Has anything been decided in this daily run? Opening it is not playing it. */
+export function dailyRunHasProgress(session: Doc<"survivalSessions">): boolean {
+  return session.round > 1 || (session.correctCount ?? 0) > 0 || session.lives < 3;
+}
+
 /** Write a daily run's outcome into its dailyAttempts row exactly once.
- *  Death and expiry BANK the score (completed); only the tab-switch
- *  anti-cheat forfeits to 0. No-op for non-daily sessions and replays. */
-async function finalizeDailyRun(
+ *  Death and expiry BANK the score (completed); leaving the page never ends it. No-op for non-daily sessions and replays. */
+export async function finalizeDailyRun(
   ctx: MutationCtx,
   session: Doc<"survivalSessions">,
   outcome: { forfeited: boolean; score: number },
@@ -1263,14 +1354,24 @@ async function finalizeDailyRun(
   if (!session.dailyDate || !session.dailyAttemptId) return;
   const attempt = await ctx.db.get(session.dailyAttemptId);
   if (!attempt || attempt.completed || attempt.forfeited) return;
+  // The caller's copy predates this round's write.
+  const ended = (await ctx.db.get(session._id)) ?? session;
   await ctx.db.patch(session.dailyAttemptId, {
     completed: !outcome.forfeited,
     forfeited: outcome.forfeited,
     score: outcome.forfeited ? 0 : outcome.score,
     completedAt: Date.now(),
+    // What the result page shows when the player comes back; the session
+    // itself is cleaned up.
+    results: {
+      sessionId: session._id,
+      rounds: ended.round,
+      correctCount: ended.correctCount ?? 0,
+      log: ended.dailyLog ?? [],
+    },
   });
   // The daily IS the streak hook — same rule as the daily quiz.
-  if (!outcome.forfeited && session.userId) {
+  if (!outcome.forfeited && session.userId && session.dailyDate === getTodayUTC()) {
     await recordPlayForStreak(ctx, session.userId);
   }
 }
@@ -1310,9 +1411,12 @@ export const startDailyGame = mutation({
       if (
         live &&
         !live.gameOver &&
-        Date.now() <= live.expiresAt &&
         live.currentChallenge
       ) {
+        // Left for more than an hour: today's run still waits, like the quiz.
+        if (Date.now() > live.expiresAt) {
+          await ctx.db.patch(live._id, { expiresAt: Date.now() + SESSION_TTL_MS });
+        }
         const challenge = live.currentChallenge;
         const helpStage = live.helpStage ?? 0;
         const potFloored = live.potFloorRound === live.round;
@@ -1336,17 +1440,6 @@ export const startDailyGame = mutation({
           helpStage,
           clues,
         };
-      }
-      // Unfinalized but dead (tab closed until the session's TTL passed):
-      // the run is over — bank whatever the session had.
-      if (!existing.completed && !existing.forfeited) {
-        const stale = liveSessionId ? await ctx.db.get(liveSessionId) : null;
-        await ctx.db.patch(existing._id, {
-          completed: true,
-          forfeited: false,
-          score: stale?.score ?? 0,
-          completedAt: Date.now(),
-        });
       }
       throw alreadyAttemptedError();
     }
@@ -1498,7 +1591,8 @@ export const submitGuess = mutation({
       throw new Error("Not authorized");
     }
     if (session.gameOver) throw new Error("Invalid session");
-    if (Date.now() > session.expiresAt) {
+    // Today's daily run waits as long as the day lasts.
+    if (Date.now() > session.expiresAt && session.dailyDate !== getTodayUTC()) {
       await ctx.db.patch(sessionId, { gameOver: true });
       // Daily runs bank their score on expiry — never a silent zero.
       await finalizeDailyRun(ctx, session, {
@@ -1602,6 +1696,12 @@ export const submitGuess = mutation({
       const next = await nextChallengeForSession(ctx, session, newRound);
 
       await ctx.db.patch(sessionId, {
+        ...logDailyRound(session, {
+          outcome: "right",
+          answer: matchedPlayer ?? undefined,
+          points: potValue,
+          helped: helpStage > 0,
+        }),
         round: newRound,
         score: newScore,
         correctCount: newCorrectCount,
@@ -1662,6 +1762,12 @@ export const submitGuess = mutation({
       const isGameOver = newLives <= 0 || !next;
 
       await ctx.db.patch(sessionId, {
+        ...logDailyRound(session, {
+          outcome: "wrong",
+          answer: guess.trim().slice(0, 60),
+          points: 0,
+          helped: helpStage > 0,
+        }),
         lives: newLives,
         gameOver: isGameOver,
         speedStreak: 0,
@@ -1732,7 +1838,8 @@ export const requestHelp = mutation({
       throw new Error("Not authorized");
     }
     if (session.gameOver) throw new Error("Invalid session");
-    if (Date.now() > session.expiresAt) {
+    // Today's daily run waits as long as the day lasts.
+    if (Date.now() > session.expiresAt && session.dailyDate !== getTodayUTC()) {
       await ctx.db.patch(sessionId, { gameOver: true });
       // Daily runs bank their score on expiry — never a silent zero.
       await finalizeDailyRun(ctx, session, {
@@ -1797,7 +1904,8 @@ export const skipChallenge = mutation({
       throw new Error("Not authorized");
     }
     if (session.gameOver) throw new Error("Invalid session");
-    if (Date.now() > session.expiresAt) {
+    // Today's daily run waits as long as the day lasts.
+    if (Date.now() > session.expiresAt && session.dailyDate !== getTodayUTC()) {
       await ctx.db.patch(sessionId, { gameOver: true });
       // Daily runs bank their score on expiry — never a silent zero.
       await finalizeDailyRun(ctx, session, {
@@ -1819,6 +1927,7 @@ export const skipChallenge = mutation({
     const isGameOver = newLives <= 0 || !next;
 
     await ctx.db.patch(sessionId, {
+      ...logDailyRound(session, { outcome: "skip", points: 0, helped: (session.helpStage ?? 0) > 0 }),
       skipsLeft: newSkips,
       gameOver: isGameOver,
       speedStreak: 0,
@@ -1917,22 +2026,20 @@ export const penalizeTabSwitch = mutation({
       };
     }
 
-    // Daily Survival: leaving the tab forfeits the run outright. The daily is
-    // one shared, one-attempt puzzle — a lookup would be unrecoverable EV, so
-    // the documented daily rule is instant forfeit, not the warn-then-life
-    // ladder ranked runs get.
+    // Daily Survival: leaving the page costs this round's points, never the
+    // run. Half of all daily runs used to end here at zero, most of them on a
+    // phone that had only shown a message.
     if (session.dailyDate) {
-      await ctx.db.patch(sessionId, {
-        gameOver: true,
-        lastPenalizedRound: currentRound,
-      });
-      await finalizeDailyRun(ctx, session, { forfeited: true, score: 0 });
+      if (session.potFloorRound === session.round) {
+        return { penalized: false, warning: false, lives: session.lives, gameOver: false };
+      }
+      await ctx.db.patch(sessionId, { potFloorRound: session.round, lastPenalizedRound: currentRound });
       return {
         penalized: true,
-        warning: false,
+        warning: true,
         lives: session.lives,
-        gameOver: true,
-        dailyForfeit: true,
+        potValue: POT_FLOOR,
+        gameOver: false,
       };
     }
 

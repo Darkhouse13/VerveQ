@@ -9,6 +9,7 @@ vi.mock("@convex-dev/auth/server", () => ({
 
 import * as survivalSessions from "../../convex/survivalSessions";
 import * as games from "../../convex/games";
+import * as dailyChallenge from "../../convex/dailyChallenge";
 
 function handlerOf<T>(fn: T): (ctx: unknown, args: unknown) => Promise<unknown> {
   const registered = fn as {
@@ -225,27 +226,63 @@ describe("Daily Survival contract", () => {
     expect(attempt.score).toBe(240);
   });
 
-  it("tab-switching forfeits the daily run to zero", async () => {
+  // Half of all daily runs used to be thrown away here (Nov–Dec 2026: 309 of
+  // 603), on phones that had only shown a message.
+  it("leaving the page costs this round's points, never the run", async () => {
     authState.userId = "user_1";
     const fake = makeFakeDb({ user_1: FULL_USER });
-    const start = (await handlerOf(survivalSessions.startDailyGame)(
-      { db: fake.db },
-      {},
-    )) as { sessionId: string };
+    const start = (await handlerOf(survivalSessions.startDailyGame)({ db: fake.db }, {})) as { sessionId: string };
     await fake.db.patch(start.sessionId, { score: 180 });
+    const leave = () =>
+      handlerOf(survivalSessions.penalizeTabSwitch)({ db: fake.db }, { sessionId: start.sessionId, currentRound: 1 });
 
-    const res = (await handlerOf(survivalSessions.penalizeTabSwitch)(
-      { db: fake.db },
-      { sessionId: start.sessionId, currentRound: 1 },
-    )) as { dailyForfeit?: boolean; gameOver: boolean };
-    expect(res.dailyForfeit).toBe(true);
-    expect(res.gameOver).toBe(true);
+    expect(await leave()).toMatchObject({ penalized: true, gameOver: false, lives: 3, potValue: 10 });
+    // Again in the same round: nothing more to lose.
+    expect(await leave()).toMatchObject({ penalized: false, gameOver: false, lives: 3 });
 
-    const attempt = [...fake.docs.values()].find(
-      (d) => d.mode === "survival" && "completed" in d,
-    )!;
-    expect(attempt.forfeited).toBe(true);
-    expect(attempt.score).toBe(0);
+    expect(fake.docs.get(start.sessionId)).toMatchObject({ gameOver: false, score: 180, lives: 3 });
+    const attempt = [...fake.docs.values()].find((d) => d.mode === "survival" && "completed" in d)!;
+    expect(attempt).toMatchObject({ completed: false, forfeited: false });
+  });
+
+  it("a run left half way waits all day, and home knows it", async () => {
+    authState.userId = "user_1";
+    const fake = makeFakeDb({ user_1: FULL_USER });
+    const start = (await handlerOf(survivalSessions.startDailyGame)({ db: fake.db }, {})) as { sessionId: string };
+    await fake.db.patch(start.sessionId, { round: 4, score: 300, expiresAt: Date.now() - 1 });
+    const today = { sport: "football", mode: "survival" };
+    expect(await handlerOf(dailyChallenge.getAttemptStatus)({ db: fake.db }, today)).toMatchObject({
+      resumable: true,
+      completed: false,
+      score: 300,
+    });
+    // Unfinished: the answers stay shut.
+    expect(await handlerOf(dailyChallenge.getReview)({ db: fake.db }, today)).toBeNull();
+    expect(await handlerOf(survivalSessions.startDailyGame)({ db: fake.db }, {})).toMatchObject({ resumed: true, round: 4, score: 300 });
+  });
+
+  it("a finished run shows every round: what was said, and the player it was", async () => {
+    authState.userId = "user_1";
+    const fake = makeFakeDb({ user_1: FULL_USER });
+    const { sessionId } = (await handlerOf(survivalSessions.startDailyGame)({ db: fake.db }, {})) as { sessionId: string };
+    const rounds = [...fake.docs.values()].find((d) => Array.isArray(d.survivalChallenges))!.survivalChallenges as Array<{
+      initials: string;
+      primaryPlayer: string;
+    }>;
+    await handlerOf(survivalSessions.submitGuess)({ db: fake.db }, { sessionId, guess: rounds[0].primaryPlayer });
+    await handlerOf(survivalSessions.skipChallenge)({ db: fake.db }, { sessionId });
+    await fake.db.patch(sessionId, { lives: 1 });
+    await handlerOf(survivalSessions.submitGuess)({ db: fake.db }, { sessionId, guess: "Zzz Qqq Xxx" });
+
+    const review = (await handlerOf(dailyChallenge.getReview)({ db: fake.db }, { sport: "football", mode: "survival" })) as {
+      correctCount: number;
+      forfeited: boolean;
+      items: Array<Record<string, unknown>>;
+    };
+    expect(review).toMatchObject({ correctCount: 1, forfeited: false });
+    expect(review.items).toHaveLength(10);
+    expect(review.items.slice(0, 4).map((r) => r.outcome)).toEqual(["right", "skip", "wrong", "none"]);
+    expect(review.items[2]).toMatchObject({ prompt: rounds[2].initials, answer: rounds[2].primaryPlayer, yours: "Zzz Qqq Xxx" });
   });
 
   it("completeSurvival refuses daily sessions — no ELO from the daily", async () => {

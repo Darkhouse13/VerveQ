@@ -17,13 +17,23 @@ import { api } from "../../../convex/_generated/api";
  * here on `#more`.
  */
 
-/** Correct answers in a daily attempt's results (server `v.any()` rows). */
-function correctCount(results: unknown): { correct: number; total: number } | null {
-  if (!Array.isArray(results) || results.length === 0) return null;
-  const correct = results.filter(
-    (r) => typeof r === "object" && r !== null && (r as { correct?: unknown }).correct === true,
-  ).length;
-  return { correct, total: results.length };
+/** The Daily Quiz and Daily Survival both have ten questions. */
+const ATTEMPT_QUESTIONS = 10;
+
+/** Right answers in a daily attempt: a row per quiz question, a tally for a Survival run. */
+function rightAnswers(results: unknown): number | null {
+  if (Array.isArray(results)) return results.filter((r) => (r as { correct?: unknown } | null)?.correct === true).length;
+  const n = (results as { correctCount?: unknown } | null | undefined)?.correctCount;
+  return typeof n === "number" ? n : null;
+}
+
+function attemptGame(
+  status: { completed: boolean; forfeited: boolean; resumable: boolean; results?: unknown } | null | undefined,
+): GameToday | undefined {
+  if (status?.resumable) return { state: "active" };
+  if (!status?.completed && !status?.forfeited) return undefined;
+  const right = rightAnswers(status.results);
+  return right === null ? { state: "done" } : { state: "done", score: right, total: ATTEMPT_QUESTIONS };
 }
 
 /** Who's Older, Missing Letters and Forgotten Club share one getToday shape. */
@@ -69,20 +79,12 @@ export default function ShellHomeScreen() {
 
 
   const today = useMemo(() => {
-    const quiz = correctCount(dailyStatus?.results);
     const games: Partial<Record<string, GameToday>> = {
       whosOlder: dailyGame(whosOlderToday),
       missingLetters: dailyGame(missingLettersToday),
       forgottenClub: dailyGame(forgottenClubToday),
-      // A forfeited daily is still spent for the day.
-      daily:
-        dailyStatus?.completed === true && quiz
-          ? { state: "done", score: quiz.correct, total: quiz.total }
-          : dailyStatus?.completed === true || dailyStatus?.forfeited === true
-            ? { state: "done" }
-            : undefined,
-      dailySurvival:
-        dailySurvivalStatus?.completed === true || dailySurvivalStatus?.forfeited === true ? { state: "done" } : undefined,
+      daily: attemptGame(dailyStatus),
+      dailySurvival: attemptGame(dailySurvivalStatus),
     };
     return games;
   }, [dailyStatus, dailySurvivalStatus, whosOlderToday, missingLettersToday, forgottenClubToday]);

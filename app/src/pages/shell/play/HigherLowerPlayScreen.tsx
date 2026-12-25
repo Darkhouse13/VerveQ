@@ -32,7 +32,6 @@ import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { cn } from "@/lib/utils";
 import { parseDifficulty, type Difficulty } from "@/lib/difficulty";
 import { TierControl } from "@/components/shell/play/TierControl";
-import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   startRun,
@@ -116,7 +115,6 @@ export default function HigherLowerPlayScreen() {
 
   const startSessionMut = useMutation(api.higherLower.startSession);
   const makeGuessMut = useMutation(api.higherLower.makeGuess);
-  const penalizeTabSwitchMut = useMutation(api.higherLower.penalizeTabSwitch);
 
   const { accountState } = useAuth();
 
@@ -232,23 +230,6 @@ export default function HigherLowerPlayScreen() {
   const liveSessionRef = useRef<string | null>(null);
   liveSessionRef.current = sessionId;
   useEffect(() => () => abandonRun(liveSessionRef.current), []);
-
-  useAntiCheat(
-    useCallback(() => {
-      if (!sessionId || gameOver || loading || startupState) return;
-      penalizeTabSwitchMut({ sessionId }).then((res) => {
-        if (res.penalized) {
-          setGameOver(true);
-          setScore(res.score);
-          // A forfeit is a real end state, not an exit — the server has already
-          // closed the session, so this run can never be abandoned afterwards.
-          completeRun(sessionId, { score: res.score, result: "loss" });
-          notify.error(t("higherLower.tabSwitchEnded"));
-        }
-      });
-    }, [sessionId, gameOver, loading, startupState, penalizeTabSwitchMut, t]),
-    { warningMessage: t("higherLower.tabSwitchWarning") },
-  );
 
   const handleGuess = async (guess: "higher" | "lower") => {
     if (!sessionId || animating || gameOver || guessInFlight.current) return;

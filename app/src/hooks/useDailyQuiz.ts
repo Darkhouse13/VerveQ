@@ -6,8 +6,9 @@
  * stays server-authoritative and the Daily GATING is preserved EXACTLY —
  * `dailyChallenge.getOrCreateChallenge / startAttempt / getQuestion (the daily
  * set, by attempt + index) / submitAnswer / completeAttempt`, the
- * one-attempt-per-day check (`getAttemptStatus`), and the STRICTER anti-cheat
- * (tab switch FORFEITS the attempt, it doesn't just end the session). The flow
+ * one-attempt-per-day check (`getAttemptStatus`). Leaving never ends the day's
+ * quiz: coming back after a while away costs the question that was open, and
+ * the back button keeps the place (startAttempt resumes it). The flow
  * uses the DAILY session (`dailyAttempts`), never a regular quiz session, and
  * none of the daily backend is touched. On completion it hands the scored run
  * to `onFinish`, and the screen shows its result in place (VerveQ ONE P3.1 —
@@ -35,6 +36,8 @@ import type { SoloQuizState } from "@/hooks/useSoloQuiz";
 import type { DailyQuizResultData } from "@/components/shell/play/result/ModeResults";
 
 const MAX_QUESTIONS = 10;
+/** What is sent for a question the player walked away from; no option can match it. */
+const LEFT_THE_PAGE = "__left_the_page__";
 const AUTO_ADVANCE_DELAY_MS = 2000;
 
 interface DailyQuestionData {
@@ -49,11 +52,15 @@ interface DailyQuestionData {
 }
 
 export interface DailyQuizState extends SoloQuizState {
-  /** Quitting a daily forfeits the attempt (gating), then leaves the shell. */
-  forfeitAndExit: () => void;
+  /** Back to home; the place is kept. */
+  exit: () => void;
 }
 
-export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): DailyQuizState {
+export function useDailyQuiz(
+  onFinish: (result: DailyQuizResultData) => void,
+  /** Today's quiz turned out to be finished already (another tab, another phone). */
+  onSpent: () => void,
+): DailyQuizState {
   const { t, i18n } = useTranslation("play");
   const navigate = useNavigate();
   // Resolved via the shared helper (URL ?sport= → saved preference → football)
@@ -78,7 +85,6 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
   const [timer, setTimer] = useState(0);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
-  const [forfeited, setForfeited] = useState(false);
   const [attemptFinished, setAttemptFinished] = useState(false);
   const [zoomImage, setZoomImage] = useState<string | null>(null);
   const [revealedAnswer, setRevealedAnswer] = useState<string | null>(null);
@@ -92,16 +98,18 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
   const autoAdvanceTimeoutRef = useRef<number | null>(null);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
+  const onSpentRef = useRef(onSpent);
+  onSpentRef.current = onSpent;
 
   const getOrCreateChallengeMut = useMutation(api.dailyChallenge.getOrCreateChallenge);
   const startAttemptMut = useMutation(api.dailyChallenge.startAttempt);
   const attemptStatus = useQuery(api.dailyChallenge.getAttemptStatus, { sport, mode: "quiz" });
   const dailyQuestion = useQuery(
     api.dailyChallenge.getQuestion,
-    // Unsubscribe the moment the attempt ends (forfeit or completion), BEFORE
+    // Unsubscribe the moment the attempt ends, BEFORE
     // the server marks it: the live query re-runs on that write and throws
     // "Attempt already finished", which crashes the render.
-    attemptId && !attemptFinished && !forfeited && questionNum < MAX_QUESTIONS
+    attemptId && !attemptFinished && questionNum < MAX_QUESTIONS
       ? {
           attemptId,
           questionIndex: questionNum,
@@ -110,7 +118,6 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
       : "skip",
   );
   const submitAnswerMut = useMutation(api.dailyChallenge.submitAnswer);
-  const forfeitMut = useMutation(api.dailyChallenge.forfeit);
   const completeAttemptMut = useMutation(api.dailyChallenge.completeAttempt);
 
   // Read through a ref, NOT as a dependency of the start effect below: that
@@ -127,8 +134,7 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
     if (attemptStatus && !attemptStatus.resumable) {
       const hasLocalAttempt = localAttemptSport.current === sport || attemptId !== null;
       if (startAttemptInFlight.current || hasLocalAttempt) return;
-      notify.error(t("dailyQuiz.alreadyPlayed"));
-      navigate(SHELL_ROUTES.home, { replace: true });
+      onSpentRef.current();
       return;
     }
     if (startAttemptInFlight.current || localAttemptSport.current === sport || attemptId !== null) {
@@ -161,8 +167,7 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
         startTime.current = Date.now();
       } catch (e) {
         if (isAlreadyAttemptedError(e)) {
-          notify.error(t("dailyQuiz.alreadyPlayed"));
-          navigate(SHELL_ROUTES.home, { replace: true });
+          onSpentRef.current();
         } else {
           notify.error(friendlyError(e, t("dailyQuiz.startFailedToast")));
           navigate(-1);
@@ -174,7 +179,7 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
     })();
   }, [attemptId, attemptStatus, getOrCreateChallengeMut, navigate, sport, startAttemptMut, t]);
 
-  // Backstop for exits that bypass forfeitAndExit (browser back, a shell route
+  // Every way out of a live attempt (the back button, browser back, a shell route
   // change). Reads the attempt through a ref so the cleanup sees the one live
   // at unmount rather than the null captured on mount. abandonRun ignores runs
   // that already ended, so neither a finished attempt nor an explicit forfeit
@@ -184,7 +189,7 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
   useEffect(() => () => abandonRun(liveAttemptRef.current), []);
 
   useEffect(() => {
-    if (dailyQuestion && !forfeited) {
+    if (dailyQuestion) {
       const questionKey = `${questionNum}:${dailyQuestion.checksum}`;
       if (lastDailyQuestionKey.current === questionKey) return;
       lastDailyQuestionKey.current = questionKey;
@@ -196,7 +201,7 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
       startTime.current = dailyQuestion.questionStartedAt ?? Date.now();
       setTimer(Math.max(0, Math.floor((Date.now() - startTime.current) / 1000)));
     }
-  }, [dailyQuestion, forfeited, questionNum]);
+  }, [dailyQuestion, questionNum]);
 
   useEffect(() => {
     if (revealed || loading || !question) return;
@@ -208,27 +213,8 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
     return () => clearInterval(id);
   }, [revealed, loading, question]);
 
-  // Stricter daily anti-cheat: a tab switch FORFEITS today's attempt.
-  useAntiCheat(
-    useCallback(() => {
-      if (attemptId && !forfeited) {
-        setForfeited(true);
-        // Abandoned, not completed: a forfeited attempt is voided (server
-        // writes score 0, no leaderboard entry) — the same end state as
-        // quitting, so it reports the same way. Called before the mutation
-        // settles because the run is over either way.
-        abandonRun(attemptId);
-        forfeitMut({ attemptId }).then(() => {
-          notify.error(t("dailyQuiz.forfeitedTabSwitch"));
-          navigate(SHELL_ROUTES.home, { replace: true });
-        });
-      }
-    }, [attemptId, forfeited, forfeitMut, navigate, t]),
-    { warningMessage: t("dailyQuiz.tabSwitchWarning") },
-  );
-
   const handleCheck = useCallback(
-    async (optionIndex: number) => {
+    async (optionIndex: number | null) => {
       if (
         !question ||
         !attemptId ||
@@ -244,7 +230,7 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
         const res = await submitAnswerMut({
           attemptId,
           // Canonical English value — grading compares against correctAnswer.
-          answer: question.optionValues[optionIndex],
+          answer: optionIndex === null ? LEFT_THE_PAGE : question.optionValues[optionIndex],
           questionIndex: questionNum,
         });
         noteQuestionAnswered(attemptId);
@@ -269,6 +255,16 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
       }
     },
     [attemptId, checking, question, questionNum, revealed, submitAnswerMut, t],
+  );
+
+  // Back after a while away: the question that was open is missed, the quiz goes on.
+  useAntiCheat(
+    useCallback(() => {
+      if (!question || !attemptId || revealed || checking) return;
+      notify.info(t("leftPage"));
+      void handleCheck(null);
+    }, [question, attemptId, revealed, checking, handleCheck, t]),
+    { warningMessage: t("leaveRule") },
   );
 
   const onOption = useCallback(
@@ -342,17 +338,8 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
     };
   }, [advanceAfterReveal, revealed]);
 
-  const forfeitAndExit = useCallback(() => {
-    if (attemptId && !forfeited) {
-      setForfeited(true);
-      void forfeitMut({ attemptId });
-      // The explicit abandon — the one exit the player actually chose. The
-      // unmount backstop above would catch it, but only this path can promise
-      // the signal regardless of how the navigation unwinds.
-      abandonRun(attemptId);
-    }
-    navigate(SHELL_ROUTES.home, { replace: true });
-  }, [attemptId, forfeited, forfeitMut, navigate]);
+  // The place is kept: home says "Finish your game". The unmount above reports the exit.
+  const exit = useCallback(() => navigate(SHELL_ROUTES.home, { replace: true }), [navigate]);
 
   const correctIdx =
     question && revealedAnswer
@@ -389,6 +376,6 @@ export function useDailyQuiz(onFinish: (result: DailyQuizResultData) => void): D
     zoomImage,
     setZoomImage,
     onOption,
-    forfeitAndExit,
+    exit,
   };
 }

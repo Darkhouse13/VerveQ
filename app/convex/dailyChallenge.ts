@@ -1,4 +1,4 @@
-import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { alreadyAttemptedError } from "./lib/dailyAttemptErrors";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
@@ -225,6 +225,12 @@ function isResumableNow(
 function resumeView(attempt: { _id: Id<"dailyAttempts">; results?: unknown; score: number }) {
   const results = Array.isArray(attempt.results) ? attempt.results : [];
   return { attemptId: attempt._id, resumeAt: results.length, results, score: attempt.score };
+}
+
+/** The session behind an open Daily Survival attempt. */
+async function openSurvivalRun(ctx: QueryCtx, attempt: Doc<"dailyAttempts">) {
+  const id = (attempt.results as { sessionId?: Id<"survivalSessions"> } | null)?.sessionId;
+  return id ? await ctx.db.get(id) : null;
 }
 
 function canRestartAttempt(
@@ -538,6 +544,23 @@ export const getAttemptStatus = query({
       .first();
 
     if (!attempt) return null;
+    if (mode === "survival" && !attempt.completed && !attempt.forfeited) {
+      // Left half way: it waits until the day is over.
+      const session = await openSurvivalRun(ctx, attempt);
+      if (!session) return null;
+      return {
+        attemptId: attempt._id,
+        score: session.score,
+        completed: session.gameOver,
+        forfeited: false,
+        resumable: !session.gameOver,
+        answeredCount: session.dailyLog?.length ?? 0,
+        results: attempt.results,
+        startedAt: attempt.startedAt,
+        expiresAt: session.expiresAt,
+        resetAt: getNextUTCDateStartMs(date),
+      };
+    }
     if (canRestartAttempt(attempt)) return null;
 
     return {
@@ -554,6 +577,122 @@ export const getAttemptStatus = query({
       expiresAt: getAttemptExpiresAt(attempt),
       resetAt: getNextUTCDateStartMs(date),
     };
+  },
+});
+
+type ReviewItem = {
+  /** The question, or the initials on the board. */
+  prompt: string;
+  /** The right answer, in the player's language. */
+  answer: string;
+  /** What the player said; null when they said nothing. */
+  yours: string | null;
+  outcome: "right" | "wrong" | "skip" | "none";
+  points: number;
+  helped: boolean;
+  timeTaken: number | null;
+  explanation: string | null;
+};
+
+/**
+ * Today's finished daily with every answer, for "See your answers". Only the
+ * player's own attempt, and only once it is over: before that this is the key.
+ */
+export const getReview = query({
+  args: {
+    sport: v.string(),
+    mode: v.union(v.literal("quiz"), v.literal("survival")),
+    locale: v.optional(v.string()),
+  },
+  handler: async (ctx, { sport, mode, locale }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const date = getTodayUTC();
+    const attempt = await ctx.db
+      .query("dailyAttempts")
+      .withIndex("by_user_date_sport_mode", (q) =>
+        q.eq("userId", userId).eq("date", date).eq("sport", sport).eq("mode", mode),
+      )
+      .first();
+    if (!attempt) return null;
+    if (!attempt.completed && !attempt.forfeited) return null;
+
+    const challenge = pickCanonicalChallenge(
+      await ctx.db
+        .query("dailyChallenges")
+        .withIndex("by_date_sport_mode", (q) => q.eq("date", date).eq("sport", sport).eq("mode", mode))
+        .collect(),
+    );
+    if (!challenge) return null;
+
+    const items: ReviewItem[] = [];
+    let correctCount = 0;
+    let rounds = 0;
+    if (mode === "survival") {
+      const kept = attempt.results as {
+        rounds?: number;
+        correctCount?: number;
+        log?: Doc<"survivalSessions">["dailyLog"];
+      } | null;
+      const log = kept?.log ?? [];
+      rounds = kept?.rounds ?? log.length;
+      correctCount = kept?.correctCount ?? 0;
+      (challenge.survivalChallenges ?? []).forEach((round, i) => {
+        const mine = log[i];
+        items.push({
+          prompt: round.initials,
+          answer: round.primaryPlayer ?? round.validPlayers[0] ?? "",
+          yours: mine?.answer ?? null,
+          outcome: mine?.outcome ?? "none",
+          points: mine?.points ?? 0,
+          helped: mine?.helped ?? false,
+          timeTaken: null,
+          explanation: null,
+        });
+      });
+    } else {
+      const rows = (Array.isArray(attempt.results) ? attempt.results : []) as Array<{
+        correct: boolean;
+        timeTaken: number;
+        score: number;
+        answer?: string;
+      }>;
+      correctCount = rows.filter((r) => r.correct).length;
+      rounds = rows.length;
+      for (const [i, checksum] of challenge.questionChecksums.entries()) {
+        const live = await ctx.db
+          .query("quizQuestions")
+          .withIndex("by_checksum", (q) => q.eq("checksum", checksum))
+          .first();
+        const question = getChallengeQuestionSnapshot(challenge, i) ?? (live ? snapshotQuestion(live) : null);
+        if (!question) continue;
+        const translation = live ? await fetchQuestionTranslation(ctx, checksum, locale) : null;
+        const local =
+          translation && live
+            ? composeLocalizedQuestion(
+                { question: live.question, options: live.options, explanation: live.explanation },
+                question.options,
+                translation,
+              )
+            : null;
+        const say = (option: string) => {
+          const at = question.options.findIndex((o) => normalizeAnswer(o) === normalizeAnswer(option));
+          return local?.options[at] ?? option;
+        };
+        const mine = rows[i];
+        items.push({
+          prompt: local?.question ?? question.question,
+          answer: say(question.correctAnswer),
+          yours: mine?.answer ? say(mine.answer) : mine?.correct ? say(question.correctAnswer) : null,
+          outcome: mine ? (mine.correct ? "right" : "wrong") : "none",
+          points: mine?.score ?? 0,
+          helped: false,
+          timeTaken: mine?.timeTaken ?? null,
+          explanation: local?.explanation ?? question.explanation ?? null,
+        });
+      }
+    }
+    return { score: attempt.score, forfeited: attempt.forfeited, correctCount, rounds, items };
   },
 });
 
@@ -872,7 +1011,14 @@ export const submitAnswer = mutation({
 
     const newResults = [
       ...results,
-      { correct: isCorrect, timeTaken, score },
+      // The pick itself, for "See your answers". Leaving the page submits
+      // something that is no option: a miss with no pick.
+      {
+        correct: isCorrect,
+        timeTaken,
+        score,
+        ...(question.options.includes(answer) ? { answer } : {}),
+      },
     ];
     const totalScore = newResults.reduce(
       (sum: number, r: { score: number }) => sum + r.score,

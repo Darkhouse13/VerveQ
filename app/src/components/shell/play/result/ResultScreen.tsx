@@ -11,7 +11,8 @@
  *   footer   — one quiet line (reminder, follow) at the very bottom
  *
  * Slots are optional except hero and actions; the order is not negotiable,
- * so screens stay alike and the primary action stays above the fold.
+ * so screens stay alike and the primary action stays above the fold. The one
+ * exception: a player who tapped "See your answers" gets them first.
  *
  * Desktop (md+, VerveQ ONE P5.2): the same order in two columns — the result
  * (top, hero, status) on the left, what to do next (actions, details, footer)
@@ -23,6 +24,7 @@ import { useEffect, useLayoutEffect, type ReactNode } from "react";
 import { suppressTabRule } from "@/lib/tabRule";
 import { NameAskCard } from "./NameAskCard";
 import { ChevronDown } from "lucide-react";
+import { cameForAnswers } from "@/lib/cameForAnswers";
 import { markGameFinished } from "@/lib/installPrompt";
 
 export interface ResultScreenProps {
@@ -50,6 +52,7 @@ export function ResultScreen({ top, hero, status, actions, details, footer, name
   // The game is over: its tab rule line goes (before paint, so it never
   // flashes over a result).
   useLayoutEffect(() => suppressTabRule(), []);
+  const answers = cameForAnswers();
   return (
     <div
       className="flex flex-col gap-3 py-2 md:grid md:grid-cols-2 md:items-start md:gap-x-6"
@@ -62,9 +65,10 @@ export function ResultScreen({ top, hero, status, actions, details, footer, name
         {status}
       </div>
       <div className="flex flex-col gap-3">
+        {answers && details && <div className="flex flex-col gap-3">{details}</div>}
         {actions}
         {nameAsk && <NameAskCard />}
-        {details && <div className="mt-2 flex flex-col gap-3">{details}</div>}
+        {!answers && details && <div className="mt-2 flex flex-col gap-3">{details}</div>}
         {footer && (
           <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 border-t-2 border-border/20 pt-2">
             {footer}
@@ -79,9 +83,17 @@ export function ResultScreen({ top, hero, status, actions, details, footer, name
  * A collapsed details block ("Your answers"): native <details>, so it is
  * keyboard-operable with no state, and its 44px summary row is the target.
  */
-export function ResultDetails({ summary, children, testId }: { summary: string; children: ReactNode; testId?: string }) {
+export function ResultDetails({
+  summary,
+  children,
+  testId,
+}: {
+  summary: string;
+  children: ReactNode;
+  testId?: string;
+}) {
   return (
-    <details className="group rounded-lg bg-card neo-border" data-testid={testId}>
+    <details className="group rounded-lg bg-card neo-border" data-testid={testId} open={cameForAnswers()}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 font-heading font-bold text-body-sm [&::-webkit-details-marker]:hidden">
         {summary}
         <ChevronDown size={18} className="shrink-0 transition-transform duration-ui group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />

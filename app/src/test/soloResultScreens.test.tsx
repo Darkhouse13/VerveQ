@@ -88,6 +88,7 @@ const CASES: Case[] = [
     render: () => (
       <DailyQuizResult
         result={{ score: 560, correctCount: 7, total: 10, sport: "football", breakdown: rows }}
+        review={null}
         onExit={() => {}}
       />
     ),
@@ -98,7 +99,7 @@ const CASES: Case[] = [
     replayable: false,
     shareRef: "ref=daily_share",
     render: () => (
-      <DailySurvivalResult result={{ score: 700, rounds: 10, correctCount: 6, shareString: "🟩🟨🟥⬜" }} onExit={() => {}} />
+      <DailySurvivalResult result={{ score: 700, rounds: 10, correctCount: 6, shareString: "🟩🟨🟥⬜" }} review={null} onExit={() => {}} />
     ),
   },
   {

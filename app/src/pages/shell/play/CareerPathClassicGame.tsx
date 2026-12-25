@@ -34,7 +34,6 @@ import { CareerPathClassicResult, ClubPath } from "@/components/shell/play/caree
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { cn } from "@/lib/utils";
-import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { firstRunDifficulty, markCareerPathPlayed } from "@/lib/careerPathFirstRun";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -84,7 +83,6 @@ export default function CareerPathClassicGame() {
 
   const startChallengeMut = useMutation(api.careerPath.startChallenge);
   const submitGuessMut = useMutation(api.careerPath.submitGuess);
-  const penalizeTabSwitchMut = useMutation(api.careerPath.penalizeTabSwitch);
   const recordCareerPathEvent = useMutation(api.funnel.recordCareerPathEvent);
 
   // Zero-login play: a stable guest token identifies logged-out players. The
@@ -260,21 +258,6 @@ export default function CareerPathClassicGame() {
   const liveSessionRef = useRef<string | null>(null);
   liveSessionRef.current = sessionId;
   useEffect(() => () => abandonRun(liveSessionRef.current), []);
-
-  useAntiCheat(
-    useCallback(() => {
-      if (!sessionId || gameOver || loading || startupState) return;
-      penalizeTabSwitchMut({ sessionId, guestToken }).then((res) => {
-        if (res.penalized) {
-          setScore(res.score);
-          setResult({ correct: false, score: res.score });
-          setGameOver(true);
-          notify.error(t("careerPath.tabSwitchEnded"));
-        }
-      });
-    }, [sessionId, gameOver, loading, startupState, penalizeTabSwitchMut, guestToken, t]),
-    { warningMessage: t("careerPath.tabSwitchWarning") },
-  );
 
   const handleSubmitGuess = async () => {
     const submittedGuess = guess.trim();

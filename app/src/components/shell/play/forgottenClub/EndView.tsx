@@ -26,6 +26,7 @@ import { cameThroughHandoff } from "@/lib/openInBrowser";
 import { track } from "@/lib/analytics";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useEndAsk } from "@/lib/endAsk";
+import { cameForAnswers } from "@/lib/cameForAnswers";
 import { isInstagramInAppBrowser, isInstagramVisitor, visibleStandingPct } from "@/lib/dailyShare";
 import type { SessionView } from "./types";
 import { useRankName } from "./useRankName";
@@ -128,6 +129,33 @@ export function EndView({
   if (streak) status = <StreakBlock game="forgotten" run={streak} tomorrow={today?.tomorrow} />;
   else if (!past) status = <NextIn />;
 
+  // Tapped "See your answers": they come before the buttons.
+  const first = cameForAnswers();
+  const answers = (
+    <ResultDetails summary={t("result.answers")}>
+      <ol className="fc-answers" data-testid="forgotten-club-answers">
+        {view.history.map((r, i) => (
+          <li key={i} className="text-body-sm">
+            <p className="flex items-baseline justify-between gap-3">
+              <span className="font-heading font-bold">{[r.first, r.last].filter(Boolean).join(" ")}</span>
+              <span className="shrink-0 font-mono text-meta">
+                {r.club ? `${r.club.name} · ${r.pts}` : t("forgottenClub.theCat")}
+              </span>
+            </p>
+            {r.club && (shares[i] ?? r.share) !== null && (
+              <p className="mt-1 text-meta text-muted-foreground">{t("forgottenClub.shareShort", { pct: shares[i] ?? r.share })}</p>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-meta text-muted-foreground">
+        <a className="underline" href={ANSWERS_PAGE[(i18n.language ?? "en").slice(0, 2)] ?? ANSWERS_PAGE.en} data-testid="forgotten-club-all-answers">
+          {t(past ? "forgottenClub.allOut" : "forgottenClub.allTomorrow")}
+        </a>
+      </p>
+    </ResultDetails>
+  );
+
   return (
     <main className="fc-view fc-end" data-testid="forgotten-club-result">
       <div className="fc-photo fc-paper" data-testid="forgotten-club-photo">
@@ -170,6 +198,7 @@ export function EndView({
             )}
           </div>
         )}
+        {first && answers}
         <ResultActions
           asked={ask === "handoff"}
           primary={
@@ -190,28 +219,7 @@ export function EndView({
         {streak && ask !== "handoff" && isInstagramInAppBrowser() && <StreakHandoff game="forgotten" streak={streak.current} />}
         {streak && !isInstagramInAppBrowser() && cameThroughHandoff() && <InstallPrompt placement="result" />}
         {!past && today && <ChallengeResults game="forgotten" challenges={today.challenges} />}
-        <ResultDetails summary={t("result.answers")}>
-          <ol className="fc-answers" data-testid="forgotten-club-answers">
-            {view.history.map((r, i) => (
-              <li key={i} className="text-body-sm">
-                <p className="flex items-baseline justify-between gap-3">
-                  <span className="font-heading font-bold">{[r.first, r.last].filter(Boolean).join(" ")}</span>
-                  <span className="shrink-0 font-mono text-meta">
-                    {r.club ? `${r.club.name} · ${r.pts}` : t("forgottenClub.theCat")}
-                  </span>
-                </p>
-                {r.club && (shares[i] ?? r.share) !== null && (
-                  <p className="mt-1 text-meta text-muted-foreground">{t("forgottenClub.shareShort", { pct: shares[i] ?? r.share })}</p>
-                )}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-meta text-muted-foreground">
-            <a className="underline" href={ANSWERS_PAGE[(i18n.language ?? "en").slice(0, 2)] ?? ANSWERS_PAGE.en} data-testid="forgotten-club-all-answers">
-              {t(past ? "forgottenClub.allOut" : "forgottenClub.allTomorrow")}
-            </a>
-          </p>
-        </ResultDetails>
+        {!first && answers}
         {!past && (
           <div className="flex flex-wrap justify-center">
             <StoryLink game="forgotten" onOpen={() => shareRef.current?.open()} />

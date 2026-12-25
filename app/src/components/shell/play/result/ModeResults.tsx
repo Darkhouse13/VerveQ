@@ -12,6 +12,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { Check, Minus, RotateCcw, Share2, TrendingDown, TrendingUp, X } from "lucide-react";
 import { StageFrame, type StageMode } from "@/components/shell/play/PlayStage";
 import { ClaimNamePrompt } from "@/components/shell/onboarding/ClaimNamePrompt";
@@ -77,8 +78,6 @@ export interface DailySurvivalResultData {
   correctCount: number;
   /** One emoji per finished round: 🟩 clean, 🟨 helped, 🟥 miss, ⬜ skip. */
   shareString?: string;
-  /** The tab-away rule ended the run. */
-  forfeited?: boolean;
 }
 
 export interface BlitzResultData {
@@ -222,6 +221,60 @@ function AnswerList({ rows }: { rows: ReadonlyArray<AnswerRow> }) {
   );
 }
 
+/** What the server says about a finished daily (dailyChallenge.getReview). */
+export type DailyReview = FunctionReturnType<typeof api.dailyChallenge.getReview>;
+
+const OUTCOME = {
+  right: { fill: "bg-verdict-right", icon: <Check size={14} strokeWidth={3.5} /> },
+  wrong: { fill: "bg-verdict-wrong", icon: <X size={14} strokeWidth={3.5} /> },
+  skip: { fill: "bg-muted-foreground", icon: <Minus size={14} strokeWidth={3.5} /> },
+  none: { fill: "bg-muted-foreground", icon: <Minus size={14} strokeWidth={3.5} /> },
+} as const;
+
+/** Every question of a finished daily: the right answer, and yours when it was another. */
+function ReviewList({ items }: { items: NonNullable<DailyReview>["items"] }) {
+  const { t } = useTranslation("play");
+  return (
+    <ol data-testid="result-answers">
+      {items.map((r, i) => {
+        const mine =
+          r.outcome === "wrong"
+            ? r.yours
+              ? t("result.review.you", { answer: r.yours })
+              : t("result.review.none")
+            : r.outcome === "skip"
+              ? t("result.review.skip")
+              : r.outcome === "none"
+                ? t("result.review.none")
+                : r.yours && r.yours !== r.answer
+                  ? t("result.review.you", { answer: r.yours })
+                  : r.helped
+                    ? t("result.review.helped")
+                    : null;
+        return (
+          <li key={i} className="flex items-start gap-3 border-b border-border/15 py-2.5 text-body-sm last:border-b-0" data-outcome={r.outcome}>
+            <span
+              className={cn("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-ink", OUTCOME[r.outcome].fill)}
+              role="img"
+              aria-label={t(r.outcome === "right" ? "result.right" : r.outcome === "wrong" ? "result.wrong" : "result.review.none")}
+            >
+              {OUTCOME[r.outcome].icon}
+            </span>
+            <span className="min-w-0 flex-1 break-words">
+              <span className="block text-muted-foreground">{r.prompt}</span>
+              <span className="block font-heading font-bold">{r.answer}</span>
+              {mine && <span className="block text-muted-foreground">{mine}</span>}
+            </span>
+            {r.points > 0 && (
+              <span className="shrink-0 font-mono font-bold tabular-nums">{t("result.pts", { score: r.points })}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** Quiz + Survival bank achievements as the run is scored, as the v1 page did. */
 function useAchievementCheck() {
   const { t } = useTranslation("screens");
@@ -309,7 +362,14 @@ export function QuizResult({
 
 // ── Daily Quiz ─────────────────────────────────────────────────────────────
 
-export function DailyQuizResult({ result, onExit }: { result: DailyQuizResultData; onExit: () => void }) {
+interface DailyResultProps<T> {
+  result: T;
+  /** Every question with its answer; null until it is there. */
+  review: DailyReview | null;
+  onExit: () => void;
+}
+
+export function DailyQuizResult({ result, review, onExit }: DailyResultProps<DailyQuizResultData>) {
   const { t } = useTranslation("play");
   const { t: ts } = useTranslation("screens");
   const date = getTodayUTC();
@@ -357,8 +417,8 @@ export function DailyQuizResult({ result, onExit }: { result: DailyQuizResultDat
         }
         details={
           <ResultDetails summary={t("result.answers")} testId="result-details">
-            <AnswerList rows={result.breakdown} />
-            <StatRows rows={[[t("result.stat.topic"), topicLabel(result.sport)]]} />
+            {review ? <ReviewList items={review.items} /> : <AnswerList rows={result.breakdown} />}
+            {result.sport !== "football" && <StatRows rows={[[t("result.stat.topic"), topicLabel(result.sport)]]} />}
           </ResultDetails>
         }
         // The Daily has no public board of its own, so no `board`: the copy
@@ -426,10 +486,16 @@ export function SurvivalResult({
 
 // ── Daily Survival ─────────────────────────────────────────────────────────
 
-export function DailySurvivalResult({ result, onExit }: { result: DailySurvivalResultData; onExit: () => void }) {
+export function DailySurvivalResult({ result, review, onExit }: DailyResultProps<DailySurvivalResultData>) {
   const { t } = useTranslation("play");
   const { t: ts } = useTranslation("screens");
   const date = getTodayUTC();
+  const squares =
+    result.shareString ??
+    review?.items
+      .map((r) => (r.outcome === "right" ? (r.helped ? "🟨" : "🟩") : r.outcome === "wrong" ? "🟥" : r.outcome === "skip" ? "⬜" : ""))
+      .join("") ??
+    "";
   const share = useResultShare(
     "daily-survival",
     ts("dailyResult.shareSurvival", {
@@ -437,7 +503,7 @@ export function DailySurvivalResult({ result, onExit }: { result: DailySurvivalR
       date,
       score: result.score,
       rounds: result.rounds,
-      emoji: result.shareString || "",
+      emoji: squares,
       url: resultShareUrl("/games/daily-football-quiz/", "daily_share"),
     }),
     result.score,
@@ -450,9 +516,7 @@ export function DailySurvivalResult({ result, onExit }: { result: DailySurvivalR
         hero={
           <ResultHero eyebrow={t("result.eyebrow.dailySurvival", { date })} score={result.score} caption={t("result.pointsCaption")}>
             <HeroPill>
-              {result.forfeited
-                ? t("result.line.forfeited")
-                : t("result.line.survival", { correct: result.correctCount, round: result.rounds })}
+              {t("result.line.survival", { correct: result.correctCount, round: result.rounds })}
             </HeroPill>
           </ResultHero>
         }
@@ -464,12 +528,13 @@ export function DailySurvivalResult({ result, onExit }: { result: DailySurvivalR
           />
         }
         details={
-          <ResultDetails summary={t("result.details")} testId="result-details">
-            {result.shareString && (
+          <ResultDetails summary={t("result.answers")} testId="result-details">
+            {squares && (
               <p className="pb-2 text-center text-title-sm tracking-widest" aria-hidden="true">
-                {result.shareString}
+                {squares}
               </p>
             )}
+            {review && <ReviewList items={review.items} />}
             <StatRows
               rows={[
                 [t("result.stat.rounds"), result.rounds],

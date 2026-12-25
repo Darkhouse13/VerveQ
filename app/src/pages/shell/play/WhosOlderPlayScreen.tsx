@@ -380,12 +380,12 @@ export default function WhosOlderPlayScreen() {
   useAntiCheat(
     useCallback(() => {
       if (status !== "ready" || !view || view.status !== "active" || reveal) return;
-      notify.error(t("whosOlder.tabSwitchForfeit"));
+      notify.info(t("leftPage"));
       void answer("timeout");
     }, [status, view, reveal, answer, t]),
     // The rule line counts only once a round is live, so re-opening a
     // finished daily doesn't use up the session's one statement of it.
-    { warningMessage: t("whosOlder.tabSwitchWarning"), active: view?.status === "active" },
+    { warningMessage: t("leaveRule"), active: view?.status === "active" },
   );
 
   // Sharing a finished daily IS the challenge: the link replays the same ten

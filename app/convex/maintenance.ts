@@ -2,6 +2,7 @@ import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { isRankedEligibleUserId } from "./lib/authz";
 import { getTodayUTC } from "./lib/daily";
+import { dailyRunHasProgress, finalizeDailyRun } from "./survivalSessions";
 import {
   abandonQuizSession,
   settleSurvivalSession,
@@ -82,7 +83,9 @@ export const cleanupExpiredSessions = internalMutation({
         !attempt.completed &&
         !attempt.forfeited &&
         expiresAt <= now &&
-        attempt.date < getTodayUTC()
+        attempt.date < getTodayUTC() &&
+        // Daily Survival banks what it had, below.
+        attempt.mode !== "survival"
       ) {
         await ctx.db.patch(attempt._id, {
           forfeited: true,
@@ -101,9 +104,14 @@ export const cleanupExpiredSessions = internalMutation({
       )
       .take(batchLimit);
     for (const session of recentSurvivalSessions) {
+      // A daily run left open waits until its day is over, then keeps its
+      // points. One that was only opened is not a game played.
+      if (session.dailyDate) {
+        if (session.dailyDate < getTodayUTC()) await finalizeDailyRun(ctx, session, { forfeited: !dailyRunHasProgress(session), score: session.score });
+        continue;
+      }
       if (
         !session.completedAt &&
-        !session.dailyDate &&
         session.userId &&
         survivalRunHasProgress(session) &&
         (await isRankedEligibleUserId(ctx, session.userId))
@@ -118,7 +126,7 @@ export const cleanupExpiredSessions = internalMutation({
       .withIndex("by_expiresAt", (q) => q.lte("expiresAt", now))
       .take(batchLimit);
     for (const session of survivalSessions) {
-      if (session.expiresAt <= now && !session.gameOver) {
+      if (session.expiresAt <= now && !session.gameOver && session.dailyDate !== getTodayUTC()) {
         await ctx.db.patch(session._id, { gameOver: true });
         closed++;
       }

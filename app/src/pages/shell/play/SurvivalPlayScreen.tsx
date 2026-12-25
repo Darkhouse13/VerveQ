@@ -27,7 +27,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { countryName } from "@/lib/countryName";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { notify } from "@/lib/notify";
 import { Check, Coins, Flame, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -42,12 +42,10 @@ import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/pl
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import {
   DailySurvivalResult,
-  NextTodayFor,
   SurvivalResult,
   type DailySurvivalResultData,
   type SurvivalResultData,
 } from "@/components/shell/play/result/ModeResults";
-import { useUtcMidnightCountdown } from "@/hooks/useUtcMidnightCountdown";
 import { cn } from "@/lib/utils";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useAuth } from "@/contexts/AuthContext";
@@ -127,29 +125,6 @@ function MaskedName({ maskedName }: { maskedName: string }) {
   );
 }
 
-/**
- * Daily, already spent: a clean "come back at midnight" card, never an error
- * state — one attempt is the product rule, not a failure. The reset time is
- * the same ticking countdown the daily result screens use, and the way on is
- * the next unfinished daily.
- */
-function PlayedToday({ onExit }: { onExit: () => void }) {
-  const { t } = useTranslation("play");
-  const time = useUtcMidnightCountdown();
-  return (
-    <PlayStage mode="daily-survival" title={t("survival.daily.title")} onExit={onExit} exitLabel={t("result.home")}>
-      <div className="flex flex-col gap-3 py-2">
-        <Card elevation="lifted" padding="lg" className="text-center">
-          <Check size={32} strokeWidth={3} className="mx-auto mb-3 text-mode-accent" aria-hidden="true" />
-          <h2 className="font-heading font-bold text-title mb-2">{t("survival.daily.playedTitle")}</h2>
-          <p className="text-body-sm text-muted-foreground tabular-nums">{t("survival.daily.playedBody", { time })}</p>
-        </Card>
-        <NextTodayFor from="survival" mode="daily-survival" />
-      </div>
-    </PlayStage>
-  );
-}
-
 /** What the one verdict slot says after a guess. */
 type Verdict =
   | { kind: "close"; message: string }
@@ -208,10 +183,13 @@ function SurvivalVerdict({ verdict }: { verdict: Verdict | null }) {
 function SurvivalRun({
   daily,
   onFinish,
+  onSpent = () => {},
   onExit,
 }: {
   daily: boolean;
   onFinish: (result: SurvivalResultData | DailySurvivalResultData) => void;
+  /** Today's run turned out to be over already. */
+  onSpent?: () => void;
   onExit: () => void;
 }) {
   const { t, i18n } = useTranslation("play");
@@ -232,7 +210,6 @@ function SurvivalRun({
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   // Daily only: today's attempt is already spent (server-enforced).
-  const [playedToday, setPlayedToday] = useState(false);
 
   // Reveal Ladder round state — updated by requestHelp responses and reset
   // whenever a fresh challenge arrives.
@@ -356,8 +333,7 @@ function SurvivalRun({
           daily &&
           isAlreadyAttemptedError(error)
         ) {
-          setPlayedToday(true);
-          setLoading(false);
+          onSpent();
           return;
         }
         notify.error(t("survival.failedToStart"));
@@ -394,18 +370,17 @@ function SurvivalRun({
     [],
   );
 
-  // Anti-cheat: warn first (pot floored), penalize repeats
+  // Ranked: warn first (pot floored), then a life. Daily: always just the pot.
   useAntiCheat(
     useCallback(() => {
       if (!sessionId || !challenge || finished.current) return;
       penalizeTabSwitchMut({ sessionId, currentRound: round }).then((res) => {
         if (!res.penalized) return;
         setShakeKey((k) => k + 1);
-        // Daily rule: leaving the tab forfeits the one attempt outright.
-        if ("dailyForfeit" in res && res.dailyForfeit) {
-          setCheatModal("penalty");
-          notify.error(t("survival.daily.forfeited"), { duration: 4000 });
-          setTimeout(() => goToResults(0, round, true), 2000);
+        // The daily never ends over it: this round is worth the minimum.
+        if (daily) {
+          if (typeof res.potValue === "number") setPotValue(res.potValue);
+          notify.info(t("survival.daily.leftPage"));
           return;
         }
         if (res.warning) {
@@ -420,13 +395,13 @@ function SurvivalRun({
         }
       });
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sessionId, round, challenge]),
-    { warningMessage: t("survival.tabSwitchWarning") },
+    }, [sessionId, round, challenge, daily]),
+    { warningMessage: t(daily ? "survival.daily.leaveRule" : "survival.tabSwitchWarning") },
   );
 
   const in3d = useIn3d();
   const finished = useRef(false);
-  const goToResults = async (finalScore: number, finalRound: number, forfeited = false, afterGuess = false) => {
+  const goToResults = async (finalScore: number, finalRound: number, afterGuess = false) => {
     // One ending per run, however many paths race to it.
     if (finished.current) return;
     finished.current = true;
@@ -451,7 +426,6 @@ function SurvivalRun({
         rounds: finalRound,
         correctCount: correctCountRef.current,
         shareString: dailyOutcomesRef.current.join("") || undefined,
-        forfeited,
       });
       return;
     }
@@ -538,7 +512,7 @@ function SurvivalRun({
       }
 
       if (res.gameOver) {
-        void goToResults(res.score, res.round, false, true);
+        void goToResults(res.score, res.round, true);
       } else if (res.nextChallenge) {
         const next = res.nextChallenge;
         setTimeout(() => {
@@ -625,7 +599,6 @@ function SurvivalRun({
     );
   }
 
-  if (playedToday) return <PlayedToday onExit={onExit} />;
 
   const initials = challenge?.initials.split("") || [];
 
@@ -924,23 +897,63 @@ function SurvivalRun({
 }
 
 /**
- * `daily` runs the shared Daily Survival instead of a ranked run (see
- * SurvivalRun). The result replaces the run in place; "Play again" (ranked
- * only — the daily is one attempt) mounts a fresh run, which starts a fresh
- * server session.
+ * Daily Survival: today's run, or its result with every answer when it is
+ * already over. Decided once on arrival, so the run this visit plays is never
+ * swapped out half way.
+ */
+function DailySurvival({ onExit }: { onExit: () => void }) {
+  const { t, i18n } = useTranslation("play");
+  const { accountState } = useAuth();
+  const hasSession = accountState !== "loggedOut" && accountState !== "loading";
+  const today = { sport: "football", mode: "survival" } as const;
+  const status = useQuery(api.dailyChallenge.getAttemptStatus, hasSession ? today : "skip");
+  const [stage, setStage] = useState<"play" | "over" | null>(null);
+  const [result, setResult] = useState<DailySurvivalResultData | null>(null);
+  if (stage === null && (status !== undefined || accountState === "loggedOut")) {
+    setStage(status?.completed || status?.forfeited ? "over" : "play");
+  }
+  const review = useQuery(
+    api.dailyChallenge.getReview,
+    hasSession && stage === "over" ? { ...today, locale: i18n.resolvedLanguage ?? i18n.language } : "skip",
+  );
+  if (stage === "play") {
+    return (
+      <SurvivalRun
+        daily
+        onFinish={(r) => {
+          setResult(r as DailySurvivalResultData);
+          setStage("over");
+        }}
+        onSpent={() => setStage("over")}
+        onExit={onExit}
+      />
+    );
+  }
+  const shown = result ?? (review ? { score: review.score, rounds: review.rounds, correctCount: review.correctCount } : null);
+  if (shown) return <DailySurvivalResult result={shown} review={review ?? null} onExit={onExit} />;
+  return (
+    <PlayStage reserve mode="daily-survival" title={t("survival.daily.title")} onExit={onExit} exitLabel={t("result.home")}>
+      <p className="py-16 text-center font-heading text-title-sm font-bold">{t("dailyQuiz.loadingLabel")}</p>
+    </PlayStage>
+  );
+}
+
+/**
+ * `daily` runs the shared Daily Survival instead of a ranked run. The result
+ * replaces the run in place; "Play again" (ranked only — the daily is one
+ * attempt) mounts a fresh run, which starts a fresh server session.
  */
 export default function SurvivalPlayScreen({ daily = false }: { daily?: boolean }) {
   const navigate = useNavigate();
-  const [result, setResult] = useState<SurvivalResultData | DailySurvivalResultData | null>(null);
+  const [result, setResult] = useState<SurvivalResultData | null>(null);
   const [run, setRun] = useState(0);
   const exit = () => navigate(SHELL_ROUTES.home);
 
+  if (daily) return <DailySurvival onExit={exit} />;
   if (result) {
-    return daily ? (
-      <DailySurvivalResult result={result as DailySurvivalResultData} onExit={exit} />
-    ) : (
+    return (
       <SurvivalResult
-        result={result as SurvivalResultData}
+        result={result}
         onExit={exit}
         onPlayAgain={() => {
           setResult(null);
@@ -949,5 +962,5 @@ export default function SurvivalPlayScreen({ daily = false }: { daily?: boolean 
       />
     );
   }
-  return <SurvivalRun key={run} daily={daily} onFinish={setResult} onExit={exit} />;
+  return <SurvivalRun key={run} daily={false} onFinish={(r) => setResult(r as SurvivalResultData)} onExit={exit} />;
 }

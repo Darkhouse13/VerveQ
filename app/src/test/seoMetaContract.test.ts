@@ -10,8 +10,8 @@
  * missing from the sitemap, a canonical on the www host, a Play button pointing
  * at a route the app doesn't have, the app shell becoming indexable.
  */
-import { describe, it, expect, beforeAll } from "vitest";
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { generate } from "../../seo/build.mjs";
@@ -31,6 +31,9 @@ const read = (p: string) => readFileSync(p, "utf8");
 let dist = "";
 let pages: string[] = [];
 const html = (pagePath: string) => read(path.join(dist, pagePath, "index.html"));
+
+// 41 MB a run: 62 of them once filled the disk quota.
+afterAll(() => rmSync(dist, { recursive: true, force: true }));
 
 beforeAll(async () => {
   dist = mkdtempSync(path.join(tmpdir(), "vq-seo-"));

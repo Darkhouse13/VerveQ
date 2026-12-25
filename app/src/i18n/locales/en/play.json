@@ -3,8 +3,8 @@
     "title": "Quiz",
     "loadQuestionFailed": "Failed to load question",
     "startSessionFailed": "Failed to start quiz session",
-    "tabSwitchEnded": "Quiz ended — you switched tabs",
-    "tabSwitchWarning": "Don't switch tabs — your quiz will end",
+    "tabSwitchEnded": "You left the page, so the quiz ended.",
+    "tabSwitchWarning": "Leaving the page ends the quiz.",
     "checkFailedToast": "Failed to check answer",
     "cameFirstBadge": "Which Came First",
     "timeUp": "Time's up"
@@ -12,10 +12,7 @@
   "dailyQuiz": {
     "title": "Daily Quiz",
     "loadingLabel": "Loading the Daily Quiz…",
-    "alreadyPlayed": "You've already played today's Daily Quiz.",
     "startFailedToast": "Couldn't start today's Daily Quiz.",
-    "forfeitedTabSwitch": "Tab switch — today's quiz is over.",
-    "tabSwitchWarning": "Stay on this tab — leaving ends today's quiz",
     "checkFailedToast": "Failed to check answer"
   },
   "blitz": {
@@ -24,8 +21,8 @@
     "quit": "Quit",
     "imageAlt": "Image for: {{question}}",
     "startFailedToast": "Failed to start blitz",
-    "tabSwitchWrong": "Tab switch — counted as a wrong answer (-3s)",
-    "tabSwitchWarning": "Don't switch tabs — it counts as a wrong answer (-3s)",
+    "tabSwitchWrong": "You left the page: 3 seconds lost.",
+    "tabSwitchWarning": "Leaving the page costs 3 seconds.",
     "title": "Blitz"
   },
   "verveGrid": {
@@ -37,8 +34,6 @@
     "unsupportedMessage": "VerveGrid is currently available for football only. Pick football to load a curated grid.",
     "startFailedTitle": "Couldn't start a grid",
     "startFailedMessage": "VerveGrid couldn't load right now. Try again, or go back to Play.",
-    "tabSwitchEnded": "Grid ended — you switched tabs",
-    "tabSwitchWarning": "Don't switch tabs — your grid will end",
     "alreadyUsed": "Already used in another cell",
     "submitFailed": "Couldn't submit that pick — try again",
     "title": "VerveGrid"
@@ -55,8 +50,6 @@
     "playFootball": "Play football",
     "tryAgain": "Try again",
     "backToCompete": "Back",
-    "tabSwitchEnded": "Run ended — you switched tabs",
-    "tabSwitchWarning": "Don't switch tabs — your run will end",
     "ask": "Higher or lower than {{value}}?",
     "higher": "Higher",
     "lower": "Lower",
@@ -159,9 +152,8 @@
     "daily": {
       "title": "Daily Survival",
       "round": "Round {{round}} of 10",
-      "playedTitle": "You've played today's run",
-      "playedBody": "Everyone faces the same 10 rounds each day — one attempt. A new run drops at midnight UTC (in {{time}}).",
-      "forfeited": "Daily run forfeited — leaving the tab ends it."
+      "leaveRule": "Leaving the page drops the round to 10 points.",
+      "leftPage": "You left the page, so this round is worth the minimum."
     }
   },
   "careerPath": {
@@ -208,8 +200,6 @@
     "unsupportedMessage": "Career Path is currently available for football only. Pick football to start a round.",
     "startFailedTitle": "Couldn't start a round",
     "startFailedMessage": "We couldn't start a Career Path round right now. Try again, or go back to Play.",
-    "tabSwitchEnded": "Attempt ended — you switched tabs",
-    "tabSwitchWarning": "Don't switch tabs — your attempt will end",
     "wrongGuessesLeft_one": "Wrong — {{count}} guess left",
     "wrongGuessesLeft_other": "Wrong — {{count}} guesses left",
     "loading": "Loading career path…",
@@ -429,7 +419,7 @@
     "gapYears_other": "{{count}} years",
     "correct": "Correct",
     "wrong": "Wrong",
-    "forfeited": "Round forfeited",
+    "forfeited": "Round missed",
     "editionLabel": "Who's Older? #{{n}}",
     "standing_one": "Better than {{pct}}% of today's {{count}} player",
     "standing_other": "Better than {{pct}}% of today's {{count}} players",
@@ -445,8 +435,6 @@
     "streakLabel": "Streak",
     "playAgain": "Play again",
     "backToDaily": "Today's result",
-    "tabSwitchWarning": "Don't switch tabs — leaving forfeits the round",
-    "tabSwitchForfeit": "Round forfeited — you left the tab",
     "guessFailed": "That answer didn't go through — try again",
     "startFailedTitle": "Couldn't load today's game",
     "startFailedMessage": "Who's Older couldn't load right now. Try again in a moment.",
@@ -493,7 +481,7 @@
     "endlessSubtitle": "Endless",
     "correct": "Correct",
     "wrong": "Wrong",
-    "forfeited": "Round forfeited",
+    "forfeited": "Round missed",
     "standing_one": "Better than {{pct}}% of today's {{count}} player",
     "standing_other": "Better than {{pct}}% of today's {{count}} players",
     "nextIn": "Next edition in {{time}}",
@@ -506,7 +494,6 @@
     "streakLabel": "Streak",
     "playAgain": "Play again",
     "backToDaily": "Today's result",
-    "tabSwitchForfeit": "Round forfeited — you left the tab",
     "guessFailed": "That answer didn't go through — try again",
     "startFailedTitle": "Couldn't load today's game",
     "tryAgain": "Try again",
@@ -542,7 +529,6 @@
     "editionLabel": "Missing Letters #{{n}}",
     "sources": "Names checked against Wikidata and Wikipedia; the nation clue is Wikidata's.",
     "startFailedMessage": "Missing Letters couldn't load right now. Try again in a moment.",
-    "tabSwitchWarning": "Don't switch tabs — leaving forfeits the round",
     "tier": {
       "easy": "Easy",
       "medium": "Medium",
@@ -747,8 +733,7 @@
     },
     "line": {
       "survival": "{{correct}} right · reached round {{round}}",
-      "blitz": "{{correct}} right · {{wrong}} wrong",
-      "forfeited": "Run forfeited"
+      "blitz": "{{correct}} right · {{wrong}} wrong"
     },
     "stat": {
       "correct": "Right",
@@ -768,6 +753,12 @@
       "body": "Friends see who sent the challenge when you share. No email, no password.",
       "pick": "Pick a name",
       "skip": "Skip"
+    },
+    "review": {
+      "you": "You said {{answer}}",
+      "none": "No answer",
+      "skip": "Skipped",
+      "helped": "With help"
     }
   },
   "run": {
@@ -794,5 +785,7 @@
     "back": "Your run is back.",
     "winBack_one": "Your {{count}}-day run is one game away: play yesterday's",
     "winBack_other": "Your {{count}}-day run is one game away: play yesterday's"
-  }
+  },
+  "leaveRule": "Leaving the page costs the question.",
+  "leftPage": "You left the page, so that question counts as missed."
 }

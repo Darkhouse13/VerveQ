@@ -21,6 +21,7 @@ import { INSTAGRAM_URL } from "@/lib/dailyShare";
 import { chooseLanguage } from "@/lib/languagePref";
 import { prefetchShellTabs } from "@/lib/shellPrefetch";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
+import { FOR_ANSWERS } from "@/lib/cameForAnswers";
 import { cn } from "@/lib/utils";
 import { CatFace } from "./CatFace";
 import { ARENA, CLUB_NAME, GAME_PICTURE, GAME_TEST_ID, MOON, MORE, SHELF, winner, type GameToday } from "./frontGames";
@@ -154,7 +155,8 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
   };
   const play = (key: string, to: string) => {
     onPlay?.(key);
-    navigate(to);
+    if (today[key]?.state === "done") navigate(to, { state: FOR_ANSWERS });
+    else navigate(to);
   };
   // A sideways swipe over the room goes to the next game.
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -358,7 +360,11 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
                     <img src={GAME_PICTURE[g.key]} alt="" loading="lazy" width={120} height={120} />
                     <span>
                       <b>{nameOf(g.key)}</b>
-                      {t(`modes.${g.key}.desc`)}
+                      {today[g.key]?.state === "done"
+                        ? t("front.answers")
+                        : today[g.key]?.state === "active"
+                          ? t("front.resume")
+                          : t(`modes.${g.key}.desc`)}
                     </span>
                   </button>
                 ))}

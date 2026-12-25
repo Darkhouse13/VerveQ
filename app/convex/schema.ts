@@ -703,6 +703,17 @@ export default defineSchema({
     hintTokensLeft: v.optional(v.number()),
     currentHintStage: v.optional(v.number()),
     freeSkipsLeft: v.optional(v.number()),
+    // Daily runs only: what became of each round, for the result page.
+    dailyLog: v.optional(
+      v.array(
+        v.object({
+          outcome: v.union(v.literal("right"), v.literal("wrong"), v.literal("skip")),
+          answer: v.optional(v.string()),
+          points: v.number(),
+          helped: v.boolean(),
+        }),
+      ),
+    ),
     // Server-side idempotency marker for completeSurvival — set once ELO
     // has been recorded so a replayed call doesn't double-update the rating.
     completedAt: v.optional(v.number()),
