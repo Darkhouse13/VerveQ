@@ -102,6 +102,13 @@ export const removeRows = internalMutation({
   },
 });
 
+/** Where to send smaller copies of the question pictures (tools/shrink-pictures.py); `patchRows` then points to them. */
+export const pictureUploadUrls = internalMutation({
+  args: { count: v.number() },
+  handler: async (ctx, { count }) =>
+    await Promise.all(Array.from({ length: Math.min(count, 100) }, () => ctx.storage.generateUploadUrl())),
+});
+
 const wording = v.object({
   question: v.string(),
   options: v.array(v.string()),

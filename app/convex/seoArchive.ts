@@ -58,7 +58,8 @@ export const dailyQuizArchive = query({
           correctAnswer: now.correctAnswer,
           explanation: now.explanation,
           category: s.category,
-          imageUrl: await resolveQuestionImageUrl(ctx, s),
+          // The bank's picture: the same one, in a smaller file since 25 December.
+          imageUrl: await resolveQuestionImageUrl(ctx, bank?.imageId ? bank : s),
         });
       }
       if (questions.length > 0) days.push({ date: row.date, questions, changed });
