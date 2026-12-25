@@ -109,12 +109,23 @@ describe("entry routing", () => {
   });
 
   it("never flashes the cold-entry while auth is settling", () => {
+    // Only a browser that holds a token has anything to settle.
+    localStorage.setItem("__convexAuthJWT_httpsx", "t");
     authMock.accountState = "loading";
     authMock.isAuthenticated = false;
     renderAt("/");
+    localStorage.clear();
     expect(screen.queryByTestId("cold-entry")).toBeNull();
     expect(screen.queryByTestId("v2-home")).toBeNull();
     expect(screen.queryByTestId("v1-login")).toBeNull();
+  });
+
+  it("opens the cold-entry at once for a browser without a token", async () => {
+    localStorage.clear();
+    authMock.accountState = "loading";
+    authMock.isAuthenticated = false;
+    renderAt("/");
+    expect(await screen.findByTestId("cold-entry")).toBeTruthy();
   });
 
   it("keeps the legacy tab-local guest (mid-session) on the v2 shell home", () => {

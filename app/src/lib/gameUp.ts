@@ -4,11 +4,7 @@
  * statistics and error reporting (lib/afterFirstPaint) wait for this there.
  */
 
-/** Routes behind SessionRoute (App.tsx): a guest is signed in on arrival. */
-const DAILY =
-  /^\/(older|whos-older|letters|missing-letters|forgotten|forgotten-club|daily|daily-quiz|daily-survival|blitz|higher-lower|higherlower|verve-grid|vervegrid)\/?$/;
-
-export const isDailyPath = (pathname: string): boolean => DAILY.test(pathname);
+import { isDailyPath } from "@/lib/dailyPaths";
 
 let up = false;
 const waiting: (() => void)[] = [];

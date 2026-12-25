@@ -170,7 +170,7 @@ function deferApp(html) {
     (_m, co, href) =>
       `<link rel="preload" as="style" ${co ?? ""}href="${href}" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" ${co ?? ""}href="${href}"></noscript>`,
   );
-  html = html.replace(/\s*<link rel="modulepreload"[^>]*>/g, "");
+  html = html.replace(/\s*<link rel="(?:modulepreload|preconnect)"[^>]*>/g, "");
   const entry = html.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/);
   if (!entry) throw new Error("[seo] app entry script not found in the built shell");
   const loader = `<script>(function(){var d=0;function go(){if(d)return;d=1;var e=document.createElement("script");e.type="module";e.crossOrigin="";e.src=${JSON.stringify(entry[1])};document.head.appendChild(e);}addEventListener("load",function(){"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)});["pointerdown","keydown","touchstart","scroll"].forEach(function(t){addEventListener(t,go,{once:true,passive:true})})})();</script>`;

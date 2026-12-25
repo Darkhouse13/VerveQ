@@ -17,7 +17,7 @@
  * (`/account` — sign in / create account / play as guest) via the shell
  * route guards; the bare username ask stays for guest play and invite flows.
  */
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { InkLoader } from "@/components/shell/InkLoader";
@@ -29,6 +29,7 @@ import {
   playShortLinkTarget,
   whosOlderShortLinkTarget,
 } from "@/lib/playShortLink";
+import { mayHaveSession } from "@/lib/guestPermit";
 import { useAuth } from "@/contexts/AuthContext";
 
 // Cold-entry landing for signed-out, context-free visitors. Lazy so the
@@ -49,6 +50,8 @@ function EntrySettling() {
 export function EntryRoute() {
   const [params] = useSearchParams();
   const { accountState, isAuthenticated } = useAuth();
+  // A browser that holds no token is signed out: no need to wait for the server to say so.
+  const [newHere] = useState(() => !mayHaveSession());
   // Explicit auth/deep-link intents keep the password screen reachable at "/".
   const hasAuthIntent = params.has("mode") || params.has("from");
   if (hasAuthIntent) {
@@ -58,10 +61,10 @@ export function EntryRoute() {
       </Suspense>
     );
   }
-  if (accountState === "loading") return <EntrySettling />;
+  if (accountState === "loading" && !newHere) return <EntrySettling />;
   // Cold marketing entry: signed out with no context. `isAuthenticated` also
   // excludes the legacy tab-local guest (who is mid-session, not cold).
-  if (accountState === "loggedOut" && !isAuthenticated) {
+  if ((accountState === "loggedOut" || accountState === "loading") && !isAuthenticated) {
     return (
       <Suspense fallback={<EntrySettling />}>
         <ColdEntryScreen />

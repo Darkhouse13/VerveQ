@@ -34,6 +34,7 @@ import { ShellLayout } from "@/components/shell/ShellLayout";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
 import { mayHaveSession } from "@/lib/guestPermit";
+import { isDailyPath } from "@/lib/dailyPaths";
 import { useAuth, type AccountState } from "@/contexts/AuthContext";
 import { InkLoader } from "@/components/shell/InkLoader";
 
@@ -114,6 +115,22 @@ export function SessionRoute({ children, slowNote }: { children: ReactNode; slow
   if (accountState !== "loggedOut") return <>{children}</>;
   if (mintFailed) return <Navigate to={accountChoiceUrl(next)} replace />;
   return <ShellLoader slowNote={slowNote} />;
+}
+
+/**
+ * On a daily's own address, a browser without a token is a guest to sign in:
+ * done from the top of the app, so it runs while the game and its texts load.
+ * SessionRoute then finds it done, or under way (`ensureSession` runs once).
+ */
+export function EarlyGuest() {
+  const { ensureSession } = useAuth();
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || !ANONYMOUS_FIRST_ENABLED || !isDailyPath(window.location.pathname) || mayHaveSession()) return;
+    asked.current = true;
+    void ensureSession();
+  }, [ensureSession]);
+  return null;
 }
 
 /** Casual/social modes: any user WITH a username (anonymous or full). */

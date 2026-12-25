@@ -58,6 +58,33 @@ describe("the guest permit", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(await guestPermit()).toBe("p2");
   });
+  it("takes the one the page itself asked for, on the same addresses and terms", async () => {
+    const { bootTags } = await import("@/lib/bootTags");
+    const env = { VITE_CONVEX_URL: "https://unit-test.convex.cloud", VITE_ANONYMOUS_FIRST_ENABLED: "true" };
+    const script = bootTags(env).find((t) => t.tag === "script")!.children!;
+    const at = (path: string) => {
+      window.history.replaceState(null, "", path);
+      delete window.__vqPermit;
+      new Function(script)();
+      return window.__vqPermit;
+    };
+    const { isDailyPath } = await import("@/lib/dailyPaths");
+    for (const path of ["/", "/older", "/missing-letters/", "/career-path", "/games/older/"]) expect(!!at(path), path).toBe(isDailyPath(path));
+    localStorage.setItem("__convexAuthJWT_httpsx", "t");
+    expect(at("/older")).toBeUndefined();
+    localStorage.clear();
+
+    fetchMock.mockClear();
+    n = 0;
+    at("/older?ref=reel");
+    const { prefetchGuestPermit, guestPermit } = await load();
+    prefetchGuestPermit("/older");
+    expect(await guestPermit()).toBe("p1");
+    expect(fetchMock.mock.calls).toEqual([["https://unit-test.convex.site/anonymous-onboarding/ip-permit", { method: "POST" }]]);
+    window.history.replaceState(null, "", "/");
+    expect(bootTags({ ...env, VITE_ANONYMOUS_FIRST_ENABLED: undefined }).map((t) => t.tag)).toEqual(["link"]);
+    expect(bootTags({})).toEqual([]);
+  });
   it("asks for nothing on other pages, or with a session", async () => {
     const { prefetchGuestPermit } = await load();
     for (const p of ["/", "/home", "/career-path", "/arena/ABCD", "/games/older/"]) prefetchGuestPermit(p);

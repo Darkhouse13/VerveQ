@@ -7,30 +7,27 @@
  * earlier. Nobody with a stored session asks, so no permit is wasted on them.
  */
 import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
-import { isDailyPath } from "@/lib/gameUp";
+import { convexSiteUrl } from "@/lib/bootTags";
+import { isDailyPath } from "@/lib/dailyPaths";
 
 /** Permits live five minutes on the server; an older one is not worth trying. */
 const FRESH_MS = 4 * 60 * 1000;
 
-let early: { at: number; token: Promise<string | null> } | null = null;
+type Early = { at: number; token: Promise<string | null> };
+let early: Early | null = null;
 
-function getConvexSiteUrl(): string {
-  const configured = import.meta.env.VITE_CONVEX_SITE_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  const convexUrl = import.meta.env.VITE_CONVEX_URL?.trim();
-  if (!convexUrl) {
-    throw new Error("VITE_CONVEX_URL is not configured.");
+declare global {
+  interface Window {
+    /** Asked for by the page itself, before this file has arrived (bootTags). */
+    __vqPermit?: Early;
   }
-  if (convexUrl.includes(".convex.cloud")) {
-    return convexUrl.replace(".convex.cloud", ".convex.site").replace(/\/$/, "");
-  }
-  return convexUrl.replace(/\/$/, "");
 }
+
 
 async function requestPermit(): Promise<string> {
   // No content type on purpose: naming JSON makes the browser ask for leave
   // first, a whole extra round trip, and the server reads no body.
-  const response = await fetch(`${getConvexSiteUrl()}/anonymous-onboarding/ip-permit`, { method: "POST" });
+  const response = await fetch(`${convexSiteUrl(import.meta.env)}/anonymous-onboarding/ip-permit`, { method: "POST" });
   let body: { permitToken?: unknown; error?: unknown } | null = null;
   try {
     body = (await response.json()) as { permitToken?: unknown; error?: unknown };
@@ -62,6 +59,9 @@ export function mayHaveSession(): boolean {
 /** At boot, on a daily's own address, for a browser without a session. */
 export function prefetchGuestPermit(pathname: string): void {
   if (!ANONYMOUS_FIRST_ENABLED || early || !isDailyPath(pathname) || mayHaveSession()) return;
+  early = window.__vqPermit ?? null;
+  delete window.__vqPermit;
+  if (early) return;
   // A failure is not an answer: the sign-in then asks again itself.
   early = { at: Date.now(), token: requestPermit().catch(() => null) };
 }

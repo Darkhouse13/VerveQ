@@ -29,6 +29,7 @@ import { RouteMeta } from "./components/RouteMeta";
 import { SeoPageHost, SeoRouteOutlet } from "./components/seo/SeoPageHost";
 import { isOnStaticPage } from "./lib/seoPages";
 import {
+  EarlyGuest,
   SessionRoute,
   UsernameOnlyRoute,
 } from "./components/shell/ShellRouteGuards";
@@ -114,6 +115,7 @@ const AppRoutes = () => {
   <ConvexAuthProvider key={authEpoch} client={convex}>
     <AuthProvider>
       <Sonner />
+      <EarlyGuest />
       <BrowserRouter
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
@@ -133,6 +135,9 @@ const AppRoutes = () => {
           {/* The add-to-home-screen bar is NOT mounted here: it renders in
               flow inside ShellLayout (hub screens only), so it can never sit
               on top of a game's bottom-docked buttons. */}
+          {/* In here, not around the providers: a page waiting for its texts
+              must not hold up signing in. */}
+          <Suspense fallback={<LazyFallback />}>
           <Routes>
             <Route path="/" element={<EntryRoute />} />
             <Route
@@ -350,6 +355,7 @@ const AppRoutes = () => {
             <Route path="/v2/*" element={<DropV2Redirect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </AppFrame>
       </BrowserRouter>
     </AuthProvider>

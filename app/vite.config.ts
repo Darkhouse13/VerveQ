@@ -1,8 +1,9 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
+import { bootTags } from "./src/lib/bootTags";
 
 // Near-black brand ink: `--ink` / `--background` are `0 0% 7%` in
 // src/index.css. Drives the manifest's theme_color and the
@@ -119,6 +120,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    { name: "verveq-boot-tags", transformIndexHtml: () => bootTags(loadEnv(mode, __dirname)) },
     seoStaticLayer(),
     VitePWA({
       registerType: "autoUpdate",
