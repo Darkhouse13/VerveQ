@@ -1,10 +1,12 @@
 /** A machine that cannot keep up plays the flat screens instead of crawling through the 3D ones. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const world = vi.hoisted(() => ({ slow: false, dispose: vi.fn(), done: new Set<string>() }));
+const world = vi.hoisted(() => ({ slow: false, broken: false, dispose: vi.fn(), done: new Set<string>() }));
 vi.mock("@/attic/world.js", () => ({
   createWorld: async (_c: unknown, progress: (k: number) => void) => ({
-    calm: () => undefined,
+    calm: () => {
+      if (world.broken) throw new Error("no picture");
+    },
     size: () => undefined,
     warm: async (_l: string[], first = "") => {
       progress(0.95);
@@ -14,10 +16,14 @@ vi.mock("@/attic/world.js", () => ({
     ready: async (n: string) => void world.done.add(n),
     pause: () => undefined,
     tooSlow: () => world.slow,
+    info: () => ({ tier: 2 }),
     dispose: world.dispose,
     pads: { use: () => undefined },
   }),
 }));
+
+const report = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/sentry", () => ({ captureError: report }));
 
 const fresh = async () => {
   vi.resetModules();
@@ -26,7 +32,8 @@ const fresh = async () => {
 
 describe("a machine too slow for the 3D", () => {
   beforeEach(() => {
-    world.slow = false;
+    world.slow = world.broken = false;
+    report.mockReset();
     world.done.clear();
     world.dispose.mockReset();
     vi.stubGlobal("matchMedia", undefined);
@@ -62,6 +69,16 @@ describe("a machine too slow for the 3D", () => {
     const attic = await fresh();
     await attic.load();
     expect(attic.has("grid")).toBe(true);
+  });
+
+  it("goes flat and tells us when the room breaks", async () => {
+    world.broken = true;
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const attic = await fresh();
+    expect(await attic.load("letters")).toBe(false);
+    expect(attic.status()).toBe("off");
+    expect(report).toHaveBeenCalledWith(expect.any(Error), { tags: { part: "attic", scene: "letters" } });
+    quiet.mockRestore();
   });
 
   it("goes flat between two screens, never during one", async () => {

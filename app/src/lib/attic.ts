@@ -17,6 +17,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticScene, AtticWorld } from "@/attic/world.js";
 import { noteRoom } from "./perfVitals";
+import { captureError } from "./sentry";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
 export const ATTIC_BASE = "/attic/v1/";
@@ -88,6 +89,12 @@ function drop(next: "off") {
   w?.dispose?.();
 }
 
+/** Every game goes on without it, so nobody would ever tell us. */
+function failed(err: unknown): void {
+  console.error("3D attic failed:", err);
+  captureError(err, { tags: { part: "attic", scene: wanted || "home" } });
+}
+
 async function build(): Promise<boolean> {
   const c = document.createElement("canvas");
   c.setAttribute("aria-hidden", "true");
@@ -122,12 +129,14 @@ async function build(): Promise<boolean> {
       return false;
     }
     world = made;
+    noteRoom("on", made.info().tier);
     made.pause(!c.isConnected);
     window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => world?.calm(reducedMotion()));
     set("on");
     return true;
   } catch (err) {
-    console.error("3D attic failed:", err);
+    // A build given up on, or dropped with its lost picture, fails as a matter of course.
+    if (canvas === c) failed(err);
     if (canvas === c) drop("off");
     return false;
   }
@@ -138,7 +147,7 @@ async function ensure(scene: AtticScene): Promise<boolean> {
   const w = world;
   if (!w) return false;
   if (w.has(scene)) return true;
-  await w.ready(scene).catch((err) => console.error("3D attic failed:", err));
+  await w.ready(scene).catch(failed);
   if (world !== w || !w.has(scene)) return false;
   if (w.tooSlow()) {
     drop("off");
