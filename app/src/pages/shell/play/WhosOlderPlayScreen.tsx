@@ -55,7 +55,7 @@ import {
   HeadToHead,
   StreakBlock,
 } from "@/components/shell/play/whosOlder/WhosOlderRetention";
-import { FollowLink, ShareSheet, StreakHandoff } from "@/components/shell/play/whosOlder/DailyShare";
+import { FollowLink, ShareSheet, StoryLink, StreakHandoff, type ShareHandle } from "@/components/shell/play/whosOlder/DailyShare";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { cameThroughHandoff } from "@/lib/openInBrowser";
 import { isInstagramInAppBrowser, isInstagramVisitor, visibleStandingPct } from "@/lib/dailyShare";
@@ -391,11 +391,10 @@ export default function WhosOlderPlayScreen() {
   // Sharing a finished daily IS the challenge: the link replays the same ten
   // pairs for whoever opens it. If the challenge cannot be minted the plain
   // result link still goes out. The share sheet calls this once as it opens.
-  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<ShareHandle>(null);
   const makeShareLink = async (daily: SessionView) => {
     try {
       const { challengeId } = await createChallengeMut({ sessionId: daily.sessionId });
-      track("whos_older_challenge_shared", { edition: daily.edition, score: daily.score });
       return `${getShareBaseUrl()}/older?c=${challengeId}&ref=whos_older_challenge`;
     } catch (err) {
       console.error("Challenge link failed:", err);
@@ -522,7 +521,7 @@ export default function WhosOlderPlayScreen() {
                         onClick: () => {
                           if (ask !== "handoff") track("end_primary_tapped", { game: "older", kind: "challenge" });
                           track("whos_older_share_pressed", { edition: daily.edition, score: daily.score });
-                          setShareOpen(true);
+                          shareRef.current?.share();
                         },
                         testId: "whos-older-challenge-share",
                       }
@@ -598,15 +597,15 @@ export default function WhosOlderPlayScreen() {
             }
             footer={
               <>
+                {!isChallengeRun && <StoryLink game="older" onOpen={() => shareRef.current?.open()} />}
                 {!isChallengeRun && isInstagramVisitor() && <FollowLink game="older" />}
               </>
             }
           />
           {!isChallengeRun && (
             <ShareSheet
+              ref={shareRef}
               game="older"
-              open={shareOpen}
-              onOpenChange={setShareOpen}
               makeLink={() => makeShareLink(daily)}
               result={{
                 edition: daily.edition,

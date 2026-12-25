@@ -405,7 +405,6 @@ test("a friend's challenge, a name, then a full account on the same player", asy
   await play(sender.page, false);
   await expect(at(sender.page, "score")).toHaveText("0/25");
   await at(sender.page, "challenge-share").click();
-  await at(sender.page, "share-friend").click();
   await expect.poll(() => sender.page.evaluate(() => (window as unknown as { __shared?: unknown }).__shared)).toBeTruthy();
   const shared = JSON.stringify(await sender.page.evaluate(() => (window as unknown as { __shared: unknown }).__shared));
   const link = shared.match(/\/forgotten\?c=[^&"\s\\]+/)?.[0];

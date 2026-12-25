@@ -794,7 +794,6 @@ export default function ForgottenClubPlayScreen() {
   const makeLink = async () => {
     try {
       const { challengeId } = await createChallengeMut({ sessionId: view!.sessionId as Id<"forgottenClubSessions"> });
-      track("forgotten_club_challenge_shared", { edition: view!.edition, score: view!.score });
       return `${getShareBaseUrl()}/forgotten?c=${challengeId}&ref=forgotten_club_challenge`;
     } catch (err) {
       console.error("Challenge link failed:", err);

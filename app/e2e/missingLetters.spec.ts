@@ -111,17 +111,16 @@ test("daily, challenge and endless", async ({ browser }) => {
 
   // ── A: challenge a friend ──
   await a.getByTestId("missing-letters-challenge-share").click();
-  await expect(a.getByTestId("missing-letters-share-sheet")).toBeVisible();
-  await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
-  await a.getByTestId("missing-letters-share-friend").click();
+  // Straight to the phone's own menu: no sheet of ours in between.
   await expect
     .poll(() => a.evaluate(() => (window as unknown as { __shared?: ShareData }).__shared?.url ?? null))
     .toMatch(/\/letters\?c=[a-z0-9]+&ref=missing_letters_challenge$/);
   const shared = await a.evaluate(() => (window as unknown as { __shared: ShareData }).__shared);
   expect(shared.text).toMatch(/^Missing Letters #\d+ · \d+\/10\n[🟩🟥]{3} [🟩🟥]{3} [🟩🟥]{3} [🟩🟥](\nBetter than \d+% of today's players)?$/u);
   // ── A: the story image (no file sharing in headless Chromium → the save sheet) ──
-  await a.getByRole("button", { name: "Close" }).click();
-  await a.getByTestId("missing-letters-challenge-share").click();
+  await expect(a.getByTestId("missing-letters-share-sheet")).toHaveCount(0);
+  await a.getByTestId("missing-letters-story-link").click();
+  await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
   await a.getByTestId("missing-letters-share-story").click();
   await expect(a.getByTestId("missing-letters-story-image")).toBeVisible();
   await a.screenshot({ path: `${SHOTS}/a-story-sheet.png` });

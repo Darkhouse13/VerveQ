@@ -3,7 +3,7 @@
  * dailies show under a result (streak or standing, share, next today, the
  * answers, challenges), built from the same pieces.
  */
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useConvex } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
@@ -18,7 +18,7 @@ import {
   StreakBlock,
   type ChallengeInfo,
 } from "@/components/shell/play/whosOlder/WhosOlderRetention";
-import { FollowLink, ShareSheet, StreakHandoff } from "@/components/shell/play/whosOlder/DailyShare";
+import { FollowLink, ShareSheet, StoryLink, StreakHandoff, type ShareHandle } from "@/components/shell/play/whosOlder/DailyShare";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { markGameFinished } from "@/lib/installPrompt";
 import { useUtcMidnightCountdown } from "@/hooks/useUtcMidnightCountdown";
@@ -79,7 +79,7 @@ export function EndView({
   makeLink: () => Promise<string>;
 }) {
   const { t, i18n } = useTranslation("play");
-  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<ShareHandle>(null);
   useEffect(() => markGameFinished(), []);
   const rank = useRankName(view.score);
   // Fresh when the page opens, then left alone: others play on all day.
@@ -119,7 +119,7 @@ export function EndView({
     onClick: () => {
       if (!past && ask !== "handoff") track("end_primary_tapped", { game: "forgotten", kind: "challenge" });
       onShare();
-      setShareOpen(true);
+      shareRef.current?.share();
     },
     testId: "forgotten-club-challenge-share",
   };
@@ -212,17 +212,17 @@ export function EndView({
             </a>
           </p>
         </ResultDetails>
-        {!past && isInstagramVisitor() && (
-          <div className="flex justify-center">
-            <FollowLink game="forgotten" />
+        {!past && (
+          <div className="flex flex-wrap justify-center">
+            <StoryLink game="forgotten" onOpen={() => shareRef.current?.open()} />
+            {isInstagramVisitor() && <FollowLink game="forgotten" />}
           </div>
         )}
       </div>
       {view.kind === "daily" && (
         <ShareSheet
+          ref={shareRef}
           game="forgotten"
-          open={shareOpen}
-          onOpenChange={setShareOpen}
           makeLink={makeLink}
           picture={{ blob: card, row: view.history.map((r) => (r.pts > 0 ? r.pts : "🐈‍⬛")).join(" ") }}
           result={{

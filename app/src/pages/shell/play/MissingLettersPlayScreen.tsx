@@ -53,7 +53,7 @@ import {
   HeadToHead,
   StreakBlock,
 } from "@/components/shell/play/whosOlder/WhosOlderRetention";
-import { FollowLink, ShareSheet, StreakHandoff } from "@/components/shell/play/whosOlder/DailyShare";
+import { FollowLink, ShareSheet, StoryLink, StreakHandoff, type ShareHandle } from "@/components/shell/play/whosOlder/DailyShare";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { cameThroughHandoff } from "@/lib/openInBrowser";
 import { isInstagramInAppBrowser, isInstagramVisitor, visibleStandingPct } from "@/lib/dailyShare";
@@ -470,11 +470,10 @@ export default function MissingLettersPlayScreen() {
   // Sharing a finished daily IS the challenge: the link replays the same ten
   // boards for whoever opens it. If the challenge cannot be minted the plain
   // result link still goes out. The share sheet calls this once as it opens.
-  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<ShareHandle>(null);
   const makeShareLink = async (daily: SessionView) => {
     try {
       const { challengeId } = await createChallengeMut({ sessionId: daily.sessionId });
-      track("missing_letters_challenge_shared", { edition: daily.edition, score: daily.score });
       return `${getShareBaseUrl()}/letters?c=${challengeId}&ref=missing_letters_challenge`;
     } catch (err) {
       console.error("Challenge link failed:", err);
@@ -600,7 +599,7 @@ export default function MissingLettersPlayScreen() {
                         onClick: () => {
                           if (ask !== "handoff") track("end_primary_tapped", { game: "letters", kind: "challenge" });
                           track("missing_letters_share_pressed", { edition: daily.edition, score: daily.score });
-                          setShareOpen(true);
+                          shareRef.current?.share();
                         },
                         testId: "missing-letters-challenge-share",
                       }
@@ -673,15 +672,15 @@ export default function MissingLettersPlayScreen() {
             }
             footer={
               <>
+                {!isChallengeRun && <StoryLink game="letters" onOpen={() => shareRef.current?.open()} />}
                 {!isChallengeRun && isInstagramVisitor() && <FollowLink game="letters" />}
               </>
             }
           />
           {!isChallengeRun && (
             <ShareSheet
+              ref={shareRef}
               game="letters"
-              open={shareOpen}
-              onOpenChange={setShareOpen}
               makeLink={() => makeShareLink(daily)}
               result={{
                 edition: daily.edition,

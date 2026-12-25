@@ -1,17 +1,20 @@
 /**
  * The DAILY GAMES' share and follow pieces (docs/RETURN_LOOP.md, parts A + B).
  *
- * "Share" opens a sheet with two ways out: a text share (the tier-grouped
- * grid plus the challenge link) and a 1080×1920 story image drawn on a
- * canvas. Both are prepared when the sheet opens, so the share call itself runs
- * straight from the tap — iOS drops the share sheet if an await sits between
- * the tap and navigator.share.
+ * "Challenge a friend" opens the phone's own share menu on the tap, with the
+ * tier-grouped grid and the challenge link. It used to open a sheet of ours
+ * first: of 39 players who pressed it in 60 days, 2 sent anything. The link is
+ * made when the result shows, because iOS drops the menu if an await sits
+ * between the tap and navigator.share.
+ *
+ * The sheet is for browsers without that menu (Instagram's on Android), and
+ * for the 1080×1920 story image, a quiet link at the foot of the result.
  *
  * The follow link is the "come back tomorrow" ask for Instagram visitors,
  * whose return path is the feed, not an inbox. It sits in the result screen's
  * quiet bottom line next to the email reminder.
  */
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, forwardRef, lazy, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
 import { Copy, ExternalLink, Image as ImageIcon, Instagram, Link2, MessageCircle, Send } from "lucide-react";
@@ -52,19 +55,19 @@ export type ShareResult = {
   streak: number | null;
 };
 
-export function ShareSheet({
-  game,
-  open,
-  onOpenChange,
-  result,
-  makeLink,
-  picture,
-}: {
+export interface ShareHandle {
+  /** From a tap: the phone's share menu, or the sheet where there is none. */
+  share: () => void;
+  /** The sheet itself, for the story image. */
+  open: () => void;
+}
+
+const hasShareMenu = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+type ShareSheetProps = {
   game: DailyGame;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   result: ShareResult;
-  /** Mints the challenge link (falls back to the plain link itself). Called once per open. */
+  /** Mints the challenge link (falls back to the plain link itself). Called once per result. */
   makeLink: () => Promise<string>;
   /**
    * Forgotten Club's own share: its team photo in place of the drawn story
@@ -72,20 +75,42 @@ export function ShareSheet({
    * points in place of the squares.
    */
   picture?: { blob: Blob | null; row: string };
-}) {
+};
+
+/** Mounted with a finished daily; the result's buttons work it through the ref. */
+export const ShareSheet = forwardRef<ShareHandle, ShareSheetProps>(function ShareSheet({ game, result, makeLink, picture }, ref) {
   const { t } = useTranslation("play");
   const ui = SHARE_UI[game];
+  const [open, setOpen] = useState(false);
   const [link, setLink] = useState<string | null>(null);
+  const making = useRef<{ edition: number; link: Promise<string>; ready: string | null } | null>(null);
   const [story, setStory] = useState<{ blob: Blob; url: string } | null>(null);
   const [showImage, setShowImage] = useState(false);
   const opened = useRef(false);
-  const [asked, setAsked] = useState(open);
+  const [asked, setAsked] = useState(false);
   if (open && !asked) setAsked(true);
   useEffect(() => void loadSheet().catch(() => undefined), []);
 
   const title = t(`${ui.ns}.title`);
   const standing =
     result.standingPct != null ? t("dailyShare.standing", { pct: result.standingPct }) : null;
+
+  const getLink = () => {
+    if (making.current?.edition !== result.edition) {
+      const mine = { edition: result.edition, link: makeLink(), ready: null as string | null };
+      making.current = mine;
+      void mine.link.then((l) => {
+        mine.ready = l;
+        setLink(l);
+      });
+    }
+    return making.current!;
+  };
+  // Ready before the tap, or the share menu may refuse to open.
+  useEffect(() => {
+    if (hasShareMenu()) getLink();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result.edition]);
 
   // Prepare both shares as the sheet opens, so each tap shares immediately.
   useEffect(() => {
@@ -97,7 +122,7 @@ export function ShareSheet({
     if (opened.current) return;
     opened.current = true;
     let cancelled = false;
-    makeLink().then((l) => !cancelled && setLink(l));
+    getLink();
     if (picture || game === "forgotten") {
       if (picture?.blob) setStory({ blob: picture.blob, url: URL.createObjectURL(picture.blob) });
       return () => {
@@ -129,7 +154,7 @@ export function ShareSheet({
   useEffect(() => () => { if (story) URL.revokeObjectURL(story.url); }, [story]);
 
   // Instagram's browser on Android has no share sheet: name the two ways out.
-  const noShareSheet = typeof navigator.share !== "function" && /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const noShareSheet = !hasShareMenu() && /Android|iPhone|iPad/i.test(navigator.userAgent);
 
   const sent = (method: string) => track(`${ui.prefix}_share_sent`, { method, edition: result.edition });
 
@@ -142,15 +167,16 @@ export function ShareSheet({
     return lines.join("\n");
   };
 
-  const storyFile = () =>
-    story && new File([story.blob], `${ui.prefix}-${result.edition}.${story.blob.type === "image/jpeg" ? "jpg" : "png"}`, { type: story.blob.type });
+  const asFile = (blob: Blob | null | undefined) =>
+    blob ? new File([blob], `${ui.prefix}-${result.edition}.${blob.type === "image/jpeg" ? "jpg" : "png"}`, { type: blob.type }) : null;
+  const storyFile = () => asFile(story?.blob);
 
   const sendToFriend = async () => {
-    if (!link) return;
-    const url = link;
+    const made = getLink();
+    const url = made.ready ?? (await made.link);
     const text = shareText();
-    if (navigator.share) {
-      const photo = picture ? storyFile() : null;
+    if (hasShareMenu()) {
+      const photo = asFile(picture?.blob);
       try {
         if (photo && navigator.canShare?.({ files: [photo] })) {
           await navigator.share({ files: [photo], text: `${text}\n${url}` });
@@ -160,7 +186,15 @@ export function ShareSheet({
         sent("native");
         return;
       } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (error instanceof DOMException && error.name === "AbortError") {
+          track(`${ui.prefix}_share_cancelled`, { edition: result.edition });
+          return;
+        }
+        // The menu would not open (a slow link used up the tap): our sheet, link in hand.
+        if (!open) {
+          setOpen(true);
+          return;
+        }
       }
     }
     try {
@@ -189,12 +223,21 @@ export function ShareSheet({
     sent("image_sheet");
   };
 
+  useImperativeHandle(ref, () => ({
+    share: () => {
+      track(`${ui.prefix}_challenge_shared`, { edition: result.edition, score: result.score });
+      if (hasShareMenu()) void sendToFriend();
+      else setOpen(true);
+    },
+    open: () => setOpen(true),
+  }));
+
   if (!asked) return null;
   return (
     <Suspense fallback={null}>
       <Sheet
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={setOpen}
         mdCenter
         eyebrow={`${title} #${result.edition}`}
         title={t("dailyShare.sheetTitle")}
@@ -256,6 +299,23 @@ export function ShareSheet({
         )}
       </Sheet>
     </Suspense>
+  );
+});
+
+/** "Post to your story": quiet, and only where the main button skips the sheet it lives in. */
+export function StoryLink({ game, onOpen }: { game: DailyGame; onOpen: () => void }) {
+  const { t } = useTranslation("play");
+  if (!hasShareMenu()) return null;
+  return (
+    <Button
+      variant="link"
+      onClick={onOpen}
+      data-testid={`${SHARE_UI[game].tid}-story-link`}
+      className="inline-flex min-h-11 items-center gap-2 px-2 text-body-sm [font-weight:inherit] text-muted-foreground underline-offset-4 hover:text-foreground"
+    >
+      <ImageIcon size={16} className="shrink-0" aria-hidden="true" />
+      {t("dailyShare.story")}
+    </Button>
   );
 }
 

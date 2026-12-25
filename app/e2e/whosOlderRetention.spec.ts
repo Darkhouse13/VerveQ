@@ -60,17 +60,16 @@ test("streak and challenge loop", async ({ browser }) => {
 
   // ── A: challenge a friend ──
   await a.getByTestId("whos-older-challenge-share").click();
-  await expect(a.getByTestId("whos-older-share-sheet")).toBeVisible();
-  await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
-  await a.getByTestId("whos-older-share-friend").click();
+  // Straight to the phone's own menu: no sheet of ours in between.
   await expect.poll(() => a.evaluate(() => (window as unknown as { __shared?: ShareData }).__shared?.url ?? null)).toMatch(
     /\/older\?c=[a-z0-9]+&ref=whos_older_challenge$/,
   );
   const shared = await a.evaluate(() => (window as unknown as { __shared: ShareData }).__shared);
   expect(shared.text).toMatch(/^Who's Older\? #\d+ · \d+\/10\n[🟩🟥]{3} [🟩🟥]{3} [🟩🟥]{3} [🟩🟥](\nBetter than \d+% of today's players)?$/u);
   // ── A: the story image (no file sharing in headless Chromium → the save sheet) ──
-  await a.getByRole("button", { name: "Close" }).click();
-  await a.getByTestId("whos-older-challenge-share").click();
+  await expect(a.getByTestId("whos-older-share-sheet")).toHaveCount(0);
+  await a.getByTestId("whos-older-story-link").click();
+  await a.screenshot({ path: `${SHOTS}/a-share-sheet.png` });
   await a.getByTestId("whos-older-share-story").click();
   await expect(a.getByTestId("whos-older-story-image")).toBeVisible();
   await a.screenshot({ path: `${SHOTS}/a-story-sheet.png` });
