@@ -586,7 +586,10 @@ export default function MissingLettersPlayScreen() {
                 primary={
                   isChallengeRun
                     ? {
-                        label: t("missingLetters.playToday", { n: today?.edition ?? "" }),
+                        label:
+                          today?.daily?.status === "completed"
+                            ? t("missingLetters.backToDaily")
+                            : t("missingLetters.playToday", { n: today?.edition ?? "" }),
                         icon: <CalendarDays size={18} aria-hidden="true" />,
                         onClick: loadDaily,
                         testId: "missing-letters-play-today",

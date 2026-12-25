@@ -209,7 +209,10 @@ export function createClubMatcher(data: ClubMatchData) {
   for (const k of keys) {
     if (exact.has(k.key) && !exact.get(k.key)!.includes(k.id)) continue;
     (byLength[k.key.length] ??= []).push(k);
-    if (k.sound.length > 3) bySound.set(k.sound, [...(bySound.get(k.sound) ?? []), k]);
+    if (k.sound.length < 4) continue;
+    const alike = bySound.get(k.sound);
+    if (alike) alike.push(k);
+    else bySound.set(k.sound, [k]);
   }
 
   function read(text: string, answers: Set<string>): ClubMatch {

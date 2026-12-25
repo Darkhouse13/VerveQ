@@ -24,7 +24,7 @@
  * `./ambient` and are content-blind by contract (enforced by the answer-leak
  * ESLint guard).
  */
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { ThemeScope } from "@/components/ui/theme-scope";
@@ -32,6 +32,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
 import { useTabRule } from "@/lib/tabRule";
 import { useIn3d } from "@/lib/attic";
+import { markGameUp } from "@/lib/gameUp";
 import type { AtticGame } from "@/attic/world.js";
 import { AtticFrame } from "./attic/AtticFrame";
 
@@ -172,6 +173,11 @@ export function StageFrame({
   // so it can never cover a question the way a toast did.
   const tabRule = useTabRule();
   const in3d = useIn3d();
+  // A round has a score, its dots or a 3D view; a loading frame has none.
+  const round = !reserve && !!(score || progress || atticView);
+  useEffect(() => {
+    if (round) markGameUp();
+  }, [round]);
   const scene = mode && MODE_SCENE[mode];
   if (scene && in3d) {
     return (

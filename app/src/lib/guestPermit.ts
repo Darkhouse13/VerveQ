@@ -7,10 +7,8 @@
  * earlier. Nobody with a stored session asks, so no permit is wasted on them.
  */
 import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
+import { isDailyPath } from "@/lib/gameUp";
 
-/** Routes behind SessionRoute (App.tsx): these sign a guest in by themselves. */
-const SIGNS_IN =
-  /^\/(older|whos-older|letters|missing-letters|forgotten|forgotten-club|daily|daily-quiz|daily-survival|blitz|higher-lower|higherlower|verve-grid|vervegrid)\/?$/;
 /** Permits live five minutes on the server; an older one is not worth trying. */
 const FRESH_MS = 4 * 60 * 1000;
 
@@ -30,14 +28,9 @@ function getConvexSiteUrl(): string {
 }
 
 async function requestPermit(): Promise<string> {
-  const response = await fetch(
-    `${getConvexSiteUrl()}/anonymous-onboarding/ip-permit`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    },
-  );
+  // No content type on purpose: naming JSON makes the browser ask for leave
+  // first, a whole extra round trip, and the server reads no body.
+  const response = await fetch(`${getConvexSiteUrl()}/anonymous-onboarding/ip-permit`, { method: "POST" });
   let body: { permitToken?: unknown; error?: unknown } | null = null;
   try {
     body = (await response.json()) as { permitToken?: unknown; error?: unknown };
@@ -58,7 +51,7 @@ async function requestPermit(): Promise<string> {
 }
 
 /** Convex Auth keeps its token under `__convexAuthJWT_<deployment>`. */
-function mayHaveSession(): boolean {
+export function mayHaveSession(): boolean {
   try {
     return Object.keys(window.localStorage).some((k) => k.startsWith("__convexAuthJWT"));
   } catch {
@@ -68,7 +61,7 @@ function mayHaveSession(): boolean {
 
 /** At boot, on a daily's own address, for a browser without a session. */
 export function prefetchGuestPermit(pathname: string): void {
-  if (!ANONYMOUS_FIRST_ENABLED || early || !SIGNS_IN.test(pathname) || mayHaveSession()) return;
+  if (!ANONYMOUS_FIRST_ENABLED || early || !isDailyPath(pathname) || mayHaveSession()) return;
   // A failure is not an answer: the sign-in then asks again itself.
   early = { at: Date.now(), token: requestPermit().catch(() => null) };
 }

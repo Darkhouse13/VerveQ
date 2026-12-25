@@ -24,6 +24,7 @@ import { markGameFinished } from "@/lib/installPrompt";
 import { useUtcMidnightCountdown } from "@/hooks/useUtcMidnightCountdown";
 import { cameThroughHandoff } from "@/lib/openInBrowser";
 import { track } from "@/lib/analytics";
+import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useEndAsk } from "@/lib/endAsk";
 import { isInstagramInAppBrowser, isInstagramVisitor, visibleStandingPct } from "@/lib/dailyShare";
 import type { SessionView } from "./types";
@@ -60,10 +61,12 @@ export function EndView({
   today:
     | {
         edition: number;
+        daily: { status: string } | null;
         standing: { finishers: number; below: number } | null;
         tomorrow: number | null;
         week: { you: number; cat: number } | null;
         streak: ComponentProps<typeof StreakBlock>["run"] | null;
+        missed: Array<{ dateKey: string; edition: number }>;
         challenges: ComponentProps<typeof ChallengeResults>["challenges"];
       }
     | undefined;
@@ -172,7 +175,7 @@ export function EndView({
           primary={
             past
               ? {
-                  label: t("forgottenClub.playToday", { n: today?.edition ?? "" }),
+                  label: today?.daily?.status === "completed" ? t("forgottenClub.backToDaily") : t("forgottenClub.playToday", { n: today?.edition ?? "" }),
                   icon: <CalendarDays size={18} aria-hidden="true" />,
                   onClick: onPlayToday,
                   testId: "forgotten-club-play-today",
@@ -182,6 +185,7 @@ export function EndView({
           next={past ? undefined : <NextTodayCard target={next} testId="forgotten-club-next-today" onFollow={onNext} />}
           secondary={past && view.kind === "daily" ? [share] : []}
         />
+        {today && today.missed.length > 0 && <MissedDays days={today.missed} />}
         <NameAskCard />
         {streak && ask !== "handoff" && isInstagramInAppBrowser() && <StreakHandoff game="forgotten" streak={streak.current} />}
         {streak && !isInstagramInAppBrowser() && cameThroughHandoff() && <InstallPrompt placement="result" />}
@@ -232,6 +236,27 @@ export function EndView({
         />
       )}
     </main>
+  );
+}
+
+/** The last days not played yet, three at most: one quiet line, no count of what was lost. */
+function MissedDays({ days }: { days: Array<{ dateKey: string; edition: number }> }) {
+  const { t } = useTranslation("play");
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-1 text-body-sm" data-testid="forgotten-club-missed">
+      {t("forgottenClub.missed")}
+      {days.slice(0, 3).map((d) => (
+        <a
+          key={d.dateKey}
+          href={`${SHELL_ROUTES.forgottenClubPlay}?day=${d.dateKey}`}
+          aria-label={t("forgottenClub.playEdition", { n: d.edition })}
+          onClick={() => track("forgotten_club_missed_day_clicked", { edition: d.edition })}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center font-bold underline underline-offset-4"
+        >
+          #{d.edition}
+        </a>
+      ))}
+    </p>
   );
 }
 

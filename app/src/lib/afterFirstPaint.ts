@@ -1,5 +1,8 @@
+import { whenGameUp } from "./gameUp";
+
 /**
- * Run `fn` once the page has painted and gone idle, or on the visitor's first
+ * Run `fn` once the page has painted and gone idle (on a daily: once its first
+ * round shows, lib/gameUp), or on the visitor's first
  * tap or key — whichever comes first. Third-party SDKs (Sentry, PostHog, GA4)
  * load through this so they stay off the critical path of the entry routes:
  * on a mid-range phone they cost about 1.5s before the first game frame.
@@ -24,6 +27,7 @@ export function afterFirstPaint(fn: () => void, maxWaitMs = 3000): void {
     if (ric) ric(run, { timeout: maxWaitMs });
     else window.setTimeout(run, 1500);
   };
-  if (document.readyState === "complete") idle();
-  else window.addEventListener("load", idle, { once: true });
+  const settle = () => whenGameUp(idle);
+  if (document.readyState === "complete") settle();
+  else window.addEventListener("load", settle, { once: true });
 }

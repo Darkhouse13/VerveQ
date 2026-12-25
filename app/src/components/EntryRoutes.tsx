@@ -30,11 +30,11 @@ import {
   whosOlderShortLinkTarget,
 } from "@/lib/playShortLink";
 import { useAuth } from "@/contexts/AuthContext";
-import LoginScreen from "@/pages/LoginScreen";
 
 // Cold-entry landing for signed-out, context-free visitors. Lazy so the
 // signed-in path never pays for it.
 const ColdEntryScreen = lazyWithRetry(() => import("@/pages/shell/ColdEntryScreen"));
+const LoginScreen = lazyWithRetry(() => import("@/pages/LoginScreen"));
 
 /** Neutral splash while auth settles / the cold-entry chunk loads — never
  * flash the cold-entry at a signed-in user or vice versa. The app's one
@@ -51,7 +51,13 @@ export function EntryRoute() {
   const { accountState, isAuthenticated } = useAuth();
   // Explicit auth/deep-link intents keep the password screen reachable at "/".
   const hasAuthIntent = params.has("mode") || params.has("from");
-  if (hasAuthIntent) return <LoginScreen />;
+  if (hasAuthIntent) {
+    return (
+      <Suspense fallback={<EntrySettling />}>
+        <LoginScreen />
+      </Suspense>
+    );
+  }
   if (accountState === "loading") return <EntrySettling />;
   // Cold marketing entry: signed out with no context. `isAuthenticated` also
   // excludes the legacy tab-local guest (who is mid-session, not cold).

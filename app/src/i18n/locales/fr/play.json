@@ -636,6 +636,7 @@
     "challengeBeatYou": "T'a battu",
     "challengeYouWon": "Gagné",
     "challengeTieShort": "Égalité",
+    "backToDaily": "Résultat du jour",
     "playToday": "Jouer le #{{n}} du jour",
     "aFriend": "Un ami",
     "you": "Toi",
@@ -649,6 +650,7 @@
     "others_other": "Il a eu {{count}} autres clubs",
     "leadNone_one": "{{name}} : {{count}} club à trouver. Le chat le garde.",
     "leadNone_other": "{{name}} a eu {{count}} clubs. Le chat les garde tous.",
+    "missed": "Joue un jour passé :",
     "allTomorrow": "Tous les clubs de ces cinq joueurs sortent demain",
     "allOut": "Tous les clubs de ces cinq joueurs"
   },

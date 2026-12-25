@@ -7,6 +7,7 @@ import { assertSessionUser } from "./lib/authz";
 import { incrementTotalGames } from "./lib/playCount";
 import { getTodayUTC } from "./lib/daily";
 import {
+  FORGOTTEN_EPOCH_DATE_KEY,
   FORGOTTEN_MAX_SCORE,
   FORGOTTEN_ROUNDS,
   LATE_ALLOWANCE_MS,
@@ -24,7 +25,7 @@ import {
   type ForgottenQuestion,
 } from "./lib/forgottenClub";
 import { createClubMatcher, type ForgottenKit } from "./lib/clubMatch";
-import { addDaysToDateKey, challengeVerdict } from "./lib/whosOlderRetention";
+import { addDaysToDateKey, challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
 import { displayName, dailyRun, streakUserIds } from "./lib/dailyGames";
 import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram";
 import rawData from "./data/forgottenClub.json";
@@ -48,7 +49,12 @@ import type { Doc, Id } from "./_generated/dataModel";
  */
 
 const DATA = rawData as unknown as ForgottenData;
-const matcher = createClubMatcher(DATA);
+/**
+ * The index of every club name costs about 150 ms, and the server loads this
+ * file afresh for each call: only a typed answer pays for it.
+ */
+let matcher: ReturnType<typeof createClubMatcher> | undefined;
+const clubNames = () => (matcher ??= createClubMatcher(DATA));
 
 type SessionDoc = Doc<"forgottenClubSessions">;
 type Round = SessionDoc["rounds"][number];
@@ -192,6 +198,24 @@ async function weekAgainstCat(ctx: Pick<QueryCtx, "db">, userId: Id<"users">, da
   return weekScore([...days.values()]);
 }
 
+/** How far back a missed day is offered; its link works for any past day. */
+const MISSED_LOOKBACK_DAYS = 7;
+
+/** Days of the last week this player, or a linked browser, has not finished. Newest first. */
+async function missedDays(ctx: Pick<QueryCtx, "db">, userId: Id<"users">, today: string) {
+  const ids = await streakUserIds(ctx, "forgotten", userId);
+  const missed: Array<{ dateKey: string; edition: number }> = [];
+  for (let back = 1; back <= MISSED_LOOKBACK_DAYS; back++) {
+    const dateKey = addDaysToDateKey(today, -back);
+    if (!isPastEdition(dateKey, FORGOTTEN_EPOCH_DATE_KEY, today)) break;
+    const runs = await Promise.all(
+      ids.flatMap((id) => [findRun(ctx, id, "daily", dateKey), findRun(ctx, id, "challenge", dateKey)]),
+    );
+    if (!runs.some((r) => r?.status === "completed")) missed.push({ dateKey, edition: forgottenEditionForDate(dateKey) });
+  }
+  return missed;
+}
+
 async function lastClubCount(ctx: Pick<QueryCtx, "db">, dateKey: string): Promise<number | null> {
   return pickDay(DATA.questions, await dealtBefore(ctx, dateKey)).at(-1)?.clubs.length ?? null;
 }
@@ -225,8 +249,12 @@ function scanDailyFinishers(ctx: Pick<QueryCtx, "db">, dateKey: string) {
     .collect();
 }
 
-/** Counts one more answer and says what it is worth, by the players before this one. */
-async function countAnswer(ctx: MutationCtx, questionId: string, club: string, estimate: number) {
+/**
+ * Counts one more answer and says what it is worth, by the players before this
+ * one. A missed day played late reads the count without moving it: that day's
+ * clubs are public by then (seo/pages/dailies.mjs).
+ */
+async function countAnswer(ctx: MutationCtx, questionId: string, club: string, estimate: number, counts: boolean) {
   const rows = await ctx.db
     .query("forgottenClubAnswers")
     .withIndex("by_question", (q) => q.eq("questionId", questionId))
@@ -234,6 +262,7 @@ async function countAnswer(ctx: MutationCtx, questionId: string, club: string, e
   const answers = rows.reduce((sum, r) => sum + r.count, 0);
   const mine = rows.find((r) => r.club === club);
   const said = mine?.count ?? 0;
+  if (!counts) return { pts: livePoints(estimate, said, answers), share: sharePct(said, answers) };
   if (mine) await ctx.db.patch(mine._id, { count: said + 1 });
   else await ctx.db.insert("forgottenClubAnswers", { questionId, club, count: 1 });
   return { pts: livePoints(estimate, said, answers), share: sharePct(said + 1, answers + 1) };
@@ -248,7 +277,7 @@ async function endRound(
   lateMs = 0,
 ): Promise<SessionDoc> {
   const rounds = [...session.rounds];
-  const worth = answer ? await countAnswer(ctx, rounds[session.current].id, answer.club, answer.pts) : null;
+  const worth = answer ? await countAnswer(ctx, rounds[session.current].id, answer.club, answer.pts, session.kind === "daily" || session.challengeId !== undefined) : null;
   const pts = worth?.pts ?? 0;
   rounds[session.current] = {
     ...rounds[session.current],
@@ -341,7 +370,7 @@ export const getToday = query({
     const dateKey = getTodayUTC();
     const base = { dateKey, edition: forgottenEditionForDate(dateKey) };
     const userId = await getAuthUserId(ctx);
-    if (!userId) return { ...base, daily: null, standing: null, tomorrow: null, week: null, streak: null, challenges: [] };
+    if (!userId) return { ...base, daily: null, standing: null, tomorrow: null, week: null, streak: null, missed: [], challenges: [] };
 
     const daily = await findPlayerDaily(ctx, userId, dateKey);
     return {
@@ -355,6 +384,8 @@ export const getToday = query({
       // The fifth player is the deep cut: how many clubs he had, never who.
       tomorrow: daily?.status === "completed" ? await lastClubCount(ctx, addDaysToDateKey(dateKey, 1)) : null,
       streak: await dailyRun(ctx, await streakUserIds(ctx, "forgotten", userId), dateKey),
+      // Offered once today is done, never in front of it.
+      missed: daily?.status === "completed" ? await missedDays(ctx, userId, dateKey) : [],
       challenges: await myChallenges(ctx, userId),
     };
   },
@@ -397,6 +428,53 @@ export const startDaily = mutation({
       const sessionId = await ctx.db.insert("forgottenClubSessions", {
         userId,
         kind: "daily",
+        dateKey,
+        rounds: five.map(toRound),
+        current: 0,
+        score: 0,
+        status: "active",
+        lateLeftMs: LATE_ALLOWANCE_MS,
+        startedAt: Date.now(),
+      });
+      session = (await ctx.db.get(sessionId))!;
+    }
+    session = await settle(ctx, session);
+    if (open) session = await openPending(ctx, session);
+    return { created, session: publicView(session, Date.now()) };
+  },
+});
+
+/** A past day by its date, and this player's run of it. Null for a date that has no edition behind it. */
+export const pastDay = query({
+  args: { dateKey: v.string() },
+  handler: async (ctx, { dateKey }) => {
+    if (!isPastEdition(dateKey, FORGOTTEN_EPOCH_DATE_KEY, getTodayUTC())) return null;
+    const userId = await getAuthUserId(ctx);
+    const run = userId
+      ? ((await findRun(ctx, userId, "daily", dateKey)) ?? (await findRun(ctx, userId, "challenge", dateKey)))
+      : null;
+    return { dateKey, edition: forgottenEditionForDate(dateKey), started: run !== null };
+  },
+});
+
+/**
+ * Play a day that was missed: its own five, once. It is filed as a challenge
+ * run without a challenge: no board or rarity count moves and the streak gains
+ * no day (played the day after, it can save one, like the other dailies).
+ */
+export const startPast = mutation({
+  args: { dateKey: v.string(), open: v.boolean() },
+  handler: async (ctx, { dateKey, open }) => {
+    const userId = await requireUser(ctx);
+    if (!isPastEdition(dateKey, FORGOTTEN_EPOCH_DATE_KEY, getTodayUTC())) throw new Error("No such edition");
+    let session =
+      (await findRun(ctx, userId, "daily", dateKey)) ?? (await findRun(ctx, userId, "challenge", dateKey));
+    const created = !session;
+    if (!session) {
+      const five = await questionsFor(ctx, dateKey);
+      const sessionId = await ctx.db.insert("forgottenClubSessions", {
+        userId,
+        kind: "challenge",
         dateKey,
         rounds: five.map(toRound),
         current: 0,
@@ -478,7 +556,7 @@ export const guess = mutation({
         ? { kind: "club" as const, id: clubId, fixed: false }
         : { kind: "unknown" as const }
       : typed.trim()
-        ? matcher.match(typed, { answerIds, final })
+        ? clubNames().match(typed, { answerIds, final })
         : { kind: "unknown" as const };
 
     if (read.kind === "club") {

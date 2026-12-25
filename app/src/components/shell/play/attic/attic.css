@@ -301,7 +301,8 @@
 .at-sheet { --edge-x: max(var(--edge), calc(50% - 250px)); position: absolute; inset: 0; overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; padding: calc(var(--at-h) * 0.3) var(--edge-x) calc(var(--foot) + var(--s2)); --border: 228 14% 24%; --card: 228 22% 10%; --muted: 228 18% 18%; --neo-shadow-color: var(--at-night); --neo-shadow-x: 0px; --neo-shadow-y: 3px; }
 .at-sheet:has([data-arena="final"]) { padding-top: calc(var(--at-h) * 0.44); }
 .at-sheet-in { position: relative; min-height: 100%; }
-.at-sheet-in::before { content: ""; position: absolute; z-index: -1; left: -50vw; right: -50vw; top: calc(var(--at-h) * -0.14); bottom: calc(var(--foot) * -1 - var(--s2)); background: linear-gradient(transparent, hsl(var(--at-night) / 0.8) calc(var(--at-h) * 0.2), hsl(var(--at-night) / 0.92) calc(var(--at-h) * 0.5)); pointer-events: none; }
+/* The fade ends at the screen's edges: any wider and the sheet can be pushed sideways by a focus or a scroll. */
+.at-sheet-in::before { content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); top: calc(var(--at-h) * -0.14); bottom: calc(var(--foot) * -1 - var(--s2)); background: linear-gradient(transparent, hsl(var(--at-night) / 0.8) calc(var(--at-h) * 0.2), hsl(var(--at-night) / 0.92) calc(var(--at-h) * 0.5)); pointer-events: none; }
 /* the shared result pieces, in the attic's light: no white outlines, the score in the display face, the one lime key */
 .at-sheet [data-hero] { background: none; border: 0; box-shadow: none; color: hsl(var(--cream)); padding: 0 0 var(--s2); text-shadow: 0 2px 10px hsl(var(--at-night)); }
 .at-sheet [data-hero] [data-testid="result-score"] { margin-top: var(--s1); font-family: "Bowlby One", "Arial Black", sans-serif; font-weight: 400; font-size: clamp(56px, 19vw, 92px); line-height: 1; }

@@ -163,6 +163,7 @@ describe("generated static surface", () => {
         expect(h).not.toContain("NaN");
       }
     }
+    expect(html("/games/forgotten-club/")).not.toMatch(/forgotten-club\?day=(?!\d{4}-\d{2}-\d{2}&amp;ref=)/);
     expect(html("/games/whos-older/")).toMatch(/href="\/whos-older\?day=\d{4}-\d{2}-\d{2}&amp;ref=/);
     expect(html("/games/missing-letters/")).toContain('href="/missing-letters?mode=endless&amp;');
   });

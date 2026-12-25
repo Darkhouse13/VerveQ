@@ -527,6 +527,45 @@ describe("challenges", () => {
   });
 });
 
+describe("a missed day", () => {
+  it("is offered once today is done, and played with its own five", async () => {
+    const mine = await playDay();
+    wait(24 * 3600_000);
+    auth.user = ben;
+    expect((await call(game.getToday)).missed).toEqual([]);
+    await playDay();
+    const offered = (await call(game.getToday)).missed;
+    expect(offered).toHaveLength(7);
+    expect(offered[0]).toEqual({ dateKey: mine.dateKey, edition: mine.edition });
+    expect(await call(game.pastDay, { dateKey: mine.dateKey })).toEqual({ dateKey: mine.dateKey, edition: mine.edition, started: false });
+
+    const run = await call(game.startPast, { dateKey: mine.dateKey, open: true });
+    expect(run).toMatchObject({ created: true, session: { kind: "challenge", dateKey: mine.dateKey, score: 0, history: [] } });
+    await expectSilent(run, run.session.sessionId, 0);
+    const five = (await rowOf(run.session.sessionId)).rounds.map((r: any) => r.id);
+    expect(five).toEqual((await rowOf(mine.sessionId)).rounds.map((r: any) => r.id));
+    const before = JSON.stringify(await call(game.answerShares, { sessionId: mine.sessionId }));
+    const streak = (await call(game.getToday)).streak.current;
+    for (let i = 0; i < 5; i++) {
+      if (i > 0) await call(game.openQuestion, { sessionId: run.session.sessionId, roundIndex: i });
+      await answerRight(run.session.sessionId, i);
+    }
+    // Played late: the streak, the rarity count and the list say so.
+    expect((await call(game.getToday)).streak.current).toBe(streak);
+    expect(JSON.stringify(await call(game.answerShares, { sessionId: mine.sessionId }))).toBe(before);
+    expect((await call(game.getToday)).missed).toEqual(offered.slice(1));
+    expect(await call(game.startPast, { dateKey: mine.dateKey, open: true })).toMatchObject({ created: false, session: { status: "completed" } });
+    expect((await call(game.pastDay, { dateKey: mine.dateKey })).started).toBe(true);
+  });
+  it("is never today, tomorrow, before the first edition or nonsense", async () => {
+    const today = (await call(game.getToday)).dateKey;
+    for (const dateKey of [today, "2099-01-01", "2026-12-24", "2026-12-32", "x"]) {
+      expect(await call(game.pastDay, { dateKey }), dateKey).toBeNull();
+      await expect(call(game.startPast, { dateKey, open: true }), dateKey).rejects.toThrow("No such edition");
+    }
+  });
+});
+
 describe("after the last question", () => {
   const DAY = 864e5;
   it("keeps the week's score against the cat, Monday to Sunday", async () => {

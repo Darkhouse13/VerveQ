@@ -131,16 +131,16 @@ describe("entry routing", () => {
     expect(pathname()).toBe("/home");
   });
 
-  it("keeps the password LoginScreen reachable at / for ?mode= auth intents", () => {
+  it("keeps the password LoginScreen reachable at / for ?mode= auth intents", async () => {
     renderAt("/?mode=signin");
-    expect(screen.getByTestId("v1-login")).toBeTruthy();
+    expect(await screen.findByTestId("v1-login")).toBeTruthy();
     expect(screen.queryByTestId("v2-home")).toBeNull();
     expect(screen.queryByTestId("cold-entry")).toBeNull();
   });
 
-  it("keeps the guest-upgrade and duel deep-links on the LoginScreen", () => {
+  it("keeps the guest-upgrade and duel deep-links on the LoginScreen", async () => {
     renderAt("/?mode=signup&from=guest");
-    expect(screen.getByTestId("v1-login")).toBeTruthy();
+    expect(await screen.findByTestId("v1-login")).toBeTruthy();
 
     renderAt("/?from=duel");
     expect(screen.getAllByTestId("v1-login").length).toBeGreaterThan(0);

@@ -294,14 +294,11 @@ const ISO = (() => {
 function recent(key, days, lang) {
   if (!days?.length) return "";
   const t = T[lang];
-  const playable = key !== "forgotten";
   return `<section id="answers"><h2>${esc(t.recent)}</h2>
 <p>${esc(t.recentNote)}</p>
 ${days
   .map(
-    (d) => `<details class="seo-faq"><summary>#${d.n} · ${esc(dayLabel(d.date, lang))}</summary><div>${
-      playable ? `<p><a data-spa href="${ROUTE[key]}?day=${d.date}&amp;ref=seo_past_${key}"><strong>${esc(t.again)}</strong></a></p>` : ""
-    }${dayTable(key, d, lang)}</div></details>`,
+    (d) => `<details class="seo-faq"><summary>#${d.n} · ${esc(dayLabel(d.date, lang))}</summary><div><p><a data-spa href="${ROUTE[key]}?day=${d.date}&amp;ref=seo_past_${key}"><strong>${esc(t.again)}</strong></a></p>${dayTable(key, d, lang)}</div></details>`,
   )
   .join("\n")}</section>`;
 }

@@ -54,7 +54,7 @@ async function until(ok: () => boolean) {
 }
 function mount(daily: unknown = null) {
   backend.queries = {
-    "forgottenClub:getToday": { dateKey: "2027-01-10", edition: 3, daily, standing: null, streak: null, challenges: [] },
+    "forgottenClub:getToday": { dateKey: "2027-01-10", edition: 3, daily, standing: null, streak: null, missed: [], challenges: [] },
   };
   backend.mutations = { "forgottenClub:guess": guess, "forgottenClub:startDaily": startDaily };
   render(<MemoryRouter initialEntries={["/forgotten-club"]}><ForgottenClubPlayScreen /></MemoryRouter>);
@@ -206,7 +206,7 @@ describe("a friend's link from another day", () => {
   };
   function visit(info: unknown) {
     backend.queries = {
-      "forgottenClub:getToday": { dateKey: "2027-01-10", edition: 6, daily: null, standing: null, streak: null, challenges: [] },
+      "forgottenClub:getToday": { dateKey: "2027-01-10", edition: 6, daily: null, standing: null, streak: null, missed: [], challenges: [] },
       "forgottenClub:getChallenge": info,
     };
     const startChallenge = vi.fn(async () => ({ created: true, session: { ...session(0, { open: true }), kind: "challenge", dateKey: "2027-01-05" } }));
@@ -226,6 +226,35 @@ describe("a friend's link from another day", () => {
   });
 
   it("a link that leads nowhere just opens today's", async () => {
+    visit(null);
+    await until(() => has("play"));
+    expect(id("play").textContent).toBe("forgottenClub.play");
+  });
+});
+
+describe("a day that was missed", () => {
+  function visit(day: unknown) {
+    backend.queries = {
+      "forgottenClub:getToday": { dateKey: "2027-01-10", edition: 6, daily: null, standing: null, streak: null, missed: [], challenges: [] },
+      "forgottenClub:pastDay": day,
+    };
+    const startPast = vi.fn(async () => ({ created: true, session: { ...session(0, { open: true }), kind: "challenge", dateKey: "2027-01-05" } }));
+    backend.mutations = { "forgottenClub:guess": guess, "forgottenClub:startDaily": startDaily, "forgottenClub:startPast": startPast };
+    render(<MemoryRouter initialEntries={["/forgotten-club?day=2027-01-05"]}><ForgottenClubPlayScreen /></MemoryRouter>);
+    return startPast;
+  }
+
+  it("opens on that day and plays its five", async () => {
+    const startPast = visit({ dateKey: "2027-01-05", edition: 1, started: false });
+    await until(() => has("play"));
+    expect(id("play").textContent).toBe("forgottenClub.playEdition");
+    fireEvent.click(id("play"));
+    await until(() => has("player"));
+    expect(startPast).toHaveBeenCalledWith({ dateKey: "2027-01-05", open: true });
+    expect(startDaily).not.toHaveBeenCalled();
+  });
+
+  it("a date without an edition just opens today's", async () => {
     visit(null);
     await until(() => has("play"));
     expect(id("play").textContent).toBe("forgottenClub.play");

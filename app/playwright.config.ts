@@ -23,6 +23,9 @@ export default defineConfig({
     ...devices["Pixel 5"], // chromium-based mobile profile (WebKit not installed)
     baseURL: `http://localhost:${PORT}`,
     screenshot: "only-on-failure",
+    // The games draw in 3D: on the graphics chip, not in software, where one
+    // scene can take ten seconds on a busy machine.
+    launchOptions: { args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] },
   },
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,

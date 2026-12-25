@@ -23,11 +23,6 @@ import {
 // /vervegrid) forward to the shell surface for that mode so shared links land
 // on the mode they name.
 import { LegacyRedirect, DropV2Redirect } from "./components/LegacyRedirect";
-// v1 screens still live in production (embedded in the shell or reused by the
-// v2 play flow) stay statically imported.
-import OnboardingScreen from "./pages/OnboardingScreen";
-import DifficultyScreen from "./pages/DifficultyScreen";
-import ModeEndedScreen from "./pages/ModeEndedScreen";
 import NotFound from "./pages/NotFound";
 import { ShellGate } from "./components/shell/ShellGate";
 import { RouteMeta } from "./components/RouteMeta";
@@ -41,6 +36,10 @@ import {
 // The unified shell. Lazy so each screen stays out of the main bundle.
 // ShellHomeScreen is the PLAY tab (decision 10): it replaced both Home and the
 // Compete mode grid, whose screen was removed — /compete now redirects here.
+// Rarely opened, so out of the file every visitor downloads first.
+const OnboardingScreen = lazyWithRetry(() => import("./pages/OnboardingScreen"));
+const DifficultyScreen = lazyWithRetry(() => import("./pages/DifficultyScreen"));
+const ModeEndedScreen = lazyWithRetry(() => import("./pages/ModeEndedScreen"));
 const ShellHomeScreen = lazyWithRetry(() => import("./pages/shell/ShellHomeScreen"));
 const ShellProfileScreen = lazyWithRetry(() => import("./pages/shell/ShellProfileScreen"));
 const SettingsScreen = lazyWithRetry(() => import("./pages/shell/SettingsScreen"));

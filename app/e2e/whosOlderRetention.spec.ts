@@ -49,6 +49,14 @@ test("streak and challenge loop", async ({ browser }) => {
   await playThrough(a);
   await expect(a.getByTestId("whos-older-streak")).toContainText("Day 1", { timeout: 15_000 });
   await a.screenshot({ path: `${SHOTS}/a-result.png`, fullPage: true });
+  // Nothing under the result is wider than the phone, or the page can slide sideways.
+  expect(
+    await a.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".at-sheet, body")]
+        .filter((e) => e.scrollWidth > e.clientWidth + 1)
+        .map((e) => `${e.className} ${e.scrollWidth} > ${e.clientWidth}`),
+    ),
+  ).toEqual([]);
 
   // ── A: challenge a friend ──
   await a.getByTestId("whos-older-challenge-share").click();

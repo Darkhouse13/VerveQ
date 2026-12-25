@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { ShellLayout } from "@/components/shell/ShellLayout";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
+import { mayHaveSession } from "@/lib/guestPermit";
 import { useAuth, type AccountState } from "@/contexts/AuthContext";
 import { InkLoader } from "@/components/shell/InkLoader";
 
@@ -81,8 +82,11 @@ export function SessionRoute({ children, slowNote }: { children: ReactNode; slow
   // it has to be readable synchronously by the effect that guards on it.
   const attemptedRef = useRef(false);
 
+  // A browser that holds no token is logged out, whatever the server is about
+  // to say: sign the guest in now instead of a round trip later.
+  const [newHere] = useState(() => !mayHaveSession());
   const shouldMint =
-    ANONYMOUS_FIRST_ENABLED && accountState === "loggedOut" && !mintFailed;
+    ANONYMOUS_FIRST_ENABLED && !mintFailed && (accountState === "loggedOut" || (newHere && accountState === "loading"));
 
   useEffect(() => {
     if (!shouldMint || attemptedRef.current) return;

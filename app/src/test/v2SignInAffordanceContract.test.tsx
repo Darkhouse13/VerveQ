@@ -85,7 +85,7 @@ const fullAccount = {
 };
 
 describe("v2 sign-in affordance — ShellHomeScreen", () => {
-  it("shows Sign in when logged out and reaches /?mode=signin → v1 LoginScreen", () => {
+  it("shows Sign in when logged out and reaches /?mode=signin → v1 LoginScreen", async () => {
     authMock.value = loggedOut;
     renderHome();
 
@@ -94,7 +94,7 @@ describe("v2 sign-in affordance — ShellHomeScreen", () => {
 
     fireEvent.click(signIn);
 
-    expect(screen.getByTestId("v1-login")).toBeTruthy();
+    expect(await screen.findByTestId("v1-login")).toBeTruthy();
     expect(screen.getByTestId("pathname").textContent).toBe("/?mode=signin");
   });
 

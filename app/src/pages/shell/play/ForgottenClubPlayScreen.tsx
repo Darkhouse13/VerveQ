@@ -52,6 +52,7 @@ import { SHARE_UI } from "@/lib/dailyShare";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { getShareBaseUrl } from "@/lib/shareBase";
 import { track } from "@/lib/analytics";
+import { markGameUp } from "@/lib/gameUp";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { useStreakLinkClaim } from "@/hooks/useStreakLinkClaim";
@@ -106,12 +107,15 @@ export default function ForgottenClubPlayScreen() {
   const { accountState } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const challengeParam = searchParams.get("c");
+  // `?day=2026-12-26`: that date's five, played late.
+  const dayParam = challengeParam ? null : searchParams.get("day");
 
   const startDailyMut = useMutation(api.forgottenClub.startDaily);
   const openQuestionMut = useMutation(api.forgottenClub.openQuestion);
   const guessMut = useMutation(api.forgottenClub.guess);
   const giveUpMut = useMutation(api.forgottenClub.giveUp);
   const startChallengeMut = useMutation(api.forgottenClub.startChallenge);
+  const startPastMut = useMutation(api.forgottenClub.startPast);
   const createChallengeMut = useMutation(api.forgottenClub.createChallenge);
   const recordChallengeMut = useMutation(api.forgottenClub.recordChallengeResult);
 
@@ -121,8 +125,26 @@ export default function ForgottenClubPlayScreen() {
   // Opening your own link just plays today's.
   const challenge = challengeInfo && !challengeInfo.own ? challengeInfo : null;
   const pastChallenge = challenge && !challenge.isToday ? challenge : null;
+  const missedDay = useQuery(api.forgottenClub.pastDay, dayParam && streakLinkSettled ? { dateKey: dayParam } : "skip");
+  /** The older day this visit is about: a friend's, or one that was missed. Null: today's. */
+  const past = pastChallenge
+    ? {
+        edition: pastChallenge.edition,
+        started: pastChallenge.myResult !== null,
+        start: (open: boolean) => startChallengeMut({ challengeId: pastChallenge.challengeId, open }),
+      }
+    : missedDay
+      ? {
+          edition: missedDay.edition,
+          started: missedDay.started,
+          start: (open: boolean) => startPastMut({ dateKey: missedDay.dateKey, open }),
+        }
+      : null;
 
   const [phase, setPhase] = useState<Phase>("boot");
+  useEffect(() => {
+    if (phase !== "boot" && phase !== "failed") markGameUp();
+  }, [phase]);
   const [view, setView] = useState<SessionView | null>(null);
   const [progress, setProgress] = useState(0);
   const [offerFlat, setOfferFlat] = useState(false);
@@ -160,8 +182,8 @@ export default function ForgottenClubPlayScreen() {
   const accountStateRef = useRef(accountState);
   accountStateRef.current = accountState;
   /** What is on screen now, for callbacks that outlive a render. */
-  const now = useRef({ phase, view, player, hit, text, deadline, today, pastChallenge });
-  now.current = { phase, view, player, hit, text, deadline, today, pastChallenge };
+  const now = useRef({ phase, view, player, hit, text, deadline, today, past });
+  now.current = { phase, view, player, hit, text, deadline, today, past };
 
   const calm = useMemo(() => window.matchMedia?.("(prefers-reduced-motion: reduce)"), []);
   const wide = useMemo(() => window.matchMedia?.(WIDE), []);
@@ -513,12 +535,10 @@ export default function ForgottenClubPlayScreen() {
     try {
       let session: SessionView | null = null;
       const sent = readSent();
-      if (n.pastChallenge) {
+      if (n.past) {
         // An answer that was on its way when the page went: it still counts.
         if (sent) await guessMut({ ...sent, sessionId: sent.sessionId as Id<"forgottenClubSessions"> }).catch(() => undefined);
-        if (n.pastChallenge.myResult) {
-          session = (await startChallengeMut({ challengeId: n.pastChallenge.challengeId, open: false })).session;
-        }
+        if (n.past.started) session = (await n.past.start(false)).session;
       } else if (n.today.daily?.status === "completed") session = n.today.daily;
       else if (n.today.daily) {
         // An answer that was on its way when the page went: it still counts.
@@ -563,7 +583,7 @@ export default function ForgottenClubPlayScreen() {
     } catch (err) {
       fail("failed to load", err);
     }
-  }, [arrive, fail, guessMut, showHome, showQuestion, startChallengeMut, startDailyMut]);
+  }, [arrive, fail, guessMut, showHome, showQuestion, startDailyMut]);
 
   const goFlat = () => {
     hostRef.current?.flat(true);
@@ -572,7 +592,7 @@ export default function ForgottenClubPlayScreen() {
 
   // One arrival per visit; a re-created closure is not a new one.
   const booted = useRef(false);
-  const ready = today !== undefined && (!challengeParam || challengeInfo !== undefined);
+  const ready = today !== undefined && (!challengeParam || challengeInfo !== undefined) && (!dayParam || missedDay !== undefined);
   const [waiting, setWaiting] = useState(false);
   useEffect(() => {
     if (ready) {
@@ -628,8 +648,8 @@ export default function ForgottenClubPlayScreen() {
     }
   };
   const start = () =>
-    pastChallenge
-      ? deal(() => startChallengeMut({ challengeId: pastChallenge.challengeId, open: true }), "forgotten-club-challenge")
+    past
+      ? deal(() => past.start(true), "forgotten-club-challenge")
       : deal(() => startDailyMut({ open: true }), "forgotten-club");
   const next = () => {
     if (!view || sending.current) return;
@@ -787,10 +807,11 @@ export default function ForgottenClubPlayScreen() {
     stickers.current.clear();
     setPhoto(null);
     setView(null);
-    if (challengeParam) {
-      now.current.pastChallenge = null;
+    if (challengeParam || dayParam) {
+      now.current.past = null;
       setSearchParams((p) => {
         p.delete("c");
+        p.delete("day");
         return p;
       }, { replace: true });
     }
@@ -802,7 +823,7 @@ export default function ForgottenClubPlayScreen() {
   // While the finish plays, the shelf does not give the verdict away.
   const shown = view ? view.history.slice(0, phase === "hit" && step === "scene" ? hit?.index : undefined) : [];
   const points = shown.reduce((sum, r) => sum + r.pts, 0);
-  const activeEdition = pastChallenge?.edition ?? today?.edition;
+  const activeEdition = past?.edition ?? today?.edition;
 
   return (
     <ThemeScope theme="theme-ink">
@@ -863,8 +884,8 @@ export default function ForgottenClubPlayScreen() {
               <PropButton className="fc-wide" onClick={() => void start()} data-testid="forgotten-club-play">
                 {view && view.roundIndex > 0
                   ? t("forgottenClub.resume", { n: view.roundIndex + 1, total })
-                  : pastChallenge
-                    ? t("forgottenClub.playEdition", { n: pastChallenge.edition })
+                  : past
+                    ? t("forgottenClub.playEdition", { n: past.edition })
                     : t("forgottenClub.play")}
               </PropButton>
               <p className="fc-small">

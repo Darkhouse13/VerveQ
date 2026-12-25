@@ -14,6 +14,9 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 
 const SHOTS = "e2e/artifacts/missing-letters";
 
+// The rules, read off the flat tiles: in 3D the letters are drawn, not elements.
+test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
+
 /** A fresh visitor whose `navigator.share` records what it was handed. */
 async function visitor(browser: Browser, viewport = { width: 390, height: 844 }, userAgent?: string): Promise<Page> {
   // A wide window at a phone's pixel density takes minutes to draw without a graphics card.

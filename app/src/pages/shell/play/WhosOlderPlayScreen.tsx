@@ -508,7 +508,10 @@ export default function WhosOlderPlayScreen() {
                 primary={
                   isChallengeRun
                     ? {
-                        label: t("whosOlder.playToday", { n: today?.edition ?? "" }),
+                        label:
+                          today?.daily?.status === "completed"
+                            ? t("whosOlder.backToDaily")
+                            : t("whosOlder.playToday", { n: today?.edition ?? "" }),
                         icon: <CalendarDays size={18} aria-hidden="true" />,
                         onClick: loadDaily,
                         testId: "whos-older-play-today",
