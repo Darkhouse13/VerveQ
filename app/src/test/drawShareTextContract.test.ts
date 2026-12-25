@@ -1,15 +1,13 @@
 /**
  * Share card contract (Ticket B, S5): the share surface is spoiler-free —
  * ZERO card names, zero card ids, zero board contents. Checked against the
- * entire pinned card set, on the rendered DOM and on the share text.
+ * entire pinned card set.
  */
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
 import { LocalMockApi } from "@/lib/drawApi";
 import { MOCK_CARD_SET_SEED, MOCK_ENGINE_CONFIG } from "@/lib/drawApi/mockConfig";
 import { generateCardSet } from "@/lib/drawEngine";
 import type { DrawRunView } from "@/lib/drawApi/types";
-import { ShareCard } from "@/components/draw/ShareCard";
 import { buildIdentity, buildShareText, buildTrail } from "@/components/draw/share";
 import type { ShareCardData } from "@/components/draw/share";
 
@@ -45,35 +43,12 @@ function shareDataFor(view: DrawRunView): ShareCardData {
   };
 }
 
-describe("Draw share card", () => {
-  it("renders board #, outcome trail and score with ZERO card names or ids", async () => {
-    const view = await finishedRun();
-    const data = shareDataFor(view);
-    const { container } = render(<ShareCard data={data} />);
-    const text = container.textContent ?? "";
-
-    // Positive content: spoiler-free essentials are present.
-    expect(text).toContain(`#${view.boardNumber}`);
-    expect(text).toContain(data.trail);
-    expect(text).toContain(Math.round(data.score).toLocaleString("en-US"));
-
-    // Negative content: not one name from the ENTIRE card set, no card ids,
-    // and none of the drafted squad's names in particular.
-    const cardSet = generateCardSet(MOCK_CARD_SET_SEED, MOCK_ENGINE_CONFIG.cardGen);
-    expect(cardSet.length).toBeGreaterThan(0);
-    const html = container.innerHTML;
-    for (const card of cardSet) {
-      expect(text).not.toContain(card.name);
-      expect(html).not.toContain(card.name);
-      expect(html).not.toContain(card.id);
-    }
-  });
-
-  it("share TEXT is equally spoiler-free and carries the link", async () => {
+describe("Draw share text", () => {
+  it("share TEXT is spoiler-free and carries the link", async () => {
     const view = await finishedRun();
     const data = shareDataFor(view);
     const text = buildShareText(data);
-    expect(text).toContain(`THE DRAW #${view.boardNumber}`);
+    expect(text).toContain(`The Draw #${view.boardNumber}`);
     expect(text).toContain("https://verveq.com/draw");
     const cardSet = generateCardSet(MOCK_CARD_SET_SEED, MOCK_ENGINE_CONFIG.cardGen);
     for (const card of cardSet) {
@@ -86,8 +61,8 @@ describe("Draw share card", () => {
     const view = await finishedRun();
     const identity = buildIdentity(view.rounds);
     if (identity !== null) {
-      // Built exclusively from tag vocabulary + family word + multiplier.
-      expect(identity).toMatch(/^(CLUB [A-Z]+ SPINE|NATION [A-Z]+ BLOC|\d0s ERA WAVE) ×[\d.]+$/);
+      // Made only of what the players share, and the bonus.
+      expect(identity).toMatch(/^(CLUB [A-Z]+|NATION [A-Z]+|Before 1980|1980s-90s|2000s|2010s on) ×[\d.]+$/);
     }
   });
 });

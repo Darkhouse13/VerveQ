@@ -1,0 +1,14 @@
+/*
+ * Our keys where no 3D scene draws them: the same cream and tan, the same
+ * corners, the same edge under each key. Sizes are the attic's (attic.css),
+ * written so they hold without its frame.
+ */
+.kb { display: grid; gap: 8px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kb .at-kr { display: flex; justify-content: center; gap: clamp(4px, 1.3vw, 6px); }
+.kb .at-key { flex: 1 1 0; min-width: 0; max-width: 48px; height: clamp(36px, 6.8vh, 58px); border: 0; border-radius: 8px; padding: 0 0 4px; font: inherit; font-weight: 700; font-size: 20px; line-height: 1; color: hsl(var(--ink)); touch-action: none; }
+.kb .at-del { flex: 1.6; max-width: 76px; display: grid; place-items: center; }
+.kb .at-del svg { width: 24px; height: 24px; }
+.kb-flat .at-key { background: hsl(var(--kb-paper)); box-shadow: 0 4px 0 hsl(var(--kb-edge)); }
+.kb-flat .at-del { background: hsl(var(--kb-tan)); box-shadow: 0 4px 0 hsl(var(--kb-tan-edge)); }
+.kb-flat .at-key:active { transform: translateY(3px); box-shadow: 0 1px 0 hsl(var(--kb-edge)); }
+.kb-flat { --kb-paper: 38 59% 88%; --kb-edge: 33 26% 58%; --kb-tan: 37 37% 69%; --kb-tan-edge: 33 24% 44%; }

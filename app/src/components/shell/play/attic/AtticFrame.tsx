@@ -13,9 +13,11 @@ import { Volume2, VolumeX, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { AtticGame } from "@/attic/world.js";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
-import { attic, reducedMotion, toggleAtticSound, useAtticSound, useAtticSoundBack } from "@/lib/attic";
+import { attic, reducedMotion, toggleAtticSound, useAtticSound, useAtticSoundBack, useIn3d } from "@/lib/attic";
 import { frameTo } from "./framing";
 import { StageContext, type AtticStage, type SceneSpec } from "./stage";
+import stillTall from "../../home/img/front-tall.webp";
+import stillWide from "../../home/img/front-wide.webp";
 import "./attic.css";
 
 const WIDE = "(min-aspect-ratio: 1/1) and (min-width: 560px)";
@@ -64,14 +66,15 @@ export function AtticFrame({
   const space = useRef<HTMLDivElement>(null);
   const stage = useRef<AtticStage | null>(null);
   const soundOn = useAtticSound();
+  const in3d = useIn3d();
   const playing = view != null;
 
   useLayoutEffect(() => {
     const el = frame.current!;
     const page = root.current!;
-    const world = attic.world();
-    if (!world) return;
-    const unhang = attic.hang(el, "at-canvas");
+    // Without 3D the page is the same, over a still picture: nothing below may need the scene.
+    const world = in3d ? attic.world() : null;
+    const unhang = world ? attic.hang(el, "at-canvas") : () => {};
     const wide = window.matchMedia(WIDE);
     const side = () => el.dataset.side === "true";
     const vv = window.visualViewport;
@@ -89,7 +92,7 @@ export function AtticFrame({
     /** What must be seen, as large as the room allows: over the answers, or beside them. */
     const solve = () => {
       const s = spec();
-      const all = s?.show && world.marks(0, 1);
+      const all = s?.show && world?.marks(0, 1);
       const f = all && s?.show?.(all);
       if (!f) return;
       solved = true;
@@ -98,8 +101,8 @@ export function AtticFrame({
       // The words keep the gutter, the picture may use some of it.
       const room = { top: r.top - o.top, bottom: r.bottom - o.top, width: r.width + GUTTER };
       const { lift, near } = frameTo(f, room, el.clientHeight);
-      world.lift(lift);
-      world.close(near);
+      world?.lift(lift);
+      world?.close(near);
     };
     const later = (fn: () => void, ms: number) => {
       const id = window.setTimeout(() => {
@@ -129,6 +132,7 @@ export function AtticFrame({
       if (gone) return;
       const s = spec();
       make();
+      if (!world) return;
       // Beside the answers, or beside the sheet.
       world.side(side() && (!s || deck()) ? 0.21 : 0);
       solved = !s?.show;
@@ -150,7 +154,7 @@ export function AtticFrame({
         fit();
       }
       const s = spec();
-      if (!s || attic.world() !== world) return;
+      if (!s || !world || attic.world() !== world) return;
       if (!solved) solve();
       if (!s.place) return;
       const m = world.marks();
@@ -159,7 +163,7 @@ export function AtticFrame({
       s.place(m);
     };
     const send = (what: string, facts?: Record<string, unknown>) => {
-      if (attic.world() === world) attic.cues(world.tell(what, facts ?? {}));
+      if (world && attic.world() === world) attic.cues(world.tell(what, facts ?? {}));
     };
     stage.current = {
       root: page,
@@ -172,8 +176,8 @@ export function AtticFrame({
       },
       fit,
       later,
-      press: (e) => world.pads.press(e),
-      touch: () => world.pads.touch(),
+      press: (e) => world?.pads.press(e),
+      touch: () => world?.pads.touch(),
       wide: side,
       room: () => ({ w: space.current?.offsetWidth ?? 0, h: space.current?.offsetHeight ?? 0 }),
       calm: reducedMotion,
@@ -205,11 +209,11 @@ export function AtticFrame({
       el.style.setProperty("--h", String(h));
       el.style.setProperty("--at-h", `${h}px`);
       el.style.setProperty("--at-top", `${zoomed || !vv ? 0 : vv.offsetTop}px`);
-      world.size(width, h);
+      world?.size(width, h);
       fit();
     };
-    world.pads.use(page);
-    world.open(scene);
+    world?.pads.use(page);
+    world?.open(scene);
     size();
     watch.observe(space.current!);
     follow();
@@ -228,19 +232,25 @@ export function AtticFrame({
       vv?.removeEventListener("scroll", size);
       stage.current = null;
       attic.hush();
-      if (attic.world() === world) {
+      if (world && attic.world() === world) {
         world.side(0);
         world.close(1);
         world.lift(0);
       }
       unhang();
     };
-  }, [scene]);
+  }, [scene, in3d]);
 
   useAtticSoundBack();
 
   return (
-    <div ref={frame} className="at-frame" data-attic="on" data-playing={playing}>
+    <div ref={frame} className="at-frame" data-attic={in3d ? "on" : "still"} data-playing={playing}>
+      {!in3d && (
+        <picture className="at-still">
+          <source media="(min-aspect-ratio: 1/1)" srcSet={stillWide} />
+          <img src={stillTall} alt="" />
+        </picture>
+      )}
       <header className="at-head">
         {onExit && (
           <ExitButton

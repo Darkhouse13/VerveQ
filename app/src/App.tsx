@@ -74,9 +74,7 @@ const DuelPlayScreen = lazyWithRetry(() => import("./pages/DuelPlayScreen"));
 const DuelLinkScreen = lazyWithRetry(() => import("./pages/DuelLinkScreen"));
 const DuelResultScreen = lazyWithRetry(() => import("./pages/DuelResultScreen"));
 
-// THE DRAW (Ticket B) — mock-driven, flag-gated via VITE_DRAW_ENABLED inside
-// the screen itself; unlinked from any nav. Lazy so it stays out of the main
-// bundle; with the flag off the route just bounces to "/".
+// The Draw: one game a day. Lazy, so it stays out of the main bundle.
 const DrawScreen = lazyWithRetry(() => import("./pages/draw/DrawScreen"));
 const DrawMockHarness = lazyWithRetry(() => import("./pages/draw/DrawMockHarness"));
 const KitchenSink = lazyWithRetry(() => import("./pages/dev/KitchenSink"));
@@ -324,9 +322,7 @@ const AppRoutes = () => {
                 receipt links — shows the closing line. */}
             <Route path="/weekend" element={<ModeEndedScreen mode="weekend" />} />
             <Route path="/weekend/*" element={<ModeEndedScreen mode="weekend" />} />
-            {/* THE DRAW — dev/preview only, flag-gated (VITE_DRAW_ENABLED),
-                not linked from home, nav, or any mode grid. */}
-            <Route path="/draw" element={<DrawScreen />} />
+            <Route path="/draw" element={<AtticGate><DrawScreen /></AtticGate>} />
             {/* THE DRAW share-link landing (Ticket I) — bare like
                 /duel/:linkCode: no auth wall, no chrome, works logged-out.
                 Unlike /s/d/ (nginx→Convex OG route), /s/r/ is an SPA route. */}

@@ -9,20 +9,6 @@
  */
 
 /**
- * Gates the `/draw` route (THE DRAW). Default OFF; set `VITE_DRAW_ENABLED=true`
- * in `app/.env.local` and restart the dev server to see it. Deliberately NOT
- * exported in the production build vars (see docs/DEPLOYMENT.md), so the route
- * does not exist in prod.
- *
- * This is only HALF the gate, and the weaker half — it decides whether the
- * route renders at all. The mode's real gate is server-side and unbypassable
- * from the client: every draw function checks `drawSettings.enabled` or tester
- * membership. Flipping this flag alone opens nothing. The double gate stays
- * until the Home ticket links the mode.
- */
-export const DRAW_ENABLED = import.meta.env.VITE_DRAW_ENABLED === "true";
-
-/**
  * Gates ANONYMOUS-FIRST identity (FR-1B): a cold visitor gets a silently
  * minted Convex anonymous session on entry to a session-requiring surface,
  * and the name claim moves AFTER play (the post-result claim prompt) instead

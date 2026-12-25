@@ -125,6 +125,21 @@
 /* what is solid is drawn by the scene */
 .at-play [data-pad] { background: none; box-shadow: none; border-color: transparent; transition: none; }
 .at-play button[data-pad]:active { transform: translateY(2px); }
+/* without 3D the page paints them itself, in the same colours: a solid key with its edge */
+.at-still { position: absolute; inset: 0; }
+.at-still img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: brightness(0.5) saturate(0.9); }
+.at-frame[data-attic="still"] { --pad: 38 59% 88%; --pad-edge: 33 26% 52%; }
+.at-frame[data-attic="still"] :is([data-c="lime"]) { --pad: var(--lime); --pad-edge: var(--at-lime-edge); }
+.at-frame[data-attic="still"] [data-c="tan"] { --pad: 37 37% 69%; --pad-edge: 33 24% 42%; }
+.at-frame[data-attic="still"] [data-c="slate"] { --pad: 234 10% 22%; --pad-edge: 234 14% 10%; }
+.at-frame[data-attic="still"] [data-c="blue"] { --pad: 209 100% 59%; --pad-edge: 211 70% 34%; }
+.at-frame[data-attic="still"] [data-c="pink"] { --pad: 316 100% 69%; --pad-edge: 316 48% 40%; }
+.at-frame[data-attic="still"] [data-c="orange"] { --pad: 27 100% 58%; --pad-edge: 24 80% 34%; }
+.at-frame[data-attic="still"] [data-lit="right"] { --pad: var(--at-right); --pad-edge: 152 80% 22%; }
+.at-frame[data-attic="still"] [data-lit="wrong"] { --pad: 2 100% 64%; --pad-edge: 2 60% 34%; }
+.at-frame[data-attic="still"] .at-play [data-pad]:is([data-pad="key"], [data-pad="plate"]) { background: hsl(var(--pad)); border-radius: 10px; box-shadow: 0 4px 0 hsl(var(--pad-edge)); }
+.at-frame[data-attic="still"] .at-play button[data-pad="key"]:active { transform: translateY(3px); box-shadow: 0 1px 0 hsl(var(--pad-edge)); }
+.at-frame[data-attic="still"] .at-play [data-off] { filter: brightness(0.62) saturate(0.7); }
 .at-play [data-ink="dark"] { color: hsl(var(--ink)); }
 .at-play [data-ink="light"], .at-play [data-c="slate"] { color: hsl(var(--cream)); }
 
@@ -184,6 +199,9 @@
 
 /* a line to type on, and its key */
 .at-play .at-typing { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
+.at-play .at-typing .at-keysbox { grid-column: 1 / -1; }
+.at-play .at-typing[data-keys] { gap: var(--gap) var(--s2); }
+.at-play .at-field[data-typing] { outline: 3px solid hsl(var(--lime)); outline-offset: 2px; border-radius: 9px; }
 .at-play .at-field { min-height: var(--ctl); display: grid; }
 .at-play .at-field input { width: 100%; height: 100%; min-width: 0; min-height: var(--ctl); border: 0; background: none; color: hsl(var(--ink)); font-family: inherit; font-size: clamp(16px, calc(var(--w) * 0.05px), 20px); font-weight: 700; padding: 0 var(--s4) var(--s1); outline: 0; }
 .at-play .at-field input::placeholder { color: hsl(var(--at-faded)); font-weight: 600; opacity: 1; }
@@ -215,9 +233,8 @@
 /* a keyboard may use most of the edge: every pixel of a key counts */
 .at-play .at-keysbox { display: grid; gap: var(--s2); margin: 0 min(0px, calc(6px - var(--edge))); }
 .at-play .at-kr { display: flex; justify-content: center; gap: clamp(4px, calc(var(--w) * 0.013px), 6px); }
-.at-play .at-key { flex: 1 1 0; max-width: calc(48px * var(--k)); height: clamp(36px, calc(var(--h) * 0.068px), 58px); border: 0; border-radius: 8px; background: none; color: hsl(var(--ink)); font: inherit; font-weight: 700; font-size: calc(20px * var(--k)); line-height: 1; padding: 0 0 5px; }
-.at-play .at-del { flex: 1.6; max-width: calc(76px * var(--k)); display: grid; place-items: center; }
-.at-play .at-del svg { width: 24px; height: 24px; }
+.at-play .at-key { max-width: calc(48px * var(--k)); height: clamp(36px, calc(var(--h) * 0.068px), 58px); background: none; font-size: calc(20px * var(--k)); padding: 0 0 5px; }
+.at-play .at-del { max-width: calc(76px * var(--k)); }
 
 /* ---- the quiz is written on the TV ---- */
 .at-play .at-tv { position: absolute; left: 0; top: 0; display: grid; place-items: stretch; pointer-events: none; }
@@ -283,6 +300,12 @@
 }
 /* the search over it */
 .at-play .at-find { grid-area: 1 / 1 / -1 / -1; justify-self: center; width: 100%; max-width: 528px; min-height: 0; display: grid; gap: var(--gap); grid-template-rows: auto auto minmax(0, 1fr) auto auto; padding-top: var(--gap); }
+/* on a phone's side: the names on the left, the keys under the right hand */
+.at-frame[data-side="true"] .at-find:has(.at-keysbox) { max-width: 1000px; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s4); }
+.at-frame[data-side="true"] .at-find:has(.at-keysbox) > * { grid-column: 1; }
+.at-frame[data-side="true"] .at-find > .at-keysbox { grid-area: 1 / 2 / 4 / 2; align-self: end; margin: 0; }
+.at-frame[data-side="true"] .at-find:has(.at-keysbox) > .at-go { grid-area: 4 / 2; }
+.at-frame[data-side="true"] .at-find:has(.at-keysbox) > .at-fl { grid-row: 3 / 5; }
 .at-play .at-fw { text-align: center; font-size: var(--words); line-height: 1.3; text-shadow: var(--shade); }
 .at-play .at-fl { list-style: none; padding: 3px 0; display: grid; gap: var(--s2); overflow-y: auto; overscroll-behavior: contain; align-content: start; }
 .at-play .at-fl button { font: inherit; width: 100%; min-height: 48px; border: 0; border-radius: 9px; padding: var(--s2) var(--s3); color: hsl(var(--ink)); font-weight: 700; font-size: var(--words); line-height: 1.15; }

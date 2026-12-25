@@ -35,6 +35,8 @@ import { Badge } from "@/components/ui/badge";
 import { NeoButton } from "@/components/neo/NeoButton";
 import { NeoInput } from "@/components/neo/NeoInput";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { KeysUnder } from "@/components/shell/play/keyboard/KeysUnder";
+import { keysMode } from "@/components/shell/play/keyboard/useOwnKeys";
 import { SurvivalView } from "@/components/shell/play/attic/SurvivalView";
 import { useIn3d } from "@/lib/attic";
 import { StageScore } from "@/components/shell/play/StageParts";
@@ -845,7 +847,11 @@ function SurvivalRun({
           onChange={(e) => setGuess(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleGuess()}
           className={cn("mb-3", closeCallShake && "border-4 border-foreground animate-shake-horizontal")}
+          inputMode={keysMode()}
         />
+        <div className="mb-3 empty:hidden">
+          <KeysUnder value={guess} onChange={setGuess} testId="survival" disabled={submitting} />
+        </div>
 
         {/* Submit */}
         <NeoButton

@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { KeysUnder } from "@/components/shell/play/keyboard/KeysUnder";
+import { keysMode } from "@/components/shell/play/keyboard/useOwnKeys";
 import { PathView } from "@/components/shell/play/attic/PathView";
 import { useAtticHold, useIn3d } from "@/lib/attic";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
@@ -520,8 +522,10 @@ export default function CareerPathClassicGame() {
             onChange={(e) => setGuess(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSubmitGuess()}
             className={closeCallShake ? "animate-shake-horizontal" : ""}
+            inputMode={keysMode()}
             data-testid="career-path-input"
           />
+          <KeysUnder value={guess} onChange={setGuess} testId="career-path" disabled={submitting} />
           <p className="text-meta text-muted-foreground font-body">{t("careerPath.typoHint")}</p>
 
           <Button

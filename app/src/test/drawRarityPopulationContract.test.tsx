@@ -15,7 +15,6 @@ import { MemoryRouter } from "react-router-dom";
 import { LocalMockApi, MOCK_LEADERBOARD_SIZE } from "@/lib/drawApi";
 import type { DrawRarity, DrawRunView } from "@/lib/drawApi/types";
 import { ResultStage } from "@/components/draw/ResultStage";
-import { ShareCard } from "@/components/draw/ShareCard";
 import { buildShareText, buildTrail } from "@/components/draw/share";
 import type { ShareCardData } from "@/components/draw/share";
 import { MIN_RARITY_POPULATION, showRarity } from "@/components/draw/rarity";
@@ -68,9 +67,8 @@ describe("F6 — rarity suppression", () => {
 
     renderResult(view, rarity);
     expect(screen.queryByTestId("draw-rarity-line")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("draw-share-rarity")).not.toBeInTheDocument();
-    expect(screen.queryByText(/drafted this line/i)).not.toBeInTheDocument();
-    expect(buildShareText(shareDataWith(view, rarity))).not.toMatch(/drafted this line/i);
+    expect(screen.queryByText(/picked this team/i)).not.toBeInTheDocument();
+    expect(buildShareText(shareDataWith(view, rarity))).not.toMatch(/picked this team/i);
     expect(buildShareText(shareDataWith(view, rarity))).not.toContain("100%");
   });
 
@@ -80,12 +78,9 @@ describe("F6 — rarity suppression", () => {
 
     renderResult(view, rarity);
     expect(screen.getByTestId("draw-rarity-line")).toHaveTextContent(
-      "ONLY 4.2% DRAFTED THIS LINE",
+      "Only 4.2% picked this team",
     );
-    expect(screen.getByTestId("draw-share-rarity")).toHaveTextContent(
-      "ONLY 4.2% DRAFTED THIS LINE",
-    );
-    expect(buildShareText(shareDataWith(view, rarity))).toContain("ONLY 4.2% DRAFTED THIS LINE");
+    expect(buildShareText(shareDataWith(view, rarity))).toContain("Only 4.2% picked this team");
   });
 
   it("the floor is exact: population 24 hides, 25 shows", () => {
@@ -101,11 +96,7 @@ describe("F6 — rarity suppression", () => {
     for (let population = 0; population < MIN_RARITY_POPULATION; population++) {
       const rarity: DrawRarity = { linePercent: 100, population };
       expect(showRarity(rarity)).toBe(false);
-      expect(buildShareText(shareDataWith(view, rarity))).not.toMatch(/drafted this line/i);
-
-      const { unmount } = render(<ShareCard data={shareDataWith(view, rarity)} />);
-      expect(screen.queryByTestId("draw-share-rarity")).not.toBeInTheDocument();
-      unmount();
+      expect(buildShareText(shareDataWith(view, rarity))).not.toMatch(/picked this team/i);
     }
   });
 
@@ -113,7 +104,7 @@ describe("F6 — rarity suppression", () => {
     const view = await finishedRun();
     renderResult(view, null);
     expect(screen.queryByTestId("draw-rarity-line")).not.toBeInTheDocument();
-    expect(buildShareText(shareDataWith(view, null))).not.toMatch(/drafted this line/i);
+    expect(buildShareText(shareDataWith(view, null))).not.toMatch(/picked this team/i);
   });
 
   it("the mock's own world is below the floor — so it exercises suppression", async () => {
@@ -170,7 +161,7 @@ describe("F5 — integer scores on the result surfaces", () => {
   it("the share text quotes an integer score", async () => {
     const view = await finishedRun();
     const text = buildShareText(shareDataWith({ ...view, finalScore: 444.291 }, null));
-    expect(text).toContain("444 PTS");
+    expect(text).toContain("444 points");
     expect(text).not.toContain("444.291");
   });
 });

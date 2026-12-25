@@ -62,9 +62,9 @@
         "line": "Ten questions, the same ten for everyone today.",
         "go": "Play the quiz"
       },
-      "careerPath": {
-        "line": "You see the clubs he played for, in order. Who is he?",
-        "go": "Guess the player"
+      "draw": {
+        "line": "Pick six players, then beat five opponents in a row.",
+        "go": "Pick your team"
       }
     },
     "friends": "Play with friends",
@@ -180,6 +180,10 @@
     "forgottenClub": {
       "name": "Forgotten Club",
       "desc": "Name the club nobody remembers — 5 a day"
+    },
+    "draw": {
+      "name": "The Draw",
+      "desc": "Pick six, beat five opponents"
     }
   },
   "drawer": {

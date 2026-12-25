@@ -1,10 +1,11 @@
 /**
- * useNextToday — reads today's state of the five dailies (the same queries
+ * useNextToday — reads today's state of the dailies (the same queries
  * Home's Today row reads) and resolves the "Next today" target for a result
  * screen. The daily on screen is not queried: it is the one just finished.
  */
 import { useQuery } from "convex/react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDrawToday } from "@/hooks/useDrawToday";
 import { usePreferredDailySport } from "@/hooks/usePreferredDailySport";
 import { api } from "../../../../../convex/_generated/api";
 import { nextTodayFrom, type NextToday, type TodayGame } from "./nextToday";
@@ -41,7 +42,11 @@ export function useNextToday(current: TodayGame | null): NextToday {
   const letters = useQuery(api.missingLetters.getToday, ask("letters") ? {} : "skip");
   const forgotten = useQuery(api.forgottenClub.getToday, ask("forgotten") ? {} : "skip");
 
+  const draw = useDrawToday(ask("draw"));
+
   return nextTodayFrom(current, {
+    // Closed on this build or unknown: never sent there on a guess.
+    draw: !draw || draw.state === "done",
     quiz: attemptDone(quiz),
     survival: attemptDone(survival),
     older: gameDone(older as GameToday),

@@ -1,26 +1,21 @@
 /**
- * THE DRAW — share-link landing, /s/r/:slug (Ticket I; the DuelLinkScreen
- * pattern). A bare route: no auth wall, no layout chrome — a logged-out
- * recipient in a fresh profile must see the shared result and one CTA.
+ * A friend's result, /s/r/:slug: what they made of today's players and one
+ * button to do better, on the page every game ends on. Your own link shows
+ * your own result, not a dare to beat yourself.
  *
- * Fetches drawShare.getSharedRun (a mutation — the open logs draw_share_view
- * server-side) and renders the shared run through the SAME ShareCard the
- * result screen uses, on the same spoiler-free payload rules. The CTA fires
- * draw_share_convert and routes to /draw, where the guest bootstrap
- * self-heals a session and the server gate throw surfaces the existing
- * "not open yet" stage while the mode is dark.
+ * getSharedRun counts the visit on the server (a mutation); the payload holds
+ * no player names, so nothing about the day's game is given away.
  */
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { RunOutcome } from "@/lib/drawEngine";
-import { NeoButton } from "@/components/neo/NeoButton";
-import { NeoCard } from "@/components/neo/NeoCard";
-import { ShareCard } from "@/components/draw/ShareCard";
-import type { ShareCardData } from "@/components/draw/share";
-import { buildRunShareUrl } from "@/lib/drawShareLinks";
+import { StageFrame } from "@/components/shell/play/PlayStage";
+import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
+import { Button } from "@/components/ui/button";
+import { useDrawT } from "@/components/draw/drawI18n";
+import { outcomeLabel } from "@/components/draw/share";
 import "@/components/draw/draw.css";
 
 /** The getSharedRun found-payload, as the landing renders it. */
@@ -32,118 +27,108 @@ export interface SharedRunPayload {
   identity: string | null;
   score: number;
   isToday: boolean;
+  /** The visitor's own run; absent from a server that does not say yet. */
+  mine?: boolean;
 }
 
-interface DrawShareLandingViewProps {
-  payload: SharedRunPayload;
-  slug: string;
-  /** draw_share_convert hook — fired on the CTA tap, before routing. */
-  onConvert: () => void;
-}
-
-/** Pure render half, exported for the contract test (CTA label + routing). */
-export function DrawShareLandingView({ payload, slug, onConvert }: DrawShareLandingViewProps) {
+function Landing({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
-  const data: ShareCardData = {
-    boardNumber: payload.boardNumber,
-    outcome: payload.outcome,
-    trail: payload.trail,
-    identity: payload.identity,
-    score: payload.score,
-    url: buildRunShareUrl(slug),
-    // The landing quotes no rarity claim — that stat belongs to the sharer's
-    // result screen, and serving it here would widen the public payload.
-    rarity: null,
-  };
-  const cta = payload.isToday
-    ? `PLAY TODAY'S BOARD — BEAT ${Math.round(payload.score).toLocaleString("en-US")}`
-    : "PLAY TODAY'S BOARD";
+  const t = useDrawT();
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-sm flex flex-col gap-4" data-testid="draw-share-landing">
-        <p className="text-center font-heading font-bold text-meta tracking-widest text-muted-foreground">
-          A FRIEND TOOK ON BOARD #{payload.boardNumber}
-        </p>
-        <ShareCard data={data} />
-        <NeoButton
+    <div className="notranslate" translate="no">
+      <StageFrame mode="draw" title={t("title")} onExit={() => navigate("/")} exitLabel={t("home")}>
+        {children}
+      </StageFrame>
+    </div>
+  );
+}
+
+/** Pure render half, exported for the contract test (words + routing). */
+export function DrawShareLandingView({ payload, onConvert }: { payload: SharedRunPayload; onConvert: () => void }) {
+  const navigate = useNavigate();
+  const t = useDrawT();
+  const score = Math.round(payload.score).toLocaleString("en-US");
+  const beat = payload.isToday && !payload.mine;
+  return (
+    <Landing>
+      <div className="flex flex-col gap-4 text-center" data-testid="draw-share-landing">
+        <ResultHero
+          eyebrow={`${t(payload.mine ? "landing.yours" : "landing.friend")} · #${payload.boardNumber}`}
+          score={score}
+          caption={t("result.points")}
+          testId="draw-share-score"
+        >
+          <p className="mt-3 text-title" aria-hidden="true">
+            {payload.trail}
+          </p>
+          <p className="mt-1 text-body font-bold">{outcomeLabel(payload.outcome, t)}</p>
+          {payload.identity && <HeroPill>{payload.identity}</HeroPill>}
+        </ResultHero>
+        {!payload.mine && <p className="text-body-sm">{t(payload.isToday ? "landing.same" : "landing.old")}</p>}
+        <Button
           variant="primary"
-          size="xl"
-          className="w-full"
+          size="lg"
+          block
           data-testid="draw-share-landing-cta"
           onClick={() => {
-            onConvert();
+            if (!payload.mine) onConvert();
             navigate("/draw");
           }}
         >
-          {cta}
-        </NeoButton>
+          {beat ? t("landing.beat", { n: score }) : payload.isToday ? t("round.result") : t("landing.play")}
+        </Button>
       </div>
-    </div>
+    </Landing>
   );
 }
 
 function NotFound() {
   const navigate = useNavigate();
+  const t = useDrawT();
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-sm flex flex-col gap-4" data-testid="draw-share-landing-missing">
-        <NeoCard color="destructive" shadow="lg" className="text-center py-6 px-4">
-          <p className="font-heading font-bold text-body-sm">THIS LINK LEADS NOWHERE</p>
-          <p className="text-meta text-muted-foreground mt-2 leading-snug">
-            The shared run doesn't exist (or its link was mistyped).
-          </p>
-        </NeoCard>
-        <NeoButton variant="primary" size="xl" className="w-full" onClick={() => navigate("/draw")}>
-          PLAY TODAY'S BOARD
-        </NeoButton>
+    <Landing>
+      <div className="dr-rules text-center" data-testid="draw-share-landing-missing">
+        <h2>{t("landing.missing")}</h2>
+        <p>{t("landing.missingBody")}</p>
+        <Button variant="primary" size="lg" block onClick={() => navigate("/draw")}>
+          {t("landing.play")}
+        </Button>
       </div>
-    </div>
+    </Landing>
   );
 }
 
 export default function DrawShareLanding() {
   const { slug = "" } = useParams<{ slug: string }>();
+  const t = useDrawT();
   const getSharedRun = useMutation(api.drawShare.getSharedRun);
   const recordShareConvert = useMutation(api.drawShare.recordShareConvert);
-  const [state, setState] = useState<
-    | { phase: "loading" }
-    | { phase: "missing" }
-    | { phase: "ready"; payload: SharedRunPayload }
-  >({ phase: "loading" });
+  const [state, setState] = useState<"loading" | "missing" | SharedRunPayload>("loading");
 
   useEffect(() => {
     let cancelled = false;
     getSharedRun({ slug })
-      .then((result) => {
-        if (cancelled) return;
-        setState(
-          result.found
-            ? { phase: "ready", payload: result as SharedRunPayload & { found: true } }
-            : { phase: "missing" },
-        );
-      })
-      // A fetch failure renders as missing rather than a dead spinner — the
-      // landing has no retry surface and the CTA path stays available.
-      .catch(() => {
-        if (!cancelled) setState({ phase: "missing" });
-      });
+      .then((result) => !cancelled && setState(result.found ? result : "missing"))
+      // No dead spinner: the way into the game stays open.
+      .catch(() => !cancelled && setState("missing"));
     return () => {
       cancelled = true;
     };
   }, [getSharedRun, slug]);
 
-  if (state.phase === "loading") {
+  if (state === "loading") {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-        <p className="font-heading font-bold animate-pulse">Loading…</p>
-      </div>
+      <Landing>
+        <p className="py-8 text-center font-bold" role="status">
+          {t("loading")}
+        </p>
+      </Landing>
     );
   }
-  if (state.phase === "missing") return <NotFound />;
+  if (state === "missing") return <NotFound />;
   return (
     <DrawShareLandingView
-      payload={state.payload}
-      slug={slug}
+      payload={state}
       // Fire-and-forget: an analytics write must never block or break routing.
       onConvert={() => void recordShareConvert({ slug }).catch(() => {})}
     />

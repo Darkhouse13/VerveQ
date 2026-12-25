@@ -1,6 +1,6 @@
 import {
   Zap, TrendingUp, Grid3X3, Route, Timer, Swords,
-  CalendarHeart, Hourglass, Shirt, Type,
+  CalendarHeart, Hourglass, Shirt, Type, UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
@@ -64,6 +64,8 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
   // Forgotten Club — five players a day: name a club each played for, the
   // rarer the better. Football-only, no endless.
   { key: "forgottenClub", icon: Shirt, color: "orange", to: () => SHELL_ROUTES.forgottenClubPlay },
+  // The Draw: pick six, beat five opponents in a row. One game a day.
+  { key: "draw", icon: UsersRound, color: "outline", to: () => "/draw" },
   // Live Match is parked: nothing in the product can create a live match any
   // more (the challenge subsystem and createFromChallenge were removed), so
   // the tile would advertise a dead end. /live-match stays routable as a
@@ -78,14 +80,14 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
 //
 //   TODAY      the shelf, always in view. Its order is the order of the 3D
 //              camera's stops (attic/world.js visit), so the two change together.
-//              Career Path closes it: no daily, but the most-played mode.
+//              Every game on it has a new round each day.
 //   FRIENDS    Arena, a live room.
-//   MORE GAMES one short scroll down.
+//   MORE GAMES one short scroll down: Daily Survival, then the games without a daily.
 //
 // Every live mode sits in exactly one section (competeCollapseContract).
-export const PLAY_TODAY_KEYS = ["forgottenClub", "missingLetters", "whosOlder", "daily", "careerPath"] as const;
+export const PLAY_TODAY_KEYS = ["forgottenClub", "missingLetters", "whosOlder", "daily", "draw"] as const;
 export const PLAY_FRIEND_KEYS = ["arena"] as const;
-export const PLAY_MORE_KEYS = ["verveGrid", "higherLower", "blitz", "dailySurvival"] as const;
+export const PLAY_MORE_KEYS = ["dailySurvival", "careerPath", "verveGrid", "higherLower", "blitz"] as const;
 
 /** The tiles for a key list, in the list's order (unknown keys dropped). */
 export function tilesByKeys(keys: readonly string[], from: ModeTile[] = COMPETE_MODE_TILES): ModeTile[] {

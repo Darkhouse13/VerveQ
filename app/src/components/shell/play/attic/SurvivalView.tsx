@@ -99,6 +99,7 @@ export function SurvivalView(p: SurvivalViewProps) {
           inputRef={input}
           inputTestId="survival-input"
           goTestId="survival-guess"
+          testId="survival"
         />
         <div className="at-three">
           {key(p.help, "survival-help")}

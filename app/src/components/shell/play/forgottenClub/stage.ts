@@ -49,6 +49,8 @@ export interface Stage {
   cues(): AtticCue[];
   after(): void;
   calm(v: boolean): void;
+  /** The part of the page whose keys the scene draws as solid things; false when the page must paint them itself. */
+  solid(root: HTMLElement | null): boolean;
   size(w: number, h: number): void;
   dispose(): void;
 }
@@ -91,6 +93,8 @@ export async function loadWorldStage(
     },
     frame: (what, room, height) => {
       const mine = ++framing;
+      // The page has just been laid out again: the keys may have moved.
+      world.pads.touch();
       // A new scene has no picture yet, and its camera takes a moment to settle; behind the scorer it goes on moving.
       const until = performance.now() + 1500;
       const fit = () => {
@@ -122,7 +126,15 @@ export async function loadWorldStage(
     cues: () => world.cues(),
     after: () => world.after(),
     calm: (v) => world.calm(v),
-    size: (w, h) => world.size(w, h),
+    solid: (root) => {
+      if (gone || attic.world() !== world) return false;
+      world.pads.use(root);
+      return true;
+    },
+    size: (w, h) => {
+      world.size(w, h);
+      world.pads.touch();
+    },
     dispose: () => {
       gone = true;
       world.close(1);
@@ -300,6 +312,7 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
   };
   return {
     flat: true,
+    solid: () => false,
     title: () => start({ kind: "title" }),
     score: () => {},
     ask: (_i, player) => {

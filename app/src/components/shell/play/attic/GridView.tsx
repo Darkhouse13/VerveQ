@@ -11,7 +11,10 @@ import { Trans, useTranslation } from "react-i18next";
 import { countryName } from "@/lib/countryName";
 import type { VerveGridViewModel } from "@/hooks/useVerveGrid";
 import { clubKit } from "./clubKit";
+import { Keys } from "../keyboard/Keys";
+import { addKey, dropKey, useOwnKeys } from "../keyboard/useOwnKeys";
 import { fitText, inkOn, useStage } from "./stage";
+import { Line } from "./Typing";
 
 const PLAIN = "#c9a66b";
 const WOOD = { p: "plain", a: PLAIN, b: PLAIN, s: PLAIN, k: PLAIN };
@@ -26,6 +29,7 @@ const shirtName = (name: string) => {
 
 export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before?: ReactNode; after?: ReactNode }) {
   const { t, i18n } = useTranslation("play");
+  const own = useOwnKeys();
   const cab = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const opened = useRef<number | null>(null);
@@ -129,21 +133,15 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
         <p className="at-fw">
           <b>{activeCriteria.colLabel}</b> × <b>{activeCriteria.rowLabel}</b> <em>{t("grid.guessesLeft", { count: vm.remainingGuesses })}</em>
         </p>
-        <div className="at-field" data-pad="plate" data-c="cream" data-thick="6">
-          <input
-            ref={input}
-            value={vm.searchQuery}
-            onChange={(e) => vm.setSearchQuery(e.target.value)}
-            aria-label={t("grid.searchPlaceholder")}
-            placeholder={t("grid.searchPlaceholder")}
-            autoComplete="off"
-            autoCapitalize="words"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            data-testid="grid-search-input"
-          />
-        </div>
+        <Line
+          value={vm.searchQuery}
+          onChange={vm.setSearchQuery}
+          label={t("grid.searchPlaceholder")}
+          own={own}
+          inputRef={input}
+          testId="grid-search-input"
+          enterKeyHint="search"
+        />
         <ul className="at-fl" aria-live="polite">
           {!asked ? (
             <li className="at-none">{t("grid.minCharsHint", { count: vm.minChars })}</li>
@@ -167,9 +165,19 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
             ))
           )}
         </ul>
+        {own ? (
+          <Keys
+            testId="grid-search"
+            disabled={vm.submitting}
+            onLetter={(k) => vm.setSearchQuery(addKey(vm.searchQuery, k))}
+            onSpace={() => vm.setSearchQuery(addKey(vm.searchQuery, " "))}
+            onDelete={() => vm.setSearchQuery(dropKey(vm.searchQuery))}
+          />
+        ) : (
         <p className="at-lock">
           <Trans i18nKey="grid.lockInReassurance" ns="play" components={{ strong: <b /> }} />
         </p>
+        )}
         <button type="button" className="at-go at-s" data-pad="key" data-c="slate" onClick={vm.closeSheet} data-testid="grid-search-close">
           {t("grid.close")}
         </button>

@@ -244,6 +244,8 @@ export default function ForgottenClubPlayScreen() {
     else s.title();
   }, []);
 
+  const solid = useCallback((keys: HTMLElement | null) => hostRef.current?.stage?.solid(keys) ?? false, []);
+
   /** Keeps the scene clear of the ticket, the keyboard and the panels. */
   const settleLift = useCallback(() => {
     const root = rootRef.current;
@@ -267,7 +269,7 @@ export default function ForgottenClubPlayScreen() {
     if (what === "title") room.bottom = (edge(".fc-dock > *", "top") ?? h) - 12;
     else if (what === "ask") {
       room.top = (edge(".fc-under > :first-child", "bottom") ?? edge(".fc-ticket", "bottom") ?? head) + 4;
-      room.bottom = h - 8;
+      room.bottom = (edge(".fc-keys", "top") ?? h) - 8;
     } else {
       const top = edge(".fc-sheet > *", "top");
       if (top === null) return;
@@ -911,6 +913,7 @@ export default function ForgottenClubPlayScreen() {
             feedback={feedback}
             bad={bad}
             busy={busy}
+            solid={solid}
           />
         )}
 

@@ -16,6 +16,8 @@ import { countryName } from "@/lib/countryName";
 import { Search } from "lucide-react";
 import { Sheet, SheetClose, SheetTitle } from "@/components/ui/sheet";
 import { Card } from "@/components/ui/card";
+import { KeysUnder } from "../keyboard/KeysUnder";
+import { keysMode } from "../keyboard/useOwnKeys";
 import { monogram } from "./difficulty";
 import type { GridSearchResult } from "@/hooks/useVerveGrid";
 
@@ -93,6 +95,7 @@ export function GridSearchSheet({
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            inputMode={keysMode()}
             placeholder={t("grid.searchPlaceholder")}
             className="flex-1 min-w-0 bg-transparent outline-none font-body font-semibold text-body-sm text-foreground placeholder:text-muted-foreground"
           />
@@ -153,7 +156,9 @@ export function GridSearchSheet({
 
       {/* no-leak reassurance */}
       <div className="shrink-0 px-4 py-3 border-t-[3px] border-border bg-muted">
-        <p className="font-mono text-meta leading-relaxed text-muted-foreground">
+        {/* On a phone the keys take this place. */}
+        <KeysUnder value={query} onChange={setQuery} testId="grid-search" disabled={submitting} />
+        <p className="mt-3 font-mono text-meta leading-relaxed text-muted-foreground first:mt-0">
           <Trans
             i18nKey="grid.lockInReassurance"
             ns="play"

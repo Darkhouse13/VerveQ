@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarHeart, ChevronRight, House, Shirt, Star, Type, Users } from "lucide-react";
+import { CalendarHeart, ChevronRight, House, Layers, Shirt, Star, Type, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -72,15 +72,18 @@ export function ResultActions({ primary, asked = false, next, secondary = [], no
   );
 }
 
-/** The identifying tile per target: each daily in its own mode color. */
+type TileKey = Extract<NextToday, { kind: "game" }>["game"] | "home";
+
+/** The identifying tile per target: each daily in its own mode color. A game without one crashes every result. */
 const TILE = {
   older: { cls: "bg-electric-blue text-ink", Icon: Users },
   letters: { cls: "bg-hot-pink text-ink", Icon: Type },
   forgotten: { cls: "bg-orange text-ink", Icon: Shirt },
   quiz: { cls: "bg-yellow text-ink", Icon: Star },
   survival: { cls: "bg-yellow text-ink", Icon: CalendarHeart },
+  draw: { cls: "bg-hot-pink text-ink", Icon: Layers },
   home: { cls: "bg-muted text-foreground", Icon: House },
-} as const;
+} satisfies Record<TileKey, { cls: string; Icon: typeof House }>;
 
 /**
  * "Next today": a card-link to the other daily, or to Home once both are

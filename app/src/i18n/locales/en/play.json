@@ -319,6 +319,9 @@
   "attic": {
     "typeName": "Type a name"
   },
+  "keyboard": {
+    "space": "Space"
+  },
   "grid": {
     "ask": "Tap a box. Name someone who fits both.",
     "quit": "Quit",
@@ -702,6 +705,10 @@
       "survival": {
         "title": "Daily Survival",
         "body": "Same 10 rounds for everyone."
+      },
+      "draw": {
+        "title": "The Draw",
+        "body": "Pick six players, beat five opponents."
       },
       "forgotten": {
         "title": "Forgotten Club",

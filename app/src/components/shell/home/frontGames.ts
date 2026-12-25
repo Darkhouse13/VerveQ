@@ -6,6 +6,7 @@ import { COMPETE_MODE_TILES, PLAY_MORE_KEYS, PLAY_TODAY_KEYS, tilesByKeys, type 
 import arena from "./img/arena.webp";
 import blitz from "./img/blitz.webp";
 import clubs from "./img/clubs.webp";
+import draw from "./img/draw.webp";
 import grid from "./img/grid.webp";
 import higher from "./img/higher.webp";
 import letters from "./img/letters.webp";
@@ -28,13 +29,18 @@ export const GAME_PICTURE: Record<string, string> = {
   higherLower: higher,
   blitz,
   dailySurvival: survival,
+  draw,
   arena,
 };
 
-/** The shelf. Its order is the order of the camera's stops (world.visit 1 to 5; 0 is the cat). */
+/** The shelf: today's games. */
 export const SHELF: ModeTile[] = tilesByKeys(PLAY_TODAY_KEYS);
 export const MORE: ModeTile[] = tilesByKeys(PLAY_MORE_KEYS);
 export const ARENA: ModeTile = COMPETE_MODE_TILES.find((t) => t.key === "arena")!;
+
+/** Where the camera goes for each (world.visit): the cat first, then the shelf. */
+const SPOT: Record<string, number> = { forgottenClub: 1, missingLetters: 2, whosOlder: 3, daily: 4, careerPath: 5, draw: 7 };
+export const stopFor = (at: number) => (at === 0 ? 0 : SPOT[SHELF[at - 1].key]);
 
 /** Where the camera waits once the page is scrolled down: at the moon. */
 export const MOON = 6;
@@ -47,6 +53,7 @@ export const GAME_TEST_ID: Record<string, string> = {
   daily: "home-daily-card",
   dailySurvival: "home-daily-survival-card",
   careerPath: "home-career-path-card",
+  draw: "home-draw-card",
 };
 
 /** What the server says about today's round of a game; absent until it says so. */

@@ -9,6 +9,8 @@
  * board contents. Inputs are restricted to round outcomes + synergy tags.
  */
 
+import { DRAW_CLUB_NAMES } from "./drawClubNames";
+
 /** The share-landing route: verveq.com/s/r/<slug> (duel /s/d/ precedent). */
 export const RUN_SHARE_PATH_PREFIX = "/s/r/";
 
@@ -56,21 +58,18 @@ export function shortTag(tag: string): string {
   return tag.replace(/^[A-Z]+_/, "");
 }
 
+/** The cards' four age groups, filed under decade tags counted from 1960 (drawCardsReal `eraIndex`). */
+const AGE_GROUP: Record<string, string> = { ERA_1960s: "Before 1980", ERA_1970s: "1980s-90s", ERA_1980s: "2000s", ERA_1990s: "2010s on" };
+
 /** "CLUB_D" → "CLUB D" (identity/share lines). */
 export function spacedTag(tag: string): string {
-  if (tag.startsWith("ERA_")) return `${shortTag(tag)} ERA`;
+  if (tag.startsWith("ERA_")) return AGE_GROUP[tag] ?? shortTag(tag);
   return tag.replace("_", " ");
 }
 
 export function formatMult(mult: number): string {
   return `×${(Math.round(mult * 100) / 100).toString()}`;
 }
-
-const FAMILY_WORD: Record<ShareSynergyFamily, string> = {
-  club: "SPINE",
-  nation: "BLOC",
-  era: "WAVE",
-};
 
 /** Rounds emoji trail: 🟩 cleared, 💥 bust; 🏦 bank / 👑 full clear cap. */
 export function buildTrail(
@@ -85,7 +84,7 @@ export function buildTrail(
 
 /**
  * Build identity line from the largest FIELDED chain across the run, e.g.
- * "CLUB D SPINE ×1.63". Chains come from granted round synergies (fielded
+ * "Barcelona ×1.63". Chains come from granted round synergies (fielded
  * cards only, by engine contract) — tags, never card names.
  */
 export function buildIdentity(rounds: ShareRound[]): string | null {
@@ -98,5 +97,6 @@ export function buildIdentity(rounds: ShareRound[]): string | null {
     }
   }
   if (!best) return null;
-  return `${spacedTag(best.tag)} ${FAMILY_WORD[best.family]} ${formatMult(best.mult)}`;
+  const name = best.family === "club" ? (DRAW_CLUB_NAMES[best.tag] ?? spacedTag(best.tag)) : spacedTag(best.tag);
+  return `${name} ${formatMult(best.mult)}`;
 }

@@ -1,25 +1,21 @@
 /**
- * Full-loop acceptance (Ticket B): the whole mode is playable against
- * LocalMockApi — entry → 6-pick draft → rounds with bench → bank/bust/
- * fullclear → result → share card render. Also locks the UI-side choice
- * submission ordering: a double-tap on an offer submits exactly one pick.
+ * The Draw from the first visit to the result, against LocalMockApi: what a
+ * player taps, what stands between them and the game, and what a failing
+ * server looks like.
  */
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ConvexError } from "convex/values";
 import { LocalMockApi } from "@/lib/drawApi";
-import { DrawExperience } from "@/pages/draw/DrawScreen";
 import type { DrawFaultMode } from "@/lib/drawApi/localMock";
-import {
-  DRAW_AUTH_REQUIRED_CODE,
-  DRAW_DISABLED_CODE,
-} from "../../convex/lib/drawMessages";
+import { DrawExperience } from "@/pages/draw/DrawScreen";
+import { DRAW_AUTH_REQUIRED_CODE, DRAW_DISABLED_CODE } from "../../convex/lib/drawMessages";
 
 const FIXED_NOW = Date.parse("2026-07-16T12:00:00.000Z");
+const newApi = (fault?: DrawFaultMode) => new LocalMockApi({ now: () => FIXED_NOW, storage: null, fault });
 
-function renderDraw() {
-  const api = new LocalMockApi({ now: () => FIXED_NOW, storage: null });
+function show(api = newApi()) {
   render(
     <MemoryRouter initialEntries={["/draw"]}>
       <DrawExperience api={api} revealMs={0} />
@@ -28,197 +24,181 @@ function renderDraw() {
   return api;
 }
 
-/** Render against a mock armed with one of the real backend failure modes. */
-function renderFaulted(fault: DrawFaultMode) {
-  const api = new LocalMockApi({ now: () => FIXED_NOW, storage: null, fault });
-  render(
-    <MemoryRouter initialEntries={["/draw"]}>
-      <DrawExperience api={api} revealMs={0} />
-    </MemoryRouter>,
-  );
-  return api;
+const pickOf = (n: number) => screen.findByText(`Pick player ${n} of 6`);
+
+async function pickSix() {
+  for (let row = 1; row <= 6; row++) {
+    await pickOf(row);
+    fireEvent.click(screen.getByTestId("draw-offer-0"));
+    fireEvent.click(screen.getByTestId("draw-confirm-pick"));
+  }
+  await screen.findByTestId("draw-confirm-bench");
 }
 
-describe("Draw full loop against LocalMockApi", () => {
-  it("plays entry → draft → rounds (bench each) → terminal → result + share card", async () => {
-    renderDraw();
+async function playRound() {
+  const play = await screen.findByTestId("draw-confirm-bench");
+  await waitFor(() => expect(play).toBeEnabled());
+  fireEvent.click(play);
+  await screen.findByTestId("draw-verdict");
+}
 
-    // S1 — entry: board number visible, gauntlet strip visible pre-draft.
-    const cta = await screen.findByTestId("draw-entry-cta");
-    expect(cta).toHaveTextContent("Play today's board");
-    expect(screen.getByTestId("draw-fixture-strip")).toBeInTheDocument();
-    fireEvent.click(cta);
+beforeEach(() => window.localStorage.clear());
 
-    // S2 — draft: 6 picks, always the first offer. Ticket F (F2a) made the
-    // pick two-step, so each row is select-then-confirm: the first tap only
-    // lifts the card, and the mini-gauntlet + ghost meters appear before
-    // anything is committed.
-    for (let row = 0; row < 6; row++) {
-      const pickLabel = await screen.findByText(`PICK ${row + 1}/6`);
-      expect(pickLabel).toBeInTheDocument();
-      fireEvent.click(screen.getByTestId("draw-offer-0")); // select
-      expect(screen.getByTestId("draw-pick-impact")).toBeInTheDocument();
-      fireEvent.click(screen.getByTestId("draw-offer-0")); // confirm
-    }
-
-    // S3 — rounds: bench chip 0, confirm, then push while offered (up to the
-    // boss); ends on bust or full clear, both legal terminals for this line.
+describe("The Draw, start to finish", () => {
+  it("rules, six picks, rounds, result", async () => {
+    show();
+    // The rules and all five opponents, before the first pick.
+    fireEvent.click(await screen.findByTestId("draw-entry-cta"));
+    await pickSix();
     for (let round = 0; round < 5; round++) {
-      const chip = await screen.findByTestId("draw-squad-chip-0");
-      fireEvent.click(chip);
-      const confirm = screen.getByTestId("draw-confirm-bench");
-      await waitFor(() => expect(confirm).toBeEnabled());
-      fireEvent.click(confirm);
-
-      // Reveal resolves (revealMs=0) into PUSH/BANK or a terminal CONTINUE.
-      const next = await waitFor(() => {
-        const push = screen.queryByTestId("draw-push");
-        const done = screen.queryByTestId("draw-continue");
-        if (!push && !done) throw new Error("still resolving");
-        return push ?? done!;
-      });
-      if (next.dataset.testid === "draw-continue") {
-        fireEvent.click(next);
+      await playRound();
+      const end = screen.queryByTestId("draw-continue");
+      if (end) {
+        fireEvent.click(end);
         break;
       }
-      fireEvent.click(next);
+      fireEvent.click(screen.getByTestId("draw-push"));
+      await screen.findByTestId("draw-confirm-bench");
     }
-
-    // S4 — result: outcome card, final score, share card (S5), board reveal.
-    const result = await screen.findByTestId("draw-result-stage");
-    expect(result).toBeInTheDocument();
-    expect(screen.getByTestId("draw-final-score")).toBeInTheDocument();
-    expect(screen.getByTestId("draw-share-card")).toBeInTheDocument();
-    expect(screen.getByTestId("draw-board-reveal")).toBeInTheDocument();
-    expect(screen.getByTestId("draw-share-btn")).toBeInTheDocument();
-    expect(screen.getByTestId("draw-countdown")).toBeInTheDocument();
+    expect(await screen.findByTestId("draw-result-stage")).toBeInTheDocument();
+    for (const id of ["draw-final-score", "draw-board-reveal", "draw-share-btn", "draw-countdown"]) {
+      expect(screen.getByTestId(id)).toBeInTheDocument();
+    }
   });
 
-  it("a mashed offer submits exactly one pick (ordering guard)", async () => {
-    const api = renderDraw();
+  it("shows all five opponents with the rules, and again from inside the game", async () => {
+    show();
+    await screen.findByTestId("draw-entry");
+    expect(screen.getAllByTestId(/^draw-opponent-\d$/)).toHaveLength(5);
+    fireEvent.click(screen.getByTestId("draw-entry-cta"));
+    await pickOf(1);
+    fireEvent.click(screen.getByTestId("draw-opponents-open"));
+    expect(screen.getAllByTestId(/^draw-opponent-\d$/)).toHaveLength(5);
+    fireEvent.click(screen.getByTestId("draw-opponents-close"));
+    expect(await pickOf(1)).toBeInTheDocument();
+  });
+
+  it("nothing is picked until the player says so, and a mashed key picks once", async () => {
+    const api = show();
     fireEvent.click(await screen.findByTestId("draw-entry-cta"));
-
-    const offer = await screen.findByTestId("draw-offer-0");
-    // Ticket F (F2a) re-shaped what a double-tap MEANS: two taps are now a
-    // legitimate select-then-confirm, i.e. exactly one pick by design. So the
-    // guard is probed by mashing — taps 1-2 select and commit, and taps 3-4
-    // land in the same frame while that submit is still in flight. The
-    // synchronous busy ref must swallow them before React state catches up;
-    // without it, tap 4 would commit a second pick against a stale row.
-    fireEvent.click(offer);
-    fireEvent.click(offer);
-    fireEvent.click(offer);
-    fireEvent.click(offer);
-
-    await screen.findByText("PICK 2/6");
-    const view = await api.startRun(); // resumes the same run
-    expect(view.rowIndex).toBe(1);
-    expect(view.squad).toHaveLength(1);
+    await pickOf(1);
+    const confirm = screen.getByTestId("draw-confirm-pick");
+    fireEvent.click(confirm);
+    expect((await api.startRun()).squad).toHaveLength(0);
+    fireEvent.click(screen.getByTestId("draw-offer-1"));
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await pickOf(2);
+    expect((await api.startRun()).squad).toHaveLength(1);
   });
 
-  it("resumes an in-progress run from entry", async () => {
-    const api = new LocalMockApi({ now: () => FIXED_NOW, storage: null });
-    await api.startRun();
-    await api.submitChoice({ type: "pick", offerIndex: 1 });
+  it("the weakest player sits out already, so one tap plays the round", async () => {
+    show();
+    fireEvent.click(await screen.findByTestId("draw-entry-cta"));
+    await pickSix();
+    const men = screen.getAllByRole("radio");
+    expect(men).toHaveLength(6);
+    expect(men.filter((m) => m.getAttribute("aria-checked") === "true")).toHaveLength(1);
+    const other = men.find((m) => m.getAttribute("aria-checked") !== "true")!;
+    fireEvent.click(other);
+    expect(other).toHaveAttribute("aria-checked", "true");
+    expect(screen.getAllByRole("radio", { checked: true })).toHaveLength(1);
+    await playRound();
+  });
 
-    render(
-      <MemoryRouter initialEntries={["/draw"]}>
-        <DrawExperience api={api} revealMs={0} />
-      </MemoryRouter>,
-    );
-    const cta = await screen.findByTestId("draw-entry-cta");
-    expect(cta).toHaveTextContent("Resume run");
-    fireEvent.click(cta);
-    expect(await screen.findByText("PICK 2/6")).toBeInTheDocument();
+  it("keeping the points goes straight to the result", async () => {
+    show();
+    fireEvent.click(await screen.findByTestId("draw-entry-cta"));
+    await pickSix();
+    await playRound();
+    const keep = screen.queryByTestId("draw-bank");
+    if (!keep) return; // this team lost the first round: nothing to keep
+    fireEvent.click(keep);
+    expect(await screen.findByTestId("draw-result-stage")).toBeInTheDocument();
+    expect(screen.queryByTestId("draw-continue")).not.toBeInTheDocument();
   });
 });
 
-/**
- * Backend failure paths (Ticket D2). The LocalMockApi could not reject at all,
- * so the screens shipped with no failure path: against Convex a failed call
- * pinned the screen on "Loading…" forever and a failed CTA press vanished as
- * an unhandled rejection. The mock now injects the three ways a real backend
- * says no, using the server's own sentences.
- */
-describe("Draw failure surfacing", () => {
-  it("surfaces a network error instead of spinning forever", async () => {
-    renderFaulted("networkError");
-    expect(await screen.findByTestId("draw-error")).toBeInTheDocument();
-    // The exact regression: the stage must LEAVE "loading".
+describe("The Draw, coming back", () => {
+  it("opens on the pick that was left open", async () => {
+    const api = newApi();
+    await api.startRun();
+    await api.submitChoice({ type: "pick", offerIndex: 1 });
+    show(api);
+    expect(await pickOf(2)).toBeInTheDocument();
+    expect(screen.queryByTestId("draw-entry")).not.toBeInTheDocument();
+  });
+
+  it("opens on the result once today's game is played", async () => {
+    const api = newApi();
+    let view = await api.startRun();
+    while (view.phase !== "done") {
+      view = await api.submitChoice(
+        view.phase === "draft" ? { type: "pick", offerIndex: 0 } : view.phase === "bench" ? { type: "bench", squadIndex: 0 } : { type: "bank" },
+      );
+    }
+    show(api);
+    expect(await screen.findByTestId("draw-result-stage")).toBeInTheDocument();
+  });
+
+  it("the rules show on the first visit only", async () => {
+    show();
+    fireEvent.click(await screen.findByTestId("draw-entry-cta"));
+    await pickOf(1);
+    document.body.innerHTML = "";
+    show();
+    expect(await pickOf(1)).toBeInTheDocument();
+    expect(screen.queryByTestId("draw-entry")).not.toBeInTheDocument();
+  });
+});
+
+describe("The Draw, when the server says no", () => {
+  const redacted = (code: string) => {
+    const api = newApi();
+    vi.spyOn(api, "getToday").mockRejectedValue(new ConvexError({ code }));
+    return api;
+  };
+
+  it.each([
+    ["a lost connection", () => newApi("networkError"), /Something went wrong/],
+    ["The Draw closed", () => newApi("gateClosed"), /not open right now/],
+    ["no session", () => newApi("authFailure"), /couldn't start your game/],
+    ["The Draw closed, code only", () => redacted(DRAW_DISABLED_CODE), /not open right now/],
+    ["no session, code only", () => redacted(DRAW_AUTH_REQUIRED_CODE), /couldn't start your game/],
+  ])("says so in plain words: %s", async (_, api, words) => {
+    show(api());
+    expect(await screen.findByTestId("draw-error")).toHaveTextContent(words);
     expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
   });
 
-  it("translates the server flag gate into the mode's own words", async () => {
-    renderFaulted("gateClosed");
-    expect(await screen.findByTestId("draw-error")).toBeInTheDocument();
-    expect(screen.getByText(/THE DRAW is not open yet\./)).toBeInTheDocument();
-  });
-
-  it("translates a lost session into an actionable message, not a raw throw", async () => {
-    renderFaulted("authFailure");
-    expect(await screen.findByTestId("draw-error")).toBeInTheDocument();
-    expect(screen.getByText(/Couldn't start a guest session/)).toBeInTheDocument();
-  });
-
-  // Ticket K1 — prod redaction: the sentence NEVER reaches a prod client, so
-  // the ConvexError code alone (no message anywhere in the error) must be
-  // enough to reach each designed state. This is the case the dev deployment
-  // and the sentence-carrying mock faults above structurally cannot catch.
-  it("recognizes the flag gate by ConvexError code alone (prod-redacted shape)", async () => {
-    const api = new LocalMockApi({ now: () => FIXED_NOW, storage: null });
-    vi.spyOn(api, "getToday").mockRejectedValue(
-      new ConvexError({ code: DRAW_DISABLED_CODE }),
-    );
-    render(
-      <MemoryRouter initialEntries={["/draw"]}>
-        <DrawExperience api={api} revealMs={0} />
-      </MemoryRouter>,
-    );
-    expect(await screen.findByTestId("draw-error")).toBeInTheDocument();
-    expect(screen.getByText(/THE DRAW is not open yet\./)).toBeInTheDocument();
-  });
-
-  it("recognizes a lost session by ConvexError code alone (prod-redacted shape)", async () => {
-    const api = new LocalMockApi({ now: () => FIXED_NOW, storage: null });
-    vi.spyOn(api, "getToday").mockRejectedValue(
-      new ConvexError({ code: DRAW_AUTH_REQUIRED_CODE }),
-    );
-    render(
-      <MemoryRouter initialEntries={["/draw"]}>
-        <DrawExperience api={api} revealMs={0} />
-      </MemoryRouter>,
-    );
-    expect(await screen.findByTestId("draw-error")).toBeInTheDocument();
-    expect(screen.getByText(/Couldn't start a guest session/)).toBeInTheDocument();
-  });
-
-  it("RETRY recovers once the fault clears, without a reload", async () => {
-    const api = renderFaulted("networkError");
-    const retry = await screen.findByText("Retry");
-
-    // The backend comes back; the same screen must recover in place.
+  it("Try again recovers in place", async () => {
+    const api = show(newApi("networkError"));
+    const retry = await screen.findByText("Try again");
     api.setFault(null);
     fireEvent.click(retry);
-
-    const cta = await screen.findByTestId("draw-entry-cta");
-    expect(cta).toHaveTextContent("Play today's board");
+    expect(await screen.findByTestId("draw-entry-cta")).toBeInTheDocument();
     expect(screen.queryByTestId("draw-error")).not.toBeInTheDocument();
   });
 
-  it("a mid-run submit failure surfaces rather than silently un-sticking the button", async () => {
-    const api = new LocalMockApi({ now: () => FIXED_NOW, storage: null });
-    render(
-      <MemoryRouter initialEntries={["/draw"]}>
-        <DrawExperience api={api} revealMs={0} />
-      </MemoryRouter>,
-    );
+  it("a pick that fails is said, and the game goes on from there", async () => {
+    const api = show();
     fireEvent.click(await screen.findByTestId("draw-entry-cta"));
-    await screen.findByTestId("draw-offer-0");
-
-    // The connection drops mid-draft; the next pick must not be swallowed.
+    await pickOf(1);
     api.setFault("networkError");
-    fireEvent.click(screen.getByTestId("draw-offer-0")); // select
-    fireEvent.click(screen.getByTestId("draw-offer-0")); // confirm — this call fails
-    expect(await screen.findByTestId("draw-error")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("draw-offer-0"));
+    fireEvent.click(screen.getByTestId("draw-confirm-pick"));
+    const retry = await screen.findByText("Try again");
+    api.setFault(null);
+    fireEvent.click(retry);
+    expect(await pickOf(1)).toBeInTheDocument();
+  });
+});
+
+describe("Browser translation", () => {
+  it("is kept off the page it would break (React would lose its own text nodes)", async () => {
+    show();
+    const root = (await screen.findByTestId("draw-entry")).closest('[translate="no"]');
+    expect(root).toHaveClass("notranslate");
   });
 });

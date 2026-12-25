@@ -19,6 +19,7 @@
  *     link" and "live room" halves of Challenge a friend), and every tile
  *     routes to a concrete deep link.
  */
+import { stopFor } from "@/components/shell/home/frontGames";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
@@ -108,12 +109,13 @@ describe("Play's sections hold every live mode exactly once", () => {
   });
 
   it("keeps the shelf in the order of the 3D camera's stops", () => {
-    // world.visit(1..5) flies to these five places in this order (attic/world.js):
-    // reordering the list alone would show one game and play another.
-    expect(sections.today).toEqual(["forgottenClub", "missingLetters", "whosOlder", "daily", "careerPath"]);
+    // Every game under "Today's games" has a new round each day.
+    expect(sections.today).toEqual(["forgottenClub", "missingLetters", "whosOlder", "daily", "draw"]);
+    // world.visit(n) flies to these places (attic/world.js SPOTS): the wrong number shows one game and plays another.
+    expect([0, 1, 2, 3, 4, 5].map(stopFor)).toEqual([0, 1, 2, 3, 4, 7]);
     // Arena is the one friends entry.
     expect(sections.friends).toEqual(["arena"]);
-    expect(sections.more).toEqual(["verveGrid", "higherLower", "blitz", "dailySurvival"]);
+    expect(sections.more).toEqual(["dailySurvival", "careerPath", "verveGrid", "higherLower", "blitz"]);
   });
 
   it("no tile is ranked any more (ranked modes retired 2026-11-27)", () => {

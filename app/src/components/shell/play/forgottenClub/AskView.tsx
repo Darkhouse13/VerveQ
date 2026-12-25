@@ -3,8 +3,10 @@
  * club. The form is on screen from the tap that asked for the player, before
  * the player has arrived: a phone only opens its keyboard inside that tap.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type MutableRefObject, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { Keys } from "../keyboard/Keys";
+import { addKey, dropKey, useOwnKeys } from "../keyboard/useOwnKeys";
 import { PropButton } from "./PropButton";
 import type { Player } from "./types";
 
@@ -40,6 +42,7 @@ export function AskView({
   feedback,
   bad,
   busy,
+  solid,
 }: {
   player: Player | null;
   /** performance.now() at which the clock reads 0. */
@@ -54,6 +57,8 @@ export function AskView({
   /** Bumped by every miss: replays the shake. */
   bad: number;
   busy: boolean;
+  /** Hands the keys to the 3D scene to draw; false when this page paints them. */
+  solid: (keys: HTMLElement | null) => boolean;
 }) {
   const { t } = useTranslation("play");
   const [seconds, setSeconds] = useState<number | null>(null);
@@ -82,19 +87,38 @@ export function AskView({
   }, [name]);
 
   // Restart the shake without remounting the input (that would drop the keyboard).
+  const line = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
-    const el = inputRef.current;
+    const el = line.current;
     if (!el) return;
     el.classList.remove("fc-bad");
     if (!bad) return;
     void el.offsetWidth;
     el.classList.add("fc-bad");
-  }, [bad, inputRef]);
+  }, [bad]);
+
+  const own = useOwnKeys();
+  const keys = useRef<HTMLDivElement>(null);
+  const [painted, setPainted] = useState(true);
+  useLayoutEffect(() => {
+    if (!own) return;
+    setPainted(!solid(keys.current));
+    return () => void solid(null);
+    // The stage may change between two players: the drawn pitch first, the stadium once it has loaded.
+  }, [own, solid, name]);
+  // After a miss the next letter starts a new name, as if the old one were selected.
+  const [old, setOld] = useState(false);
+  useEffect(() => setOld(bad > 0), [bad]);
+  useEffect(() => setOld(false), [name]);
+  const type = (next: string) => {
+    setOld(false);
+    onText(next.slice(0, 80));
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (text.trim()) onShoot();
-    else inputRef.current?.focus();
+    else line.current?.focus();
   };
 
   const message =
@@ -138,7 +162,15 @@ export function AskView({
         </div>
         <form className="fc-paper" onSubmit={submit} noValidate>
           <input
-            ref={inputRef}
+            // With our own keys the screen must not be able to focus it: that raises the phone's.
+            ref={(el) => {
+              line.current = el;
+              (inputRef as MutableRefObject<HTMLInputElement | null>).current = own ? null : el;
+            }}
+            inputMode={own ? "none" : undefined}
+            onPointerDown={own ? (e) => e.preventDefault() : undefined}
+            data-typing={own && text && !old ? "" : undefined}
+            data-old={own && old ? "" : undefined}
             className="fc-answer"
             data-testid="forgotten-club-answer"
             aria-label={t("forgottenClub.askLabel")}
@@ -177,6 +209,16 @@ export function AskView({
           )}
         </div>
       </div>
+      {own && (
+        <div ref={keys} className={painted ? "fc-keys kb-flat" : "fc-keys fc-solid"}>
+          <Keys
+            testId="forgotten-club"
+            onLetter={(k) => type(addKey(old ? "" : text, k))}
+            onSpace={() => type(addKey(text, " "))}
+            onDelete={() => type(dropKey(text))}
+          />
+        </div>
+      )}
     </main>
   );
 }

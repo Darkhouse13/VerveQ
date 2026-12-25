@@ -169,9 +169,10 @@ describe("onboarded home (username-only session)", () => {
       "home-missing-letters-card",
       "home-whos-older-card",
       "home-daily-card",
-      "home-career-path-card",
+      "home-draw-card",
       "home-more-games",
       "home-daily-survival-card",
+      "home-career-path-card",
       "home-friends-card",
       "home-coffee",
     ].map(at);

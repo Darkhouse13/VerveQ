@@ -6,22 +6,22 @@
  * Two entry points:
  *  - `nextTodayTarget` — the reel games (Who's Older, Missing Letters,
  *    Forgotten Club), which point at each other in turn and then Home;
- *  - `nextTodayFrom` — all five dailies (P3.1 added the Daily Quiz and Daily
+ *  - `nextTodayFrom` — all the dailies (with the Daily Quiz, The Draw and Daily
  *    Survival), walking the Today row from the one just played. The solo
  *    modes pass `null` and get the first unfinished daily.
  */
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { DAILY_GAMES, type DailyGame } from "../../../../../convex/lib/dailyGames";
 
-/** Every daily on Home's Today row: the reel games plus the Daily Quiz / Survival. */
-export type TodayGame = DailyGame | "quiz" | "survival";
+/** Every daily on Home's Today row: the reel games plus the Daily Quiz, The Draw and Daily Survival. */
+export type TodayGame = DailyGame | "quiz" | "survival" | "draw";
 
 export type NextToday =
   | { kind: "game"; game: TodayGame; route: string }
   | { kind: "home"; route: string };
 
 /** Home's Today row, left to right. */
-export const TODAY_ORDER: ReadonlyArray<TodayGame> = ["older", "letters", "forgotten", "quiz", "survival"];
+export const TODAY_ORDER: ReadonlyArray<TodayGame> = ["older", "letters", "forgotten", "quiz", "draw", "survival"];
 
 const TODAY_ROUTE: Record<TodayGame, string> = {
   older: SHELL_ROUTES.whosOlderPlay,
@@ -29,6 +29,7 @@ const TODAY_ROUTE: Record<TodayGame, string> = {
   forgotten: SHELL_ROUTES.forgottenClubPlay,
   quiz: SHELL_ROUTES.dailyPlay,
   survival: "/daily-survival",
+  draw: "/draw",
 };
 
 const HOME: NextToday = { kind: "home", route: SHELL_ROUTES.home };

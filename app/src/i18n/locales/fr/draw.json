@@ -1,82 +1,89 @@
 {
   "title": "The Draw",
-  "board": "Plateau n°{{n}}",
+  "board": "Jour {{n}}",
   "loading": "Chargement…",
   "quit": "Quitter",
   "home": "Accueil",
-  "streakLabel": "Série : {{count}}",
-  "bankedLabel": "En banque : {{value}}",
+  "streakLabel": "Jours de suite : {{count}}",
+  "bankedLabel": "Points pour l'instant : {{value}}",
   "error": {
-    "title": "Impossible de charger le plateau",
-    "guest": "Impossible de lancer une session invité. Vérifie ta connexion et réessaie.",
-    "disabled": "THE DRAW n'est pas encore ouvert.",
+    "title": "Impossible de charger les joueurs du jour",
+    "guest": "Impossible de lancer ta partie. Vérifie ta connexion et réessaie.",
+    "disabled": "The Draw n'est pas ouvert pour le moment.",
+    "other": "Un problème est survenu. Ta partie est enregistrée : réessaie.",
     "retry": "Réessayer",
-    "leave": "Quitter"
+    "leave": "Accueil"
   },
   "entry": {
-    "eyebrow": "Un plateau par jour · le même pour tous",
-    "gauntletTitle": "Le parcours",
-    "gauntletBody": "Cinq adversaires à la suite. Chacun fait marquer plus certains joueurs, et moins d'autres.",
-    "clearsAt": "À battre",
-    "howTitle": "Comment jouer",
-    "howDraft": "Recrute six joueurs : choisis une carte dans chaque rangée de trois.",
-    "howBench": "À chaque manche, mets un joueur sur le banc. Les cinq autres marquent contre l'adversaire.",
-    "howClear": "Atteins le score de l'adversaire pour le passer. Ensuite, BANK pour garder tes points, ou PUSH pour affronter le suivant.",
-    "howBust": "Rate un score et c'est perdu : tu ne gardes que {{pct}} % de tes points.",
-    "play": "Jouer le plateau du jour",
-    "resume": "Reprendre la partie",
-    "seeResult": "Voir le résultat"
+    "howTitle": "Comment ça marche",
+    "howDraft": "Choisis six joueurs, un sur trois à chaque fois.",
+    "howBench": "Cinq adversaires t'attendent. Contre chacun, un joueur reste sur le banc et les cinq autres marquent des points.",
+    "howClear": "Bats le score de l'adversaire, puis choisis : garder tes points, ou continuer pour en gagner plus.",
+    "howBust": "Si tu perds, tu ne gardes que {{pct}} % de tes points.",
+    "opponents": "Les cinq adversaires du jour",
+    "play": "Choisir mon équipe"
   },
-  "draft": {
-    "pickCount": "CHOIX {{n}}/{{total}}",
-    "pick": "Choisir {{name}}",
-    "banked": "EN BANQUE",
-    "firstClearsAt": "F1 À BATTRE",
-    "tapToSee": "Touche une carte pour voir son effet",
-    "vsGauntlet": "{{name}} FACE AU PARCOURS",
-    "next": "SUIVANT",
-    "onPaper": "SUR LE PAPIER",
-    "onPaperSub": "meilleurs cinq · avant la forme",
-    "fixtureShort": "F{{n}}"
+  "team": {
+    "ask": "Choisis le joueur {{n}} sur {{total}}",
+    "strong": "Fort contre {{names}}",
+    "weak": "Faible contre {{names}}",
+    "even": "Pareil contre tous les adversaires",
+    "yours": "Ton équipe : {{names}}",
+    "none": "Touche un joueur pour voir contre qui il est fort",
+    "pick": "Prendre {{name}}",
+    "choose": "Choisis un joueur"
+  },
+  "bonus": {
+    "line": "{{n}} joueurs {{what}} : tous les points {{mult}}",
+    "short": "{{n}} joueurs {{what}} {{mult}}",
+    "almost": "{{n}} joueurs {{what}}. Un de plus : tous les points {{mult}}"
+  },
+  "opponents": {
+    "title": "Adversaires",
+    "beat": "à battre",
+    "worth": "Ton équipe vaut environ {{n}}",
+    "help": "Trois joueurs ou plus du même club, du même pays ou de la même époque font monter les points de toute l'équipe.",
+    "close": "Retour au jeu"
   },
   "round": {
-    "fixture": "MATCH {{n}}/{{total}}",
-    "boss": "BOSS",
-    "clearsAt": "À BATTRE",
-    "benched": "BANC",
-    "yourFive": "TES CINQ",
-    "ifYouPush": "SI TU PUSH",
-    "banked": "EN BANQUE",
-    "bustKeeps": "SI PERDU",
-    "tapToBench": "Touche un joueur pour le mettre sur le banc",
-    "confirm": "Valider la compo",
-    "resolving": "Calcul…",
-    "bank": "BANK",
-    "push": "PUSH",
-    "pts": "{{n}} pts",
-    "nextClearsAt": "suivant : {{n}}",
-    "seeResultBusted": "Perdu · voir le résultat",
-    "seeResultFullClear": "Sans faute · voir le résultat",
-    "seeResult": "Voir le résultat",
-    "needed": "OBJECTIF {{n}}",
-    "chain": "CHAÎNE {{tag}}",
-    "cleared": "PASSÉ",
-    "busted": "PERDU",
-    "hint": {
-      "HOT": "Indice de forme : en feu",
-      "NEUTRAL": "Indice de forme : neutre",
-      "COLD": "Indice de forme : à froid"
-    }
+    "opponent": "Adversaire {{n}} sur {{total}} : {{name}}",
+    "who": "Qui reste sur le banc ?",
+    "hot": "en forme",
+    "cold": "hors de forme",
+    "out": "banc",
+    "need": "{{n}} à battre : {{chance}}",
+    "signs": "Flamme en forme, flocon non : juste {{n}} fois sur 10",
+    "play": "Jouer",
+    "won": "Tu as battu {{name}}",
+    "lost": "{{name}} t'a battu",
+    "score": "{{score}} points, {{need}} à battre",
+    "next": "Ensuite : {{name}}, {{n}} à battre",
+    "best": "Tes cinq meilleurs : {{chance}}",
+    "risk": "Si tu perds, tu gardes {{n}}",
+    "keep": "Garder {{n}} points",
+    "on": "Continuer",
+    "result": "Voir ton résultat"
   },
-  "zone": {
-    "SAFE": "SÛR",
-    "TIGHT": "SERRÉ",
-    "LONGSHOT": "RISQUÉ"
+  "chance": {
+    "n": "{{n}} chances sur 10",
+    "sure": "presque sûr",
+    "none": "presque aucune chance"
   },
-  "family": {
-    "club": "CLUB",
-    "nation": "NATION",
-    "era": "ÉPOQUE"
+  "age": {
+    "0": "avant 1980",
+    "1": "années 80 et 90",
+    "2": "années 2000",
+    "3": "depuis 2010"
+  },
+  "ageUntil": {
+    "0": "Joueurs d'avant 1980",
+    "1": "Joueurs des années 90 et avant",
+    "2": "Joueurs des années 2000 et avant"
+  },
+  "ageFrom": {
+    "1": "Joueurs depuis les années 80",
+    "2": "Joueurs depuis les années 2000",
+    "3": "Joueurs depuis les années 2010"
   },
   "position": {
     "GK": "Gardien",
@@ -85,93 +92,47 @@
     "ATT": "Attaquant"
   },
   "positionPlural": {
-    "GK": "Les gardiens",
-    "DEF": "Les défenseurs",
-    "MID": "Les milieux",
-    "ATT": "Les attaquants"
-  },
-  "positionLower": {
-    "GK": "les gardiens",
-    "DEF": "les défenseurs",
-    "MID": "les milieux",
-    "ATT": "les attaquants"
-  },
-  "effect": {
-    "sentence": "{{subject}} : {{mult}}.",
-    "positionCards": "Cartes {{pos}}",
-    "eraUpTo": "Cartes des années {{era}} et avant",
-    "eraFrom": "Cartes des années {{era}} et après",
-    "era": "Cartes des années {{era}}",
-    "tagCards": "Cartes {{tag}}",
-    "shine": "{{subject}} brillent",
-    "fade": "{{subject}} s'éteignent",
-    "eraUpToShort": "les années {{era}} et avant",
-    "eraFromShort": "les années {{era}} et après"
-  },
-  "sheet": {
-    "close": "Fermer",
-    "fixtureLabel": "Match {{n}}, {{label}}, à battre : {{threshold}}",
-    "rating": "NOTE {{n}}",
-    "chainHelp": "Aligne au moins 3 cartes qui partagent un club, une nation ou une époque pour obtenir un multiplicateur.",
-    "bossHelp": "Le dernier match. Passe-le et toute la partie est payée : il n'y a plus rien à affronter ensuite."
-  },
-  "coach": {
-    "draft": "Choisis 1 carte sur 3. Enchaîne 3+ cartes du même CLUB, de la même NATION ou de la même ÉPOQUE pour des multiplicateurs.",
-    "bench": "Mets-en un sur le banc. Seuls les cinq sur le terrain marquent, et les chaînes ne comptent que les joueurs alignés.",
-    "hints": "Les indices sont des rumeurs. Souvent vraies.",
-    "decision": "BANK garde tes points. PUSH les remet en jeu contre le match suivant. Si tu perds, il ne te reste presque rien.",
-    "introduced": "🔥/❄ montrent la forme d'un joueur une fois les manches jouées. F1–F5 montrent comment chaque carte convient aux cinq matchs. Les deux sont actifs à partir de maintenant.",
-    "gotIt": "Compris",
-    "skipAll": "Tout passer"
+    "GK": "Gardiens",
+    "DEF": "Défenseurs",
+    "MID": "Milieux",
+    "ATT": "Attaquants"
   },
   "outcome": {
-    "banked": "EN BANQUE",
-    "busted": "PERDU",
-    "fullclear": "SANS FAUTE"
+    "banked": "Points gardés",
+    "busted": "Battu",
+    "fullclear": "Les cinq battus"
   },
   "result": {
-    "eyebrow": "{{outcome}} · Plateau n°{{n}}",
-    "points": "Points",
-    "squares": "{{cleared}} matchs passés sur {{total}}",
-    "streak": "Série {{count}}",
-    "nextBoard": "Prochain plateau dans {{time}}",
-    "share": "Partager le résultat",
+    "points": "points",
+    "squares": "{{cleared}} adversaires battus sur 5",
+    "streak_one": "{{count}} jour de suite",
+    "streak_other": "{{count}} jours de suite",
+    "nextBoard": "Nouveaux joueurs dans {{time}}",
+    "share": "Envoyer à un ami",
     "copy": "Copier le résultat",
-    "copied": "Résultat copié. Colle-le où tu veux.",
-    "copyFailed": "Impossible de copier ton résultat.",
-    "shareCard": "Ta carte de partage",
-    "fullBoard": "Le plateau complet",
-    "fullBoardHelp": "Toutes les cartes du plateau du jour. Les tiennes sont entourées ; touche une carte pour les détails.",
-    "row": "R{{n}}",
-    "leaderboard": "Classement du jour",
-    "rarity": "SEULS {{pct}} % ONT CHOISI CETTE LIGNE",
-    "pts": "PTS",
-    "trailLabel": "Parcours des manches"
+    "copied": "Résultat copié",
+    "copyFailed": "Impossible de copier ton résultat",
+    "fullBoard": "Les 18 joueurs du jour",
+    "fullBoardHelp": "Les tiens sont en clair.",
+    "leaderboard": "Les meilleurs du jour",
+    "rarity": "Seulement {{pct}} % ont choisi cette équipe"
   },
-  "homeCard": {
-    "eyebrow": "The Draw · Plateau n°{{n}}",
-    "streak": "Série {{n}}",
-    "todaysBoard": "Plateau du jour n°{{n}}",
-    "runInProgress": "Partie en cours",
-    "draftRow": "Ligne de draft {{row}} sur {{rows}}",
-    "roundProgress": "Manche {{round}} sur {{total}} · {{pts}} pts",
-    "pts": "pts",
-    "rank": "Rang n°{{rank}}",
-    "nextBoard": "Prochain plateau {{time}}",
-    "stripHelp": "Recrute six joueurs, puis bats cinq adversaires à la suite. Chaque nombre est le score à atteindre pour battre cet adversaire."
+  "landing": {
+    "friend": "Le résultat de ton ami",
+    "yours": "Ton résultat",
+    "beat": "Battre {{n}} points",
+    "same": "Tu auras les mêmes joueurs et les mêmes adversaires.",
+    "old": "C'était un autre jour. Les joueurs d'aujourd'hui sont nouveaux.",
+    "play": "Jouer la partie du jour",
+    "missing": "Ce lien ne marche pas",
+    "missingBody": "Le résultat est introuvable. Tu peux quand même jouer la partie du jour."
   },
   "archetype": {
-    "ARCH_WALL": "MUR",
-    "ARCH_BLITZ": "BLITZ",
-    "ARCH_ENGINE": "MOTEUR",
-    "ARCH_THROWBACK": "RÉTRO",
-    "ARCH_NEWWAVE": "NOUVELLE VAGUE",
-    "ARCH_FORTRESS_KEEPER": "FORTERESSE"
-  },
-  "positionShort": {
-    "GK": "GB",
-    "DEF": "DEF",
-    "MID": "MIL",
-    "ATT": "ATT"
+    "ARCH_WALL": "Le Mur",
+    "ARCH_BLITZ": "Le Blitz",
+    "ARCH_ENGINE": "Le Moteur",
+    "ARCH_THROWBACK": "Le Vétéran",
+    "ARCH_NEWWAVE": "La Nouvelle Vague",
+    "ARCH_FORTRESS_KEEPER": "La Forteresse"
   }
 }

@@ -319,6 +319,9 @@
   "attic": {
     "typeName": "Escribe un nombre"
   },
+  "keyboard": {
+    "space": "Espacio"
+  },
   "grid": {
     "ask": "Toca una casilla. Di un jugador que encaje en las dos.",
     "quit": "Salir",
@@ -702,6 +705,10 @@
       "survival": {
         "title": "Survival diario",
         "body": "Las mismas 10 rondas para todos."
+      },
+      "draw": {
+        "title": "The Draw",
+        "body": "Elige seis jugadores, vence a cinco rivales."
       },
       "forgotten": {
         "title": "Club olvidado",

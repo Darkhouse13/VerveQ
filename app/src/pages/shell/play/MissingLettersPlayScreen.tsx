@@ -31,11 +31,12 @@ import type { FunctionReturnType } from "convex/server";
 import { useTranslation } from "react-i18next";
 import { countryName } from "@/lib/countryName";
 import { notify } from "@/lib/notify";
-import { CalendarDays, Check, Share2, Delete, Flame, Infinity as InfinityIcon, Star, X } from "lucide-react";
+import { CalendarDays, Check, Share2, Flame, Infinity as InfinityIcon, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { Keys } from "@/components/shell/play/keyboard/Keys";
 import { LettersView } from "@/components/shell/play/attic/LettersView";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
@@ -83,7 +84,6 @@ const THEME = "theme-letters";
 
 const TIER_LEVEL: Record<Tier, 0 | 1 | 2 | 3> = { easy: 0, medium: 1, hard: 2, impossible: 3 };
 
-const KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 
 /** "h:mm" until the next UTC midnight — when the next edition goes live. */
 function nextEditionCountdown(): string {
@@ -959,38 +959,8 @@ export default function MissingLettersPlayScreen() {
             </span>
           </div>
         ) : (
-          <div className="shrink-0 flex flex-col gap-1.5" data-testid="missing-letters-keyboard">
-            {KEY_ROWS.map((row, ri) => (
-              <div key={row} className="flex justify-center gap-1">
-                {ri === 2 && <span className="flex-[0.5]" />}
-                {[...row].map((k) => (
-                  <Button
-                    key={k}
-                    variant="secondary"
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => typeLetter(k)}
-                    data-testid={`missing-letters-key-${k}`}
-                    className="flex-1 min-w-0 max-w-[2.6rem] px-0 text-title-sm neo-shadow-sm"
-                  >
-                    {k}
-                  </Button>
-                ))}
-                {ri === 2 && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={busy}
-                    onClick={backspace}
-                    aria-label={t("missingLetters.backspace")}
-                    data-testid="missing-letters-backspace"
-                    className="flex-[1.5] min-w-0 max-w-[4rem] px-0 bg-muted neo-shadow-sm"
-                  >
-                    <Delete size={20} aria-hidden="true" />
-                  </Button>
-                )}
-              </div>
-            ))}
+          <div className="shrink-0 flex flex-col gap-1.5">
+            <Keys className="kb-flat" testId="missing-letters" onLetter={typeLetter} onDelete={backspace} disabled={busy} />
             <div className="mt-1.5 grid grid-cols-[1fr_2fr] gap-2">
               <Button
                 variant="secondary"

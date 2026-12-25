@@ -53,7 +53,7 @@ export function makeGames(X){
    rows.forEach((row,ri)=>{const y=LB.y+((rows.length-1)/2-ri)*ph,x0=-(row.length-1)/2*pw;row.forEach((c,ci)=>{const x=x0+ci*pw,del=D-(ci*.035+ri*.08),seed=ci+ri*9+(g.i||0)*5;
      if(c.slot==null){if(c.thin){F.put(x,y,cw*.62,chh,' ',c.ch,1,{paper:[.014,.012,.011]});return}const[a,b,k]=rattle(del,' ',c.ch,5,seed);F.put(x,y,cw,chh,a,b,k);return}
      const s=c.slot,ty=g.typed?.[s]||null,was=g.was?.[s]||' ',at=g.at?.[s],q=at==null||X.calm()?1:seg(t,at,at+.13),cur=s===g.cursor;slots++;
-     if(R>=0){const r=X.calm()?9:R-s*.07,right=g.guess?.[s]===c.ch;if(right)good++;const[a,b,k]=rattle(r,ty||' ',c.ch,right?1:4,seed);const m=r>(right?.08:.3)?1:0;F.put(x,y,cw,chh,a,b,k,{paper:m?(right?RIGHT:WRONG):[.05,.045,.04],dark:m,rim:CREAM,rimK:m?0:.5,push:.10*bump(r,.05,.2,.3,.6)});return}
+     if(R>=0&&!g.kept){const r=X.calm()?9:R-s*(g.step||.07),right=g.guess?.[s]===c.ch;if(right)good++;const[a,b,k]=rattle(r,ty||' ',c.ch,right?1:4,seed);const m=r>(right?.08:.3)?1:0;F.put(x,y,cw,chh,a,b,k,{paper:m?(right?RIGHT:WRONG):[.05,.045,.04],dark:m,rim:CREAM,rimK:m?0:.5,push:.10*bump(r,.05,.2,.3,.6)});return}
      const e=ss(seg(del,.1,.35)),pulse=.75+.25*Math.sin(t*5.5),bad=N>=0&&N<.9&&!ty;F.put(x,y,cw,chh,was,ty||' ',q*q,{paper:cur?[.045,.085,.0]:[.036,.030,.024],rim:bad?WRONG:cur?LIME:CREAM,rimK:e*(bad?1:cur?pulse:ty?.75:.40),push:cur?.05:0})})});F.end();
    const ok=g.correct,on=R<0?0:ss(seg(R,.1,.5));lit({lamp:R>=0&&!ok?mix(.95,.6,on):.95,moon:1.2,wake:R>=0&&ok?mix(.35,1.1,on):.35,wa:oB,fill:.9,string:1});strung(1,oA,oB,t);
    if(R>=0&&ok)cheer(.8,.9*on*(1-seg(R,1.3,1.9)*.6),R*2.2,[0,0,-9]);else X.crowdIdle(t);
@@ -68,7 +68,7 @@ export function makeGames(X){
   while(r.length>3){let b=-1,m=99;for(let i=0;i<r.length-1;i++){const l=r[i].length+r[i+1].length;if(l<m){m=l;b=i}}if(m>11)break;r.splice(b,2,[...r[b],{ch:' ',thin:true,slot:null},...r[b+1]])}return r}
 
  const more=makeMore(X,{own,once,wooden,since,older,letters,CK,LB,layout,g:()=>g});Object.assign(draw,more.draw);
- return{draw,props,wooden,
+ return{three:more.three,draw,props,wooden,
   // builds every prop and lists a moment of each game, so nothing is made or compiled while someone plays
   prepare(){older();letters();return[['older',[['deal',{i:0}]],2],['older',[['deal',{i:0}],['reveal',{older:'b',side:'a',correct:false}]],1],['letters',[['deal',{i:0,tiles:['A',null,'B'],blanks:[1]}]],2],...more.prepare()]},
   // what each game understands. Times are the scene's own.

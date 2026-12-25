@@ -62,9 +62,9 @@
         "line": "Dix questions, les mêmes pour tout le monde.",
         "go": "Jouer le quiz"
       },
-      "careerPath": {
-        "line": "Tu vois ses clubs, dans l'ordre. Qui est-ce ?",
-        "go": "Trouver le joueur"
+      "draw": {
+        "line": "Choisis six joueurs, puis bats cinq adversaires de suite.",
+        "go": "Choisir mon équipe"
       }
     },
     "friends": "Joue avec tes amis",
@@ -180,6 +180,10 @@
     "forgottenClub": {
       "name": "Club oublié",
       "desc": "Nomme le club que tout le monde a oublié — 5 par jour"
+    },
+    "draw": {
+      "name": "The Draw",
+      "desc": "Choisis six joueurs, bats cinq adversaires"
     }
   },
   "drawer": {

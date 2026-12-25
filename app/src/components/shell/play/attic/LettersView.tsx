@@ -1,10 +1,8 @@
 /** Missing Letters in 3D: a split-flap board under the cat's paws, solid keys under your thumbs. */
-import { useEffect, useMemo, useRef } from "react";
-import { Delete } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Keys } from "../keyboard/Keys";
 import { moveTo, useStage } from "./stage";
-
-const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 
 export interface LettersViewProps {
   /** The board on screen; a new one deals a new name. */
@@ -33,7 +31,6 @@ export interface LettersViewProps {
 export function LettersView(p: LettersViewProps) {
   const { t } = useTranslation("play");
   const slots = useRef<HTMLDivElement>(null);
-  const keys = useRef<HTMLDivElement>(null);
   const stage = useStage({
     place(m) {
       for (const el of slots.current?.children ?? []) {
@@ -72,17 +69,8 @@ export function LettersView(p: LettersViewProps) {
     if (told) s()?.tell("reveal", { name: told.name.toUpperCase(), blanks: [...told.blanks], guess: [...told.guess], correct: told.correct });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTold]);
-  // A real keyboard presses the same solid keys.
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) s()?.press(keys.current?.querySelector(`[data-k="${e.key.toUpperCase()}"]`) ?? null);
-    };
-    window.addEventListener("keydown", down);
-    return () => window.removeEventListener("keydown", down);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const press = useCallback((key: Element | null) => stage.current?.press(key), [stage]);
 
-  const act = (k: string) => (k === "<" ? p.onDelete() : p.onLetter(k));
-  const keyOf = (e: React.SyntheticEvent) => (e.target as Element).closest<HTMLButtonElement>("button[data-k]:not([disabled])")?.dataset.k;
   return (
     <>
       {isTold && <div className="at-skip" onClick={p.onSkip} />}
@@ -110,47 +98,7 @@ export function LettersView(p: LettersViewProps) {
           <span>{t("missingLetters.clue")}</span>
           <em data-testid="missing-letters-clue">{p.nation}</em>
         </p>
-        {/* A key acts the moment it is touched, not when the finger leaves it. */}
-        <div
-          ref={keys}
-          className="at-keysbox"
-          data-testid="missing-letters-keyboard"
-          onPointerDown={(e) => {
-            const k = keyOf(e);
-            if (k && e.isPrimary) {
-              e.preventDefault();
-              act(k);
-            }
-          }}
-          onClick={(e) => {
-            const k = keyOf(e);
-            if (k && e.detail === 0) act(k);
-          }}
-        >
-          {ROWS.map((row, i) => (
-            <div key={row} className="at-kr">
-              {[...row].map((k) => (
-                <button key={k} type="button" className="at-key" data-k={k} data-pad="key" data-c="paper" disabled={p.busy} data-testid={`missing-letters-key-${k}`}>
-                  {k}
-                </button>
-              ))}
-              {i === 2 && (
-                <button
-                  type="button"
-                  className="at-key at-del"
-                  data-k="<"
-                  data-pad="key"
-                  data-c="tan"
-                  disabled={p.busy}
-                  aria-label={t("missingLetters.backspace")}
-                  data-testid="missing-letters-backspace"
-                >
-                  <Delete aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        <Keys testId="missing-letters" onLetter={p.onLetter} onDelete={p.onDelete} disabled={p.busy} onPress={press} />
         <div className="at-two">
           <button type="button" className="at-go at-s" data-pad="key" data-c="slate" disabled={p.busy} onClick={p.onGiveUp} data-testid="missing-letters-give-up">
             {t("missingLetters.giveUp")}

@@ -60,7 +60,10 @@ export const getSharedRun = mutation({
     // A slug only ever exists on a completed run, but fail closed anyway:
     // no result ⇒ nothing shareable.
     if (!run || !run.result) return { found: false as const };
-    await ctx.db.insert("funnelEvents", {
+    // Opening your own link is not a friend arriving: it is not counted, and
+    // the page does not dare you to beat yourself.
+    const mine = (await getAuthUserId(ctx)) === run.userId;
+    if (!mine) await ctx.db.insert("funnelEvents", {
       type: "draw_share_view",
       actor: "anon",
       refLinkCode: slug,
@@ -78,6 +81,7 @@ export const getSharedRun = mutation({
       // Whether that board is still the live one — drives the landing CTA
       // ("beat {score}" only makes sense while the board can still be played).
       isToday: run.dateKey === getTodayUTC(),
+      mine,
     };
   },
 });

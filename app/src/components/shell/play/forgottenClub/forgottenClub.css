@@ -213,6 +213,18 @@
 .fc-under .fc-plain { flex: none; font-size: 15px; text-shadow: inherit; }
 .fc-slips { display: flex; flex-wrap: wrap; gap: 8px; }
 .fc-slip { min-height: 44px; border: 0; border-radius: 9px; padding: 6px 14px; font-size: 15px; font-weight: 700; }
+/* our own keys, at the foot of the screen */
+.fc-keys { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 6px max(12px, env(safe-area-inset-bottom)); }
+.fc-keys .kb { max-width: 528px; margin: 0 auto; }
+.fc-solid .at-key { background: none; }
+.fc-answer[data-typing] { background: white; box-shadow: 0 0 0 3px hsl(var(--ink)); }
+.fc-answer[data-old] { color: hsl(var(--fc-pencil)); }
+@media (max-height: 600px) and (max-width: 479px) {
+  .fc-ticket { top: calc(60px + env(safe-area-inset-top)); }
+  .fc-who { min-height: 60px; padding-top: 7px; padding-bottom: 5px; }
+  .fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 32px); }
+  .fc-ticket form { padding-top: 8px; padding-bottom: 10px; }
+}
 .fc-kb[data-phase="ask"] .fc-head { display: none; }
 .fc-kb .fc-ticket { top: 8px; }
 .fc-kb .fc-last { font-size: clamp(20px, calc(118cqw / var(--fc-n, 8)), 34px); }
@@ -365,6 +377,9 @@
   .fc-ticket { top: 6px; left: 60px; right: 60px; }
   /* The ticket is up there: the dots go to the foot of the pitch, beside the player. */
   .fc[data-phase="ask"] .fc-head { justify-content: space-between; background: none; }
+  /* Typing on it: the ticket on the left, the keys under the right hand. */
+  .fc-view:has(.fc-keys) .fc-ticket { right: calc(50% + 4px); }
+  .fc-keys { left: calc(50% + 4px); padding-bottom: 8px; }
   .fc[data-phase="ask"] .fc-shelf { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(var(--fc-h, 100dvh) - 46px); }
   .fc-stamp.fc-up { display: none; }
   .fc-sheet { padding-top: 16px; }

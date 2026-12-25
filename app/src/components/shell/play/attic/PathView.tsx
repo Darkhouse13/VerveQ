@@ -157,6 +157,7 @@ export function PathView(p: PathViewProps) {
           inputRef={p.inputRef}
           inputTestId="career-path-input"
           goTestId="career-path-guess"
+          testId="career-path"
         />
         {p.onSkip && (
           <button type="button" className="at-plain at-sk" onClick={p.onSkip} disabled={p.busy} data-testid="career-path-skip">

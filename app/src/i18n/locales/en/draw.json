@@ -1,82 +1,89 @@
 {
   "title": "The Draw",
-  "board": "Board #{{n}}",
+  "board": "Day {{n}}",
   "loading": "Loading…",
   "quit": "Quit",
   "home": "Home",
-  "streakLabel": "Streak: {{count}}",
-  "bankedLabel": "Banked: {{value}}",
+  "streakLabel": "Days in a row: {{count}}",
+  "bankedLabel": "Points so far: {{value}}",
   "error": {
-    "title": "Can't load the board",
-    "guest": "Couldn't start a guest session. Check your connection and retry.",
-    "disabled": "THE DRAW is not open yet.",
-    "retry": "Retry",
-    "leave": "Leave"
+    "title": "Can't load today's players",
+    "guest": "We couldn't start your game. Check your connection and try again.",
+    "disabled": "The Draw is not open right now.",
+    "other": "Something went wrong. Your game is saved: try again.",
+    "retry": "Try again",
+    "leave": "Home"
   },
   "entry": {
-    "eyebrow": "One board a day · the same for everyone",
-    "gauntletTitle": "The gauntlet",
-    "gauntletBody": "Five opponents in a row. Each one makes some players score more and others less.",
-    "clearsAt": "Clears at",
     "howTitle": "How it works",
-    "howDraft": "Draft six players: pick one card from each row of three.",
-    "howBench": "Each round, bench one player. The other five score against the opponent.",
-    "howClear": "Reach the opponent's score to clear it. Then BANK your points, or PUSH on to the next opponent.",
-    "howBust": "Miss a score and you bust: you keep only {{pct}}% of your points.",
-    "play": "Play today's board",
-    "resume": "Resume run",
-    "seeResult": "See result"
+    "howDraft": "Pick six players, one from every three.",
+    "howBench": "Five opponents wait in a row. Against each, one player sits out and the other five score.",
+    "howClear": "Beat the opponent's score, then choose: keep your points, or play on for more.",
+    "howBust": "Lose, and you keep only {{pct}}% of your points.",
+    "opponents": "Today's five opponents",
+    "play": "Pick your team"
   },
-  "draft": {
-    "pickCount": "PICK {{n}}/{{total}}",
+  "team": {
+    "ask": "Pick player {{n}} of {{total}}",
+    "strong": "Strong against {{names}}",
+    "weak": "Weak against {{names}}",
+    "even": "The same against every opponent",
+    "yours": "Your team: {{names}}",
+    "none": "Tap a player to see who he is good against",
     "pick": "Pick {{name}}",
-    "banked": "BANKED",
-    "firstClearsAt": "F1 CLEARS AT",
-    "tapToSee": "Tap a card to see what it does",
-    "vsGauntlet": "{{name}} VS THE GAUNTLET",
-    "next": "NEXT",
-    "onPaper": "ON PAPER",
-    "onPaperSub": "best five · before form",
-    "fixtureShort": "F{{n}}"
+    "choose": "Pick a player"
+  },
+  "bonus": {
+    "line": "{{n}} from {{what}}: all points {{mult}}",
+    "short": "{{n}} from {{what}} {{mult}}",
+    "almost": "{{n}} from {{what}}. One more: all points {{mult}}"
+  },
+  "opponents": {
+    "title": "Opponents",
+    "beat": "to beat",
+    "worth": "Your team is worth about {{n}}",
+    "help": "Three or more players who share a club, a country or an era lift the points of the whole team.",
+    "close": "Back to the game"
   },
   "round": {
-    "fixture": "FIXTURE {{n}}/{{total}}",
-    "boss": "BOSS",
-    "clearsAt": "CLEARS AT",
-    "benched": "BENCHED",
-    "yourFive": "YOUR FIVE",
-    "ifYouPush": "IF YOU PUSH",
-    "banked": "BANKED",
-    "bustKeeps": "BUST KEEPS",
-    "tapToBench": "Tap a player to bench",
-    "confirm": "Confirm lineup",
-    "resolving": "Resolving…",
-    "bank": "BANK",
-    "push": "PUSH",
-    "pts": "{{n}} pts",
-    "nextClearsAt": "next clears at {{n}}",
-    "seeResultBusted": "Busted · see result",
-    "seeResultFullClear": "Full clear · see result",
-    "seeResult": "See result",
-    "needed": "NEEDED {{n}}",
-    "chain": "{{tag}} CHAIN",
-    "cleared": "CLEARED",
-    "busted": "BUSTED",
-    "hint": {
-      "HOT": "Form hint: hot",
-      "NEUTRAL": "Form hint: neutral",
-      "COLD": "Form hint: cold"
-    }
+    "opponent": "Opponent {{n}} of {{total}}: {{name}}",
+    "who": "Who sits out?",
+    "hot": "on form",
+    "cold": "off form",
+    "out": "sits out",
+    "need": "{{n}} to beat: {{chance}}",
+    "signs": "Flame on form, snowflake off: right {{n}} in 10",
+    "play": "Play",
+    "won": "You beat {{name}}",
+    "lost": "{{name}} beat you",
+    "score": "{{score}} points, {{need}} to beat",
+    "next": "Next: {{name}}, {{n}} to beat",
+    "best": "Your best five: {{chance}}",
+    "risk": "Lose and you keep {{n}}",
+    "keep": "Keep {{n}} points",
+    "on": "Play on",
+    "result": "See your result"
   },
-  "zone": {
-    "SAFE": "SAFE",
-    "TIGHT": "TIGHT",
-    "LONGSHOT": "LONGSHOT"
+  "chance": {
+    "n": "{{n}} in 10 chance",
+    "sure": "almost sure",
+    "none": "almost no chance"
   },
-  "family": {
-    "club": "CLUB",
-    "nation": "NATION",
-    "era": "ERA"
+  "age": {
+    "0": "before 1980",
+    "1": "1980s and 90s",
+    "2": "2000s",
+    "3": "2010s on"
+  },
+  "ageUntil": {
+    "0": "Players from before 1980",
+    "1": "Players from the 90s and earlier",
+    "2": "Players from the 2000s and earlier"
+  },
+  "ageFrom": {
+    "1": "Players from the 1980s on",
+    "2": "Players from the 2000s on",
+    "3": "Players from the 2010s on"
   },
   "position": {
     "GK": "Keeper",
@@ -90,88 +97,42 @@
     "MID": "Midfielders",
     "ATT": "Attackers"
   },
-  "positionLower": {
-    "GK": "keepers",
-    "DEF": "defenders",
-    "MID": "midfielders",
-    "ATT": "attackers"
-  },
-  "effect": {
-    "sentence": "{{subject}} score {{mult}}.",
-    "positionCards": "{{pos}} cards",
-    "eraUpTo": "Cards from the {{era}} and earlier",
-    "eraFrom": "Cards from the {{era}} and later",
-    "era": "Cards from the {{era}}",
-    "tagCards": "{{tag}} cards",
-    "shine": "{{subject}} shine",
-    "fade": "{{subject}} fade",
-    "eraUpToShort": "{{era}} and earlier",
-    "eraFromShort": "{{era}} and later"
-  },
-  "sheet": {
-    "close": "Close",
-    "fixtureLabel": "Fixture {{n}}, {{label}}, clears at {{threshold}}",
-    "rating": "RATING {{n}}",
-    "chainHelp": "Chain 3 or more fielded cards sharing a club, nation or era for a multiplier.",
-    "bossHelp": "The last fixture. Clear it and the whole run pays out — there is nothing left to push into."
-  },
-  "coach": {
-    "draft": "Pick 1 of 3. Chain 3+ of the same CLUB, NATION, or ERA for multipliers.",
-    "bench": "Sit one. Only the five on the pitch score — chains count fielded players only.",
-    "hints": "Hints are rumors. Mostly true.",
-    "decision": "BANK keeps your points. PUSH risks them against the next fixture. Bust and you keep scraps.",
-    "introduced": "🔥/❄ show a player's form once rounds resolve. F1–F5 show how each card fits the five fixtures. Both are live from now on.",
-    "gotIt": "Got it",
-    "skipAll": "Skip all"
-  },
   "outcome": {
-    "banked": "BANKED",
-    "busted": "BUSTED",
-    "fullclear": "FULL CLEAR"
+    "banked": "Points kept",
+    "busted": "Beaten",
+    "fullclear": "All five beaten"
   },
   "result": {
-    "eyebrow": "{{outcome}} · Board #{{n}}",
-    "points": "Points",
-    "squares": "{{cleared}} of {{total}} fixtures cleared",
-    "streak": "Streak {{count}}",
-    "nextBoard": "Next board in {{time}}",
-    "share": "Share result",
+    "points": "points",
+    "squares": "{{cleared}} of 5 opponents beaten",
+    "streak_one": "{{count}} day in a row",
+    "streak_other": "{{count}} days in a row",
+    "nextBoard": "New players in {{time}}",
+    "share": "Send to a friend",
     "copy": "Copy result",
-    "copied": "Result copied. Paste it anywhere.",
-    "copyFailed": "Couldn't copy your result.",
-    "shareCard": "Your share card",
-    "fullBoard": "The full board",
-    "fullBoardHelp": "Every card on today's board. Yours are outlined; tap any card for details.",
-    "row": "R{{n}}",
-    "leaderboard": "Today's board",
-    "rarity": "ONLY {{pct}}% DRAFTED THIS LINE",
-    "pts": "PTS",
-    "trailLabel": "Rounds trail"
+    "copied": "Result copied",
+    "copyFailed": "Couldn't copy your result",
+    "fullBoard": "Today's 18 players",
+    "fullBoardHelp": "Yours are the light ones.",
+    "leaderboard": "Today's best",
+    "rarity": "Only {{pct}}% picked this team"
   },
-  "homeCard": {
-    "eyebrow": "The Draw · Board #{{n}}",
-    "streak": "Streak {{n}}",
-    "todaysBoard": "Today's board #{{n}}",
-    "stripHelp": "Draft six players, then beat five opponents in a row. Each number is the score you need to clear that opponent.",
-    "runInProgress": "Run in progress",
-    "draftRow": "Draft row {{row}} of {{rows}}",
-    "roundProgress": "Round {{round}} of {{total}} · {{pts}} pts",
-    "pts": "pts",
-    "rank": "Rank #{{rank}}",
-    "nextBoard": "Next board {{time}}"
+  "landing": {
+    "friend": "Your friend's result",
+    "yours": "Your result",
+    "beat": "Beat {{n}} points",
+    "same": "You get the same players and the same opponents.",
+    "old": "That was another day. Today's players are new.",
+    "play": "Play today's game",
+    "missing": "This link doesn't work",
+    "missingBody": "The result was not found. You can still play today's game."
   },
   "archetype": {
-    "ARCH_WALL": "WALL",
-    "ARCH_BLITZ": "BLITZ",
-    "ARCH_ENGINE": "ENGINE",
-    "ARCH_THROWBACK": "THROWBACK",
-    "ARCH_NEWWAVE": "NEW WAVE",
-    "ARCH_FORTRESS_KEEPER": "FORTRESS"
-  },
-  "positionShort": {
-    "GK": "GK",
-    "DEF": "DEF",
-    "MID": "MID",
-    "ATT": "ATT"
+    "ARCH_WALL": "The Wall",
+    "ARCH_BLITZ": "The Blitz",
+    "ARCH_ENGINE": "The Engine",
+    "ARCH_THROWBACK": "The Throwback",
+    "ARCH_NEWWAVE": "The New Wave",
+    "ARCH_FORTRESS_KEEPER": "The Fortress"
   }
 }

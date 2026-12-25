@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "convex/react";
 import { HomeFront, type FrontAccount } from "@/components/shell/home/HomeFront";
 import type { GameToday } from "@/components/shell/home/frontGames";
+import { useDrawToday } from "@/hooks/useDrawToday";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePreferredDailySport } from "@/hooks/usePreferredDailySport";
 import { getTodayUTC, isWorldCupEditionActive } from "../../../convex/lib/daily";
@@ -76,7 +77,8 @@ export default function ShellHomeScreen() {
   const missingLettersToday = useQuery(api.missingLetters.getToday, hasSession ? {} : "skip");
   // Forgotten Club — scored out of its points, not its rounds.
   const forgottenClubToday = useQuery(api.forgottenClub.getToday, hasSession ? {} : "skip");
-
+  // The Draw: opponents beaten out of five.
+  const drawToday = useDrawToday(hasSession);
 
   const today = useMemo(() => {
     const games: Partial<Record<string, GameToday>> = {
@@ -85,9 +87,15 @@ export default function ShellHomeScreen() {
       forgottenClub: dailyGame(forgottenClubToday),
       daily: attemptGame(dailyStatus),
       dailySurvival: attemptGame(dailySurvivalStatus),
+      draw:
+        !drawToday || drawToday.state === "open"
+          ? undefined
+          : drawToday.state === "active"
+            ? { state: "active" }
+            : { state: "done", score: drawToday.beaten, total: drawToday.of },
     };
     return games;
-  }, [dailyStatus, dailySurvivalStatus, whosOlderToday, missingLettersToday, forgottenClubToday]);
+  }, [dailyStatus, dailySurvivalStatus, whosOlderToday, missingLettersToday, forgottenClubToday, drawToday]);
 
   // The header tells the truth about who you are: no session signs in, a
   // session without a username is a guest, a username opens the profile.

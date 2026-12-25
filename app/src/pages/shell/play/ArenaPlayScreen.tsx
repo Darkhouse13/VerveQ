@@ -51,6 +51,8 @@ import {
 } from "@/lib/arena";
 import { PlayStage } from "@/components/shell/play/PlayStage";
 import { ArenaScene, ArenaView, type ArenaFigure } from "@/components/shell/play/attic/ArenaView";
+import { KeysUnder } from "@/components/shell/play/keyboard/KeysUnder";
+import { keysMode } from "@/components/shell/play/keyboard/useOwnKeys";
 import { Typing } from "@/components/shell/play/attic/Typing";
 import { StageScore, StepDots } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, StageTimer, VerdictBadge } from "@/components/shell/play/StageSignals";
@@ -628,6 +630,7 @@ function ArenaRound({
             go={t("careerPath.guess")}
             busy={a.locked || a.submitting}
             autoFocus
+            testId="arena"
             inputRef={a.logoInputRef}
           />
         )
@@ -744,6 +747,7 @@ function ArenaQuestionColumn({
               autoCapitalize="words"
               spellCheck={false}
               enterKeyHint="go"
+              inputMode={keysMode()}
               autoFocus
               placeholder={t("arena.logoPlaceholder")}
               aria-label={t("arena.logoAriaLabel")}
@@ -760,6 +764,15 @@ function ArenaQuestionColumn({
               <ArrowRight size={18} strokeWidth={3} aria-hidden="true" />
             </Button>
           </div>
+          <KeysUnder
+            value={logoGuess}
+            onChange={(value) => {
+              setLogoGuess(value);
+              if (logoFeedback) setLogoFeedback(null);
+            }}
+            testId="arena"
+            disabled={locked || submitting}
+          />
           {/* The verdict row for a typed guess. */}
           <div className="min-h-11 flex items-center justify-center text-center" aria-live="polite">
             {locked ? (

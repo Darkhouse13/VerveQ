@@ -21,7 +21,7 @@
  * app against DEV and plays as a brand-new anonymous visitor, so it needs the
  * prod flags. One command, from app/:
  *
- *   E2E_PORT=5181 VITE_ANONYMOUS_FIRST_ENABLED=true VITE_DRAW_ENABLED=true \
+ *   E2E_PORT=5181 VITE_ANONYMOUS_FIRST_ENABLED=true  \
  *     npx playwright test e2e/journey.spec.ts
  *
  * (E2E_PORT keeps it off a dev server another checkout already holds on 5173 —
@@ -196,9 +196,12 @@ test("new visitor: Who's Older → Missing Letters → Play → Career Path", as
   await playTab.click();
   await expect(page).toHaveURL(/\/home(\?|#|$)/);
 
-  // 6 · Career Path from the shelf: the tile picks it, the card plays it.
+  // 6 · The shelf: the tile picks a game, the card plays it.
+  await page.getByTestId("home-draw-card").click();
+  await expect(page.getByTestId("home-play")).toHaveText("Pick your team");
+
+  // 7 · Career Path from More games: one tap.
   await page.getByTestId("home-career-path-card").click();
-  await page.getByTestId("home-play").click();
   await expect(page).toHaveURL(/\/career-path/);
   await expect(page.getByTestId("career-path-mode-classic")).toBeVisible({ timeout: 30_000 });
   await step(page, "05-career-path-pick");

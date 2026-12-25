@@ -485,7 +485,7 @@ describe("adapter share content", () => {
       rarity: { linePercent: 4.2, population: 500 },
     });
 
-    expect(text).toContain(`THE DRAW #${boardNumberForDate(env.today)}`);
+    expect(text).toContain(`The Draw #${boardNumberForDate(env.today)}`);
     // HARD RULE (share.ts): no card name may reach share content. Checked
     // against the whole served card set, not just this run's squad.
     for (const card of env.db.rows("drawCards")) {

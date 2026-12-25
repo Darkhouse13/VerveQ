@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PlayStage } from "@/components/shell/play/PlayStage";
+import { KeysUnder } from "@/components/shell/play/keyboard/KeysUnder";
+import { keysMode } from "@/components/shell/play/keyboard/useOwnKeys";
 import { PathView } from "@/components/shell/play/attic/PathView";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, StageTimer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
@@ -544,8 +546,10 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                 onChange={(event) => setGuess(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && void handleSubmitGuess()}
                 className={closeCallShake ? "animate-shake-horizontal" : ""}
+                inputMode={keysMode()}
                 data-testid="career-path-input"
               />
+              <KeysUnder value={guess} onChange={setGuess} testId="career-path" disabled={pendingAction !== null} />
               <div className="grid grid-cols-[1fr_auto] gap-3">
                 <Button
                   variant="primary"

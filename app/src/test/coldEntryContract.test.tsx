@@ -81,7 +81,7 @@ describe("home page, signed out", () => {
     ["home-missing-letters-card", "missingLetters", "/missing-letters"],
     ["home-whos-older-card", "whosOlder", "/whos-older"],
     ["home-daily-card", "daily", "/daily?sport=football"],
-    ["home-career-path-card", "careerPath", "/career-path?sport=football"],
+    ["home-draw-card", "draw", "/draw"],
   ])("%s puts its own Play button on the card", (tile, key, to) => {
     renderColdEntry();
     fireEvent.click(screen.getByTestId(tile));

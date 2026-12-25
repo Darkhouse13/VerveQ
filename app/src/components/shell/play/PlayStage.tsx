@@ -76,7 +76,7 @@ const HEADER_TEXTURE: CSSProperties = {
   backgroundImage: "repeating-linear-gradient(45deg, hsl(var(--lime) / 0.06) 0 2px, transparent 2px 22px)",
 };
 
-/** Each mode's place in the 3D attic (lib/attic); the draw has none. */
+/** Each mode's place in the 3D attic (lib/attic). */
 const MODE_SCENE: Partial<Record<StageMode, AtticGame>> = {
   "whos-older": "older",
   "missing-letters": "letters",
@@ -89,7 +89,11 @@ const MODE_SCENE: Partial<Record<StageMode, AtticGame>> = {
   "daily-quiz": "quiz",
   "daily-survival": "survival",
   blitz: "blitz",
+  draw: "draw",
 };
+
+/** Modes with one screen for every phone: without 3D, the same page over a still picture (AtticFrame). */
+const ONE_LOOK: ReadonlySet<StageMode> = new Set(["draw"]);
 
 export interface StageFrameProps {
   /** Game title shown in the fixed header. */
@@ -179,7 +183,7 @@ export function StageFrame({
     if (round) markGameUp();
   }, [round]);
   const scene = mode && MODE_SCENE[mode];
-  if (scene && in3d) {
+  if (scene && (in3d || ONE_LOOK.has(mode))) {
     return (
       <ThemeScope theme={theme}>
         <div data-mode={mode} style={accent} className={theme}>

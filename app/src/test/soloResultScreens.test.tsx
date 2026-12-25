@@ -200,11 +200,11 @@ describe("result status lines", () => {
   });
 });
 
-describe("Next today across the five dailies", () => {
+describe("Next today across the dailies", () => {
   it("walks Home's Today row from the daily just played", () => {
-    expect(nextTodayFrom("quiz", { survival: false })).toEqual({ kind: "game", game: "survival", route: "/daily-survival" });
+    expect(nextTodayFrom("quiz", { draw: true, survival: false })).toEqual({ kind: "game", game: "survival", route: "/daily-survival" });
     expect(nextTodayFrom("survival", { older: true, letters: false })).toMatchObject({ kind: "game", game: "letters" });
-    expect(nextTodayFrom("quiz", { survival: true, older: true, letters: true, forgotten: true })).toEqual({
+    expect(nextTodayFrom("quiz", { draw: true, survival: true, older: true, letters: true, forgotten: true })).toEqual({
       kind: "home",
       route: SHELL_ROUTES.home,
     });
@@ -219,7 +219,7 @@ describe("Next today across the five dailies", () => {
   });
 
   it("does not skip a daily whose state is still loading", () => {
-    expect(nextTodayFrom("quiz", { survival: undefined })).toMatchObject({ game: "survival" });
+    expect(nextTodayFrom("quiz", { draw: true, survival: undefined })).toMatchObject({ game: "survival" });
   });
 
   it("links the Daily Quiz result to Daily Survival when it is unplayed", () => {

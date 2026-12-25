@@ -154,6 +154,7 @@ describe("getSharedRun sanitization", () => {
       "found",
       "identity",
       "isToday",
+      "mine",
       "outcome",
       "score",
       "trail",
@@ -177,6 +178,17 @@ describe("getSharedRun sanitization", () => {
     expect(json).not.toContain(boardDoc.boardSeed as string);
     expect(json).not.toContain("choiceLog");
     expect(json).not.toContain("benchedCardId");
+  });
+
+  it("knows the player's own link, and does not count them as a visitor", async () => {
+    const env = await makeEnv();
+    const user = await env.db.insert("users", { username: "share_own" });
+    actAs(user);
+    const done = await playToCompletion(env);
+    expect((await getShared(env, done.shareSlug!)).mine).toBe(true);
+    expect(env.db.rows("funnelEvents").filter((e) => e.type === "draw_share_view")).toHaveLength(0);
+    actAs(null);
+    expect((await getShared(env, done.shareSlug!)).mine).toBe(false);
   });
 
   it("returns found:false (and logs nothing) for unknown, empty, or in-progress slugs", async () => {
@@ -304,7 +316,7 @@ describe("DrawShareLandingView CTA", () => {
     dateKey: "2026-07-18",
     outcome: "banked",
     trail: "🟩🟩🏦",
-    identity: "CLUB D SPINE ×1.63",
+    identity: "Barcelona ×1.63",
     score: 1234,
     isToday,
   });
@@ -318,7 +330,6 @@ describe("DrawShareLandingView CTA", () => {
             element={
               <DrawShareLandingView
                 payload={payload(isToday)}
-                slug="DRTESTTESTAA"
                 onConvert={onConvert}
               />
             }
@@ -333,19 +344,31 @@ describe("DrawShareLandingView CTA", () => {
     const onConvert = vi.fn();
     renderLanding(true, onConvert);
     const cta = screen.getByTestId("draw-share-landing-cta");
-    expect(cta.textContent).toContain("PLAY TODAY'S BOARD — BEAT 1,234");
-    // The share card itself rendered (same ShareCard as the result screen).
-    expect(screen.getByTestId("draw-share-card")).toBeTruthy();
+    expect(cta.textContent).toBe("Beat 1,234 points");
+    expect(screen.getByTestId("draw-share-score").textContent).toContain("1,234");
     fireEvent.click(cta);
     expect(onConvert).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("draw-route-probe")).toBeTruthy();
+  });
+
+  it("your own link: your result, no dare to beat yourself, not counted as a friend", () => {
+    const onConvert = vi.fn();
+    render(
+      <MemoryRouter>
+        <DrawShareLandingView payload={{ ...payload(true), mine: true }} onConvert={onConvert} />
+      </MemoryRouter>,
+    );
+    const cta = screen.getByTestId("draw-share-landing-cta");
+    expect(cta.textContent).toBe("See your result");
+    fireEvent.click(cta);
+    expect(onConvert).not.toHaveBeenCalled();
   });
 
   it("expired board: plain CTA, still routes to /draw", () => {
     const onConvert = vi.fn();
     renderLanding(false, onConvert);
     const cta = screen.getByTestId("draw-share-landing-cta");
-    expect(cta.textContent).toBe("PLAY TODAY'S BOARD");
+    expect(cta.textContent).toBe("Play today's game");
     fireEvent.click(cta);
     expect(onConvert).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("draw-route-probe")).toBeTruthy();

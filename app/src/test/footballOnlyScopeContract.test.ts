@@ -31,7 +31,7 @@ describe("compete grid advertises only startable modes", () => {
   });
 
   // Lighter plan 2026-11-27: ranked Quiz, ranked Survival and link Duels left.
-  it("still offers the ten live modes", () => {
+  it("still offers the eleven live modes", () => {
     expect(COMPETE_MODE_TILES.map((t) => t.key)).toEqual([
       "arena",
       "blitz",
@@ -47,6 +47,8 @@ describe("compete grid advertises only startable modes", () => {
       "missingLetters",
       // Forgotten Club: five players a day, name the rarest club.
       "forgottenClub",
+      // The Draw: pick six, beat five opponents. A tile since 2026-12-25 (it was a card of its own).
+      "draw",
     ]);
   });
 

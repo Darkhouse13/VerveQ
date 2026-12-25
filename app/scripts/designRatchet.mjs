@@ -170,9 +170,33 @@ export const ALLOWLIST = [
     reason: ATTIC,
   },
   {
+    file: "src/components/draw/DraftView.tsx",
+    pattern: "rawButton",
+    count: 3,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/draw/Opponents.tsx",
+    pattern: "rawButton",
+    count: 1,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/draw/RoundView.tsx",
+    pattern: "rawButton",
+    count: 6,
+    reason: ATTIC,
+  },
+  {
+    file: "src/components/shell/play/keyboard/Keys.tsx",
+    pattern: "rawButton",
+    count: 3,
+    reason: ATTIC,
+  },
+  {
     file: "src/components/shell/play/attic/LettersView.tsx",
     pattern: "rawButton",
-    count: 5,
+    count: 3,
     reason: ATTIC,
   },
   {

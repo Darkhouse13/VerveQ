@@ -319,6 +319,9 @@
   "attic": {
     "typeName": "Tape un nom"
   },
+  "keyboard": {
+    "space": "Espace"
+  },
   "grid": {
     "ask": "Touche une case. Nomme un joueur qui va avec les deux.",
     "quit": "Quitter",
@@ -702,6 +705,10 @@
       "survival": {
         "title": "Survie du jour",
         "body": "Les mêmes 10 manches pour tous."
+      },
+      "draw": {
+        "title": "The Draw",
+        "body": "Choisis six joueurs, bats cinq adversaires."
       },
       "forgotten": {
         "title": "Club oublié",

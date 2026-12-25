@@ -34,7 +34,7 @@ export interface ShareCardData {
   url: string;
   /**
    * F6 — the RAW rarity, not a pre-filtered string. Both this module and
-   * ShareCard put it through `showRarity`, so the screen and the share text
+   * the hero put it through `showRarity`, so the screen and the share text
    * cannot disagree about whether the population is big enough to quote.
    * Passing an already-decided value would put that decision in the caller and
    * let the two surfaces drift.
@@ -62,5 +62,5 @@ export function buildShareText(data: ShareCardData, tr: DrawT = enDrawT): string
   const identity = data.identity ? ` · ${data.identity}` : "";
   const rarity = rarityLine(data.rarity, tr);
   const rarityPart = rarity ? ` · ${rarity}` : "";
-  return `THE DRAW #${data.boardNumber} ${data.trail} ${outcomeLabel(data.outcome, tr)}${identity}${rarityPart} · ${Math.round(data.score).toLocaleString("en-US")} ${tr("result.pts")} ${data.url}`;
+  return `The Draw #${data.boardNumber} ${data.trail} ${outcomeLabel(data.outcome, tr)}${identity}${rarityPart} · ${Math.round(data.score).toLocaleString("en-US")} ${tr("result.points")} ${data.url}`;
 }

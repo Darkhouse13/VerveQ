@@ -11,7 +11,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ChevronRight, Coffee, Flame, LayoutGrid, Menu, Settings, User, Volume2, VolumeX } from "lucide-react";
-import { HomeDrawCard } from "@/components/draw/HomeDrawCard";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { CloseButton } from "@/components/ui/icon-button";
@@ -24,7 +23,7 @@ import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { FOR_ANSWERS } from "@/lib/cameForAnswers";
 import { cn } from "@/lib/utils";
 import { CatFace } from "./CatFace";
-import { ARENA, CLUB_NAME, GAME_PICTURE, GAME_TEST_ID, MOON, MORE, SHELF, winner, type GameToday } from "./frontGames";
+import { ARENA, CLUB_NAME, GAME_PICTURE, GAME_TEST_ID, MOON, MORE, SHELF, stopFor, winner, type GameToday } from "./frontGames";
 import { useFrontRoom } from "./useFrontRoom";
 import how1 from "./img/how1.webp";
 import how2 from "./img/how2.webp";
@@ -95,15 +94,15 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
     return { you: results.filter((r) => r === "you").length, cat: results.filter((r) => r === "cat").length };
   }, [today]);
   const played = SHELF.some((g) => today[g.key]?.state === "done");
-  // Career Path has no daily: there is always another player.
-  const daily = SHELF.filter((g) => g.key !== "careerPath");
-  const left = daily.filter((g) => today[g.key]?.state !== "done");
-  const next = left[0] ?? SHELF.find((g) => g.key === "careerPath")!;
+  // Today's games are the shelf and Daily Survival; then Career Path, where there is always another player.
+  const survival = MORE.find((g) => g.key === "dailySurvival")!;
+  const left = [...SHELF, survival].filter((g) => today[g.key]?.state !== "done");
+  const next = left[0] ?? MORE.find((g) => g.key === "careerPath")!;
 
   const on = useFrontRoom({
     room,
     card,
-    stop: down ? MOON : at,
+    stop: down ? MOON : stopFor(at),
     board: played ? `${tally.you}:${tally.cat}` : "MIAOW",
   });
 
@@ -350,7 +349,6 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
         <section ref={rest} className="hf-rest">
           <div className="hf-wrap">
             <div className="hf-col">
-              <HomeDrawCard />
               <h2 className="hf-big" id="home-more">
                 {t("home.more.eyebrow")}
               </h2>
