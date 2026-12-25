@@ -1,3 +1,4 @@
+import "./lib/storageFallback";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import App from "./App.tsx";

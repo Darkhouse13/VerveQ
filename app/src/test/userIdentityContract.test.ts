@@ -242,6 +242,30 @@ describe("user identity uniqueness", () => {
     ).rejects.toThrow(/anonymous session/i);
   });
 
+  it("lets an email account that never got its name pick one", async () => {
+    const ctx = makeProfileCtx({ existingUser: { _id: "new_user", isAnonymous: undefined, email: "a@example.com" } });
+    expect(await handlerOf(users.claimUsernameOnly)(ctx, { username: "late_name" })).toMatchObject({
+      username: "late_name",
+      isAnonymous: false,
+    });
+  });
+
+  it("refuses names strangers would take for us, with a reason the player can read", async () => {
+    for (const username of ["admin", "support", "verveq"]) {
+      await expect(handlerOf(users.ensureProfile)(makeProfileCtx(), { username, isGuest: false })).rejects.toMatchObject({
+        data: { code: "username_not_allowed" },
+      });
+    }
+  });
+
+  it("a nameless guest becomes an account in one step: same user, name and email", async () => {
+    const ctx = makeProfileCtx({ existingUser: { _id: "new_user", isAnonymous: true } });
+    expect(
+      await handlerOf(users.upgradeUsernameOnly)(ctx, { username: "new_star", email: "b@example.com", password: "Zq7$mnPkL9#r" }),
+    ).toMatchObject({ userId: "new_user", username: "new_star", isAnonymous: false });
+    expect(ctx.patch).toHaveBeenCalledWith("new_user", expect.objectContaining({ username: "new_star", email: "b@example.com" }));
+  });
+
   it("rate-limits username-only claims per anonymous user before username writes", async () => {
     const patch = vi.fn(async () => undefined);
     const now = Date.now();

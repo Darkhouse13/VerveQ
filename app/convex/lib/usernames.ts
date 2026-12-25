@@ -5,6 +5,17 @@ import { isBlockedName } from "./usernameBlocklist";
 
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
 
+/** Names a stranger would take for us. */
+const RESERVED = new Set([
+  "admin", "administrator", "moderator", "mod", "support", "staff", "official", "system",
+  "root", "help", "team", "verveq", "playverveq", "verveq_official", "forgottenclub", "forgotten_club",
+]);
+
+/** ConvexError, so the reason survives production's error redaction and the player reads it. */
+function refuse(code: "username_taken" | "invalid_username" | "username_not_allowed", message: string): never {
+  throw new ConvexError({ code, message });
+}
+
 export function normalizeUsername(value: string): string {
   const normalized = value
     .trim()
@@ -84,6 +95,19 @@ async function getExistingUsernameOwners(
   return [...owners.values()];
 }
 
+/** Whether a name can still be had: asked before an account is made, so a taken name never leaves one without a name. */
+export async function usernameState(ctx: Pick<QueryCtx, "db">, rawUsername: string): Promise<"free" | "taken" | "invalid" | "not_allowed"> {
+  const username = rawUsername.trim().toLowerCase();
+  if (!isValidUsername(username)) return "invalid";
+  if (isBlockedName(username) || RESERVED.has(username)) return "not_allowed";
+  if ((await getActiveClaimsByKey(ctx, username)).length > 0) return "taken";
+  const owner = await ctx.db
+    .query("users")
+    .withIndex("by_username", (q) => q.eq("username", username))
+    .first();
+  return owner ? "taken" : "free";
+}
+
 export async function claimUsernameForUser(
   ctx: Pick<MutationCtx, "db">,
   rawUsername: string,
@@ -91,31 +115,27 @@ export async function claimUsernameForUser(
 ) {
   const username = normalizeUsername(rawUsername);
   if (!isValidUsername(username)) {
-    throw new Error("Username must be 3-24 lowercase letters, numbers, or underscores.");
-  }
-  if (isBlockedName(username)) {
-    // ConvexError so the code survives prod redaction; the client maps
-    // `invalid_username` to its own safe copy.
-    throw new ConvexError({
-      code: "invalid_username",
-      message: "That username isn't allowed. Choose another one.",
-    });
+    refuse("invalid_username", "Username must be 3-24 lowercase letters, numbers, or underscores.");
   }
 
   const existingOwners = await getExistingUsernameOwners(ctx, username);
+  const alreadyTheirs = existingOwners.some((user) => user._id === userId);
+  if (isBlockedName(username) || (RESERVED.has(username) && !alreadyTheirs)) {
+    refuse("username_not_allowed", "That username isn't allowed. Choose another one.");
+  }
   const otherExistingOwners = existingOwners.filter((user) => user._id !== userId);
   if (otherExistingOwners.length > 0) {
-    throw new Error("Username is already taken. Choose another one.");
+    refuse("username_taken", "Username is already taken. Choose another one.");
   }
 
   const existingClaims = await getActiveClaimsByKey(ctx, username);
   if (existingClaims.length > 1) {
-    throw new Error("Username claim is ambiguous. Choose another username.");
+    refuse("username_taken", "Username claim is ambiguous. Choose another username.");
   }
   if (existingClaims.length === 1) {
     const [claim] = existingClaims;
     if (claim.userId !== userId) {
-      throw new Error("Username is already taken. Choose another one.");
+      refuse("username_taken", "Username is already taken. Choose another one.");
     }
     return { username, key: username, claimId: claim._id };
   }
@@ -139,7 +159,7 @@ export async function claimUsernameForUser(
     claimsAfterInsert[0]._id !== claimId ||
     claimsAfterInsert[0].userId !== userId
   ) {
-    throw new Error("Username claim could not be made safely. Try another username.");
+    refuse("username_taken", "Username claim could not be made safely. Try another username.");
   }
 
   return { username, key: username, claimId };

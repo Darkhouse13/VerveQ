@@ -42,12 +42,14 @@ vi.mock("convex/react", () => ({
   },
   // Handshake settled, no session — the neutral default for these flows.
   useConvexAuth: () => ({ isLoading: false, isAuthenticated: false }),
+  useConvex: () => ({ query: async () => "free" }),
 }));
 
 vi.mock("../../convex/_generated/api", () => ({
   api: {
     users: {
       me: "users.me",
+      checkUsername: "users.checkUsername",
       ensureProfile: "users.ensureProfile",
       claimUsernameOnly: "users.claimUsernameOnly",
       upgradeUsernameOnly: "users.upgradeUsernameOnly",

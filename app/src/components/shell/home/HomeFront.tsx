@@ -18,6 +18,7 @@ import { SUPPORTED_LANGUAGES, LANGUAGE_AUTONYMS } from "@/i18n";
 import { reducedMotion, toggleAtticSound, useAtticSound } from "@/lib/attic";
 import { INSTAGRAM_URL } from "@/lib/dailyShare";
 import { chooseLanguage } from "@/lib/languagePref";
+import { notify } from "@/lib/notify";
 import { prefetchShellTabs } from "@/lib/shellPrefetch";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { FOR_ANSWERS } from "@/lib/cameForAnswers";
@@ -157,6 +158,22 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
     if (today[key]?.state === "done") navigate(to, { state: FOR_ANSWERS });
     else navigate(to);
   };
+  // The phone's Back closes the menu, not the page: opening it is a step of its own.
+  const openMenu = () => {
+    menu.current?.showModal();
+    window.history.pushState({ ...window.history.state, menu: true }, "");
+  };
+  const closeMenu = () => {
+    if (window.history.state?.menu) window.history.back();
+    else menu.current?.close();
+  };
+  useEffect(() => {
+    const back = () => menu.current?.close();
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  /** From the menu to a page: in the menu's place, so Back from there is home. */
+  const fromMenu = (to: string) => navigate(to, { replace: window.history.state?.menu === true });
   // A sideways swipe over the room goes to the next game.
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const swiped = (e: Swipe) => {
@@ -208,7 +225,10 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
   const join = (e: FormEvent) => {
     e.preventDefault();
     const c = code.trim().toUpperCase();
-    if (!c) document.getElementById("hf-code")?.focus();
+    if (!c) {
+      document.getElementById("hf-code")?.focus();
+      notify.error(t("front.codeFirst"));
+    }
     else navigate(SHELL_ROUTES.arenaPlay(encodeURIComponent(c)));
   };
   const accountPath = `${SHELL_ROUTES.account}?next=${encodeURIComponent(SHELL_ROUTES.play)}`;
@@ -274,7 +294,7 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
           className="hf-round"
           aria-label={t("front.menu")}
           aria-haspopup="dialog"
-          onClick={() => menu.current?.showModal()}
+          onClick={openMenu}
           data-testid="home-menu"
         >
           <Menu aria-hidden />
@@ -465,21 +485,25 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
         ref={menu}
         className="hf-menu"
         aria-label={t("front.menu")}
-        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        onClick={(e) => e.target === e.currentTarget && closeMenu()}
+        onCancel={(e) => {
+          e.preventDefault();
+          closeMenu();
+        }}
       >
         <div>
           <div className="hf-row">
             <h2 className="hf-big">{t("front.menu")}</h2>
-            <CloseButton className="hf-round" aria-label={t("front.close")} onClick={() => menu.current?.close()} />
+            <CloseButton className="hf-round" aria-label={t("front.close")} onClick={closeMenu} />
           </div>
-          <button type="button" className="hf-line" onClick={openAccount}>
+          <button type="button" className="hf-line" onClick={() => fromMenu(account.kind === "named" ? SHELL_ROUTES.profile : accountPath)}>
             <User aria-hidden />
             <span>
               <b>{account.kind === "named" ? account.name : t("front.signInOrMake")}</b>
               {account.kind === "named" ? t("front.yourProfile") : t("front.freeNote")}
             </span>
           </button>
-          <button type="button" className="hf-line" onClick={() => navigate(SHELL_ROUTES.settings)}>
+          <button type="button" className="hf-line" onClick={() => fromMenu(SHELL_ROUTES.settings)}>
             <Settings aria-hidden />
             <span>
               <b>{t("front.settings")}</b>

@@ -14,6 +14,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { isOnStaticPage, isSeoPath, staticSeoPath } from "@/lib/seoPages";
 import { startSeoFunnel } from "@/lib/seoFunnel";
+import NotFound from "@/pages/NotFound";
+
+/** The address this document was loaded at. */
+const LANDED_ON = typeof window === "undefined" ? "" : window.location.pathname;
 
 export function SeoPageHost() {
   const { pathname } = useLocation();
@@ -71,8 +75,11 @@ export function SeoPageHost() {
 export function SeoRouteOutlet() {
   const { pathname, search } = useLocation();
   const onPage = isOnStaticPage(pathname);
+  // This document was asked for at this very address and holds no page: there
+  // is none. Loading it again would give the same answer, without end.
+  const nowhere = !onPage && pathname === LANDED_ON;
   useEffect(() => {
-    if (!onPage) window.location.assign(`${pathname}${search}`);
-  }, [onPage, pathname, search]);
-  return null;
+    if (!onPage && !nowhere) window.location.assign(`${pathname}${search}`);
+  }, [onPage, nowhere, pathname, search]);
+  return nowhere ? <NotFound /> : null;
 }

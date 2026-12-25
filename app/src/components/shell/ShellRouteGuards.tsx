@@ -30,7 +30,9 @@ import { importWithReload } from "@/lib/lazyWithRetry";
 import { ANONYMOUS_FIRST_ENABLED } from "@/lib/flags";
 import { mayHaveSession } from "@/lib/guestPermit";
 import { isDailyPath } from "@/lib/dailyPaths";
+import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useAuth } from "@/contexts/AuthContext";
+import { useOnline } from "@/hooks/useOnline";
 import { InkLoader } from "@/components/shell/InkLoader";
 
 const FullAccountGate = lazy(() => importWithReload(() => import("./FullAccountGate")));
@@ -68,6 +70,7 @@ export function SessionRoute({ children, slowNote }: { children: ReactNode; slow
   const { accountState, hasUsername, ensureSession } = useAuth();
   const location = useLocation();
   const [mintFailed, setMintFailed] = useState(false);
+  const online = useOnline();
   // One mint attempt per mount. Not state: flipping it must not re-render, and
   // it has to be readable synchronously by the effect that guards on it.
   const attemptedRef = useRef(false);
@@ -79,16 +82,19 @@ export function SessionRoute({ children, slowNote }: { children: ReactNode; slow
     ANONYMOUS_FIRST_ENABLED && !mintFailed && (accountState === "loggedOut" || (newHere && accountState === "loading"));
 
   useEffect(() => {
-    if (!shouldMint || attemptedRef.current) return;
+    // Without a connection nobody can be signed in: wait for it here (OfflineNote says so).
+    if (!shouldMint || !online || attemptedRef.current) return;
     attemptedRef.current = true;
     let cancelled = false;
     void ensureSession().then((ok) => {
-      if (!ok && !cancelled) setMintFailed(true);
+      if (ok || cancelled) return;
+      if (navigator.onLine === false) attemptedRef.current = false;
+      else setMintFailed(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [shouldMint, ensureSession]);
+  }, [shouldMint, online, ensureSession]);
 
   const next = currentTarget(location.pathname, location.search);
 
@@ -131,7 +137,9 @@ export function UsernameOnlyRoute({ children }: { children: ReactNode }) {
   if (hasUsername) return <>{children}</>;
 
   const next = currentTarget(location.pathname, location.search);
-  return <Navigate to={accountChoiceUrl(next)} replace />;
+  // A room needs one thing: a name the others can read. Straight to it.
+  const to = location.pathname.startsWith(SHELL_ROUTES.arena) ? `${SHELL_ROUTES.welcome}?next=${encodeURIComponent(next)}` : accountChoiceUrl(next);
+  return <Navigate to={to} replace />;
 }
 
 /** Ranked/full-account modes: only non-anonymous accounts with a username. */

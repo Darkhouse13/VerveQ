@@ -2,7 +2,7 @@
  * One line to type a name on, the key that sends it, and under them our own
  * keyboard on a phone (../keyboard). On a computer the real one does it.
  */
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Keys } from "../keyboard/Keys";
 import { addKey, dropKey, useOwnKeys } from "../keyboard/useOwnKeys";
 import { useStageRef } from "./stage";
@@ -38,8 +38,20 @@ export function Typing({
   const own = useOwnKeys();
   const stage = useStageRef();
   const ready = value.trim() !== "" && !busy;
+  const form = useRef<HTMLFormElement>(null);
+  // A real keyboard needs no click first: its letter goes to the line, which takes the focus just before.
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((document.activeElement as HTMLElement | null)?.closest("input, textarea, select, [role=dialog], dialog")) return;
+      form.current?.querySelector("input")?.focus();
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, []);
   return (
     <form
+      ref={form}
       className={shake ? "at-typing at-shake" : "at-typing"}
       data-keys={own ? "" : undefined}
       onSubmit={(e) => {

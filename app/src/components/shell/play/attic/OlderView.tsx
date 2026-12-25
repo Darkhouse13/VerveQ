@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { around, carry, useStage } from "./stage";
+import { useKeepPlace } from "./useKeepPlace";
 
 type Side = "a" | "b";
 const SIDES = ["a", "b"] as const;
@@ -60,13 +61,15 @@ export function OlderView({ round, names, tier, prompt, picked, told, busy, onTa
     s()?.touch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTold]);
+  const pair = useRef<HTMLDivElement>(null);
+  const keepPlace = useKeepPlace(pair, busy);
   return (
     <>
       <p className="at-ask at-top">
         <em>{tier}</em>
         <span>{prompt}</span>
       </p>
-      <div className="at-pair">
+      <div ref={pair} className="at-pair" onClickCapture={keepPlace}>
         {SIDES.map((side) => (
           <button
             key={side}

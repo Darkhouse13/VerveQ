@@ -35,7 +35,7 @@ function safeInternalPath(value: string | null): string {
 export default function AccountChoiceScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation("shell");
-  const { accountState, hasUsername } = useAuth();
+  const { accountState, hasUsername, isAnonymous } = useAuth();
   const [params] = useSearchParams();
   const next = safeInternalPath(params.get("next"));
   const encodedNext = encodeURIComponent(next);
@@ -52,6 +52,10 @@ export default function AccountChoiceScreen() {
 
   // Anyone with a server identity has already chosen — continue on.
   if (hasUsername) return <Navigate to={next} replace />;
+
+  if (accountState === "needsUsername" && !isAnonymous) {
+    return <Navigate to={`${SHELL_ROUTES.welcome}?next=${encodedNext}`} replace />;
+  }
 
   return (
     <ShellLayout hideNav back onBack={() => navigate(SHELL_ROUTES.home)}>

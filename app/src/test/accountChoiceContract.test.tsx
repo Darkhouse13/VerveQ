@@ -97,11 +97,18 @@ describe("AccountChoiceScreen", () => {
     authContextMock.useAuth.mockReturnValue({
       accountState: "needsUsername",
       hasUsername: false,
+      isAnonymous: true,
     });
     renderAt("/account?next=%2Fcareer-path");
     expect(screen.queryByText("account.guest")).toBeNull();
     fireEvent.click(screen.getByText("account.pickName"));
     expect(navigateSpy).toHaveBeenLastCalledWith("/welcome?next=%2Fcareer-path");
+  });
+
+  it("sends an email account that never got a name to pick one", () => {
+    authContextMock.useAuth.mockReturnValue({ accountState: "needsUsername", hasUsername: false, isAnonymous: false });
+    renderAt("/account?next=%2Fprofile");
+    expect(screen.queryByText("account.create")).toBeNull();
   });
 
   it("bounces visitors who already have a username straight to next", () => {
@@ -209,10 +216,10 @@ describe("account wording", () => {
 
   it("the guest state is 'Guest' in Profile and Settings alike", () => {
     const en = JSON.parse(read("../i18n/locales/en/shell.json")) as {
-      profile: Record<string, string>;
+      home: Record<string, string>;
       settings: Record<string, string>;
     };
-    expect(en.profile.usernameOnly).toBe("Guest");
+    expect(en.home.guestChip).toBe("Guest");
     expect(en.settings.accountGuest).toBe("Guest");
   });
 });
@@ -243,7 +250,7 @@ describe("gating routes through the chooser (source contract)", () => {
 
   it("UsernameOnlyRoute sends logged-out visitors to the account chooser, not the username ask", () => {
     expect(guards).toMatch(
-      /UsernameOnlyRoute[\s\S]{0,400}accountChoiceUrl\(next\)/,
+      /UsernameOnlyRoute[\s\S]{0,700}accountChoiceUrl\(next\)/,
     );
     expect(guards).not.toContain("welcomeUrl");
   });
@@ -264,6 +271,6 @@ describe("gating routes through the chooser (source contract)", () => {
     const login = read("../pages/LoginScreen.tsx");
     expect(login).toMatch(/nextParam\.startsWith\("\/"\)/);
     expect(login).toMatch(/!nextParam\.startsWith\("\/\/"\)/);
-    expect(login).toMatch(/signIn\(email, password\);\s*navigate\(nextPath \?\? "\/home"\)/);
+    expect(login).toContain('const onward = nextPath ?? "/home";');
   });
 });

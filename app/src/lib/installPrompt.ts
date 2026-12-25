@@ -44,6 +44,15 @@ export function recordFirstVisitDay(now: Date = new Date()): void {
   }
 }
 
+/** Whether this browser has seen a result before. */
+export function hasFinishedGame(): boolean {
+  try {
+    return localStorage.getItem(FINISHED_GAME_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** A game reached its result screen (ResultScreen). */
 export function markGameFinished(): void {
   try {

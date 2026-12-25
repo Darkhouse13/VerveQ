@@ -130,7 +130,7 @@ ${cta("/daily?ref=seo_daily", "Play today's quiz — free")}
 <li><strong>10 questions, one attempt a day.</strong> No retries: the score you get is the score you share.</li>
 <li><strong>Same questions for everyone.</strong> Your 8/10 and your mate's 6/10 are directly comparable.</li>
 <li><strong>Speed matters.</strong> Each question is worth up to 100 points, decaying the longer you think.</li>
-<li><strong>Streaks.</strong> Finish the daily to keep your streak alive; miss a day and it resets.</li>
+<li><strong>Streaks.</strong> Finish any daily game to keep your streak alive. Two rest days are covered; after that it starts again.</li>
 <li><strong>Resets at midnight UTC.</strong> That is 1am in the UK and 8pm in New York during summer time.</li>
 </ul>
 <h2>What the questions cover</h2>
@@ -293,7 +293,7 @@ ${cta("/daily-survival?ref=seo_survival", "Play today's survival run")}
 <p class="seo-note">Today's run is the same for everyone: one attempt, free, no sign-up.</p></div>
 <h2>How it works</h2>
 <ul>
-<li><strong>Two initials per round.</strong> Any professional footballer who matches counts: more than 30,000 players are valid answers.</li>
+<li><strong>Initials, sometimes three.</strong> Most rounds show two; a name in three parts shows three. Any professional footballer who matches counts: more than 30,000 players are valid answers.</li>
 <li><strong>Three lives.</strong> A wrong guess costs one. Typos don't: close-enough spelling counts, and a unique surname is enough.</li>
 <li><strong>It gets harder.</strong> Early rounds want famous names; deep rounds reward the fan who knows the Ligue 1 back four.</li>
 <li><strong>Help costs points.</strong> Ask for clues, then letters, but every reveal shrinks that round's pot.</li>
@@ -301,7 +301,7 @@ ${cta("/daily-survival?ref=seo_survival", "Play today's survival run")}
 <h2>Initials with the most answers</h2>
 <p>Some combinations are easy money. From VerveQ's database:</p>
 <ul>${initialsExamples}</ul>
-<h2>Tips from the leaderboard</h2>
+<h2>Tips for a longer run</h2>
 <ul>
 <li>Think surnames first: a surname is usually enough to recall the rest.</li>
 <li>Build a mental bank for common combos like JM, DS and AM, which have hundreds of valid answers.</li>
@@ -309,7 +309,7 @@ ${cta("/daily-survival?ref=seo_survival", "Play today's survival run")}
 </ul>
 ${moreGames("football-survival")}`,
       faqs: [
-        { q: "How does the footballer initials quiz work?", a: "Each round shows two initials, and you name any professional footballer whose first name and surname start with them. Wrong answers cost a life; you have three." },
+        { q: "How does the footballer initials quiz work?", a: "Each round shows a player's initials, two or sometimes three, and you name any professional footballer who has them. Wrong answers cost a life; you have three." },
         { q: "Does any player count?", a: "Yes. There is no single correct answer: more than 30,000 players in the database are accepted." },
         { q: "What if I misspell the name?", a: "Close spellings are accepted, and a surname alone is enough when it is unique." },
         { q: "Is it free?", a: "Yes. The daily survival run is free, and you can play it without an account." },

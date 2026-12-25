@@ -30,6 +30,7 @@ import { useAuth, AuthError } from "@/contexts/AuthContext";
 import { track } from "@/lib/analytics";
 import { getEntrySource } from "@/lib/entrySource";
 import { notify } from "@/lib/notify";
+import { asUsername } from "@/lib/username";
 
 // Mirror the server's username rule (convex/lib/usernames.ts) for instant,
 // pre-submit feedback. The server remains the source of truth.
@@ -200,7 +201,7 @@ export function UsernameOnlyOnboarding({
               })}
               value={username}
               onChange={(e) => {
-                setUsername(e.target.value.toLowerCase());
+                setUsername(asUsername(e.target.value));
                 if (error) setError(null);
               }}
               disabled={submitting}
@@ -237,7 +238,6 @@ export function UsernameOnlyOnboarding({
             variant="primary"
             size="lg"
             block
-            disabled={!valid}
             loading={submitting}
             aria-label={submitting ? t("usernameOnboard.settingUp", { defaultValue: "Setting up…" }) : undefined}
           >

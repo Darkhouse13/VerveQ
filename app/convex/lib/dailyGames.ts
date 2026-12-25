@@ -135,6 +135,23 @@ const RUN_ROWS = 200;
  * today (a "challenge" run of that date) can win a broken run back.
  */
 export async function dailyRun(ctx: Db, userIds: Id<"users">[], todayKey: string): Promise<DailyStreak> {
+  const { dates, late } = await finishedDates(ctx, userIds);
+  return computeDailyStreak(dates, todayKey, late);
+}
+
+/** The run, and the days themselves: how many were played, and which of the last seven (today last). */
+export async function dailyRunWithDays(ctx: Db, userIds: Id<"users">[], todayKey: string) {
+  const { dates, late } = await finishedDates(ctx, userIds);
+  const days = new Set(dates);
+  return {
+    ...computeDailyStreak(dates, todayKey, late),
+    daysPlayed: days.size,
+    week: Array.from({ length: 7 }, (_, i) => days.has(addDaysToDateKey(todayKey, i - 6))),
+  };
+}
+
+/** Dates on which these accounts finished any daily game, and the dates played a day late. */
+async function finishedDates(ctx: Db, userIds: Id<"users">[]): Promise<{ dates: string[]; late: string[] }> {
   const dates: string[] = [];
   const late: string[] = [];
   const read = (rows: Array<{ kind: string; status: string; dateKey: string; completedAt?: number }>) => {
@@ -159,7 +176,7 @@ export async function dailyRun(ctx: Db, userIds: Id<"users">[], todayKey: string
       .take(RUN_ROWS);
     for (const a of attempts) if (a.completed) dates.push(a.date);
   }
-  return computeDailyStreak(dates, todayKey, late);
+  return { dates, late };
 }
 
 /**

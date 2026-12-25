@@ -42,7 +42,8 @@ emails, static pages, reels.
 
 | Token | Hex | Role |
 |---|---|---|
-| ink | `#121212` | The ground of every screen and image. It's also the text color on any colored fill. |
+| ink | `#121212` | The text color on any colored fill, and the ground of share images and reels. |
+| night | `#0B0D14` | The ground of every page (since 2026-12-25). Panels are `#181B25` with a quiet `#333849`-like edge, never a white outline. |
 | cream | `#FFF7F0` | Text on ink. The ground of long-form reading cards (rules, legal, SEO articles). |
 | lime | `#C6FF1A` | **The one action color**: the thing to tap, plus small accents. Never a large fill, and it never casts a shadow. |
 | blue | `#0084FF` | Mode accent: Who's Older |
@@ -103,3 +104,12 @@ See `app/scripts/renderOgCards.mjs`, `app/seo/og.mjs` and
 - SEO page cards: `OG_DIR` in `seo/og.mjs`
 - duel card: `CARD_STYLE_VERSION` in `convex/lib/duelShareCard.ts`
 - icons: `ICON_VERSION` in `vite.config.ts`, plus the `?v=` on the icon links
+
+## One look on the site (2026-12-25)
+
+The 3D attic sets the look and every page follows it through the tokens in
+`app/src/index.css`: night ground, the dimmed room behind pages that are not a
+game (`RoomBackdrop`), panels with a quiet edge, solid keys on their own darker
+side (`key-lime`, `key-red`), page titles in Bowlby One capitals. Everything else
+is Space Grotesk in sentence case. In a "leave?" question, staying is the lime
+key. No white outlines, no hard offset shadows, no all-caps buttons.

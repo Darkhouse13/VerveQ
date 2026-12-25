@@ -105,7 +105,8 @@
     "run": "Un juego hoy y llegas al día {{next}}.",
     "winBack": "Tu racha de {{days}} días está a una partida.",
     "winBackGo": "Jugar la de ayer",
-    "about": "Sobre VerveQ"
+    "about": "Sobre VerveQ",
+    "codeFirst": "Escribe el código de la sala que te envió tu amigo."
   },
   "home": {
     "more": {
@@ -162,7 +163,7 @@
       "desc": "Adivina el jugador — 10 al día"
     },
     "arena": {
-      "name": "Arena",
+      "name": "Jugar con amigos",
       "desc": "Salas de quiz en directo con amigos"
     },
     "duel": {
@@ -199,27 +200,32 @@
   "profile": {
     "title": "Perfil",
     "language": "Idioma",
-    "eyebrow": "Tu vestuario",
-    "memberSince": "Miembro desde {{date}}",
-    "playingSince": "Jugando desde {{date}} · este dispositivo",
-    "fullAccount": "Cuenta",
-    "usernameOnly": "Invitado",
-    "share": "Compartir",
-    "shareCopied": "¡Enlace del perfil copiado!",
     "upgradeTitle": "Conserva tu racha en cualquier dispositivo",
     "upgradeBody": "Como invitado, tu nombre y tus rachas viven solo en este navegador. Una cuenta las conserva si cambias de móvil o de navegador.",
     "upgradeCta": "Crear cuenta",
-    "stats": {
-      "games": "Partidas jugadas"
-    },
     "signOut": "Cerrar sesión",
     "signOutWarning": "⚠ Invitado: cerrar sesión borra tu nombre y tu progreso en este dispositivo.",
     "signOutConfirmTitle": "¿Cerrar sesión?",
-    "signOutConfirmBody": "Tu cuenta está guardada. Vuelve a iniciar sesión cuando quieras para ver tu puntuación, tus logros y tus rangos.",
+    "signOutConfirmBody": "Tu cuenta está guardada. Vuelve a entrar cuando quieras y tu racha seguirá ahí.",
     "signOutConfirmBodyGuest": "Como invitado no tienes correo ni contraseña, así que cerrar sesión borra para siempre este nombre y su progreso — no hay forma de volver a entrar.",
     "signOutConfirmCta": "Cerrar sesión",
     "signOutConfirmCtaGuest": "Borrar y cerrar sesión",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "thisPhone": "Guardado solo en este móvil",
+    "streak_one": "{{count}} día seguido",
+    "streak_other": "{{count}} días seguidos",
+    "safeToday": "Hoy ya cuenta. Hasta mañana.",
+    "playToKeep": "Juega una partida hoy para mantenerla.",
+    "playToStart": "Termina uno de los juegos de hoy para empezar una.",
+    "week": "Los últimos siete días",
+    "played": "Jugado",
+    "best_one": "Mejor racha: {{count}} día",
+    "best_other": "Mejor racha: {{count}} días",
+    "days_one": "{{count}} día jugado",
+    "days_other": "{{count}} días jugados",
+    "pickName": "Elegir un nombre",
+    "scored": "{{score}}/{{total}} hoy",
+    "open": "Aún sin jugar hoy"
   },
   "forge": {
     "title": "La Forja",
@@ -252,10 +258,12 @@
     "dailySaveFailed": "No se pudo guardar el tema de tu Quiz diario."
   },
   "arenaHub": {
-    "cardTitle": "Salas en directo, un solo código",
-    "cardBody": "Crea una sala (1v1, 2v2 o todos contra todos), comparte el código y todos responden las mismas preguntas en tiempo real.",
-    "create": "Crear arena",
-    "join": "Unirse con código"
+    "cardTitle": "Mismas preguntas, a la vez",
+    "cardBody": "Abre una sala, envía el código y ved quién responde mejor. De dos a cinco jugadores, o dos contra dos.",
+    "create": "Abrir una sala",
+    "join": "Entrar con un código",
+    "nameTitle": "Elige un nombre para la sala",
+    "nameBody": "Es el que verán tus amigos. Sin correo."
   },
   "leaderboard": {
     "title": "Rangos",
@@ -336,7 +344,7 @@
       "description": "Nueve casillas, nueve intentos. Nombra un jugador que encaje en la fila y la columna — club, país o posición. Sin repetir jugador."
     },
     "arena": {
-      "title": "Arena — Salas de quiz en directo con amigos | VerveQ",
+      "title": "Quiz de fútbol en directo con amigos | VerveQ",
       "description": "Crea una sala, comparte el código y todos responden las mismas preguntas de fútbol a la vez. Puntuación en directo, para todo el grupo."
     },
     "duels": {
@@ -366,6 +374,13 @@
       "cta": "Instalar",
       "dismiss": "Cerrar la sugerencia de instalación",
       "androidMenu": "Luego menú ⋮ → Añadir a pantalla de inicio"
+    },
+    "offline": "Sin internet. Seguimos en cuanto vuelva.",
+    "question": {
+      "ask": "¿Usarías una versión en app de este juego?",
+      "yes": "Sí",
+      "no": "No, así está bien",
+      "thanks": "Gracias. Nos ayuda a decidir."
     }
   },
   "ended": {

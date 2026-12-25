@@ -27,13 +27,12 @@ type NeoCardProps = NeoCardDivProps | NeoCardButtonProps;
  */
 const LEGACY_FILL = {
   default: "",
-  // On the ink ground `primary` is lime, the action color, and a lime card
-  // is a large lime fill (R4). This fill was orange on the cream hubs, so it
-  // stays orange: a mode accent with ink text.
-  primary: "bg-orange text-orange-foreground on-fill",
+  // The chosen one: the lime edge, on the same panel as the rest.
+  primary: "outline outline-[3px] -outline-offset-2 outline-lime",
   accent: "bg-accent text-accent-foreground on-fill",
-  blue: "bg-electric-blue text-electric-blue-foreground on-fill",
-  pink: "bg-hot-pink text-hot-pink-foreground on-fill",
+  // Once a blue and a pink block; the site has one panel now.
+  blue: "",
+  pink: "",
   yellow: "bg-yellow text-yellow-foreground on-fill",
   success: "bg-success text-success-foreground on-fill",
   destructive: "bg-destructive text-destructive-foreground on-fill",

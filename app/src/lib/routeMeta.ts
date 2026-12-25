@@ -91,7 +91,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       "Nine cells, nine guesses. Name a player who fits both the row and the column — club, country or position. No player twice.",
   },
   "/arena": {
-    title: "Arena — Live Quiz Rooms With Friends | VerveQ",
+    title: "Live Football Quiz Rooms With Friends | VerveQ",
     description:
       "Create a room, share the code, and everyone answers the same football questions at the same time. Live scoring, up to a full group.",
   },

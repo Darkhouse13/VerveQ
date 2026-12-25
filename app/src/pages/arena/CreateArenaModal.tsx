@@ -189,7 +189,7 @@ export default function CreateArenaModal({
               </p>
             </div>
             <NeoBadge
-              color={mode === opt.key ? "accent" : "muted"}
+              color="muted"
               size="sm"
             >
               {t("createArena.capacityMax", { count: opt.capacity })}
@@ -198,7 +198,7 @@ export default function CreateArenaModal({
         ))}
       </div>
 
-      <p className="font-heading font-bold text-eyebrow uppercase mt-5 mb-2">
+      <p className="font-heading font-bold text-body mt-5 mb-2">
         {t("createArena.formatHeading", { defaultValue: "Format" })}
       </p>
 
@@ -230,7 +230,7 @@ export default function CreateArenaModal({
         </p>
       </NeoCard>
 
-      <p className="font-heading font-bold text-eyebrow uppercase mt-5 mb-1">
+      <p className="font-heading font-bold text-body mt-5 mb-1">
         {t("createArena.subjectsHeading", { defaultValue: "Subjects" })}
       </p>
       <p className="text-meta text-muted-foreground mb-2">
@@ -257,14 +257,14 @@ export default function CreateArenaModal({
               disabled={disabled}
               className={cn(
                 "p-2.5 flex items-start gap-2",
-                selected ? "bg-primary text-primary-foreground on-fill" : "bg-background disabled:is-dimmed",
+                selected ? "outline outline-[3px] -outline-offset-2 outline-lime" : "disabled:is-dimmed",
               )}
             >
               <span className="text-title-sm leading-none mt-0.5">{opt.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="font-heading font-bold text-meta leading-tight flex items-center gap-1">
                   {t(`createArena.subject_${opt.key}`, { defaultValue: opt.label })}
-                  {selected && <Check size={13} strokeWidth={3} className="shrink-0" />}
+                  {selected && <Check size={14} strokeWidth={3.5} className="shrink-0 text-lime" />}
                 </span>
                 <span className="block text-meta text-muted-foreground leading-tight mt-0.5">
                   {t(`createArena.subjectBlurb_${opt.key}`, { defaultValue: opt.blurb })}

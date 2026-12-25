@@ -1,5 +1,5 @@
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Navigate, BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ConvexReactClient } from "convex/react";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { Suspense, useCallback, useState, type ReactNode } from "react";
@@ -26,6 +26,7 @@ import { LegacyRedirect, DropV2Redirect } from "./components/LegacyRedirect";
 import NotFound from "./pages/NotFound";
 import { ShellGate } from "./components/shell/ShellGate";
 import { RouteMeta } from "./components/RouteMeta";
+import { OfflineNote } from "./components/OfflineNote";
 import { SeoPageHost, SeoRouteOutlet } from "./components/seo/SeoPageHost";
 import { isOnStaticPage } from "./lib/seoPages";
 import {
@@ -38,7 +39,6 @@ import {
 // ShellHomeScreen is the PLAY tab (decision 10): it replaced both Home and the
 // Compete mode grid, whose screen was removed — /compete now redirects here.
 // Rarely opened, so out of the file every visitor downloads first.
-const OnboardingScreen = lazyWithRetry(() => import("./pages/OnboardingScreen"));
 const DifficultyScreen = lazyWithRetry(() => import("./pages/DifficultyScreen"));
 const ModeEndedScreen = lazyWithRetry(() => import("./pages/ModeEndedScreen"));
 const ShellHomeScreen = lazyWithRetry(() => import("./pages/shell/ShellHomeScreen"));
@@ -129,6 +129,7 @@ const AppRoutes = () => {
             frames are position:fixed and this wrapper creates no containing
             block for them (position:relative doesn't), so they keep their own
             inset and never double up with this one. */}
+        <OfflineNote />
         <AppFrame>
           {/* The add-to-home-screen bar is NOT mounted here: it renders in
               flow inside ShellLayout (hub screens only), so it can never sit
@@ -138,14 +139,8 @@ const AppRoutes = () => {
           <Suspense fallback={<LazyFallback />}>
           <Routes>
             <Route path="/" element={<EntryRoute />} />
-            <Route
-              path="/onboarding"
-              element={
-                <ProtectedRoute>
-                  <OnboardingScreen />
-                </ProtectedRoute>
-              }
-            />
+            {/* The old welcome tour promised ranks and badges that are gone. */}
+            <Route path="/onboarding" element={<LegacyRedirect to="/home" />} />
             <Route path="/sport-select" element={<LegacyRedirect to="/home#more" />} />
             {/* The difficulty picker is PURE CLIENT STATE: it reads query params
                 and navigates — it calls no Convex function and needs no
@@ -226,9 +221,7 @@ const AppRoutes = () => {
               path="/profile"
               element={
                 <ShellGate>
-                  <UsernameOnlyRoute>
-                    <ShellProfileScreen />
-                  </UsernameOnlyRoute>
+                  <ShellProfileScreen />
                 </ShellGate>
               }
             />
@@ -341,6 +334,9 @@ const AppRoutes = () => {
             <Route path="/football-quiz/*" element={<SeoRouteOutlet />} />
             <Route path="/who-played-for/*" element={<SeoRouteOutlet />} />
             <Route path="/career-path-quiz/*" element={<SeoRouteOutlet />} />
+            {/* No page at the bare language address: its games page is the way in (nginx says the same). */}
+            <Route path="/fr" element={<Navigate to="/fr/jeux/" replace />} />
+            <Route path="/es" element={<Navigate to="/es/juegos/" replace />} />
             <Route path="/fr/*" element={<SeoRouteOutlet />} />
             <Route path="/es/*" element={<SeoRouteOutlet />} />
             <Route path="/about/*" element={<SeoRouteOutlet />} />

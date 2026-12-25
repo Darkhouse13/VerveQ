@@ -30,6 +30,7 @@ import {
 const authMock = vi.hoisted(() => ({
   signIn: vi.fn(async (..._args: unknown[]) => ({ signingIn: true })),
   signOut: vi.fn(async () => {}),
+  query: vi.fn(async (..._args: unknown[]) => "free"),
   useQuery: vi.fn((..._args: unknown[]) => null as unknown),
   useMutation: vi.fn((..._args: unknown[]) => vi.fn(async () => "user_id")),
 }));
@@ -46,12 +47,14 @@ vi.mock("convex/react", () => ({
   useMutation: (...args: unknown[]) => authMock.useMutation(...args),
   // Handshake settled, no session — the neutral default for these flows.
   useConvexAuth: () => ({ isLoading: false, isAuthenticated: false }),
+  useConvex: () => ({ query: authMock.query }),
 }));
 
 vi.mock("../../convex/_generated/api", () => ({
   api: {
     users: {
       me: "users.me",
+      checkUsername: "users.checkUsername",
       ensureProfile: "users.ensureProfile",
       claimUsernameOnly: "users.claimUsernameOnly",
       upgradeUsernameOnly: "users.upgradeUsernameOnly",
@@ -272,6 +275,35 @@ describe("AuthContext.signUp", () => {
       code: "invalid_username",
     });
     expect(authMock.signIn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["taken", "username_taken"],
+    ["not_allowed", "username_not_allowed"],
+  ])("a name that is %s makes no account", async (state, code) => {
+    authMock.query.mockResolvedValueOnce(state);
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await expect(result.current.signUp("alice@example.com", "Zq7$mnPkL9#r", "darkhouse13")).rejects.toMatchObject({ code });
+    expect(authMock.signIn).not.toHaveBeenCalled();
+  });
+
+  it("puts the account on the guest who asks for it, so the streak stays", async () => {
+    authMock.useQuery.mockReturnValue({ _id: "anon_1", isAnonymous: true });
+    const mutate = vi.fn(async (..._args: unknown[]) => "ok");
+    authMock.useMutation.mockReturnValue(mutate as never);
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await act(async () => {
+      await result.current.signUp("Alice@example.com", "Zq7$mnPkL9#r", "alice");
+    });
+    expect(mutate).toHaveBeenCalledWith({ username: "alice", email: "alice@example.com", password: "Zq7$mnPkL9#r", displayName: undefined });
+    expect(authMock.signIn).not.toHaveBeenCalled();
+    authMock.useQuery.mockReturnValue(null);
+  });
+
+  it("an email that is refused points to signing in, without saying it exists", async () => {
+    authMock.signIn.mockRejectedValueOnce(new Error("[CONVEX A(auth:signIn)] [Request ID: x] Server Error"));
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await expect(result.current.signUp("alice@example.com", "Zq7$mnPkL9#r", "alice")).rejects.toMatchObject({ code: "signup_failed" });
   });
 
   it("maps backend duplicate username rejection into AuthError(username_taken)", async () => {

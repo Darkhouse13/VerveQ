@@ -2,10 +2,8 @@
  * Guest ↔ account UX contract.
  *
  * Surfaces:
- *   - LoginScreen — honors `?mode=signup|signin` in the URL on first mount
- *      and renders the "Guest progress is not carried over." notice only
- *      when arriving via the guest-upgrade path (`?from=guest`). It also
- *      tolerates an existing anonymous (guest) session without redirecting
+ *   - LoginScreen — honors `?mode=signup|signin` in the URL on first mount.
+ *      It tolerates an existing anonymous (guest) session without redirecting
  *      to /home automatically — only a real password session is
  *      auto-redirected. Guest users still get an explicit "Play as Guest"
  *      route back into the app.
@@ -51,6 +49,7 @@ vi.mock("convex/react", () => ({
   useQuery: vi.fn(),
   useMutation: vi.fn(() => vi.fn()),
   useConvexAuth: () => ({ isLoading: false, isAuthenticated: false }),
+  useConvex: () => ({ query: async () => "free" }),
 }));
 
 vi.mock("../../convex/_generated/api", () => ({
@@ -126,21 +125,6 @@ describe("LoginScreen — mode override + guest notice", () => {
     expect(
       screen.getByPlaceholderText("login.confirmPasswordPlaceholder"),
     ).toBeInTheDocument();
-  });
-
-  it("shows the guest-upgrade notice only when arriving with from=guest", async () => {
-    await renderLogin("/?mode=signup&from=guest");
-    expect(
-      await screen.findByTestId("guest-upgrade-notice"),
-    ).toHaveTextContent("login.guestNotice");
-  });
-
-  it("does not show the guest-upgrade notice on a plain signup visit", async () => {
-    await renderLogin("/?mode=signup");
-    await screen.findByRole("button", { name: "login.createAccount" });
-    expect(
-      screen.queryByTestId("guest-upgrade-notice"),
-    ).not.toBeInTheDocument();
   });
 
   it("ignores unknown mode values and falls back to signin", async () => {

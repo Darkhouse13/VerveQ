@@ -1,6 +1,8 @@
 /** The answers as solid keys. The scene lights the right one and the miss. */
+import { useRef } from "react";
 import type { AnswerState } from "../answerState";
 import type { AtticStage } from "./stage";
+import { useKeepPlace } from "./useKeepPlace";
 
 const LIT: Partial<Record<AnswerState, string>> = { pending: "on", right: "right", wrong: "wrong" };
 
@@ -20,8 +22,10 @@ export function Choices({
   onPick: (idx: number) => void;
   stage: { current: AtticStage | null };
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  const keepPlace = useKeepPlace(box, disabled);
   return (
-    <div className="at-opts" aria-live="polite">
+    <div ref={box} className="at-opts" aria-live="polite" onClickCapture={keepPlace}>
       {options.map((label, idx) => (
         <button
           key={idx}

@@ -31,6 +31,8 @@ export default function WelcomeScreen() {
   const next = safeInternalPath(params.get("next"));
   const code = params.get("code")?.trim() || undefined;
 
+  const forRoom = next.startsWith(SHELL_ROUTES.arena);
+
   const onComplete = useCallback(() => {
     navigate(next, { replace: true });
   }, [navigate, next]);
@@ -50,7 +52,12 @@ export default function WelcomeScreen() {
       {/* Centered when it fits; scrolls from the top when the on-screen
           keyboard leaves less room (ShellLayout's `center` would clip). */}
       <div className="flex min-h-full flex-col justify-center py-2">
-        <UsernameOnlyOnboarding inviteCode={code} onComplete={onComplete} />
+        <UsernameOnlyOnboarding
+          inviteCode={code}
+          onComplete={onComplete}
+          heading={forRoom ? t("arenaHub.nameTitle") : undefined}
+          subheading={forRoom ? t("arenaHub.nameBody") : undefined}
+        />
         {/* Returning users with a password account skip the username flow.
             Only shown with no session — an in-progress anonymous session has
             nothing to sign in to. */}
@@ -61,7 +68,7 @@ export default function WelcomeScreen() {
               variant="ghost"
               size="sm"
               className="px-2 underline underline-offset-4"
-              onClick={() => navigate("/?mode=signin")}
+              onClick={() => navigate(`/?mode=signin&next=${encodeURIComponent(next)}`)}
             >
               {t("auth.signIn")}
             </Button>

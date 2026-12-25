@@ -20,10 +20,12 @@
  * `data-result-screen`), so a finished game is not a phone strip on an empty
  * canvas.
  */
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { suppressTabRule } from "@/lib/tabRule";
+import { AppQuestion } from "./AppQuestion";
 import { NameAskCard } from "./NameAskCard";
 import { ChevronDown } from "lucide-react";
+import { appQuestionDue } from "@/lib/appQuestion";
 import { cameForAnswers } from "@/lib/cameForAnswers";
 import { markGameFinished } from "@/lib/installPrompt";
 
@@ -44,6 +46,7 @@ export interface ResultScreenProps {
 }
 
 export function ResultScreen({ top, hero, status, actions, details, footer, nameAsk = false, testId }: ResultScreenProps) {
+  const [askApp] = useState(appQuestionDue);
   // Every mode ends here, so this is where "has finished a game" is known
   // (the install bar waits for it — lib/installPrompt).
   useEffect(() => {
@@ -74,6 +77,7 @@ export function ResultScreen({ top, hero, status, actions, details, footer, name
             {footer}
           </div>
         )}
+        {askApp && <AppQuestion />}
       </div>
     </div>
   );

@@ -74,6 +74,10 @@ export function LettersView(p: LettersViewProps) {
   return (
     <>
       {isTold && <div className="at-skip" onClick={p.onSkip} />}
+      <p className="sr-only" aria-live="polite" data-testid="missing-letters-aloud">
+        {!isTold &&
+          p.tiles.map((c, i) => c ?? (p.blanks.includes(i) ? t("missingLetters.blank") : "")).join(" ")}
+      </p>
       <div ref={slots} className="at-slots" data-testid="missing-letters-board">
         {!isTold &&
           p.blanks.map((_, slot) => (
@@ -81,7 +85,7 @@ export function LettersView(p: LettersViewProps) {
               key={`${boardKey}-${slot}`}
               type="button"
               data-s={slot}
-              aria-label={t("missingLetters.blankLabel", { n: slot + 1 })}
+              aria-label={[t("missingLetters.blankLabel", { n: slot + 1 }), typed[slot]].filter(Boolean).join(": ")}
               onClick={() => p.onCursor(slot)}
               data-testid="missing-letters-blank"
             />

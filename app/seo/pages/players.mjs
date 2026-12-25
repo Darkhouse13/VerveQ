@@ -465,7 +465,7 @@ ${faqSection(faqs)}
     jsonLd: [breadcrumbLd(crumbs)],
     body: `<div class="seo-hero"><span class="seo-tag">${sets.length} quizzes · answers included</span>
 <h1>Football Career Path Quiz</h1>
-<p class="seo-lede">Guess the footballer from his career path: the clubs he played for, in order. Every quiz has ten players with the answers hidden until you reveal them. Want scoring and a leaderboard? Play the full <a href="/games/career-path/">Career Path game</a>.</p>
+<p class="seo-lede">Guess the footballer from his career path: the clubs he played for, in order. Every quiz has ten players with the answers hidden until you reveal them. Want a score and a new player every time? Play the full <a href="/games/career-path/">Career Path game</a>.</p>
 ${cta("/career-path?ref=seo_cpq", "Play Career Path")}</div>
 <h2>By difficulty</h2>
 ${linkGrid(sets.filter((s) => /Easy|Medium|Hard/.test(s.linkLabel)).map((s) => ({ href: s.path, label: s.linkLabel })))}

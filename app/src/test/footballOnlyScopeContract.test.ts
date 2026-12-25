@@ -75,11 +75,3 @@ describe("compete grid advertises only startable modes", () => {
     expect(daily?.ranked).toBeUndefined();
   });
 });
-
-describe("profile stat continuity", () => {
-  it("the games tile reads lifetime plays in both account states", () => {
-    const screen = read("../pages/shell/ShellProfileScreen.tsx");
-    expect(screen).toContain("profile?.totalPlays");
-    expect(screen).not.toMatch(/value: guest\s*\?\s*String\(user\?\.totalGames/);
-  });
-});

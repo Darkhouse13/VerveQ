@@ -21,6 +21,7 @@ vi.mock("convex/react", () => ({
   useQuery: () => convexMock.me,
   useMutation: () => vi.fn(),
   useConvexAuth: () => convexMock.auth,
+  useConvex: () => ({ query: async () => "free" }),
 }));
 
 vi.mock("@convex-dev/auth/react", () => ({
@@ -31,6 +32,7 @@ vi.mock("../../convex/_generated/api", () => ({
   api: {
     users: {
       me: "users.me",
+      checkUsername: "users.checkUsername",
       ensureProfile: "users.ensureProfile",
       claimUsernameOnly: "users.claimUsernameOnly",
       upgradeUsernameOnly: "users.upgradeUsernameOnly",

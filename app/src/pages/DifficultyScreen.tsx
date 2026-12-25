@@ -10,7 +10,7 @@
  * Segmented for the tier, a card describing that tier, and one lime Start.
  */
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Play } from "lucide-react";
 import { ShellLayout } from "@/components/shell/ShellLayout";
@@ -55,6 +55,9 @@ export default function DifficultyScreen() {
   const isCurated = !!curatedDest;
   const [selected, setSelected] = useState<Difficulty>(DEFAULT_DIFFICULTY);
   const tier = DIFFICULTIES.find((d) => d.apiValue === selected) ?? DIFFICULTIES[0];
+
+  // The Quiz this used to start is gone; only the grid and Higher or Lower still pick a level here.
+  if (!curatedDest) return <Navigate to="/home#more" replace />;
 
   const handleStart = () => {
     const diff = selected;

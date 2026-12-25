@@ -54,7 +54,8 @@ const RETIRED_RESULT_ROUTES = ["/results", "/daily-results", "/blitz-results"];
 const UNCHANGED_TIERS: Array<[string, string]> = [
   // Ranked Quiz/Survival, Forge and Duels left 2026-11-27 (lighter plan).
   ["/arena", "UsernameOnlyRoute"],
-  ["/profile", "UsernameOnlyRoute"],
+  // Profile left 2026-12-25: a nameless guest has a streak to see there too.
+  // The page itself sends a visitor without any session to the chooser.
 ];
 
 /**

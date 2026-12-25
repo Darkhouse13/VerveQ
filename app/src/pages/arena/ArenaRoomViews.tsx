@@ -150,10 +150,10 @@ export function LobbyView({
   // order (code → teams → roster → waiting → controls) and 1.25rem rhythm are
   // identical to the original stack.
   return (
-    <div className="md:grid md:grid-cols-2 md:gap-5 md:items-start">
-      <div className="space-y-5">
-        <NeoCard shadow="lg" className="text-center py-5">
-          <p className="text-eyebrow font-heading uppercase text-muted-foreground mb-1">
+    <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-5 md:items-start">
+      <div className="contents md:flex md:flex-col md:gap-5">
+        <NeoCard shadow="lg" className="text-center">
+          <p className="text-meta text-muted-foreground mb-1">
             {t("arenaRoom.code")}
           </p>
           <p className="font-mono font-bold text-display tracking-code">{room.code}</p>
@@ -161,7 +161,7 @@ export function LobbyView({
             {t("arenaRoom.joined", { count: active.length, capacity })} · {arenaModeLabel(room.mode)}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <NeoButton variant="blue" size="md" onClick={handleShare}>
+            <NeoButton variant="secondary" size="md" onClick={handleShare}>
               <Share2 size={14} strokeWidth={3} />
               {t("arenaRoom.share")}
             </NeoButton>
@@ -188,7 +188,8 @@ export function LobbyView({
         />
       </div>
 
-      <div className="space-y-5 mt-5 md:mt-0">
+      {/* On a phone the two columns are one list, and the last block of it (Ready, Start) stays at the foot of the screen. */}
+      <div className="contents md:flex md:flex-col md:gap-5">
         {!isHost && (
           <NeoCard className="text-center">
             <p className="text-meta text-muted-foreground">
@@ -199,7 +200,7 @@ export function LobbyView({
 
         {isHost && blockedReasons.length > 0 && (
           <NeoCard color="default" className="text-meta">
-            <p className="font-heading font-bold uppercase mb-1.5">
+            <p className="font-heading font-bold mb-1.5">
               {t("arenaRoom.waitingOn")}
             </p>
             <ul className="space-y-1 list-disc list-inside text-muted-foreground">
@@ -210,7 +211,7 @@ export function LobbyView({
           </NeoCard>
         )}
 
-        <div className="space-y-2.5">
+        <div className="sticky -bottom-4 z-10 -mx-4 space-y-2.5 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-5 pt-6 md:static md:mx-0 md:bg-none md:p-0">
           {!isHost && (
             <NeoButton variant={me?.ready ? "secondary" : "primary"} size="full" onClick={handleReady}>
               {me?.ready ? (
@@ -234,9 +235,9 @@ export function LobbyView({
             </NeoButton>
           )}
 
-          {isHost && !canStartNormal && (
+          {isHost && !canStartNormal && active.length >= 2 && (
             <NeoButton
-              variant={forceAvailable ? "danger" : "ghost"}
+              variant={forceAvailable ? "secondary" : "ghost"}
               size="full"
               disabled={!forceAvailable}
               onClick={() => void handleStart(true)}
@@ -309,7 +310,7 @@ function TeamPicker({
   const { t } = useTranslation("screens");
   return (
     <div>
-      <p className="text-eyebrow font-heading font-bold uppercase mb-2">{t("arenaRoom.teams")}</p>
+      <p className="text-body-sm font-heading font-bold mb-2">{t("arenaRoom.teams")}</p>
       <div className="grid grid-cols-2 gap-2">
         {(["A", "B"] as const).map((team) => {
           const members = active.filter((p) => p.team === team);
@@ -368,7 +369,7 @@ function Roster({
   const serverNowEstimate = useTick(5_000) - offset;
   return (
     <div>
-      <p className="text-eyebrow font-heading font-bold uppercase mb-2 flex items-center gap-1.5">
+      <p className="text-body-sm font-heading font-bold mb-2 flex items-center gap-1.5">
         <Users size={12} strokeWidth={3} /> {t("arenaRoom.players")}
       </p>
       <div className="space-y-1.5">
@@ -385,7 +386,7 @@ function Roster({
             key={`empty-${i}`}
             className="py-2.5 text-meta text-muted-foreground"
           >
-            <span className="font-heading uppercase">{t("arenaRoom.waitingForPlayer")}</span>
+            <span>{t("arenaRoom.waitingForPlayer")}</span>
           </NeoCard>
         ))}
       </div>
@@ -417,7 +418,7 @@ function PlayerRow({
         </div>
         <div className="flex items-center gap-1.5">
           {player.team && (
-            <NeoBadge color="blue" size="sm">
+            <NeoBadge color="muted" size="sm">
               <Shield size={10} strokeWidth={3} /> {player.team}
             </NeoBadge>
           )}
@@ -450,14 +451,14 @@ export function CountdownView({ room }: { room: Room }) {
   return (
     <div className="space-y-4 pt-6">
       <NeoCard shadow="lg" className="text-center py-10">
-        <p className="text-eyebrow font-heading uppercase text-muted-foreground mb-3">
+        <p className="text-body-sm font-heading font-bold text-muted-foreground mb-3">
           {t("arenaRoom.getReady")}
         </p>
         <p className="font-mono font-bold text-score">{seconds}</p>
-        <p className="text-eyebrow font-heading uppercase text-muted-foreground mt-4">
+        <p className="text-body-sm font-heading font-bold text-muted-foreground mt-4">
           {t("arenaRoom.roundOf", { round: 1, rounds: room.config.rounds })}
         </p>
-        <NeoBadge color="primary" rotated size="md" className="mt-2 text-body">
+        <NeoBadge color="muted" size="md" className="mt-2 text-body">
           {arenaCategoryEmoji(firstCategory)} {arenaCategoryLabel(firstCategory, t)}
         </NeoBadge>
       </NeoCard>
@@ -501,10 +502,10 @@ export function RoundBreakView({
   return (
     <div className="space-y-5">
       <NeoCard shadow="lg" className="text-center py-5">
-        <p className="text-eyebrow font-heading uppercase text-muted-foreground mb-1">
+        <p className="text-body-sm font-heading font-bold text-muted-foreground mb-1">
           {t("arenaRoom.roundComplete", { round: room.currentRound + 1 })}
         </p>
-        <NeoBadge color="primary" rotated size="md" className="text-body">
+        <NeoBadge color="muted" size="md" className="text-body">
           {arenaCategoryEmoji(
             room.config.categories[room.currentRound] ?? "football_quiz",
           )}{" "}
@@ -523,7 +524,7 @@ export function RoundBreakView({
 
       {nextCategory && (
         <NeoCard color="blue" className="text-center">
-          <p className="text-eyebrow font-heading uppercase text-muted-foreground mb-1">
+          <p className="text-body-sm font-heading font-bold text-muted-foreground mb-1">
             {t("arenaRoom.nextRound")}
           </p>
           <p className="font-heading font-bold text-body">
@@ -1121,7 +1122,7 @@ function LeaderboardCard({
   if (rows.length === 0) {
     return (
       <div>
-        <p className="text-eyebrow font-heading font-bold uppercase mb-2">
+        <p className="text-body-sm font-heading font-bold mb-2">
           {title}
         </p>
         <NeoCard className="text-center text-meta text-muted-foreground py-3">
@@ -1133,7 +1134,7 @@ function LeaderboardCard({
   const teamMode = room.mode === "2v2";
   return (
     <div>
-      <p className="text-eyebrow font-heading font-bold uppercase mb-2">{title}</p>
+      <p className="text-body-sm font-heading font-bold mb-2">{title}</p>
       <div className="space-y-1.5">
         {rows.map((row) => (
           <NeoCard key={`${row.id}`} className="py-2">

@@ -15,12 +15,13 @@ export default function JoinArenaModal({
 }) {
   const { t } = useTranslation("screens");
   const [code, setCode] = useState("");
+  const [short, setShort] = useState(false);
   const trimmed = normalizeArenaCode(code);
   const canSubmit = trimmed.length >= 4;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit) return setShort(true);
     onJoin(trimmed);
   };
 
@@ -42,16 +43,25 @@ export default function JoinArenaModal({
           inputMode="text"
           placeholder="ABCD23"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => {
+            setCode(e.target.value);
+            setShort(false);
+          }}
+          aria-invalid={short || undefined}
           className="tracking-code uppercase text-center text-title-sm font-heading"
           maxLength={128}
         />
+
+        {short && (
+          <p role="alert" className="text-center text-body-sm font-bold text-destructive">
+            {t("joinArena.short")}
+          </p>
+        )}
 
         <NeoButton
           type="submit"
           variant="primary"
           size="full"
-          disabled={!canSubmit}
         >
           {t("joinArena.joinButton")}
         </NeoButton>

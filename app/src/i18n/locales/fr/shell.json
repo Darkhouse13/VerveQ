@@ -105,7 +105,8 @@
     "run": "Un jeu aujourd'hui et c'est le jour {{next}}.",
     "winBack": "Ta série de {{days}} jours est à une partie.",
     "winBackGo": "Jouer celle d'hier",
-    "about": "À propos de VerveQ"
+    "about": "À propos de VerveQ",
+    "codeFirst": "Tape le code du salon que ton ami t'a envoyé."
   },
   "home": {
     "more": {
@@ -162,7 +163,7 @@
       "desc": "Trouve le joueur — 10 par jour"
     },
     "arena": {
-      "name": "Arène",
+      "name": "Jouer entre amis",
       "desc": "Des salons de quiz en direct entre amis"
     },
     "duel": {
@@ -199,27 +200,32 @@
   "profile": {
     "title": "Profil",
     "language": "Langue",
-    "eyebrow": "Ton vestiaire",
-    "memberSince": "Membre depuis le {{date}}",
-    "playingSince": "Tu joues depuis le {{date}} · cet appareil",
-    "fullAccount": "Compte",
-    "usernameOnly": "Invité",
-    "share": "Partager",
-    "shareCopied": "Lien du profil copié !",
     "upgradeTitle": "Garde ta série sur tous tes appareils",
     "upgradeBody": "En invité, ton nom et tes séries restent dans ce navigateur. Un compte les garde quand tu changes de téléphone ou de navigateur.",
     "upgradeCta": "Créer un compte",
-    "stats": {
-      "games": "Parties jouées"
-    },
     "signOut": "Se déconnecter",
     "signOutWarning": "⚠ Invité : te déconnecter efface ton pseudo et ta progression sur cet appareil.",
     "signOutConfirmTitle": "Se déconnecter ?",
-    "signOutConfirmBody": "Ton compte est sauvegardé. Reconnecte-toi quand tu veux pour retrouver ton score, tes succès et ton classement.",
+    "signOutConfirmBody": "Ton compte est sauvegardé. Reconnecte-toi quand tu veux, ta série t'attend.",
     "signOutConfirmBodyGuest": "En invité, tu n'as ni e-mail ni mot de passe : te déconnecter efface définitivement ce pseudo et sa progression — il n'y a aucun moyen de te reconnecter.",
     "signOutConfirmCta": "Se déconnecter",
     "signOutConfirmCtaGuest": "Effacer et se déconnecter",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "thisPhone": "Gardé sur ce téléphone uniquement",
+    "streak_one": "{{count}} jour d'affilée",
+    "streak_other": "{{count}} jours d'affilée",
+    "safeToday": "Aujourd'hui, c'est fait. À demain.",
+    "playToKeep": "Joue une partie aujourd'hui pour la garder.",
+    "playToStart": "Termine un des jeux du jour pour en commencer une.",
+    "week": "Les sept derniers jours",
+    "played": "Joué",
+    "best_one": "Record : {{count}} jour",
+    "best_other": "Record : {{count}} jours",
+    "days_one": "{{count}} jour joué",
+    "days_other": "{{count}} jours joués",
+    "pickName": "Choisir un pseudo",
+    "scored": "{{score}}/{{total}} aujourd'hui",
+    "open": "Pas encore joué aujourd'hui"
   },
   "forge": {
     "title": "La Forge",
@@ -252,10 +258,12 @@
     "dailySaveFailed": "Impossible d'enregistrer le thème de ton Quiz du jour."
   },
   "arenaHub": {
-    "cardTitle": "Des salons en direct, un seul code",
-    "cardBody": "Crée un salon (1v1, 2v2 ou chacun pour soi), partage le code, et tout le monde répond aux mêmes questions en temps réel.",
-    "create": "Créer une arène",
-    "join": "Rejoindre avec un code"
+    "cardTitle": "Mêmes questions, même moment",
+    "cardBody": "Ouvre un salon, envoie le code et voyez qui répond le mieux. De deux à cinq joueurs, ou deux contre deux.",
+    "create": "Ouvrir un salon",
+    "join": "Rejoindre avec un code",
+    "nameTitle": "Choisis un pseudo pour le salon",
+    "nameBody": "C'est lui que tes amis verront. Sans e-mail."
   },
   "leaderboard": {
     "title": "Classement",
@@ -336,7 +344,7 @@
       "description": "Neuf cases, neuf essais. Trouve un joueur qui colle à la ligne et à la colonne — club, pays ou poste. Jamais deux fois le même joueur."
     },
     "arena": {
-      "title": "Arène — Quiz en direct entre amis | VerveQ",
+      "title": "Quiz foot en direct entre amis | VerveQ",
       "description": "Crée un salon, partage le code, et tout le monde répond aux mêmes questions de foot en même temps. Score en direct, jusqu'à tout un groupe."
     },
     "duels": {
@@ -366,6 +374,13 @@
       "cta": "Installer",
       "dismiss": "Fermer la proposition d'installation",
       "androidMenu": "Puis menu ⋮ → Ajouter à l'écran d'accueil"
+    },
+    "offline": "Pas d'internet. On reprend dès qu'il revient.",
+    "question": {
+      "ask": "Tu utiliserais une version appli de ce jeu ?",
+      "yes": "Oui",
+      "no": "Non, c'est bien ici",
+      "thanks": "Merci. Ça nous aide à décider."
     }
   },
   "ended": {

@@ -23,6 +23,7 @@ import {
   describePasswordReason,
 } from "../../convex/lib/passwordPolicy";
 import { notify } from "@/lib/notify";
+import { asUsername } from "@/lib/username";
 import { friendlyError } from "@/lib/errors";
 
 type Mode = "signin" | "signup" | "reset-request" | "reset-confirm";
@@ -59,10 +60,10 @@ export default function LoginScreen() {
     isAuthenticated,
     isGuest,
     isLoading: authLoading,
+    accountState,
   } = useAuth();
 
   const modeParam = searchParams.get("mode");
-  const fromGuestUpgrade = searchParams.get("from") === "guest";
   const fromDuel = searchParams.get("from") === "duel";
   // Optional post-auth destination (e.g. the v2 account chooser sends the
   // gated route the visitor was headed to). Internal single-slash paths only.
@@ -85,7 +86,8 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && !isGuest) {
+    // While the form is at work it moves on by itself (sign-up saves the name last).
+    if (!loading && !authLoading && isAuthenticated && !isGuest) {
       if (fromDuel) {
         try {
           const raw = window.localStorage.getItem("verveq_pending_duel_attach");
@@ -100,9 +102,11 @@ export default function LoginScreen() {
           /* ignore */
         }
       }
-      navigate(nextPath ?? "/home", { replace: true });
+      const onward = nextPath ?? "/home";
+      // Signed in to an account that never got its name: that is the next step, not Home.
+      navigate(accountState === "needsUsername" ? `/welcome?next=${encodeURIComponent(onward)}` : onward, { replace: true });
     }
-  }, [authLoading, isAuthenticated, isGuest, navigate, fromDuel, nextPath]);
+  }, [authLoading, isAuthenticated, isGuest, accountState, loading, navigate, fromDuel, nextPath]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -138,7 +142,6 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await signIn(email, password);
-      navigate(nextPath ?? "/home");
     } catch (e: unknown) {
       reportError(e);
     } finally {
@@ -174,7 +177,7 @@ export default function LoginScreen() {
         normalizedUsername,
         displayName.trim() || undefined,
       );
-      navigate("/onboarding");
+      notify.success(t("usernameOnboard.claimed", { handle: normalizedUsername }));
     } catch (e: unknown) {
       reportError(e);
     } finally {
@@ -237,7 +240,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await loginAsGuest();
-      navigate("/onboarding");
+      navigate("/home");
     } catch (e: unknown) {
       reportError(e);
     } finally {
@@ -346,11 +349,6 @@ export default function LoginScreen() {
 
             {mode === "signup" && (
               <>
-                {fromGuestUpgrade && (
-                  <p data-testid="guest-upgrade-notice" className="text-center text-meta text-muted-foreground">
-                    {t("login.guestNotice")}
-                  </p>
-                )}
                 <Input
                   type="email"
                   autoComplete="email"
@@ -368,7 +366,7 @@ export default function LoginScreen() {
                     placeholder={t("login.usernamePlaceholder")}
                     aria-label={t("login.usernamePlaceholder")}
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    onChange={(e) => setUsername(asUsername(e.target.value))}
                   />
                   {hint(t("login.handleHint", { handle: username.trim().toLowerCase() || t("login.handleFallback") }))}
                 </div>

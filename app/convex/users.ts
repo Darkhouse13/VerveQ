@@ -1,11 +1,12 @@
 import { query, mutation, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { Scrypt } from "lucia";
 import {
   auditUsernameDuplicates as auditDuplicateUsernames,
   claimUsernameForUser,
+  usernameState,
   hasUsableUsername,
   isValidUsername,
   normalizeUsername,
@@ -70,6 +71,12 @@ export const setPreferredDailySport = mutation({
     await ctx.db.patch(userId, { preferredDailySport: sport });
     return sport;
   },
+});
+
+/** Is this name free? Asked by the sign-up form before it makes the account. */
+export const checkUsername = query({
+  args: { username: v.string() },
+  handler: async (ctx, { username }) => usernameState(ctx, username),
 });
 
 export const ensureProfile = mutation({
@@ -165,10 +172,13 @@ export const claimUsernameOnly = mutation({
 
     const existing = await ctx.db.get(userId);
     if (!existing) throw new Error("User not found");
-    if (existing.isAnonymous !== true) {
+    // An email account whose sign-up stopped at the name (taken, refused, or the
+    // connection dropped) picks one here: until 2026-12-25 it had no way to.
+    const unfinished = existing.isAnonymous !== true && !!existing.email && !hasUsableUsername(existing);
+    if (existing.isAnonymous !== true && !unfinished) {
       throw new Error("Username-only onboarding requires an anonymous session.");
     }
-    if (!existing.anonymousOnboardingIpPermitId) {
+    if (!unfinished && !existing.anonymousOnboardingIpPermitId) {
       throw new Error("Username-only onboarding requires an IP-checked anonymous session.");
     }
 
@@ -200,7 +210,7 @@ export const claimUsernameOnly = mutation({
     return {
       userId,
       username,
-      isAnonymous: true,
+      isAnonymous: !unfinished,
       isGuest: false,
     };
   },
@@ -279,7 +289,7 @@ async function assertUsernameOnlyRateLimits(
     args.now - USERNAME_ONLY_RATE_LIMITS.perUserTenMinutes.windowMs,
   );
   if (userTenMinuteCount >= USERNAME_ONLY_RATE_LIMITS.perUserTenMinutes.max) {
-    throw new Error("Too many username attempts. Try again later.");
+    throw new ConvexError({ code: "rate_limited", message: "Too many username attempts. Try again later." });
   }
 
   const userDayCount = await countRecentUserAttempts(
@@ -288,7 +298,7 @@ async function assertUsernameOnlyRateLimits(
     args.now - USERNAME_ONLY_RATE_LIMITS.perUserDay.windowMs,
   );
   if (userDayCount >= USERNAME_ONLY_RATE_LIMITS.perUserDay.max) {
-    throw new Error("Too many username attempts today. Try again later.");
+    throw new ConvexError({ code: "rate_limited", message: "Too many username attempts today. Try again later." });
   }
 
   if (args.deviceNonce) {
@@ -298,7 +308,7 @@ async function assertUsernameOnlyRateLimits(
       args.now - USERNAME_ONLY_RATE_LIMITS.perDeviceHour.windowMs,
     );
     if (deviceHourCount >= USERNAME_ONLY_RATE_LIMITS.perDeviceHour.max) {
-      throw new Error("Too many username attempts from this device. Try again later.");
+      throw new ConvexError({ code: "rate_limited", message: "Too many username attempts from this device. Try again later." });
     }
 
     const deviceDayCount = await countRecentDeviceAttempts(
@@ -307,7 +317,7 @@ async function assertUsernameOnlyRateLimits(
       args.now - USERNAME_ONLY_RATE_LIMITS.perDeviceDay.windowMs,
     );
     if (deviceDayCount >= USERNAME_ONLY_RATE_LIMITS.perDeviceDay.max) {
-      throw new Error("Too many username attempts from this device today. Try again later.");
+      throw new ConvexError({ code: "rate_limited", message: "Too many username attempts from this device today. Try again later." });
     }
   }
 
@@ -318,7 +328,7 @@ async function assertUsernameOnlyRateLimits(
       args.now - USERNAME_ONLY_RATE_LIMITS.perInviteTenMinutes.windowMs,
     );
     if (inviteTenMinuteCount >= USERNAME_ONLY_RATE_LIMITS.perInviteTenMinutes.max) {
-      throw new Error("Too many username attempts for this invite. Try again later.");
+      throw new ConvexError({ code: "rate_limited", message: "Too many username attempts for this invite. Try again later." });
     }
   }
 }
@@ -333,6 +343,8 @@ function isValidEmail(value: string): boolean {
 
 export const upgradeUsernameOnly = mutation({
   args: {
+    /** For a guest who never picked one: claimed in the same step, so a refused email leaves nothing half done. */
+    username: v.optional(v.string()),
     email: v.string(),
     password: v.string(),
     displayName: v.optional(v.string()),
@@ -343,7 +355,7 @@ export const upgradeUsernameOnly = mutation({
 
     const existing = await ctx.db.get(userId);
     if (!existing) throw new Error("User not found");
-    if (existing.isAnonymous !== true || !hasUsableUsername(existing)) {
+    if (existing.isAnonymous !== true || (!hasUsableUsername(existing) && !args.username)) {
       throw new Error("Username-only upgrade requires an anonymous user with a username.");
     }
 
@@ -363,8 +375,12 @@ export const upgradeUsernameOnly = mutation({
       )
       .unique();
     if (existingAccount) {
-      throw new Error("Email is already linked to an account. Sign in instead.");
+      throw new ConvexError({ code: "email_taken", message: "Email is already linked to an account. Sign in instead." });
     }
+
+    const username = hasUsableUsername(existing)
+      ? existing.username
+      : (await claimUsernameForUser(ctx, args.username!, userId)).username;
 
     const secret = await new Scrypt().hash(args.password);
     const accountId = await ctx.db.insert("authAccounts", {
@@ -391,7 +407,8 @@ export const upgradeUsernameOnly = mutation({
 
     await ctx.db.patch(userId, {
       email,
-      displayName: cleanDisplayName(args.displayName) || existing.displayName || existing.username,
+      username,
+      displayName: cleanDisplayName(args.displayName) || existing.displayName || username,
       isGuest: false,
       isAnonymous: false,
       totalGames: existing.totalGames ?? 0,
@@ -400,7 +417,7 @@ export const upgradeUsernameOnly = mutation({
     return {
       userId,
       email,
-      username: existing.username,
+      username,
       isAnonymous: false,
       isGuest: false,
     };

@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useQuery, useMutation, useConvexAuth } from "convex/react";
+import { useConvex, useQuery, useMutation, useConvexAuth } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useAccountSwitch } from "./accountSwitch";
 import { guestPermit } from "@/lib/guestPermit";
@@ -37,11 +37,13 @@ export type AuthErrorCode =
   | "weak_password"
   | "invalid_username"
   | "username_taken"
+  | "username_not_allowed"
   | "password_mismatch"
   | "invalid_credentials"
   | "invalid_code"
   | "reset_unavailable"
   | "email_taken"
+  | "signup_failed"
   | "upgrade_unavailable"
   | "rate_limited"
   | "unknown";
@@ -247,6 +249,9 @@ const SAFE_MESSAGE: Record<AuthErrorCode, string> = {
   weak_password: "That password doesn’t meet the requirements.",
   invalid_username: "That username isn’t valid. Try another one.",
   username_taken: "Username is already taken. Choose another one.",
+  username_not_allowed: "That name can’t be used here. Pick another one.",
+  signup_failed:
+    "We couldn’t create this account. If you already have one with this email, sign in instead.",
   password_mismatch: "Those passwords don’t match.",
   invalid_credentials:
     "That email and password combination does not match any account.",
@@ -356,6 +361,7 @@ function mapAuthError(err: unknown, fallbackCode: AuthErrorCode): AuthError {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { signIn: convexSignIn, signOut: convexSignOut } = useAuthActions();
   const onAccountSwitch = useAccountSwitch();
+  const convex = useConvex();
   const user = useQuery(api.users.me);
   // Live mirror of the reactive `users.me` doc so async flows (claimUsername)
   // can await auth propagation without capturing a stale closure value.
@@ -491,7 +497,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const current = userRef.current;
       // Auth has propagated to queries: either it's the anonymous session we
       // expect, or another identity that no amount of waiting will change.
-      if (current != null) return current.isAnonymous === true;
+      // (An email account still without a name is claiming its first one.)
+      if (current != null) return current.isAnonymous === true || !current.username;
       if (Date.now() >= deadline) return false;
       await wait(ANON_PROPAGATION_POLL_MS);
     }
@@ -626,6 +633,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!pwResult.ok && pwResult.reason) {
         throw new AuthError("weak_password", describePasswordReason(pwResult.reason));
       }
+      // A guest has a day's games and a streak on this very user: the account is
+      // put on it (name, then email and password), so nothing starts from zero.
+      if (userRef.current?.isAnonymous === true) {
+        try {
+          await upgradeUsernameOnly({
+            username: normalizedUsername,
+            email: normalized,
+            password,
+            displayName: displayName?.trim() || undefined,
+          });
+        } catch (err) {
+          throw mapAuthError(err, "unknown");
+        }
+        return;
+      }
+      // The name first: an account made before its name is refused has none.
+      let name: string;
+      try {
+        name = await convex.query(api.users.checkUsername, { username: normalizedUsername });
+      } catch {
+        throw new AuthError("unknown", SAFE_MESSAGE.unknown);
+      }
+      if (name !== "free") {
+        const code = name === "taken" ? "username_taken" : name === "invalid" ? "invalid_username" : "username_not_allowed";
+        throw new AuthError(code, SAFE_MESSAGE[code]);
+      }
       setTabGuestSession(false);
       setLocalGuestActive(false);
       try {
@@ -636,7 +669,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ...(displayName ? { displayName } : {}),
         });
       } catch (err) {
-        throw mapAuthError(err, "unknown");
+        // Usually an email that already has an account: said without confirming it.
+        throw mapAuthError(err, "signup_failed");
       }
       try {
         await ensureProfileAfterAuth({
@@ -648,7 +682,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw mapAuthError(err, "unknown");
       }
     },
-    [convexSignIn, ensureProfileAfterAuth],
+    [convex, convexSignIn, ensureProfileAfterAuth, upgradeUsernameOnly],
   );
 
   const signIn = useCallback(

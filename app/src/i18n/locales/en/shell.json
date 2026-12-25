@@ -105,7 +105,8 @@
     "run": "Any game today makes it day {{next}}.",
     "winBack": "Your {{days}}-day run is one game away.",
     "winBackGo": "Play yesterday's game",
-    "about": "About VerveQ"
+    "about": "About VerveQ",
+    "codeFirst": "Type the room code your friend sent you."
   },
   "home": {
     "more": {
@@ -162,7 +163,7 @@
       "desc": "Name the player — 10 a day"
     },
     "arena": {
-      "name": "Arena",
+      "name": "Play with friends",
       "desc": "Live quiz rooms with friends"
     },
     "duel": {
@@ -199,27 +200,32 @@
   "profile": {
     "title": "Profile",
     "language": "Language",
-    "eyebrow": "Your locker",
-    "memberSince": "Member since {{date}}",
-    "playingSince": "Playing since {{date}} · this device",
-    "fullAccount": "Account",
-    "usernameOnly": "Guest",
-    "share": "Share",
-    "shareCopied": "Profile link copied!",
     "upgradeTitle": "Keep your streak on any device",
     "upgradeBody": "As a guest, your name and streaks live in this browser only. An account keeps them when you switch phone or browser.",
     "upgradeCta": "Create account",
-    "stats": {
-      "games": "Games played"
-    },
     "signOut": "Sign out",
     "signOutWarning": "⚠ Guest: signing out erases your name and progress on this device.",
     "signOutConfirmTitle": "Sign out?",
-    "signOutConfirmBody": "Your account is saved. Sign back in anytime to see your rating, achievements and ranks.",
+    "signOutConfirmBody": "Your account is saved. Sign back in any time and your streak is there.",
     "signOutConfirmBodyGuest": "As a guest you have no email or password, so signing out permanently erases this name and its progress — there is no way to sign back in.",
     "signOutConfirmCta": "Sign out",
     "signOutConfirmCtaGuest": "Erase & sign out",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "thisPhone": "Kept on this phone only",
+    "streak_one": "{{count}} day in a row",
+    "streak_other": "{{count}} days in a row",
+    "safeToday": "Today counts. Come back tomorrow.",
+    "playToKeep": "Play one game today to keep it.",
+    "playToStart": "Finish one of today's games to start one.",
+    "week": "The last seven days",
+    "played": "Played",
+    "best_one": "Best run: {{count}} day",
+    "best_other": "Best run: {{count}} days",
+    "days_one": "{{count}} day played",
+    "days_other": "{{count}} days played",
+    "pickName": "Pick a name",
+    "scored": "{{score}}/{{total}} today",
+    "open": "Not played yet today"
   },
   "forge": {
     "title": "The Forge",
@@ -252,10 +258,12 @@
     "dailySaveFailed": "Couldn't save your Daily Quiz subject."
   },
   "arenaHub": {
-    "cardTitle": "Live rooms, one code",
-    "cardBody": "Host a room (1v1, 2v2, or free-for-all), share the code, and everyone answers the same questions in real time.",
-    "create": "Create arena",
-    "join": "Join with code"
+    "cardTitle": "Same questions, same time",
+    "cardBody": "Open a room, send the code, and see who answers best. Two to five players, or two against two.",
+    "create": "Open a room",
+    "join": "Join with a code",
+    "nameTitle": "Pick a name for the room",
+    "nameBody": "It's how your friends see you. No email needed."
   },
   "leaderboard": {
     "title": "Ranks",
@@ -336,7 +344,7 @@
       "description": "Nine cells, nine guesses. Name a player who fits both the row and the column — club, country or position. No player twice."
     },
     "arena": {
-      "title": "Arena — Live Quiz Rooms With Friends | VerveQ",
+      "title": "Live Football Quiz Rooms With Friends | VerveQ",
       "description": "Create a room, share the code, and everyone answers the same football questions at the same time. Live scoring, up to a full group."
     },
     "duels": {
@@ -366,6 +374,13 @@
       "cta": "Install",
       "dismiss": "Dismiss install prompt",
       "androidMenu": "Then open the ⋮ menu → Add to Home screen"
+    },
+    "offline": "No internet. We'll carry on when it's back.",
+    "question": {
+      "ask": "Would you use an app version of this?",
+      "yes": "Yes, I would",
+      "no": "No, this is fine",
+      "thanks": "Thanks. That helps us decide."
     }
   },
   "ended": {

@@ -44,7 +44,7 @@ ${cta("/missing-letters?ref=seo_about", "Play the most popular game")}</div>
 <li><strong>Recent transfers included.</strong> Career paths include recent moves.</li>
 </ul>
 <h2>How the games work</h2>
-<p>Every game runs in your browser with no download, and most need no account. Scores are checked on our servers, not in your browser, so leaderboards and duel results can't be edited. The daily quiz and daily survival run are the same for every player in the world.</p>
+<p>Every game runs in your browser with no download, and most need no account. Scores are checked on our servers, not in your browser, so a result a friend sends you is the one they played. The daily quiz and daily survival run are the same for every player in the world.</p>
 <h2>Found a mistake?</h2>
 <p>Football changes fast and sources can be wrong. If you spot an error in a question, a career path or a grid answer, send us a message on <a href="https://www.instagram.com/playverveq/">Instagram</a> and we will check it against the source and correct it.</p>
 <h2>Data credits</h2>
