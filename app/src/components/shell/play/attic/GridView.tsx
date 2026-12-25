@@ -9,7 +9,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { VerveGridViewModel } from "@/hooks/useVerveGrid";
-import { brandColor } from "@/lib/brandTokens";
 import { clubKit } from "./clubKit";
 import { fitText, inkOn, useStage } from "./stage";
 
@@ -84,7 +83,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   const plate = (label: string, axis: "row" | "col", i: number) => {
     const kit = clubKit(label);
     return (
-      <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={inkOn(kit?.a ?? brandColor("cream"))}>
+      <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={kit ? inkOn(kit.a) : "dark"}>
         <span>{label}</span>
       </div>
     );
