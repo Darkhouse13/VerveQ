@@ -148,6 +148,7 @@ ${cta("/daily?ref=seo_daily_fr", "Jouer au quiz du jour")}
 <p class="seo-note">${UI.fr.free}</p></div>
 <h2>Comment ça marche</h2>
 <ul>
+<li><strong>Ça commence facile, puis ça se corse.</strong> La plupart des joueurs trouvent la première, environ un sur trois la dernière.</li>
 <li><strong>10 questions, une tentative par jour.</strong> Pas de deuxième essai : ton score est ton score.</li>
 <li><strong>Les mêmes questions pour tout le monde.</strong> Ton 8/10 et le 6/10 de ton pote sont directement comparables.</li>
 <li><strong>La vitesse compte.</strong> Jusqu'à 100 points par question, qui baissent si tu réfléchis trop longtemps.</li>
@@ -322,6 +323,7 @@ ${cta("/daily?ref=seo_daily_es", "Jugar el quiz de hoy")}
 <p class="seo-note">${UI.es.free}</p></div>
 <h2>Cómo funciona</h2>
 <ul>
+<li><strong>Empieza fácil y se complica.</strong> Casi todos aciertan la primera; la última, más o menos uno de cada tres.</li>
 <li><strong>10 preguntas, un intento al día.</strong> Sin repeticiones.</li>
 <li><strong>Las mismas preguntas para todos.</strong> Tu 8/10 y el 6/10 de tu amigo se pueden comparar.</li>
 <li><strong>La velocidad cuenta.</strong> Hasta 100 puntos por pregunta, que bajan cuanto más tardas.</li>

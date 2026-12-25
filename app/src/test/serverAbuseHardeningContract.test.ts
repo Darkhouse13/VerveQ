@@ -56,6 +56,11 @@ class IndexPredicateBuilder {
     return this;
   }
 
+  gte(field: string, value: unknown) {
+    this.predicates.push((row) => (row[field] as string) >= (value as string));
+    return this;
+  }
+
   gt(field: string, value: unknown) {
     this.predicates.push((row) => (row[field] as number) > (value as number));
     return this;

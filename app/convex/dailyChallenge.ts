@@ -26,6 +26,8 @@ import { resolveQuestionImageUrl } from "./lib/questionServe";
 import { recordPlayForStreak } from "./lib/streaks";
 import { orderAnswerOptions } from "./lib/answerOptions";
 import { questionHasImage } from "./lib/imageQuestions";
+import { climb, QUIZ_REST_DAYS } from "./lib/quizPick";
+import quizEase from "./data/quizEase.json";
 import {
   composeLocalizedQuestion,
   fetchQuestionTranslation,
@@ -316,6 +318,49 @@ async function collectDailyQuizCandidates(
   };
 }
 
+/** The day's questions: football climbs from easy to hard (lib/quizPick.ts); the rest draw at random. */
+async function pickDailyQuiz(ctx: MutationCtx, sport: string, date: string) {
+  if (sport === "football" && !isWorldCupEditionActive(sport, date)) {
+    const tiers = await Promise.all(
+      (["easy", "intermediate", "hard"] as const).map((difficulty) =>
+        ctx.db
+          .query("quizQuestions")
+          .withIndex("by_sport_difficulty", (q) => q.eq("sport", sport).eq("difficulty", difficulty))
+          .collect(),
+      ),
+    );
+    const since = new Date(getUTCDateStartMs(date) - QUIZ_REST_DAYS * DAY_MS).toISOString().slice(0, 10);
+    const recent = await ctx.db
+      .query("dailyChallenges")
+      .withIndex("by_date_sport_mode", (q) => q.gte("date", since))
+      .collect();
+    const asked = new Set(recent.filter((c) => c.sport === sport && c.mode === "quiz").flatMap((c) => c.questionChecksums));
+    const ten = climb(
+      seededShuffle(tiers.flat().filter(isStandardMcqQuestion), `${date}-${sport}-quiz-climb`),
+      quizEase as Record<string, number>,
+      (checksum) => !asked.has(checksum),
+    );
+    if (ten) return ten;
+  }
+
+  const MAX_IMAGE_QUESTIONS = 2;
+  const { pool, seed } = await collectDailyQuizCandidates(ctx, sport, date);
+  const shuffled = seededShuffle(pool, seed);
+  const selected: typeof shuffled = [];
+  let imageCount = 0;
+  for (const question of shuffled) {
+    if (selected.length >= DAILY_QUIZ_COUNT) break;
+    const lastWasImage =
+      selected.length > 0 && questionHasImage(selected[selected.length - 1]);
+    if (questionHasImage(question)) {
+      if (imageCount >= MAX_IMAGE_QUESTIONS || lastWasImage) continue;
+      imageCount++;
+    }
+    selected.push(question);
+  }
+  return selected;
+}
+
 async function getOrCreateDailyQuizChallenge(
   ctx: MutationCtx,
   sport: string,
@@ -340,21 +385,7 @@ async function getOrCreateDailyQuizChallenge(
     return existing;
   }
 
-  const MAX_IMAGE_QUESTIONS = 2;
-  const { pool, seed } = await collectDailyQuizCandidates(ctx, sport, date);
-  const shuffled = seededShuffle(pool, seed);
-  const selected: typeof shuffled = [];
-  let imageCount = 0;
-  for (const question of shuffled) {
-    if (selected.length >= DAILY_QUIZ_COUNT) break;
-    const lastWasImage =
-      selected.length > 0 && questionHasImage(selected[selected.length - 1]);
-    if (questionHasImage(question)) {
-      if (imageCount >= MAX_IMAGE_QUESTIONS || lastWasImage) continue;
-      imageCount++;
-    }
-    selected.push(question);
-  }
+  const selected = await pickDailyQuiz(ctx, sport, date);
 
   if (selected.length < DAILY_QUIZ_COUNT) {
     throw new Error(
@@ -394,81 +425,9 @@ export const getOrCreateChallenge = mutation({
     sport: v.string(),
     mode: v.literal("quiz"),
   },
-  handler: async (ctx, { sport, mode }) => {
+  handler: async (ctx, { sport }) => {
     assertClientSport(sport);
-
-    const date = getTodayUTC();
-
-    const existingChallenges = await ctx.db
-      .query("dailyChallenges")
-      .withIndex("by_date_sport_mode", (q) =>
-        q.eq("date", date).eq("sport", sport).eq("mode", mode),
-      )
-      .collect();
-
-    const existing = pickCanonicalChallenge(existingChallenges);
-    if (existing) {
-      for (const duplicate of existingChallenges) {
-        if (duplicate._id !== existing._id) {
-          await ctx.db.delete(duplicate._id);
-        }
-      }
-      return existing;
-    }
-
-    // Lazily create today's challenge
-    const MAX_IMAGE_QUESTIONS = 2;
-
-    const { pool, seed } = await collectDailyQuizCandidates(ctx, sport, date);
-    const shuffled = seededShuffle(pool, seed);
-
-    // Pick up to DAILY_QUIZ_COUNT questions, capping image questions at 3
-    // and preventing consecutive image questions
-    const selected: typeof shuffled = [];
-    let imageCount = 0;
-    for (const q of shuffled) {
-      if (selected.length >= DAILY_QUIZ_COUNT) break;
-      const lastWasImage =
-        selected.length > 0 && questionHasImage(selected[selected.length - 1]);
-      if (questionHasImage(q)) {
-        if (imageCount >= MAX_IMAGE_QUESTIONS || lastWasImage) continue;
-        imageCount++;
-      }
-      selected.push(q);
-    }
-
-    if (selected.length < DAILY_QUIZ_COUNT) {
-      throw new Error(
-        `Not enough daily quiz questions available for ${sport}: ${selected.length}/${DAILY_QUIZ_COUNT}`,
-      );
-    }
-
-    const questionChecksums = selected.map((q) => q.checksum);
-    const questionSnapshots = selected.map(snapshotQuestion);
-
-    const id = await ctx.db.insert("dailyChallenges", {
-      date,
-      sport,
-      mode,
-      questionChecksums,
-      questionSnapshots,
-      createdAt: Date.now(),
-    });
-
-    const challenges = await ctx.db
-      .query("dailyChallenges")
-      .withIndex("by_date_sport_mode", (q) =>
-        q.eq("date", date).eq("sport", sport).eq("mode", mode),
-      )
-      .collect();
-    const canonical = pickCanonicalChallenge(challenges);
-    for (const duplicate of challenges) {
-      if (canonical && duplicate._id !== canonical._id) {
-        await ctx.db.delete(duplicate._id);
-      }
-    }
-
-    return canonical ?? (await ctx.db.get(id));
+    return await getOrCreateDailyQuizChallenge(ctx, sport);
   },
 });
 

@@ -127,6 +127,7 @@ ${cta("/daily?ref=seo_daily", "Play today's quiz — free")}
 <p class="seo-note">No download, no sign-up. Runs in your browser on phone or desktop.</p></div>
 <h2>How the daily quiz works</h2>
 <ul>
+<li><strong>It starts easy and gets harder.</strong> Most people get the first question, about one in three the last.</li>
 <li><strong>10 questions, one attempt a day.</strong> No retries: the score you get is the score you share.</li>
 <li><strong>Same questions for everyone.</strong> Your 8/10 and your mate's 6/10 are directly comparable.</li>
 <li><strong>Speed matters.</strong> Each question is worth up to 100 points, decaying the longer you think.</li>

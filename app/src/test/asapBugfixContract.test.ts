@@ -204,7 +204,9 @@ describe("ASAP bugfix contracts", () => {
 
     // Live-match creation (and its fail-fast) was removed with the dormant
     // challenge subsystem; daily remains the guarded 10-question mode here.
-    expect(dailySource.match(/selected.length < DAILY_QUIZ_COUNT/g)?.length).toBeGreaterThanOrEqual(2);
+    // One guard, since the nightly job and the first player of the day share one maker.
+    expect(dailySource).toMatch(/if \(selected\.length < DAILY_QUIZ_COUNT\) \{\s*throw new Error/);
+    expect(dailySource.match(/await getOrCreateDailyQuizChallenge\(ctx, sport\)/g)).toHaveLength(2);
   });
 
 
