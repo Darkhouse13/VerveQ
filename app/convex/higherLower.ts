@@ -1,6 +1,7 @@
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
+import { dealRun, isFollowed, setsToTry, shownName } from "./lib/higherLowerDeal";
 import { v } from "convex/values";
 import { incrementTotalGames } from "./lib/playCount";
 import { getAuthUserId } from "@convex-dev/auth/server";
@@ -323,6 +324,8 @@ export const startSession = mutation({
     let factA: HigherLowerFactDoc | null = null;
     let factB: HigherLowerFactDoc | null = null;
     let poolFacts: HigherLowerFactDoc[] = [];
+    let dealt: HigherLowerFactDoc[] | null = null;
+    const read = new Map<string, HigherLowerFactDoc[]>();
 
     for (const level of difficultyFallbackChain(requested)) {
       const allowed = allowedContextsFor(level);
@@ -330,12 +333,21 @@ export const startSession = mutation({
         ? approvedPools.filter((pool) => allowed.has(pool.contextKey))
         : approvedPools;
 
-      for (const pool of shuffle([...tierPools])) {
-        const facts = await ctx.db
-          .query("higherLowerFacts")
-          .withIndex("by_pool_key", (q) => q.eq("poolKey", pool.externalId))
-          .collect();
-        const pair = pickDifferentValuePair(facts);
+      // Sets with players people know come first; a few tries, then any set.
+      const followed = level === "hard" ? tierPools : tierPools.filter((pool) => isFollowed(pool.externalId));
+      const order = [...setsToTry(shuffle([...followed])).map((pool) => ({ pool, knownOnly: true })), ...shuffle([...tierPools]).map((pool) => ({ pool, knownOnly: false }))];
+
+      for (const { pool, knownOnly } of order) {
+        const facts =
+          read.get(pool.externalId) ??
+          (await ctx.db
+            .query("higherLowerFacts")
+            .withIndex("by_pool_key", (q) => q.eq("poolKey", pool.externalId))
+            .collect());
+        read.set(pool.externalId, facts);
+        const run = knownOnly ? dealRun(facts) : null;
+        if (knownOnly && !run) continue;
+        const pair = run ? ([run[0], run[1]] as [HigherLowerFactDoc, HigherLowerFactDoc]) : pickDifferentValuePair(facts);
         if (!pair) continue;
         const poolDoc =
           pool.doc ??
@@ -348,6 +360,7 @@ export const startSession = mutation({
 
         selectedPool = poolDoc;
         poolFacts = facts;
+        dealt = run;
         [factA, factB] = pair;
         servedDifficulty = level;
         break;
@@ -363,7 +376,9 @@ export const startSession = mutation({
     const playerBPhoto = await getEntityImage(ctx, factB);
 
     const deckId = await ctx.db.insert("higherLowerDecks", {
-      factIds: buildDeck(poolFacts, [factA.externalId, factB.externalId]),
+      factIds: dealt
+        ? dealt.slice(2, 2 + DECK_MAX_SIZE).map((f) => f.externalId)
+        : buildDeck(poolFacts, [factA.externalId, factB.externalId]),
     });
 
     const sessionId = await ctx.db.insert("higherLowerSessions", {
@@ -381,8 +396,8 @@ export const startSession = mutation({
       currentEntityType: factA.entityType,
       currentSeason: factA.season ?? undefined,
       currentFullContextKey: selectedPool.externalId,
-      playerAName: factA.entityName,
-      playerBName: factB.entityName,
+      playerAName: shownName(factA),
+      playerBName: shownName(factB),
       playerAValue: factA.value,
       playerBValue: factB.value,
       playerAPhoto,
@@ -404,8 +419,8 @@ export const startSession = mutation({
         factA.contextKey,
       entityType: factA.entityType,
       season: factA.season ?? undefined,
-      playerAName: factA.entityName,
-      playerBName: factB.entityName,
+      playerAName: shownName(factA),
+      playerBName: shownName(factB),
       playerAValue: factA.value,
       playerAPhoto,
       playerBPhoto,
@@ -536,7 +551,7 @@ export const makeGuess = mutation({
       currentFactAId: session.currentFactBId,
       currentFactBId: newFactB.externalId,
       playerAName: session.playerBName,
-      playerBName: newFactB.entityName,
+      playerBName: shownName(newFactB),
       playerAValue: session.playerBValue,
       playerBValue: newFactB.value,
       playerAPhoto: session.playerBPhoto,
@@ -554,7 +569,7 @@ export const makeGuess = mutation({
       nextPlayerAName: session.playerBName,
       nextPlayerAValue: session.playerBValue,
       nextPlayerAPhoto: session.playerBPhoto,
-      nextPlayerBName: newFactB.entityName,
+      nextPlayerBName: shownName(newFactB),
       nextPlayerBPhoto: newBPhoto,
       statKey: session.currentStatKey,
       context: newFactB.contextKey,
