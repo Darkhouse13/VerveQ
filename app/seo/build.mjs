@@ -204,7 +204,7 @@ function appShell(template, card = HOME_CARD) {
     `<meta property="og:title" content="${esc(card.ogTitle)}" />`,
     `<meta property="og:description" content="${esc(card.ogDescription)}" />`,
     `<meta property="og:image" content="${esc(image)}" />`,
-    `<meta property="og:image:type" content="image/png" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(card.imageAlt)}" />`,

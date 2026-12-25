@@ -275,6 +275,16 @@ describe("entry-path link previews", () => {
     "/missing-letters": "letters",
     "/forgotten": "forgotten",
     "/forgotten-club": "forgotten",
+    "/career-path": "career",
+    "/daily": "daily",
+    "/daily-quiz": "daily",
+    "/daily-survival": "survival",
+    "/blitz": "blitz",
+    "/higher-lower": "higher",
+    "/higherlower": "higher",
+    "/verve-grid": "grid",
+    "/vervegrid": "grid",
+    "/arena": "arena",
     "/weekend": "weekend",
     "/draw": "draw",
   };
@@ -287,13 +297,13 @@ describe("entry-path link previews", () => {
       const file = spaShell(uri);
       expect(file, uri).toBe(`/entry/${id}.html`);
       const h = read(path.join(dist, file));
-      const image = `https://verveq.com/og/v2/${id}.png`;
+      const image = `https://verveq.com/og/v3/${id}.jpg`;
       expect(og(h, "og:image"), uri).toBe(image);
       expect(og(h, "twitter:image"), uri).toBe(image);
       expect(og(h, "og:title"), uri).toBeTruthy();
       expect(og(h, "og:description"), uri).toBeTruthy();
       expect(og(h, "twitter:card"), uri).toBe("summary_large_image");
-      expect(existsSync(`public/og/v2/${id}.png`), `${id}.png is not committed`).toBe(true);
+      expect(existsSync(`public/og/v3/${id}.jpg`), `${id}.jpg is not committed`).toBe(true);
       // Still the app: noindex shell with the bundle, so the game boots.
       expect(h, uri).toContain('<meta name="robots" content="noindex, follow" />');
       expect(h, uri).toContain("/assets/index-test.js");
@@ -306,14 +316,14 @@ describe("entry-path link previews", () => {
   it("keeps the entry cards distinct and everything else on the default card", () => {
     const spaShell = mapBlock("spa_shell");
     const images = Object.values(ENTRY_EXPECT).map((id) => og(read(path.join(dist, `entry/${id}.html`)), "og:image"));
-    expect(new Set(images).size).toBe(5);
-    for (const uri of ["/compete", "/daily", "/weekend/squad", "/olderx", "/drawing"]) {
+    expect(new Set(images).size).toBe(12);
+    for (const uri of ["/compete", "/profile", "/arena/ABCD", "/weekend/squad", "/olderx", "/drawing"]) {
       expect(spaShell(uri), uri).toBe("/app-shell.html");
     }
-    const home = "https://verveq.com/og/v2/home.png";
+    const home = "https://verveq.com/og/v3/home.jpg";
     expect(og(read(path.join(dist, "app-shell.html")), "og:image")).toBe(home);
     expect(og(html("/"), "og:image")).toBe(home);
-    expect(existsSync("public/og/v2/home.png")).toBe(true);
+    expect(existsSync("public/og/v3/home.jpg")).toBe(true);
   });
 
   it("retires the head-to-head default copy", () => {

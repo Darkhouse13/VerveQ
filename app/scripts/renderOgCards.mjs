@@ -1,12 +1,11 @@
 /**
  * Renders the link-preview cards (1200×630) on the ink brand (VerveQ ONE
- * P2.4): the default/home card and one per shared entry path (Who's Older,
- * Missing Letters, Forgotten Club, THE WEEKEND, THE DRAW). Run from `app/`:
+ * P2.4): the default/home card and one per game address. Run from `app/`:
  *
  *   node scripts/renderOgCards.mjs
  *
- * Writes public/og/<OG_VERSION>/<id>.png (seo/entries.mjs owns the version,
- * the ids and which paths carry which card). The PNGs are committed; rerun
+ * Writes public/og/<OG_VERSION>/<id>.jpg (seo/entries.mjs owns the version,
+ * the ids and which paths carry which card). Needs ffmpeg. The pictures are committed; rerun
  * when a card's copy or artwork changes, and bump OG_VERSION when it does so
  * preview caches fetch the new image.
  *
@@ -18,7 +17,8 @@
  *     scripts/og/fonts (resvg reads TTF, not the app's variable WOFF2s).
  *     No system font is ever consulted.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,7 +53,8 @@ const LIME = token("lime");
 const RAISED = "#1F1F1F"; // ink card on the ink ground (--card in .theme-ink)
 const BLUE = "#0084FF"; // Who's Older
 const PINK = "#FF3DC5"; // Missing Letters
-const ORANGE = token("orange"); // Forgotten Club
+const ORANGE = token("orange"); // Forgotten Club, Career Path, VerveGrid
+const YELLOW = token("yellow"); // Daily Quiz, Daily Survival, Blitz
 
 const HEAD = "Space Grotesk";
 const MONO = "JetBrains Mono";
@@ -180,82 +181,22 @@ function copy({ eyebrow, accent, headline, subline, url }) {
 
 const HERO = { x: 760, y: 120, w: 368, h: 380 };
 
-function heroHome() {
-  // The mark, big, with a lime outline offset behind it: the brand IS the card.
-  const size = 330;
-  const x = HERO.x + 10;
-  const y = HERO.y + 6;
-  return (
-    `<g transform="rotate(-4 ${x + size / 2} ${y + size / 2})"><rect x="${x + 44}" y="${y + 44}" width="${size * 0.875}" height="${size * 0.875}" rx="${size * 0.1875}" fill="none" stroke="${LIME}" stroke-width="5"/></g>` +
-    mark(x, y, size, { rim: 0.3 })
-  );
-}
-
-function heroOlder() {
-  // Two player cards, the pair you choose between.
-  const card = (cx, cy, rot) =>
-    `<g transform="rotate(${rot} ${cx} ${cy})">` +
-    `<rect x="${cx - 90 + 10}" y="${cy - 136 + 10}" width="180" height="272" rx="18" fill="${PINK}"/>` +
-    `<rect x="${cx - 90}" y="${cy - 136}" width="180" height="272" rx="18" fill="${BLUE}" stroke="${INK}" stroke-width="6"/>` +
-    `<circle cx="${cx}" cy="${cy - 30}" r="56" fill="${INK}" fill-opacity="0.2"/>` +
-    text(cx, cy - 2, "?", { size: 88, fill: INK, anchor: "middle" }) +
-    text(cx, cy + 92, "BORN", { family: MONO, size: 20, fill: INK, anchor: "middle", spacing: 3, opacity: 0.8 }) +
-    text(cx, cy + 118, "????", { family: MONO, size: 22, fill: INK, anchor: "middle", spacing: 3 }) +
-    `</g>`;
-  const vs = `<circle cx="948" cy="318" r="40" fill="${CREAM}" stroke="${INK}" stroke-width="6"/>` + text(948, 330, "VS", { size: 32, fill: INK, anchor: "middle" });
-  return card(846, 296, -6) + card(1050, 336, 5) + vs;
-}
-
-function heroLetters() {
-  // A name with its gaps (K _ N E) on a raised card, nation clue under it.
-  const bx = 752;
-  const by = 150;
-  const bw = 392;
-  const bh = 330;
-  const cx = bx + bw / 2;
-  const box =
-    `<rect x="${bx + 12}" y="${by + 12}" width="${bw}" height="${bh}" rx="22" fill="${PINK}"/>` +
-    `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="22" fill="${RAISED}" stroke="${INK}" stroke-width="6"/>` +
-    text(cx, by + 62, "NAME 4 / 10", { family: MONO, size: 22, anchor: "middle", spacing: 4, opacity: 0.7 });
-  const letters = ["K", null, "N", "E"];
-  const size = 78;
-  const gap = 10;
-  const total = letters.length * size + (letters.length - 1) * gap;
-  const x0 = cx - total / 2;
-  const y0 = by + 104;
-  const tiles = letters
-    .map((ch, i) => {
-      const x = x0 + i * (size + gap);
-      const rot = [-4, 3, -2, 4][i];
-      const tx = x + size / 2;
-      const ty = y0 + size / 2;
-      return ch
-        ? `<g transform="rotate(${rot} ${tx} ${ty})"><rect x="${x}" y="${y0}" width="${size}" height="${size}" rx="12" fill="${PINK}" stroke="${INK}" stroke-width="5"/>${text(tx, y0 + 58, ch, { size: 52, fill: INK, anchor: "middle" })}</g>`
-        : `<g transform="rotate(${rot} ${tx} ${ty})"><rect x="${x + 3}" y="${y0 + 3}" width="${size - 6}" height="${size - 6}" rx="10" fill="${INK}" stroke="${PINK}" stroke-width="4" stroke-dasharray="12 8"/>${text(tx, y0 + 56, "?", { size: 48, fill: PINK, anchor: "middle" })}</g>`;
-    })
-    .join("");
-  const clue =
-    `<rect x="${cx - 100}" y="${by + 226}" width="200" height="50" rx="25" fill="none" stroke="${CREAM}" stroke-opacity="0.45" stroke-width="3"/>` +
-    text(cx, by + 259, "ENGLAND", { family: MONO, size: 22, anchor: "middle", spacing: 4, opacity: 0.85 });
-  return box + tiles + clue;
-}
-
-function heroForgotten() {
-  // A snapshot of the attic stadium: the toy who lost his paint, waiting for a club.
-  const photo = readFileSync(path.join(APP, "scripts/og/attic.jpg")).toString("base64");
+/** A snapshot of the game's own 3D scene (scripts/og/<file>.jpg) in a paper frame. */
+const snapshot = (file, accent, caption) => () => {
+  const photo = readFileSync(path.join(APP, "scripts/og", `${file}.jpg`)).toString("base64");
   const x = 742;
   const y = 56;
   const w = 380;
   const h = 452;
   return (
     `<g transform="rotate(3 ${x + w / 2} ${y + h / 2})">` +
-    `<rect x="${x + 12}" y="${y + 12}" width="${w}" height="${h}" rx="6" fill="${ORANGE}"/>` +
+    `<rect x="${x + 12}" y="${y + 12}" width="${w}" height="${h}" rx="6" fill="${accent}"/>` +
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${CREAM}" stroke="${INK}" stroke-width="6"/>` +
     `<image x="${x + 20}" y="${y + 20}" width="${w - 40}" height="${h - 88}" preserveAspectRatio="xMidYMax slice" href="data:image/jpeg;base64,${photo}"/>` +
-    text(x + w / 2, y + h - 22, "WHICH CLUB?", { family: MONO, size: 26, fill: INK, anchor: "middle", spacing: 3 }) +
+    text(x + w / 2, y + h - 22, caption, { family: MONO, size: 26, fill: INK, anchor: "middle", spacing: 3 }) +
     `</g>`
   );
-}
+};
 
 function heroWeekend() {
   // A half pitch in lime outline, a squad on it.
@@ -305,9 +246,9 @@ const DESIGNS = {
     eyebrow: "DAILY FOOTBALL GAMES",
     accent: LIME,
     headline: ["Daily football", "games."],
-    subline: "Who's Older, Missing Letters, Career Path and more.",
+    subline: "Forgotten Club, Career Path and more.",
     url: "verveq.com",
-    hero: heroHome,
+    hero: snapshot("home", LIME, "PICK A GAME"),
   },
   older: {
     eyebrow: "WHO'S OLDER · DAILY",
@@ -315,7 +256,7 @@ const DESIGNS = {
     headline: "Who's older?",
     subline: "Ten football pairs a day.",
     url: "verveq.com/older",
-    hero: heroOlder,
+    hero: snapshot("older", BLUE, "WHO'S OLDER?"),
   },
   letters: {
     eyebrow: "MISSING LETTERS · DAILY",
@@ -323,7 +264,7 @@ const DESIGNS = {
     headline: ["Missing", "Letters"],
     subline: "Name the footballer from the gaps.",
     url: "verveq.com/letters",
-    hero: heroLetters,
+    hero: snapshot("letters", PINK, "NAME HIM"),
   },
   forgotten: {
     eyebrow: "FORGOTTEN CLUB · DAILY",
@@ -331,7 +272,63 @@ const DESIGNS = {
     headline: ["Forgotten", "Club"],
     subline: "Name the club nobody remembers.",
     url: "verveq.com/forgotten",
-    hero: heroForgotten,
+    hero: snapshot("attic", ORANGE, "WHICH CLUB?"),
+  },
+  career: {
+    eyebrow: "CAREER PATH",
+    accent: ORANGE,
+    headline: ["Career", "Path"],
+    subline: "Name the player from his clubs.",
+    url: "verveq.com/career-path",
+    hero: snapshot("career", ORANGE, "WHO IS HE?"),
+  },
+  daily: {
+    eyebrow: "DAILY QUIZ",
+    accent: YELLOW,
+    headline: ["Daily", "Quiz"],
+    subline: "Ten questions, the same for everyone.",
+    url: "verveq.com/daily",
+    hero: snapshot("daily", YELLOW, "10 A DAY"),
+  },
+  survival: {
+    eyebrow: "DAILY SURVIVAL",
+    accent: YELLOW,
+    headline: ["Daily", "Survival"],
+    subline: "Two initials. Three lives.",
+    url: "verveq.com/daily-survival",
+    hero: snapshot("survival", YELLOW, "NAME ONE"),
+  },
+  blitz: {
+    eyebrow: "BLITZ · 60 SECONDS",
+    accent: YELLOW,
+    headline: "Blitz",
+    subline: "As many questions as you can.",
+    url: "verveq.com/blitz",
+    hero: snapshot("blitz", YELLOW, "60 SECONDS"),
+  },
+  higher: {
+    eyebrow: "HIGHER OR LOWER",
+    accent: BLUE,
+    headline: ["Higher", "or Lower"],
+    subline: "One wrong call ends the run.",
+    url: "verveq.com/higher-lower",
+    hero: snapshot("higher", BLUE, "HIGHER?"),
+  },
+  grid: {
+    eyebrow: "VERVEGRID",
+    accent: ORANGE,
+    headline: "VerveGrid",
+    subline: "Name a player who fits both.",
+    url: "verveq.com/verve-grid",
+    hero: snapshot("grid", ORANGE, "WHO FITS?"),
+  },
+  arena: {
+    eyebrow: "ARENA · WITH FRIENDS",
+    accent: PINK,
+    headline: "Arena",
+    subline: "Same questions, same time.",
+    url: "verveq.com/arena",
+    hero: snapshot("arena", PINK, "WHO WINS?"),
   },
   weekend: {
     eyebrow: "THE WEEKEND · FANTASY",
@@ -368,6 +365,7 @@ for (const card of [HOME_CARD, ...ENTRY_CARDS]) {
   const png = r.render().asPng();
   r.free();
   const out = path.join(APP, "public", card.image);
-  writeFileSync(out, png);
-  console.log(`wrote public${card.image} (${png.byteLength} bytes)`);
+  // JPEG: a photo card is 430 KB as PNG, and WhatsApp skips heavy pictures.
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "png_pipe", "-i", "-", "-q:v", "2", "-pix_fmt", "yuvj444p", out], { input: png });
+  console.log(`wrote public${card.image} (${statSync(out).size} bytes)`);
 }
