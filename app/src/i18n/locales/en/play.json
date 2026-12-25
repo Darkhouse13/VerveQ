@@ -247,7 +247,8 @@
     },
     "scoreLabel": "Score: {{value}}",
     "streakLabel": "Streak: {{value}}",
-    "roundLabel": "Round {{current}} of {{total}}"
+    "roundLabel": "Round {{current}} of {{total}}",
+    "slow": "Slow connection. Still sending."
   },
   "quizView": {
     "quit": "Quit",

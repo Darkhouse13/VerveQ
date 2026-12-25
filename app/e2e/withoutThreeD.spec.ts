@@ -59,3 +59,27 @@ test("Survival, the grid, Career Path and 60 Seconds show what they ask", async 
   await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".at-opt").last()).toBeInViewport({ ratio: 1 });
 });
+
+test("an answer that takes its time is marked, and the header says it is still being sent", async ({ page }) => {
+  let hold = false;
+  const held: Array<() => void> = [];
+  await page.routeWebSocket(/:3210\//, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((m) => server.send(m));
+    server.onMessage((m) => {
+      if (hold) held.push(() => ws.send(m));
+      else ws.send(m);
+    });
+  });
+  await page.goto("/daily");
+  const option = page.locator(".at-opt").first();
+  await expect(option).toBeEnabled({ timeout: 45_000 });
+  hold = true;
+  await option.click();
+  await expect(option).toHaveAttribute("data-lit", "on");
+  await expect(page.getByTestId("stage-slow")).toHaveText("Slow connection. Still sending.");
+  hold = false;
+  held.splice(0).forEach((send) => send());
+  await expect(page.getByTestId("stage-slow")).toBeEmpty();
+  await expect(page.locator('.at-opt[data-lit="right"]')).toBeVisible();
+});

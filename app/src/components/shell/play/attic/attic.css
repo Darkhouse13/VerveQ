@@ -99,6 +99,8 @@
 .at-score [data-testid="stage-score"] > span { font-size: 15px; line-height: 1.1; }
 .at-frame[data-tight="2"] .at-rule,
 .at-kbup :is(.at-rule, .at-score) { display: none; }
+.at-rule.at-slow { display: block; font-weight: 700; color: hsl(var(--cream)); }
+.at-rule.at-slow:empty { display: none; }
 .at-kbup .at-head { padding-top: var(--s1); padding-bottom: var(--s1); }
 .at-kbup [data-testid="stage-score"] > span:nth-child(2) { display: none; }
 
@@ -139,6 +141,8 @@
 .at-frame[data-attic="still"] [data-c="blue"] { --pad: 209 100% 59%; --pad-edge: 211 70% 34%; }
 .at-frame[data-attic="still"] [data-c="pink"] { --pad: 316 100% 69%; --pad-edge: 316 48% 40%; }
 .at-frame[data-attic="still"] [data-c="orange"] { --pad: 27 100% 58%; --pad-edge: 24 80% 34%; }
+/* the pressed one, while its answer is on its way */
+.at-frame[data-attic="still"] .at-play [data-lit="on"] { outline: 3px solid hsl(var(--cream)); outline-offset: 2px; }
 .at-frame[data-attic="still"] [data-lit="right"] { --pad: var(--at-right); --pad-edge: 152 80% 22%; }
 .at-frame[data-attic="still"] [data-lit="wrong"] { --pad: 2 100% 64%; --pad-edge: 2 60% 34%; }
 .at-frame[data-attic="still"] .at-play [data-pad]:is([data-pad="key"], [data-pad="plate"]) { background: hsl(var(--pad)); border-radius: 10px; box-shadow: 0 4px 0 hsl(var(--pad-edge)); }
@@ -283,6 +287,8 @@
 /* ---- the quiz is written on the TV ---- */
 .at-play .at-tv { position: absolute; left: 0; top: 0; display: grid; place-items: stretch; pointer-events: none; }
 .at-play .at-tq { height: 100%; overflow: hidden; display: block; text-align: center; font-weight: 700; line-height: 1.2; text-wrap: balance; color: hsl(var(--cream)); text-shadow: 0 0 12px hsl(var(--at-glow) / 0.55), 0 1px 2px hsl(var(--at-shade)); align-content: center; }
+.at-frame[data-attic="still"] .at-play .at-tv { position: relative; grid-area: 2 / 1; min-height: 0; }
+.at-frame[data-attic="still"] .at-play .at-tq { padding-inline: var(--s4); }
 .at-play .at-tq b { font-size: 1.25em; }
 .at-play[data-state="told"] .at-tq { animation: at-pop 0.2s; }
 

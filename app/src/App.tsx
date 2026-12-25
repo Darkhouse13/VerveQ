@@ -1,3 +1,4 @@
+import { setLink } from "@/lib/slowLink";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Navigate, BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ConvexReactClient } from "convex/react";
@@ -83,6 +84,7 @@ const DrawShareLanding = lazyWithRetry(() => import("./pages/draw/DrawShareLandi
 const convex = new ConvexReactClient(
   import.meta.env.VITE_CONVEX_URL as string,
 );
+setLink(convex);
 
 function LazyFallback() {
   return <InkLoader />;

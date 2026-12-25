@@ -51,6 +51,16 @@ export function QuizView(p: QuizViewProps) {
   useLayoutEffect(() => {
     refit.current = true;
   });
+  // Without 3D there is no television to follow: the words take the room above the answers.
+  useLayoutEffect(() => {
+    const el = tv.current;
+    if (!el || s()?.world()) return;
+    const fit = () => words.current && fitText(words.current, Math.max(20, Math.min(34, Math.round(el.offsetWidth * 0.075))), 11);
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [p.questionKey, p.told]); // eslint-disable-line react-hooks/exhaustive-deps -- `s` reads a ref
   useEffect(() => {
     s()?.tell("deal", { i: p.round });
     s()?.fit();

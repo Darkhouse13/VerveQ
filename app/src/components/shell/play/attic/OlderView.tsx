@@ -87,7 +87,7 @@ export function OlderView({ round, names, tier, prompt, picked, told, busy, onTa
               }}
               data-pad="plate"
               data-c={side === "a" ? "blue" : "pink"}
-              data-lit={told && told.guess === side ? (told.correct ? "right" : "wrong") : undefined}
+              data-lit={told?.guess === side ? (told.correct ? "right" : "wrong") : !told && picked === side ? "on" : undefined}
               data-off={told && told.guess !== side && told.older !== side ? "" : undefined}
             >
               <span>{names[side]}</span>

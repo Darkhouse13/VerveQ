@@ -247,7 +247,8 @@
     },
     "scoreLabel": "Puntos: {{value}}",
     "streakLabel": "Racha: {{value}}",
-    "roundLabel": "Ronda {{current}} de {{total}}"
+    "roundLabel": "Ronda {{current}} de {{total}}",
+    "slow": "Conexión lenta. Seguimos enviando."
   },
   "quizView": {
     "quit": "Salir",

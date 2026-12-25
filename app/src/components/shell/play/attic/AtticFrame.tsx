@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import type { AtticGame } from "@/attic/world.js";
 import { ExitButton, type ExitConfirm } from "@/components/ui/icon-button";
 import { attic, reducedMotion, toggleAtticSound, useAtticSound, useAtticSoundBack, useIn3d } from "@/lib/attic";
+import { useSlowLink } from "@/lib/slowLink";
 import { frameTo } from "./framing";
 import { StageContext, type AtticStage, type SceneSpec } from "./stage";
 import stillTall from "../../home/img/front-tall.webp";
@@ -245,6 +246,7 @@ export function AtticFrame({
   }, [scene, in3d]);
 
   useAtticSoundBack();
+  const waits = useSlowLink() && playing;
 
   return (
     <div ref={frame} className="at-frame" data-attic={in3d ? "on" : "still"} data-playing={playing}>
@@ -271,7 +273,11 @@ export function AtticFrame({
           {progress ?? score}
           {progress && score && <div className="at-score">{score}</div>}
           {day && <p className="at-rule" data-testid="stage-day">{day}</p>}
-          {tabRule && playing && (
+          {/* In the rule's place, so nothing moves and no question is covered. */}
+          <p className="at-rule at-slow" role="status" data-testid="stage-slow">
+            {waits && t("stage.slow")}
+          </p>
+          {tabRule && playing && !waits && (
             <p className="at-rule" data-testid="stage-tab-rule">
               {tabRule}
             </p>

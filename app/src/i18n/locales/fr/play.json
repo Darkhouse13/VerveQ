@@ -247,7 +247,8 @@
     },
     "scoreLabel": "Score : {{value}}",
     "streakLabel": "Série : {{value}}",
-    "roundLabel": "Manche {{current}} sur {{total}}"
+    "roundLabel": "Manche {{current}} sur {{total}}",
+    "slow": "Connexion lente. Envoi en cours."
   },
   "quizView": {
     "quit": "Quitter",
