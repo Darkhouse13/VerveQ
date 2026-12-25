@@ -389,7 +389,7 @@
   "upgradeForm": {
     "title": "Crée ton compte",
     "subtitleBefore": "Ajoute un e-mail et un mot de passe pour conserver",
-    "subtitleAfter": "et débloquer les parties classées et le classement mondial.",
+    "subtitleAfter": "sur tous tes appareils.",
     "usernameFallback": "ton pseudo",
     "emailPlaceholder": "E-mail",
     "emailLabel": "E-mail",
@@ -406,7 +406,7 @@
     "genericError": "Impossible de mettre à niveau ton compte. Réessaie.",
     "saving": "Enregistrement…",
     "submit": "Créer un compte",
-    "footer": "Ton pseudo et tout ce que tu as joué te suivent. Ton score classé démarre dès que le compte est créé."
+    "footer": "Ton pseudo et tout ce que tu as joué te suivent."
   },
   "usernameOnboard": {
     "heading": "Choisis un pseudo",
@@ -421,7 +421,7 @@
     "invalid": "Le pseudo doit comporter 3 à 24 lettres minuscules, chiffres ou tirets bas.",
     "genericError": "Impossible de réserver ce pseudo. Essaies-en un autre.",
     "settingUp": "Configuration…",
-    "footer": "Les invités peuvent tout jouer sauf les parties classées. Crée un compte quand tu veux pour garder ton pseudo en sécurité et jouer en classé."
+    "footer": "Les invités peuvent jouer à tous les jeux. Crée un compte quand tu veux pour garder ton pseudo et ta progression en sécurité."
   },
   "claimName": {
     "titleBoard": "Tu n'es pas encore au classement",

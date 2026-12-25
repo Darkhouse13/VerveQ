@@ -6,6 +6,7 @@ import { initSentry } from "./lib/sentry";
 import { initAnalytics } from "./lib/analytics";
 import { armGa4 } from "./lib/ga4";
 import { prefetchEntryRoute } from "./lib/inkEntry";
+import { prefetchGuestPermit } from "./lib/guestPermit";
 import { captureEntrySource } from "./lib/entrySource";
 import { armExitAbandonReporting } from "./lib/gameAnalytics";
 import { armPerfVitals } from "./lib/perfVitals";
@@ -48,6 +49,7 @@ settleFirstVisitLanguage();
 // Reel traffic lands on a daily game: fetch its screen alongside the guest
 // sign-in instead of after it.
 prefetchEntryRoute(window.location.pathname);
+prefetchGuestPermit(window.location.pathname);
 
 createRoot(document.getElementById("root")!).render(
   <I18nextProvider i18n={i18n}>

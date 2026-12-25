@@ -389,7 +389,7 @@
   "upgradeForm": {
     "title": "Crea tu cuenta",
     "subtitleBefore": "Añade un correo y una contraseña para conservar",
-    "subtitleAfter": "y desbloquear las partidas clasificatorias y los rangos globales.",
+    "subtitleAfter": "en todos tus dispositivos.",
     "usernameFallback": "tu nombre de usuario",
     "emailPlaceholder": "Correo",
     "emailLabel": "Correo",
@@ -406,7 +406,7 @@
     "genericError": "No se pudo actualizar tu cuenta. Inténtalo de nuevo.",
     "saving": "Guardando…",
     "submit": "Crear cuenta",
-    "footer": "Tu nombre y todo lo que has jugado se quedan contigo. Tu puntuación clasificatoria empieza en cuanto se crea la cuenta."
+    "footer": "Tu nombre y todo lo que has jugado se quedan contigo."
   },
   "usernameOnboard": {
     "heading": "Elige un nombre de usuario",
@@ -421,7 +421,7 @@
     "invalid": "El nombre de usuario debe tener de 3 a 24 letras minúsculas, números o guiones bajos.",
     "genericError": "No se pudo reservar ese nombre de usuario. Prueba con otro.",
     "settingUp": "Configurando…",
-    "footer": "Los invitados juegan a todo menos a las partidas clasificatorias. Crea una cuenta cuando quieras para mantener tu nombre a salvo y jugar clasificatorio."
+    "footer": "Los invitados pueden jugar a todos los juegos. Crea una cuenta cuando quieras para mantener a salvo tu nombre y tu progreso."
   },
   "claimName": {
     "titleBoard": "Aún no estás en la tabla",

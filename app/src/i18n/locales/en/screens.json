@@ -389,7 +389,7 @@
   "upgradeForm": {
     "title": "Create your account",
     "subtitleBefore": "Add an email and password to keep",
-    "subtitleAfter": "and unlock ranked play and the global Ranks.",
+    "subtitleAfter": "on any phone or computer.",
     "usernameFallback": "your username",
     "emailPlaceholder": "Email",
     "emailLabel": "Email",
@@ -406,7 +406,7 @@
     "genericError": "Could not upgrade your account. Try again.",
     "saving": "Saving…",
     "submit": "Create account",
-    "footer": "Your name and everything you've played come with you. Your ranked rating starts as soon as the account is created."
+    "footer": "Your name and everything you've played come with you."
   },
   "usernameOnboard": {
     "heading": "Pick a username",
@@ -421,7 +421,7 @@
     "invalid": "Username must be 3-24 lowercase letters, numbers, or underscores.",
     "genericError": "Could not claim that username. Try another one.",
     "settingUp": "Setting up…",
-    "footer": "Guests play everything except ranked games. Create an account any time to keep your name safe and play ranked."
+    "footer": "Guests can play every game. Create an account any time to keep your name and progress safe."
   },
   "claimName": {
     "titleBoard": "You're not on the board yet",

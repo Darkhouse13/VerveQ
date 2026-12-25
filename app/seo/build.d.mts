@@ -4,3 +4,9 @@ export function generate(options: {
   refreshSnapshot?: boolean;
   log?: (message: string) => void;
 }): Promise<{ pages: Array<{ path: string }>; source: string }>;
+
+/** Throws when one of these lazy modules would load the 3D engine with it. */
+export function checkFirstLoad(
+  manifest: Record<string, { file: string; isEntry?: boolean; imports?: string[]; dynamicImports?: string[] }> | null,
+  screens: string[],
+): void;

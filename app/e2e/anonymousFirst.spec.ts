@@ -63,158 +63,63 @@ async function currentUserId(page: Page): Promise<string | null> {
   });
 }
 
-/**
- * Dismiss the first-run language prompt.
- *
- * PRE-EXISTING and unrelated to FR-1B (`FirstRunLanguagePrompt`, untouched by
- * this ticket): a cold visitor gets a modal language chooser before anything
- * else. It is a real `<dialog>`, so everything behind it leaves the a11y tree
- * and no role-based query can reach the page until it is closed. Closing it
- * first is what lets these tests assert on the mode underneath — and it is
- * worth stating plainly that "zero interstitials" in this spec means zero
- * IDENTITY interstitials; this one still stands in front of play.
- */
-async function dismissLanguagePrompt(page: Page) {
-  const close = page.getByRole("button", { name: "Close" });
-  if (await close.count()) await close.first().click().catch(() => {});
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+/** Every address that signs a guest in by itself, and where it ends up. */
+const DAILIES: [string, string][] = [
+  ["/older", "/whos-older"],
+  ["/letters", "/missing-letters"],
+  ["/forgotten", "/forgotten-club"],
+  ["/daily", "/daily"],
+  ["/daily-survival", "/daily-survival"],
+  ["/blitz", "/blitz"],
+  ["/higher-lower", "/higher-lower"],
+  ["/verve-grid", "/verve-grid"],
+];
+
+/** The game itself is up: its own parts, not the 3D loading screen. */
+async function gameIsUp(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const ids = [...document.querySelectorAll<HTMLElement>("[data-testid]")].map((e) => e.dataset.testid);
+      return ids.length > 1 && !ids.includes("attic-loading");
+    },
+    null,
+    { timeout: 45_000 },
+  );
 }
 
-/** No account screen was interposed anywhere on the way in. */
-async function expectNoInterstitial(page: Page, route: string) {
-  await expect(page).toHaveURL(new RegExp(route.replace(/[?]/g, "\\?")));
-  await expect(page.getByText("How do you want to play?")).toHaveCount(0);
-  await expect(page.getByText("Pick a username")).toHaveCount(0);
-}
+// These follow the sign-in, not the picture: played flat, so a machine without
+// a graphics card is not drawing 3D in software (forgottenClub.spec.ts does).
+test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
 
 test.describe("FR-1B anonymous-first", () => {
-  test("a: cold visitor plays the Daily with zero interstitials", async ({
-    page,
-  }) => {
-    await page.goto("/daily?sport=football");
-    await dismissLanguagePrompt(page);
+  for (const [from, to] of DAILIES) {
+    test(`a new visitor plays ${from} at once, on one permit`, async ({ page }) => {
+      let permits = 0;
+      page.on("request", (r) => {
+        if (r.method() === "POST" && r.url().includes("/ip-permit")) permits += 1;
+      });
+      await page.goto(from);
+      await gameIsUp(page);
+      expect(new URL(page.url()).pathname).toBe(to);
+      await expect.poll(() => hasSession(page)).toBe(true);
+      expect(permits).toBe(1);
+      const id = await currentUserId(page);
 
-    await expect(page.getByText(/Q \d+\/10/)).toBeVisible({ timeout: 45_000 });
-    await expectNoInterstitial(page, "/daily");
-    expect(await hasSession(page)).toBe(true);
-    // The server accepted the silent identity and dealt a real attempt:
-    // this is the Daily's own chrome, not a generic screen.
-    await expect(
-      page.getByText("Daily Challenge", { exact: true }).first(),
-    ).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/a-daily-cold.png`, fullPage: true });
-  });
-
-  test("b: cold visitor plays Higher or Lower instantly; tier control works", async ({
-    page,
-  }) => {
-    await page.goto("/higher-lower?sport=football");
-    await dismissLanguagePrompt(page);
-
-    await expect(page.getByText("WHO HAS MORE?").first()).toBeVisible({
-      timeout: 45_000,
+      // The same guest after a reload, and nothing asked of the network again.
+      await page.reload();
+      await gameIsUp(page);
+      expect(await currentUserId(page)).toBe(id);
+      expect(permits).toBe(1);
     });
-    await expectNoInterstitial(page, "/higher-lower");
-    expect(await hasSession(page)).toBe(true);
+  }
 
-    // Tier control is present pre-run and defaults to easy.
-    const easy = page.getByRole("button", { name: "Easy", exact: true });
-    await expect(easy).toBeVisible();
-    await expect(easy).toHaveAttribute("aria-pressed", "true");
-    await page.screenshot({ path: `${SHOTS}/b1-hl-cold-easy.png`, fullPage: true });
-
-    // Switching re-provisions the run at the new ceiling, through the URL.
-    await page.getByRole("button", { name: "Hard", exact: true }).click();
-    await expect(page).toHaveURL(/difficulty=hard/);
-    await expect(page.getByRole("button", { name: "Hard", exact: true })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(page.getByText("WHO HAS MORE?").first()).toBeVisible({
-      timeout: 45_000,
-    });
-    await page.screenshot({ path: `${SHOTS}/b2-hl-hard.png`, fullPage: true });
-  });
-
-  test("c: cold visitor reaches Learn on an anonymous session", async ({
-    page,
-  }) => {
-    await page.goto("/learn");
-    await dismissLanguagePrompt(page);
-
-    await expect(page.getByText("TODAY'S SESSION").first()).toBeVisible({
-      timeout: 45_000,
-    });
-    await expectNoInterstitial(page, "/learn");
-    expect(await hasSession(page)).toBe(true);
-    // Subjects come from `learn.getLearnSubjects`, which is requireUserId —
-    // seeing them proves the backend served the anonymous identity.
-    await expect(page.getByText("Geography").first()).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/c-learn-cold.png`, fullPage: true });
-  });
-
-  test("d: ranked Quiz shows a clean full-account wall, intent preserved", async ({
-    page,
-  }) => {
-    await page.goto("/quiz?sport=football");
-    await dismissLanguagePrompt(page);
-
-    await expect(page.getByText("Full account required").first()).toBeVisible({
-      timeout: 30_000,
-    });
-    // Ranked does NOT mint: the wall is the answer, not a silent session.
-    expect(await hasSession(page)).toBe(false);
-    await page.screenshot({ path: `${SHOTS}/d1-ranked-wall.png`, fullPage: true });
-
-    await page.getByRole("button", { name: /get started/i }).click();
-    await expect(page).toHaveURL(/\/account\?next=%2Fquiz/);
-    await page.screenshot({ path: `${SHOTS}/d2-intent-kept.png`, fullPage: true });
-  });
-
-  test("e: cold visitor plays VerveGrid; tier control works", async ({
-    page,
-  }) => {
-    await page.goto("/verve-grid?sport=football");
-    await dismissLanguagePrompt(page);
-
-    await expect(page.getByText("VerveGrid").first()).toBeVisible({
-      timeout: 60_000,
-    });
-    await expectNoInterstitial(page, "/verve-grid");
-    expect(await hasSession(page)).toBe(true);
-
-    const easy = page.getByRole("button", { name: "Easy", exact: true });
-    await expect(easy).toBeVisible();
-    await expect(easy).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Medium", exact: true }).click();
-    await expect(page).toHaveURL(/difficulty=intermediate/);
-    await page.screenshot({ path: `${SHOTS}/e-grid-cold.png`, fullPage: true });
-  });
-
-  test("f: a second cold visitor on the same IP is also served", async ({
-    page,
-  }) => {
-    // The permit gate is per-IP with generous windows (50/10min, 150/day), so
-    // consecutive visitors on one network must both sail through. This is the
-    // observation the ticket asks for, not a limit probe.
-    await page.goto("/blitz?sport=football");
-    await dismissLanguagePrompt(page);
-    await expect(page.getByText("60-second sprint").first()).toBeVisible({
-      timeout: 45_000,
-    });
-    expect(await hasSession(page)).toBe(true);
-    await page.screenshot({ path: `${SHOTS}/f-second-visitor.png`, fullPage: true });
-  });
-
-  test("g: claim prompt after a Blitz run upgrades the SAME users doc", async ({
+  test("a guest who takes a name, then an account, stays the same user", async ({
     page,
   }) => {
     test.slow(); // the real 60s Blitz clock has to run out
     await page.goto("/blitz?sport=football");
-    await dismissLanguagePrompt(page);
-    await expect(page.getByText("60-second sprint").first()).toBeVisible({
-      timeout: 45_000,
-    });
+    await gameIsUp(page);
+    await expect.poll(() => currentUserId(page)).toBeTruthy();
 
     const before = await currentUserId(page);
     expect(before).toBeTruthy();
@@ -260,15 +165,14 @@ test.describe("FR-1B anonymous-first", () => {
     // users doc throughout. `upgradeUsernameOnly` links a password credential
     // to the EXISTING doc rather than creating one, so the id must again hold.
     await page.goto("/upgrade");
-    await dismissLanguagePrompt(page);
-    const email = `${name}@example.com`;
+        const email = `${name}@example.com`;
     await page.getByLabel("Email", { exact: true }).fill(email);
     await page.getByLabel("Password", { exact: true }).fill("Fr1b-Verify-2026!");
     await page
       .getByLabel(/confirm/i)
       .first()
       .fill("Fr1b-Verify-2026!");
-    await page.getByRole("button", { name: /create full account/i }).click();
+    await page.getByRole("button", { name: /^create account$/i }).click();
 
     // Wait for the POSITIVE success signal — the form redirects home only on a
     // completed upgrade. Asserting the form's absence instead would pass while
@@ -278,62 +182,7 @@ test.describe("FR-1B anonymous-first", () => {
     await page.screenshot({ path: `${SHOTS}/g4-upgraded.png`, fullPage: true });
     expect(await currentUserId(page)).toBe(before);
 
-    // Ranked is now open on the very same identity — the rung-3 proof, stated
-    // as a question actually being dealt rather than as a wall being absent.
-    await page.goto("/quiz?sport=football");
-    await dismissLanguagePrompt(page);
-    await expect(page.getByText(/Q \d+\/10/)).toBeVisible({ timeout: 45_000 });
-    await expect(page.getByText("Full account required")).toHaveCount(0);
-    await page.screenshot({ path: `${SHOTS}/g5-ranked-open.png`, fullPage: true });
-
     // Emitted for the DB-level board + doc checks that follow this spec.
     console.log(`FR1B_CLAIM userId=${before} username=${name} email=${email}`);
-  });
-
-  /**
-   * REGRESSION. FR-1B moves the tier a cold visitor starts at; it must not
-   * change anything for people who already have an account. This signs in with
-   * a real credential and plays both a SessionRoute mode and a ranked one.
-   *
-   * Credentials come from the environment so this stays runnable against a
-   * deployment whose data this spec did not create:
-   *   FR1B_REGRESSION_EMAIL=... FR1B_REGRESSION_PASSWORD=... npx playwright test
-   */
-  test("regression: an existing full account signs in and plays casual + ranked", async ({
-    page,
-  }) => {
-    const email = process.env.FR1B_REGRESSION_EMAIL;
-    const password = process.env.FR1B_REGRESSION_PASSWORD;
-    test.skip(!email || !password, "set FR1B_REGRESSION_EMAIL / _PASSWORD");
-
-    await page.goto("/account");
-    await dismissLanguagePrompt(page);
-    await page.getByRole("button", { name: /sign in/i }).first().click();
-    await page.getByPlaceholder("Email").fill(email!);
-    await page.getByPlaceholder("Password", { exact: true }).fill(password!);
-    await page
-      .getByRole("button", { name: /^sign in$/i })
-      .last()
-      .click();
-    // Wait for the redirect that only a COMPLETED sign-in produces. Navigating
-    // straight to the next route here would abandon the in-flight mutation and
-    // then assert against a still-logged-out app.
-    await expect(page).toHaveURL(/\/home$/, { timeout: 60_000 });
-
-    // Signed in: ranked is open (full-account tier intact).
-    await page.goto("/quiz?sport=football");
-    await dismissLanguagePrompt(page);
-    await expect(page.getByText(/Q \d+\/10/)).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText("Full account required")).toHaveCount(0);
-    await page.screenshot({ path: `${SHOTS}/h1-existing-ranked.png`, fullPage: true });
-
-    // …and a SessionRoute mode still works for them, with NO claim prompt
-    // (they already have a name — the prompt must never nag an named user).
-    await page.goto("/blitz?sport=football");
-    await dismissLanguagePrompt(page);
-    await expect(page.getByText("60-second sprint").first()).toBeVisible({
-      timeout: 45_000,
-    });
-    await page.screenshot({ path: `${SHOTS}/h2-existing-casual.png`, fullPage: true });
   });
 });

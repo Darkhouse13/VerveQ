@@ -16,7 +16,9 @@ const SHOTS = "e2e/artifacts/missing-letters";
 
 /** A fresh visitor whose `navigator.share` records what it was handed. */
 async function visitor(browser: Browser, viewport = { width: 390, height: 844 }, userAgent?: string): Promise<Page> {
-  const context = await browser.newContext({ timezoneId: "Europe/London", viewport, ...(userAgent ? { userAgent } : {}) });
+  // A wide window at a phone's pixel density takes minutes to draw without a graphics card.
+  const deviceScaleFactor = viewport.width > 700 ? 1 : undefined;
+  const context = await browser.newContext({ timezoneId: "Europe/London", viewport, deviceScaleFactor, ...(userAgent ? { userAgent } : {}) });
   await context.addInitScript(() => {
     localStorage.setItem("verveq_lang_chosen", "1");
     localStorage.setItem("i18nextLng", "en");
@@ -127,7 +129,7 @@ test("daily, challenge and endless", async ({ browser }) => {
   const b = await visitor(browser, { width: 1280, height: 800 });
   await b.goto(challengePath);
   await expect(b.getByTestId("missing-letters-challenge-banner")).toContainText(/scored \d+\/10 on #\d+\. Beat it\./, {
-    timeout: 30_000,
+    timeout: 60_000,
   });
   for (let i = 0; i < 10; i++) {
     expect(await nextBoard(b)).toBe(true);

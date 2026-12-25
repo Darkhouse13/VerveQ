@@ -152,7 +152,7 @@ export function UpgradeAccountForm({ onSuccess }: UpgradeAccountFormProps) {
                 t("upgradeForm.usernameFallback", { defaultValue: "your username" })}
             </span>{" "}
             {t("upgradeForm.subtitleAfter", {
-              defaultValue: "and unlock ranked play and global leaderboards.",
+              defaultValue: "on any phone or computer.",
             })}
           </p>
         </div>
@@ -266,7 +266,7 @@ export function UpgradeAccountForm({ onSuccess }: UpgradeAccountFormProps) {
         <p className="mt-4 text-center text-meta text-muted-foreground">
           {t("upgradeForm.footer", {
             defaultValue:
-              "Your name and everything you've played come with you. Your ranked rating starts as soon as the account is created.",
+              "Your name and everything you've played come with you.",
           })}
         </p>
       </Card>

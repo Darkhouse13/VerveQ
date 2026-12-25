@@ -187,6 +187,26 @@ function toHtml(template, page, { deferAppCss }) {
 }
 
 /**
+ * Stops the build when a daily's first load would fetch the 3D engine: the
+ * screens ask for it themselves, once something is on the page. One stray
+ * import cost Career Path 257 KB and two seconds on a slow phone. No manifest,
+ * no check (tests build from the bare source page).
+ */
+export function checkFirstLoad(manifest, screens) {
+  if (!manifest) return;
+  const seen = new Set();
+  const visit = (key, from) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const chunk = manifest[key];
+    if (!chunk) throw new Error(`[seo] ${key} is not in the build manifest`);
+    if (/attic-engine/.test(chunk.file)) throw new Error(`[seo] ${from} pulls the 3D engine into the first load`);
+    for (const k of chunk.imports ?? []) visit(k, key);
+  };
+  for (const s of screens) visit(s, s);
+}
+
+/**
  * The SPA shell (noindex) with one preview card's og:/twitter: tags. The
  * default card goes into app-shell.html; each entry card into entry/<id>.html.
  */
@@ -296,9 +316,12 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
     mkdirSync(path.dirname(out), { recursive: true });
     writeFileSync(out, toHtml(template, page, { deferAppCss: true }));
   }
+  const manifestPath = path.join(distDir, ".vite", "manifest.json");
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
   writeFileSync(path.join(distDir, "app-shell.html"), appShell(template));
   mkdirSync(path.join(distDir, "entry"), { recursive: true });
   for (const card of ENTRY_CARDS) {
+    checkFirstLoad(manifest, card.screens ?? []);
     writeFileSync(path.join(distDir, "entry", `${card.id}.html`), appShell(template, card));
   }
   writeFileSync(templatePath, toHtml(template, home, { deferAppCss: false }));

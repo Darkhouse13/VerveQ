@@ -103,13 +103,17 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    // seo/build.mjs reads it to check what each daily loads first.
+    manifest: true,
     sourcemap: SENTRY_UPLOAD_ENABLED ? ("hidden" as const) : false,
     rollupOptions: {
       output: {
         // One named chunk for Forgotten Club's engine, so the precache below
         // can leave it out and the bundle test can check nothing else pulls it in.
+        // Its data files stay out: Career Path and VerveGrid read the club
+        // colours, and would fetch the whole engine for them.
         manualChunks: (id: string) =>
-          /\/src\/attic\/|\/node_modules\/three\//.test(id) ? "attic-engine" : undefined,
+          /\/src\/attic\/[^?]*\.js(\?|$)|\/node_modules\/three\//.test(id) ? "attic-engine" : undefined,
       },
     },
   },

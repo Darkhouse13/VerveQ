@@ -25,9 +25,17 @@ export const HOME_CARD = {
   imageAlt: "VerveQ — daily football games. Can you beat it?",
 };
 
+/** What stands in front of every 3D game but Forgotten Club (App.tsx). */
+const GATE = "src/components/shell/play/attic/AtticGate.tsx";
+
+/**
+ * `screens`: the lazy modules App.tsx shows on this address. The build checks
+ * that none of them brings the 3D engine along (build.mjs, checkFirstLoad).
+ */
 export const ENTRY_CARDS = [
   {
     id: "older",
+    screens: ["src/pages/shell/play/WhosOlderPlayScreen.tsx", GATE],
     paths: ["/older", "/whos-older"],
     image: `/og/${OG_VERSION}/older.jpg`,
     ogTitle: "Who's older? — VerveQ",
@@ -36,6 +44,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "letters",
+    screens: ["src/pages/shell/play/MissingLettersPlayScreen.tsx", GATE],
     paths: ["/letters", "/missing-letters"],
     image: `/og/${OG_VERSION}/letters.jpg`,
     ogTitle: "Missing Letters — VerveQ",
@@ -44,6 +53,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "forgotten",
+    screens: ["src/pages/shell/play/ForgottenClubPlayScreen.tsx"],
     paths: ["/forgotten", "/forgotten-club"],
     image: `/og/${OG_VERSION}/forgotten.jpg`,
     ogTitle: "Forgotten Club — VerveQ",
@@ -52,6 +62,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "career",
+    screens: ["src/pages/shell/play/CareerPathPlayScreen.tsx", GATE],
     paths: ["/career-path"],
     image: `/og/${OG_VERSION}/career.jpg`,
     ogTitle: "Career Path — VerveQ",
@@ -60,6 +71,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "daily",
+    screens: ["src/pages/shell/play/DailyQuizPlayScreen.tsx", GATE],
     paths: ["/daily", "/daily-quiz"],
     image: `/og/${OG_VERSION}/daily.jpg`,
     ogTitle: "Daily Quiz — VerveQ",
@@ -68,6 +80,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "survival",
+    screens: ["src/pages/shell/play/SurvivalPlayScreen.tsx", GATE],
     paths: ["/daily-survival"],
     image: `/og/${OG_VERSION}/survival.jpg`,
     ogTitle: "Daily Survival — VerveQ",
@@ -76,6 +89,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "blitz",
+    screens: ["src/pages/shell/play/BlitzPlayScreen.tsx", GATE],
     paths: ["/blitz"],
     image: `/og/${OG_VERSION}/blitz.jpg`,
     ogTitle: "Blitz — VerveQ",
@@ -84,6 +98,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "higher",
+    screens: ["src/pages/shell/play/HigherLowerPlayScreen.tsx", GATE],
     paths: ["/higher-lower", "/higherlower"],
     image: `/og/${OG_VERSION}/higher.jpg`,
     ogTitle: "Higher or Lower — VerveQ",
@@ -92,6 +107,7 @@ export const ENTRY_CARDS = [
   },
   {
     id: "grid",
+    screens: ["src/pages/shell/play/VerveGridPlayScreen.tsx", GATE],
     paths: ["/verve-grid", "/vervegrid"],
     image: `/og/${OG_VERSION}/grid.jpg`,
     ogTitle: "VerveGrid — VerveQ",
