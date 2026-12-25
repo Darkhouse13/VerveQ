@@ -64,10 +64,10 @@ export async function loadWorldStage(
   let gone = false;
   const tell = () => {
     if (gone) return;
-    if (attic.status() === "loading") onProgress(attic.progress());
+    if (attic.status() !== "off") onProgress(attic.progress());
   };
   const stopProgress = attic.subscribe(tell);
-  const ok = await attic.load();
+  const ok = await attic.load("forgotten");
   stopProgress();
   const world = attic.world();
   if (!ok || !world) return null;

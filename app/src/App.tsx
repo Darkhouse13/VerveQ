@@ -273,36 +273,36 @@ const AppRoutes = () => {
             <Route path="/quiz" element={<LegacyRedirect to="/home" />} />
             <Route path="/survival" element={<LegacyRedirect to="/home" />} />
             {/* Casual/social: username-only playable. */}
-            <Route path="/blitz" element={<ShellGate><SessionRoute><AtticGate><BlitzPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
-            <Route path="/higher-lower" element={<ShellGate><SessionRoute><AtticGate><HigherLowerPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
+            <Route path="/blitz" element={<ShellGate><SessionRoute><AtticGate game="blitz"><BlitzPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
+            <Route path="/higher-lower" element={<ShellGate><SessionRoute><AtticGate game="high"><HigherLowerPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
             {/* Career Path is the marketed mode: GUEST-PLAYABLE with zero login.
                 No route guard — a logged-out visitor plays instantly via a client
                 guestToken (careerPath.ts accepts unauthenticated guests). */}
-            <Route path="/career-path" element={<ShellGate><AtticGate><CareerPathPlayScreen /></AtticGate></ShellGate>} />
+            <Route path="/career-path" element={<ShellGate><AtticGate game="path"><CareerPathPlayScreen /></AtticGate></ShellGate>} />
             {/* /play — the short link on promo endcards + social bio links.
                 Public redirect into Career Path with attribution preserved
                 (a bare hit gets ?ref=play); see lib/playShortLink.ts. */}
             <Route path="/play" element={<PlayShortLinkRoute />} />
-            <Route path="/verve-grid" element={<ShellGate><SessionRoute><AtticGate><VerveGridPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
+            <Route path="/verve-grid" element={<ShellGate><SessionRoute><AtticGate game="grid"><VerveGridPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
             {/* Daily reuses the migrated Quiz view but runs the DAILY session.
                 Username tier (anonymous OK): the daily is the habit loop, so a
                 one-tap guest must reach it — attempts and streaks key off the
                 server identity, and the daily never touches ELO. */}
-            <Route path="/daily" element={<ShellGate><SessionRoute><AtticGate><DailyQuizPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
+            <Route path="/daily" element={<ShellGate><SessionRoute><AtticGate game="quiz"><DailyQuizPlayScreen /></AtticGate></SessionRoute></ShellGate>} />
             {/* Daily Survival — the same SurvivalPlayScreen running the shared
                 daily queue. Username tier like the daily quiz: casual, no ELO. */}
-            <Route path="/daily-survival" element={<ShellGate><SessionRoute><AtticGate><SurvivalPlayScreen daily /></AtticGate></SessionRoute></ShellGate>} />
+            <Route path="/daily-survival" element={<ShellGate><SessionRoute><AtticGate game="survival"><SurvivalPlayScreen daily /></AtticGate></SessionRoute></ShellGate>} />
             {/* WHO'S OLDER? — the daily twin of the reel format, then endless.
                 Username tier like the other dailies: casual, no ELO, so a reel
                 visitor plays on a silently-minted anonymous session. /older is the
                 caption short link; a cold landing on either gets ?ref=older. */}
-            <Route path="/whos-older" element={<WhosOlderShortLinkRoute><ShellGate><SessionRoute><AtticGate><WhosOlderPlayScreen /></AtticGate></SessionRoute></ShellGate></WhosOlderShortLinkRoute>} />
+            <Route path="/whos-older" element={<WhosOlderShortLinkRoute><ShellGate><SessionRoute><AtticGate game="older"><WhosOlderPlayScreen /></AtticGate></SessionRoute></ShellGate></WhosOlderShortLinkRoute>} />
             <Route path="/older" element={<WhosOlderShortLinkRoute />} />
             {/* MISSING LETTERS — the daily twin of the reel the feed runs three
                 times a day, then endless. Same tier and short-link rules as
                 Who's Older: /letters is the short link; a cold landing on either
                 gets ?ref=letters. */}
-            <Route path="/missing-letters" element={<MissingLettersShortLinkRoute><ShellGate><SessionRoute><AtticGate><MissingLettersPlayScreen /></AtticGate></SessionRoute></ShellGate></MissingLettersShortLinkRoute>} />
+            <Route path="/missing-letters" element={<MissingLettersShortLinkRoute><ShellGate><SessionRoute><AtticGate game="letters"><MissingLettersPlayScreen /></AtticGate></SessionRoute></ShellGate></MissingLettersShortLinkRoute>} />
             <Route path="/letters" element={<MissingLettersShortLinkRoute />} />
             {/* FORGOTTEN CLUB — five players a day in the 3D attic stadium. Same
                 tier and short-link rules: /forgotten is the short link; a cold
@@ -311,13 +311,13 @@ const AppRoutes = () => {
             <Route path="/forgotten" element={<ForgottenClubShortLinkRoute />} />
             {/* Arena (multi-user) is username-only playable; the screen onboards
                 inline so a shared invite link never drops its lobby code. */}
-            <Route path="/arena/:code" element={<ShellGate><AtticGate><ArenaPlayScreen /></AtticGate></ShellGate>} />
+            <Route path="/arena/:code" element={<ShellGate><AtticGate game="arena"><ArenaPlayScreen /></AtticGate></ShellGate>} />
             {/* THE WEEKEND ended 2026-11-27 (lighter plan). Every Weekend URL —
                 the reel/bio short link, paid ?start=budget links, crew and
                 receipt links — shows the closing line. */}
             <Route path="/weekend" element={<ModeEndedScreen mode="weekend" />} />
             <Route path="/weekend/*" element={<ModeEndedScreen mode="weekend" />} />
-            <Route path="/draw" element={<AtticGate><DrawScreen /></AtticGate>} />
+            <Route path="/draw" element={<AtticGate game="draw"><DrawScreen /></AtticGate>} />
             {/* THE DRAW share-link landing (Ticket I) — bare like
                 /duel/:linkCode: no auth wall, no chrome, works logged-out.
                 Unlike /s/d/ (nginx→Convex OG route), /s/r/ is an SPA route. */}

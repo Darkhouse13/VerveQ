@@ -1,5 +1,5 @@
 /**
- * In front of every 3D game: the attic loads before the game starts, so no
+ * In front of every 3D game: the attic is made ready for it before it starts, so no
  * clock runs and no question waits behind a loading bar. Someone arriving from
  * a reel must be playing within seconds: when the connection says it would
  * take longer, this visit is played flat at once and the attic keeps loading
@@ -7,32 +7,33 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AtticFlat, attic, slowConnection, useAtticProgress, useAtticStatus } from "@/lib/attic";
+import type { AtticGame } from "@/attic/world.js";
+import { AtticFlat, attic, slowConnection, useAtticHas, useAtticProgress, useAtticStatus } from "@/lib/attic";
 import { OFFER_FLAT_MS, whenTooLong } from "@/lib/atticWait";
 import "./attic.css";
 
-
-export function AtticGate({ children }: { children: ReactNode }) {
+export function AtticGate({ game, children }: { game: AtticGame; children: ReactNode }) {
   const { t } = useTranslation("play");
   const status = useAtticStatus();
+  const here = useAtticHas(game);
   const progress = useAtticProgress();
   const [offer, setOffer] = useState(false);
   const [flat, setFlat] = useState(false);
-  const waiting = !flat && (status === "idle" || status === "loading");
+  const waiting = !flat && status !== "off" && !here;
   useEffect(() => {
     if (!waiting) return;
     if (slowConnection()) {
       attic.giveUp();
       return;
     }
-    void attic.load();
+    void attic.load(game);
     const stop = whenTooLong(() => setFlat(true));
     const id = window.setTimeout(() => setOffer(true), OFFER_FLAT_MS);
     return () => {
       stop();
       window.clearTimeout(id);
     };
-  }, [waiting]);
+  }, [waiting, game]);
   if (!waiting) return <AtticFlat.Provider value={flat}>{children}</AtticFlat.Provider>;
   return (
     <div className="at-load" data-testid="attic-loading">

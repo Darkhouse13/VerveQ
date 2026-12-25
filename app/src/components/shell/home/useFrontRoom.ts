@@ -4,7 +4,7 @@
  * cannot show it, a still picture of the same room stands in.
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { attic, reducedMotion, slowConnection, useAtticSoundBack, useAtticStatus } from "@/lib/attic";
+import { attic, reducedMotion, slowConnection, useAtticHas, useAtticSoundBack } from "@/lib/attic";
 import { frameTo } from "../play/attic/framing";
 import { CLUB_NAME } from "./frontGames";
 
@@ -25,7 +25,7 @@ export function useFrontRoom({
   /** The scoreboard: you against the cat. */
   board: string;
 }): boolean {
-  const on = useAtticStatus() === "on";
+  const on = useAtticHas("");
   const now = useRef({ stop, board });
   now.current = { stop, board };
   const placing = useRef<(() => void) | null>(null);
@@ -33,7 +33,7 @@ export function useFrontRoom({
 
   // The words and the pictures of the page come first, then the room.
   useEffect(() => {
-    if (attic.status() !== "idle" || typeof WebGL2RenderingContext === "undefined" || slowConnection()) return;
+    if (attic.status() === "off" || attic.has("") || typeof WebGL2RenderingContext === "undefined" || slowConnection()) return;
     const id = window.setTimeout(() => void attic.load(), 250);
     return () => window.clearTimeout(id);
   }, []);

@@ -1,6 +1,6 @@
 // The director. Every scene is a function of time, so it can be skipped, replayed, or rendered frame by frame into a reel.
 // t = seconds the viewer sees. s = seconds inside the scene (slow motion bends s against t).
-import {T,V,U,clamp,mix,seg,ss,easeOut,easeIn,back,bump,breathe} from './gpu.js';
+import {T,V,U,clamp,mix,seg,ss,easeOut,easeIn,back,bump,breathe,mark} from './gpu.js';
 import {lin} from './parts.js';
 import {loadStage} from './stage.js';
 import {Figure,SKINS,HAIRS} from './actors.js';
@@ -13,18 +13,25 @@ const a3=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
 const LOOK=[{skin:4,hair:0,h:'hair_sweep'},{skin:1,hair:1,h:'hair_curls'},{skin:1,hair:1,h:'hair_fade'},{skin:3,hair:3,h:['hair_crop','hair_beard']},{skin:0,hair:4,h:'hair_crop'}];
 const OLD={p:'plain',a:'#f3eee6',b:'#1b2a5e',s:'#1b2a5e',k:'#f3eee6'},KEEP={p:'plain',a:'#e8b21a',b:'#1a1a1f',s:'#1a1a1f',k:'#e8b21a'},BRAND={p:'plain',a:ORANGE,b:CREAM,s:CREAM,k:ORANGE};
 
-export async function createWorld(canvas,progress){
- const st=await loadStage(canvas,progress),{G,S,env,fx,net,net2,banner,crowd}=st;S.matrixWorldAutoUpdate=false;const cam=new T.PerspectiveCamera(45,.5,.08,420);cam.layers.enable(0);
- const lib={gltf:st.pg,tex:st.tex,scene:S},clips=st.player?.clips||{};
- const K=n=>{const c=clips[n]||{};return{dur:1.2,disp:[0,0,0],...c,hit:c.contact?.t??.5,ball:c.contact?.ball||[.12,.17,.45]}};
- await breathe();const hero=new Figure(lib,{hair:'hair_crop'});await breathe();const keeper=new Figure(lib,{hair:'hair_crop',gloves:true,base:false}),men=[];for(let i=0;i<4;i++){await breathe();men.push(new Figure(lib,{hair:'hair_crop'}))}await breathe();const model=new Figure(lib,{hair:'hair_crop',base:false,shadow:false});
- model.root.traverse(o=>o.layers.set(2));
- const ball=makeBall(st),ball2=makeBall(st),cat=makeCat(st);await breathe();const fan=makeFan(st);await breathe();
+// the games without a toy, a ball or the fan in them, so nobody waits for those there
+const FC='forgotten',BARE=['letters','quiz','blitz','survival'],needs=n=>!n||n===FC?['toys','show']:BARE.includes(n)?[]:['toys'];
+export async function createWorld(canvas,progress,opts={}){
+ const st=await loadStage(canvas,progress,needs(opts.first),opts.fonts),{G,S,env,fx,net,net2,banner,crowd}=st;S.matrixWorldAutoUpdate=false;const cam=new T.PerspectiveCamera(45,.5,.08,420);cam.layers.enable(0);
+ const K=n=>{const c=st.player?.clips?.[n]||{};return{dur:1.2,disp:[0,0,0],...c,hit:c.contact?.t??.5,ball:c.contact?.ball||[.12,.17,.45]}};
+ const cat=makeCat(st),men=[],all=[],casters=cat?[cat.rig.root]:[],made=new Set();let hero=null,keeper=null,model=null,ball=new T.Object3D(),ball2=new T.Object3D(),fan=null;
+ const make={async toys(){const lib={gltf:st.pg,tex:st.tex,scene:S},F=async o=>{await breathe();return new Figure(lib,{hair:'hair_crop',...o})};
+   const h=await F({}),k=await F({gloves:true,base:false}),m=[];for(let i=0;i<4;i++)m.push(await F({}));model=await F({base:false,shadow:false});model.root.traverse(o=>o.layers.set(2));
+   // an entry can carry its own path: fn(s) gives where he is at that moment
+   for(const f of[h,k]){const b=f.pose.bind(f);f.pose=(list,s)=>{const l=list.map(e=>e.fn?{...e,...e.fn(s)}:e);f.last=[l.map(e=>({...e,w:e.w&&(k=>()=>k)(e.w(s))})),s];return b(l,s)}}
+   hero=h;keeper=k;men.push(...m);all.push(hero,keeper,...men);casters.push(keeper.root);for(const f of all)f.show(false);model.show(false);menOld=false},
+  async show(){ball=makeBall(st);ball2=makeBall(st);await breathe();fan=makeFan(st);if(fan){fan.show(false);casters.push(fan.rig.root)}ball.visible=ball2.visible=false}},
+  // what a scene needs beyond the room itself
+  have=async n=>{for(const g of needs(n))if(!made.has(g)){if(!(g==='toys'?st.pg:st.ballg))await st.more(g);await make[g]();made.add(g)}};
+ await breathe();
  const A=new T.Color(),B=new T.Color(),wA=new T.Color(),wB=new T.Color(),oA=lin(new T.Color(),ORANGE),oB=lin(new T.Color(),'#ffb25c');
  // ---------- state ----------
  let W=390,H=780,mode='title',arg={},t0=performance.now(),frozen=null,calm=false,left=1,goals=0,vA=0,vB=0,vT=-9,vD=1,vC=null,gz=[0,0],gzTo=[0,0],leftV=1,leftR=0,leftAt=0,lift=0,liftTo=0,plan=null,nopeAt=-9,phase=0,lastT=0,from=null,now_={},menOld=false,warming=false,side=0,sideTo=0;
  const Q0=new T.Quaternion().setFromEuler(new T.Euler(0,.5,0)),qa=new T.Quaternion(),va=V(),spun=(ax,ang,q)=>{const n=Math.hypot(...ax)||1;return new T.Quaternion().setFromAxisAngle(va.set(ax[0]/n,ax[1]/n,ax[2]/n),ang).multiply(q)};
- const all=[hero,keeper,...men];
  function club(kit){lin(A,kit.a);lin(B,kit.b===kit.a?CREAM:kit.b);const bright=(c,o)=>{const m=Math.max(c.r,c.g,c.b);if(m<.06)return o.set(1,.82,.55);o.copy(c).multiplyScalar(1/m);const l=.3*o.r+.59*o.g+.11*o.b;return l>.55?o.multiplyScalar(.55/l):o};bright(A,wA);bright(B,wB);if(Math.min(wB.r,wB.g,wB.b)>.75)wB.lerp(wA,.35);
   for(const m of[fx.conf,fx.drops,fx.drops2,fx.smoke]){m.material.uniforms.A.value.copy(A);m.material.uniforms.B.value.copy(B)}crowd.u.A.value.copy(A).lerp(U.uLamp.value,0);crowd.u.B.value.copy(B);const lift=c=>{const m=Math.max(c.r,c.g,c.b);if(m<.05)c.addScalar(.045)};lift(crowd.u.A.value);lift(crowd.u.B.value);st.tvU.A.value.copy(wA);st.tvU.B.value.copy(wB);fan?.tint(A,B)}
  const HAIR={bald:null,crop:'hair_crop',sweep:'hair_sweep',curls:'hair_curls',fade:'hair_fade',long:'hair_long'},hairOf=l=>l.h||[...new Set((l.style||'crop').split('+').map(x=>x==='beard'?'hair_beard':x in HAIR?HAIR[x]:'hair_crop').filter(Boolean))];
@@ -159,7 +166,7 @@ export async function createWorld(canvas,progress){
    return arg.snap?{p:[.1,2.0,17.6],l:[0,2.06,6],f:37.6,foc:8.7,ap:.14}:{p:[.08+Math.sin(t*.4)*.3,2.0,19.9],l:[.08,2.8,6],f:47,foc:10.6,ap:.17}}};
 
  // ---------- the other games: their own file, the same tools ----------
- const games=makeGames({S,st,cat,men,hero,left:t=>leftR?clamp(leftV-leftR*(performance.now()-leftAt)/1000):left,lit,strung,dress,blink,oA,oB,cheer,aim:(...a)=>aim(...a),calm:()=>calm,wide:()=>W/H>1.05,phase:()=>phase,gaze:(x,y)=>{gzTo=[x,y]},gz:()=>gz,
+ const games=makeGames({S,st,cat,men,hero:()=>hero,left:t=>leftR?clamp(leftV-leftR*(performance.now()-leftAt)/1000):left,lit,strung,dress,blink,oA,oB,cheer,aim:(...a)=>aim(...a),calm:()=>calm,wide:()=>W/H>1.05,phase:()=>phase,gaze:(x,y)=>{gzTo=[x,y]},gz:()=>gz,
   crowdIdle:t=>cheer(.42,.22,t*.0+2.2,[0,0,-6]),catAway(c,t){now_.cat=null},catAt(c,x,y,z,k,t){now_.cat=['lurk',k];c.peek(t+phase,k,x,y,z)},catSmug(c,t,R){c.smug(t+phase,R)}});
  for(const n in games.draw)draw[n]=games.draw[n];
  const pads=makePads(S);
@@ -218,8 +225,6 @@ export async function createWorld(canvas,progress){
    p.moves=[seat(),{...awake()},{c:'dribble',t:p.run,s:sp,o:(p.run-t0)*sp,loop:1,x:0,z:0,r:Math.PI,f:0,fn:s=>{const[x,z]=p.runZ(s),[x2,z2]=p.runZ(s+.06);return{x,z,r:Math.PI+(z-z2>.01?Math.atan(clamp((x-x2)/(z-z2),-1,1)):0)}}},{...k,f:.14},...p.tail];q0=spun([-1,0,0],(z0-p.at[2])/.17,Q0)}
   p.spin=k=>tier===1?spun(ax,Math.hypot(p.path(k)[0]-p.at[0],p.path(k)[2]-p.at[2])/.17,q0):spun(ax,w*k,q0);
   const n=Math.hypot(...ax);p.hit={p:b,v,q:p.spin(T),w:ax.map(x=>x/n*(tier===1?Math.hypot(...v)/.17:w))};return p}
- // an entry can carry its own path: fn(s) gives where he is at that moment
- {const base=hero.pose.bind(hero);for(const f of[hero,keeper]){const b=f.pose.bind(f);f.pose=(list,s)=>{const l=list.map(e=>e.fn?{...e,...e.fn(s)}:e);f.last=[l.map(e=>({...e,w:e.w&&(k=>()=>k)(e.w(s))})),s];return b(l,s)}}}
 
  // ---------- camera and frame ----------
  const tmp=V();
@@ -233,15 +238,15 @@ export async function createWorld(canvas,progress){
  let focusAt=V(0,0,8);
  let stepDt=null,lastNow=0;
  // while he waits on his base nothing in the light moves for seconds: the shadows of the last picture are still right
- const casters=[keeper.root,...(cat?[cat.rig.root]:[]),...(fan?[fan.rig.root]:[])],sA=V(),sB=V(),stillness=r=>{const h=hero.root;hero.at('head',sA);hero.at('handR',sB);return[r,...focusAt.toArray(),...h.position.toArray(),h.rotation.z,sA.x,sA.y,sA.z,sB.x,sB.y,sB.z,...ball.position.toArray(),...U.uKeyPos.value[0].toArray(),...U.uKeyPos.value[1].toArray(),men.reduce((a,m)=>a+(m.root.visible?1:0),0),cat?.rig.root.visible&&now_.cat?.[0]!=='window'&&now_.cat?.[0]!=='lurk'?U.uTime.value:0]};
- function frame(now,force){if(gone)return;if(!force&&(document.hidden||halt||frozen!=null))return;let t=frozen??(now-t0)/1000;if(calm&&frozen==null)t=games.draw[mode]?Math.max(t,2):{home:9,title:7.6,ask:3,cat:5.2,team:3}[mode]??unbend(plan.rate,plan.end)+2;if(frozen==null){pace(now);
+ const sA=V(),sB=V(),stillness=r=>{const h=hero.root;hero.at('head',sA);hero.at('handR',sB);return[r,...focusAt.toArray(),...h.position.toArray(),h.rotation.z,sA.x,sA.y,sA.z,sB.x,sB.y,sB.z,...ball.position.toArray(),...U.uKeyPos.value[0].toArray(),...U.uKeyPos.value[1].toArray(),men.reduce((a,m)=>a+(m.root.visible?1:0),0),cat?.rig.root.visible&&now_.cat?.[0]!=='window'&&now_.cat?.[0]!=='lurk'?U.uTime.value:0]};
+ function frame(now,force){if(gone||!hero&&!games.draw[mode])return;if(!force&&(document.hidden||halt||frozen!=null))return;let t=frozen??(now-t0)/1000;if(calm&&frozen==null)t=games.draw[mode]?Math.max(t,2):{home:9,title:7.6,ask:3,cat:5.2,team:3}[mode]??unbend(plan.rate,plan.end)+2;if(frozen==null){pace(now);
    // the page's clock ticks a dozen times a second; between ticks the camera keeps gliding on its own
    if(leftR&&mode==='ask')left=Math.max(0,leftV-leftR*clamp((now-leftAt)/1000,-.02,.3))}
   const dt=stepDt??clamp((now-lastNow)/1000,0,.1);lastNow=now;side+=(sideTo-side)*(frozen!=null&&stepDt==null||calm?1:1-Math.exp(-dt*6.3));{const e=frozen!=null&&stepDt==null||calm?1:1-Math.exp(-dt*6.3);lift+=(liftTo-lift)*e;near+=(nearTo-near)*e}{const e=calm?1:1-Math.exp(-dt*4);gz[0]+=(gzTo[0]-gz[0])*e;gz[1]+=(gzTo[1]-gz[1])*e}U.uTime.value=t+phase;lastT=t;reset();for(const k in cut)delete cut[k];now_={t};let C=draw[mode](t);if(cut.p)C={...C,...cut};const T1=mode==='home'?{...SPOTS[vB],f:SPOTS[vB].f*(W/H>1.05?SPOTS[vB].w:1),sx:W/H>1.05?-.17:0}:mode==='title'?TITLE:{...C,shake:0};const D={ask:1,shot:.6,cat:1,team:1}[mode]??(games.draw[mode]?1.1:0);
   if(from?.C&&D&&t<D&&!arg.snap&&!calm){const F=from.C,q=ss(t/D);C={p:a3(F.p,C.p,q),l:a3(F.l,C.l,q),f:mix(F.f,C.f,q),foc:mix(F.foc,focOf(C),q),ap:mix(F.ap??.22,C.ap??.22,q),roll:mix(F.roll||0,C.roll||0,q),shake:C.shake,ex:C.ex,sh:C.sh,shr:C.shr,fringe:C.fringe,flash:C.flash}}
   now_.T=T1;now_.C={...C,foc:focOf(C)};view(C,t);if(!warming)pads.update(cam,W,H,performance.now(),dt,calm);
   const at=C.sh||(mode==='shot'&&t>WAKE?[ball.position.x*.5+hero.root.position.x*.5,0,ball.position.z*.5+hero.root.position.z*.5]:[0,0,mode==='team'?9:HZ-1.5]);focusAt.set(...at);focusAt.z=clamp(focusAt.z,2,30);const r=C.shr||(mode==='shot'&&t>WAKE?clamp(Math.abs(ball.position.z-hero.root.position.z)*.6+3.2,4,12):4.6);
-  if(!net.t&&mode!=='shot')net.reset();S.updateMatrixWorld();for(const f of all)if(f.root.visible)f.sk.update0();cat?.flush?.();fan?.flush?.();st.nearFirst(cam);G.shadows(S,focusAt,r,casters,mode==='ask'?stillness(r):null);G.render(S,cam,{glow:.62,fringe:C.fringe,flash:C.flash,tint:'#fff6e6'})}
+  if(!net.t&&mode!=='shot')net.reset();S.updateMatrixWorld();for(const f of all)if(f.root.visible)f.sk.update0();cat?.flush?.();fan?.flush?.();if(dry)return;st.nearFirst(cam);G.shadows(S,focusAt,r,casters,mode==='ask'?stillness(r):null);G.render(S,cam,{glow:.62,fringe:C.fringe,flash:C.flash,tint:'#fff6e6'})}
  // ---------- pacing ----------
  // Late frames: first the picture is drawn a little smaller, at once and without a hitch (nothing is rebuilt), even in the middle of a long
  // question. Only if that is not enough does the quality drop a level, at the next cut. A calm scene earns one step back, twice at most.
@@ -263,7 +268,7 @@ export async function createWorld(canvas,progress){
  const TITLE={p:[0,2.5,17.4],l:[0,4.55,2],f:50,foc:6.2,ap:.16};
  let boardBox=null;const pitch=()=>{const k=banner.mesh.scale.x,b=boardBox||(boardBox=new T.Box3().setFromObject(st.parts.board)),c=b.getCenter(V()),h=b.getSize(V()),q=hero.root.position,sit=mode==='title'||mode==='home'||mode==='ask'?[HX,0,HZ]:[hero.at('hips',V()).x,0,q.z];return[['banner',[0,14.6-3.3*k,-9.2],7.5*k,3.4*k],['goal',[0,1.3,.2],4,1.4],['hero',[sit[0],1.25,sit[2]],.8,1.45],['bust',[sit[0],1.95,sit[2]],.8,.75],['board',c.toArray(),h.x/2+.3,h.y/2+.3],['cat',[c.x,c.y+h.y/2+3.6,c.z],3,3.6]]};
  // what the last picture looked like, so the next scene can pick everything up from there
- function snap(){if(!now_.C||mode==='team')return null;const h=hero.root.visible&&hero.last?{list:hero.last[0],s:hero.last[1],lvl:hero.u.lvl.value,wet:hero.u.wet.value}:null,b=hero.base;return{...now_,hero:h,worn:hero.worn,base:b?.visible?[b.position.x,b.position.y,b.position.z,b.rotation.z]:null,baseLvl:hero.u.lvl.value,ball:ball.visible?ball.position.toArray():null,bq:ball.quaternion.clone(),tv:st.tvU.on.value,L:now_.L&&{...now_.L,wa:now_.L.wa.clone(),wb:now_.L.wb.clone()},str:now_.str&&[now_.str[0],now_.str[1].clone(),now_.str[2].clone()]}}
+ function snap(){if(!now_.C||mode==='team')return null;if(!hero)return{...now_,hero:null,base:null,ball:null,tv:st.tvU.on.value,L:now_.L&&{...now_.L,wa:now_.L.wa.clone(),wb:now_.L.wb.clone()},str:now_.str&&[now_.str[0],now_.str[1].clone(),now_.str[2].clone()]};const h=hero.root.visible&&hero.last?{list:hero.last[0],s:hero.last[1],lvl:hero.u.lvl.value,wet:hero.u.wet.value}:null,b=hero.base;return{...now_,hero:h,worn:hero.worn,base:b?.visible?[b.position.x,b.position.y,b.position.z,b.rotation.z]:null,baseLvl:hero.u.lvl.value,ball:ball.visible?ball.position.toArray():null,bq:ball.quaternion.clone(),tv:st.tvU.on.value,L:now_.L&&{...now_.L,wa:now_.L.wa.clone(),wb:now_.L.wb.clone()},str:now_.str&&[now_.str[0],now_.str[1].clone(),now_.str[2].clone()]}}
  const start=(m,a={},f=null)=>{step();from=m==='title'||m==='home'?null:f||snap();phase=m==='title'||m==='home'?0:phase+lastT;lastT=0;now_={t:0};mode=m;arg=a;t0=performance.now();nopeAt=-9;if(m!=='shot')net.reset();if(m==='team'||m==='ask'){menOld=false}};
  // long names take two lines, broken where they balance best
  const split=n=>{if(n.length<13||!/[ -]/.test(n))return[n];let b=null;for(let i=1;i<n.length-1;i++)if(n[i]===' '||n[i]==='-'){const l=n.slice(0,n[i]==='-'?i+1:i),r=n.slice(i+1),m=Math.max(l.length,r.length);if(!b||m<b[0])b=[m,l,r]}return[b[1],b[2]]};
@@ -272,7 +277,9 @@ export async function createWorld(canvas,progress){
  const icons=new Map(),irt=new T.WebGLRenderTarget(176,176,{samples:4}),icam=new T.PerspectiveCamera(18.5,1,.1,30),ibuf=new Uint8Array(176*176*4);icam.layers.set(2);
  function icon(i,kit,no,look,later){const key=i+JSON.stringify([kit,no,look]);if(icons.has(key))return icons.get(key);dress(model,i,kit,no,look);if(look?.wood)games.wooden(model,kit,no);model.show(true);model.full();model.pose([{c:'photo_2',t:-9,x:0,z:HZ,r:.12,f:0}],0);model.morph({grin:.9});
   const u=['uLamp','uMoon','uWake','uWake2','uFill','uGlowCol','uSpotCol'].map(k=>[k,U[k].value.clone()]),f=U.uFocus.value.clone(),on=U.uShOn.value,kc=U.uKeyCol.value.map(c=>c.clone());st.lights({lamp:.9,moon:.8,wake:.1,fill:1.35});U.uGlowCol.value.set(0,0,0);U.uSpotCol.value.set(0,0,0);U.uShOn.value=0;U.uFocus.value.set(4,0,1.15,1);
-  icam.position.set(.25,1.42,HZ+4.0);icam.lookAt(0,1.33,HZ);icam.updateMatrixWorld();const R=G.R;R.setRenderTarget(irt);R.setClearColor('#000',0);R.clear(true,true,false);S.updateMatrixWorld();model.sk.update0();R.render(S,icam);const buf=later?new Uint8Array(ibuf.length):ibuf;const got=later?R.readRenderTargetPixelsAsync(irt,0,0,176,176,buf):R.readRenderTargetPixels(irt,0,0,176,176,buf);R.setRenderTarget(null);
+  icam.position.set(.25,1.42,HZ+4.0);icam.lookAt(0,1.33,HZ);icam.updateMatrixWorld();const R=G.R;R.setRenderTarget(irt);R.setClearColor('#000',0);R.clear(true,true,false);S.updateMatrixWorld();model.sk.update0();R.render(S,icam);const buf=later?new Uint8Array(ibuf.length):ibuf;const got=later?R.readRenderTargetPixelsAsync(irt,0,0,176,176,buf):R.readRenderTargetPixels(irt,0,0,176,176,buf);
+  // three leaves its buffer bound until the answer is in, and any other read in between would come back empty
+  if(later){const gl=R.getContext();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)}R.setRenderTarget(null);
   for(const[k,c]of u)U[k].value.copy(c);U.uFocus.value.copy(f);U.uShOn.value=on;kc.forEach((c,j)=>U.uKeyCol.value[j].copy(c));model.show(false);const done=()=>{
   const c=document.createElement('canvas');c.width=c.height=176;const g=c.getContext('2d'),im=g.createImageData(176,176);for(let y=0;y<176;y++)for(let x=0;x<176;x++){const a=((175-y)*176+x)*4,o=(y*176+x)*4;const s=buf[a]+buf[a+1]+buf[a+2];im.data[o]=buf[a];im.data[o+1]=buf[a+1];im.data[o+2]=buf[a+2];im.data[o+3]=s>0?255:0}g.putImageData(im,0,0);icons.set(key,c);return c};if(!later)return done();got.then(done,()=>{})}
  let queue=[],gone=false;const idle=()=>{if(gone)return;if(queue.length){const q=queue.shift();icon(...q,true);}if(queue.length)setTimeout(idle,120)};
@@ -282,22 +289,40 @@ export async function createWorld(canvas,progress){
   const p=plan,q=x=>unbend(p.rate,x),n=arg.tier,L=[[.12,'wake'],...(n<5?[[LAND,'step_1',.7]]:[])];const kn=['','kick_soft','kick_hard','kick_hard','kick_hard','kick_cannon'][n],net=['','net_soft','net_soft','net_soft','net_rip','net_rip'][n],cr=['','clap_one','crowd_small','crowd_mid','crowd_big','crowd_huge'][n];
   L.push([q(p.tk),kn],[q(p.th),net],[q(p.th)+.1,cr],[q(p.th)+(n===5?1:.5),'point_'+n]);if(n===1)L.push([q(p.th)+.75,'clap_one'],[q(p.th)+1.2,'clap_one',.8]);if(n>1&&n<4)L.push([q(p.tk),'whoosh_ball']);if(n===4)L.push([p.tf,'kick_soft'],[q(p.tk)-1.2,'whoosh_slow']);if(n===3)for(let i=0;i<4;i++)L.push([.9+i*.11,'step_1',.35]);if(p.ban)L.push([q(p.th)+.45,'banner_drop']);if(n>2)L.push([q(p.th)+.05,'confetti_pop']);if(n>3)L.push([q(p.th)+.9,'rattle']);
   if(n===5){L.push([1.8,'lamp_die']);for(let i=0;i<3;i++)L.push([p.fan+1.4+i*.55,'clap_one',.8+i*.2]);for(let i=0;i<8;i++)L.push([p.run+i*.5,'drum',.6+i*.05]);L.push([p.run+.1,'lamp_on'],[p.run+.4,'crowd_mid',.8],[q(p.tk)-.1,'whoosh_slow'])}return L};
- return{
-  st,G,cam,U,hero,
+
+ // ---------- getting ready: nothing may be made or compiled while someone plays ----------
+ let LINES=null,queued=Promise.resolve(),dry=false,tuned=false;let busy=false;const done=new Set(),KIT1={p:'stripes',a:'#d0021b',b:'#111114',s:'#fff7f0',k:'#111114'};
+ // the scenes that also photograph a toy, and how
+ const PORTRAIT={[FC]:{},grid:{skin:0,hair:0,h:[],wood:1}};
+ // the moments that show everything a game can show: [how to get there, the seconds to look at]
+ function moments(n){const L=[],fc=!n||n===FC;
+  if(fc){for(const[m,ts]of[['title',[1,4]],['ask',[1]],['cat',[1.5,3,4.5]]])L.push([()=>start(m,{no:9,i:0}),ts]);for(const k of[3,5])L.push([()=>api.shot(0,9,k,KIT1,'X'),[1,2.6,4.6,7,9.6,11,13,15]])}
+  if(n!==FC)for(const[g,ev,at]of games.prepare(n))L.push([()=>{frozen=0;api.open(g);let u=.1;for(const[w,a]of ev){games.tell(g,w,a,u);u+=.05}},[at]]);
+  if(fc)L.push([()=>start('team',{list:[1,1,1,1,1].map(()=>({kit:KIT1})),score:20,cats:1}),[1]]);return L}
+ async function get(n=''){busy=warming=true;pads.warm(true);await have(n);if(gone)return;if(hero){keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();dress(hero,0,KIT1,9)}club(KIT1);banner.set(BRAND,LINES);await breathe();
+  const L=moments(n),w=W,h=H,look=async f=>{for(const[go,ts]of L){go();for(const t of ts){frozen=t;frame(0,true);f?.();await breathe();if(gone)return}}};
+  // one game: only what can be seen in it
+  let need=null;if(n){need=new Set();dry=true;await look(()=>S.traverseVisible(o=>need.add(o)));dry=false;if(PORTRAIT[n]){dress(model,0,KIT1,9);if(PORTRAIT[n].wood)games.wooden(model,KIT1,9);model.root.traverse(o=>need.add(o))}}
+  if(gone)return;await G.compile(S,cam,need);mark('compiled');progress(.95);if(gone)return;
+  // draw every scene once at postage-stamp size so no shader or texture is prepared during play
+  W=64;H=128;G.size(64,128);await look();if(gone)return;await G.settled();if(!n||PORTRAIT[n]){icon(0,KIT1,9,PORTRAIT[n]);icons.clear()}await breathe(0);if(gone)return;
+  progress(.98);warming=false;pads.warm(false);W=w;H=h;G.size(w,h);mark('drawn');
+  // pick a starting quality by timing the heaviest view, so slow phones never see a slow first scene; one light game says little about the goals
+  if(tuned!==true){await tune(n);if(gone)return;tuned=!n||n===FC||'light'}frozen=null;done.add(n);busy=false}
+ async function tune(n){await G.settled();const px=new Uint8Array(4),gl=G.R.getContext(),one=async gently=>{const a=performance.now();frame(0,true);if(gently)await G.settled();else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const ms=performance.now()-a;await breathe(40);return ms};
+  let T=11.2;if(!n||n===FC)api.shot(0,9,5,KIT1,'X');else{const[go,ts]=moments(n)[0];go();T=ts[0]}
+  for(;;){frozen=T;let first=await one(true);if(first>150&&G.tier<4){first=await one(true);if(first>150){G.tier=want=4;fans();continue}}
+   const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=T+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}}
+ mark('toys');
+ const api={
+  st,G,cam,U,get hero(){return hero},
   calm(v){calm=v},size(w,h){W=w;H=h;G.size(w,h);if(!loop&&frozen==null)return},
   side(v){sideTo=v},lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},score(n){goals=n},nope(){nopeAt=(performance.now()-t0)/1000},
-  async warm(lines){progress(.92);warming=true;pads.warm(true);keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();await breathe();
-   const list=games.prepare();await G.compile(S,cam);progress(.95);if(gone)return;
-   // draw every scene once at postage-stamp size so no shader or texture is prepared during play
-   const w=W,h=H;W=64;H=128;G.size(64,128);const kit={p:'stripes',a:'#d0021b',b:'#111114',s:'#fff7f0',k:'#111114'};dress(hero,0,kit,9);club(kit);banner.set(BRAND,lines);const shots=[['title',[1,4]],['ask',[1]],['cat',[1.5,3,4.5]]];
-   for(const[m,ts]of shots){start(m,{no:9,i:0});for(const t of ts){frozen=t;frame(0,true);await breathe()}}for(const n of[3,5]){this.shot(0,9,n,kit,'X');for(const t of[1,2.6,4.6,7,9.6,11,13,15]){frozen=t;frame(0,true);await breathe()}}await G.settled();icon(0,kit,9);icons.clear();await breathe();progress(.97);
-   for(const[n,ev,at]of list){frozen=0;this.open(n);let u=.1;for(const[w,a]of ev){games.tell(n,w,a,u);u+=.05}frozen=at;frame(0,true);await breathe()}
-   start('team',{list:[1,1,1,1,1].map(()=>({kit})),score:20,cats:1});frozen=1;frame(0,true);await breathe(0);if(gone)return;progress(.99);frozen=null;warming=false;pads.warm(false);W=w;H=h;G.size(w,h);
-   // pick a starting quality by timing the heaviest view, so slow phones never see a slow first scene
-   {await G.settled();const px=new Uint8Array(4),gl=G.R.getContext(),one=async gently=>{const a=performance.now();frame(0,true);if(gently)await G.settled();else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const ms=performance.now()-a;await breathe(40);return ms};this.shot(0,9,5,kit,'X');
-    for(;;){frozen=11.2;let first=await one(true);if(first>150&&G.tier<4){first=await one(true);if(first>150){G.tier=want=4;fans();continue}}
-     const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=11.2+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}frozen=null}
-   from=null;now_={};lastT=phase=0;hero.last=null;mode='title';progress(1);loop=true;G.R.setAnimationLoop(tick)},
+  // first: the one game that is wanted now; the others are got ready when someone goes there (ready). Without it: all of them.
+  async warm(lines,first){LINES=lines;progress(.92);await get(first);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title';mark('ready');progress(1);loop=true;G.R.setAnimationLoop(tick);setTimeout(()=>gone||st.fetchLater(),4000)},
+  has:n=>!busy&&(done.has('')||done.has(n)),
+  // one after the other: two at once would draw over each other
+  ready(n){return queued=queued.then(async()=>{if(gone||api.has(n))return;await get(n);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title'})},
   title(lines){club(BRAND);dress(hero,4,BRAND,9);banner.set({p:'plain',a:ORANGE,b:'#ffb25c'},lines);start('title');lift=liftTo},
   ask(i,no,kits,look){const f=snap();if(f&&mode==='home'&&vB!==1){f.hero=f.base=f.ball=null;f.swoop=true} // from the cat's face the camera flies back over the pitch: nothing may stand or fall in its way
    farewell(f);dress(hero,i,{p:'plain',a:'#8d8a86',b:'#8d8a86',s:'#8d8a86',k:'#8d8a86'},no,look);left=leftV=1;leftR=0;start('ask',{i,no},f);queue=(kits||[]).map(k=>[i,k,no,look]);setTimeout(idle,900)},
@@ -319,4 +344,4 @@ export async function createWorld(canvas,progress){
   dispose(){if(gone)return;gone=true;loop=false;queue=[];G.R.setAnimationLoop(null);const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},
   // numbers for the glitch hunt: where everything is on this frame
   dbg(){const v=(o)=>{const q=V();o.getWorldPosition(q);return[q.x,q.y,q.z]},scr=p=>{const q=V(...p).project(cam);return[q.x,q.y,q.z]},f=(k)=>k.root.visible?{hips:v(k.bones.hips),head:v(k.bones.head),fl:v(k.bones.footL),fr:v(k.bones.footR),tl:v(k.bones.toeL),tr:v(k.bones.toeR),hl:v(k.bones.handL),hr:v(k.bones.handR),r:k.root.rotation.y,lvl:k.u.lvl.value,base:k.base?.visible?k.base.position.toArray():null}:null;return{mode,t:frozen,cam:cam.position.toArray(),q:cam.quaternion.toArray(),fov:cam.fov,ball:ball.visible?ball.position.toArray():null,ballScr:ball.visible?scr(ball.position.toArray()):null,hero:f(hero),heroScr:hero.root.visible?scr(v(hero.bones.head)):null,keeper:f(keeper),men:men.map(f),lamp:U.uLamp.value.r,moon:U.uMoon.value.b,wake:U.uWake.value.r}},info:()=>({...G.info(),gap,every,half,bench:Math.round(bench*10)/10})};
-}
+ return api}

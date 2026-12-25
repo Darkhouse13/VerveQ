@@ -17,6 +17,7 @@ import { firstRoundWait } from "./gameUp";
  *    many interactions exceeded 200ms (the "needs improvement" INP line)
  *  - long_task_count / long_task_total_ms — main-thread stalls >50ms
  *  - room — whether the games were played in 3D
+ *  - room_files_ms / room_ready_ms — when its files were here, when it could be shown
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
  *    the first round showed (null: none did, they left first or had played today)
  *  - device class context (memory, cores, connection) to separate "slow
@@ -24,6 +25,12 @@ import { firstRoundWait } from "./gameUp";
  */
 
 let armed = false;
+
+/** When a step of the 3D room was done, in ms since the page opened (marks set by src/attic). */
+const roomAt = (step: string): number | null => {
+  const at = performance.getEntriesByName?.(`attic:${step}`)[0]?.startTime;
+  return at === undefined ? null : Math.round(at);
+};
 
 /** How the 3D room went on this visit: "on", or "off" where every game is flat. Null when it was never asked for or is still on its way. */
 let room: "on" | "off" | null = null;
@@ -96,6 +103,8 @@ export function armPerfVitals(): void {
       long_task_count: longTaskCount,
       long_task_total_ms: Math.round(longTaskTotalMs),
       room,
+      room_files_ms: roomAt("files"),
+      room_ready_ms: roomAt("ready"),
       opened_on: wait?.path ?? null,
       first_round_ms: wait?.ms ?? null,
       device_memory_gb: nav.deviceMemory ?? null,

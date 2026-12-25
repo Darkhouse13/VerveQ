@@ -1,12 +1,17 @@
 /** A machine that cannot keep up plays the flat screens instead of crawling through the 3D ones. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const world = vi.hoisted(() => ({ slow: false, dispose: vi.fn() }));
+const world = vi.hoisted(() => ({ slow: false, dispose: vi.fn(), done: new Set<string>() }));
 vi.mock("@/attic/world.js", () => ({
-  createWorld: async () => ({
+  createWorld: async (_c: unknown, progress: (k: number) => void) => ({
     calm: () => undefined,
     size: () => undefined,
-    warm: async () => undefined,
+    warm: async (_l: string[], first = "") => {
+      progress(0.95);
+      world.done.add(first);
+    },
+    has: (n: string) => world.done.has("") || world.done.has(n),
+    ready: async (n: string) => void world.done.add(n),
     pause: () => undefined,
     tooSlow: () => world.slow,
     dispose: world.dispose,
@@ -22,6 +27,7 @@ const fresh = async () => {
 describe("a machine too slow for the 3D", () => {
   beforeEach(() => {
     world.slow = false;
+    world.done.clear();
     world.dispose.mockReset();
     vi.stubGlobal("matchMedia", undefined);
   });
@@ -39,6 +45,23 @@ describe("a machine too slow for the 3D", () => {
     expect(await attic.load()).toBe(false);
     expect(attic.status()).toBe("off");
     expect(world.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it("gets one game ready at a time, and never judges the next by the first download's clock", async () => {
+    const attic = await fresh();
+    await attic.load("letters");
+    expect([attic.has("letters"), attic.has("older")]).toEqual([true, false]);
+    const later = vi.spyOn(performance, "now").mockReturnValue(performance.now() + 600_000);
+    expect(attic.eta()).toBe(0);
+    later.mockRestore();
+    expect(await attic.load("older")).toBe(true);
+    expect(attic.has("older")).toBe(true);
+  });
+
+  it("is ready for every game once the home page has shown it", async () => {
+    const attic = await fresh();
+    await attic.load();
+    expect(attic.has("grid")).toBe(true);
   });
 
   it("goes flat between two screens, never during one", async () => {

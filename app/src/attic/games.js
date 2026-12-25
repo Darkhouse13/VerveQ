@@ -70,7 +70,8 @@ export function makeGames(X){
  const more=makeMore(X,{own,once,wooden,since,older,letters,CK,LB,layout,g:()=>g});Object.assign(draw,more.draw);
  return{three:more.three,draw,props,wooden,
   // builds every prop and lists a moment of each game, so nothing is made or compiled while someone plays
-  prepare(){older();letters();return[['older',[['deal',{i:0}]],2],['older',[['deal',{i:0}],['reveal',{older:'b',side:'a',correct:false}]],1],['letters',[['deal',{i:0,tiles:['A',null,'B'],blanks:[1]}]],2],...more.prepare()]},
+  // only: just the moments of that game; what it needs is built as they are drawn
+  prepare(only){if(!only){older();letters()}const l=[['older',[['deal',{i:0}]],2],['older',[['deal',{i:0}],['reveal',{older:'b',side:'a',correct:false}]],1],['letters',[['deal',{i:0,tiles:['A',null,'B'],blanks:[1]}]],2],...more.prepare(only)];return only?l.filter(m=>m[0]===only):l},
   // what each game understands. Times are the scene's own.
   open(n,a={}){ev={};g={i:-1,...a}},
   tell(n,what,a,t){

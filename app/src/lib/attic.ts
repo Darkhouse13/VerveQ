@@ -3,6 +3,10 @@
  * screen that wants it, and moves from screen to screen after that, so going
  * from one game to the next never loads, compiles or allocates it again.
  *
+ * It is one room for everything, but only what a visit needs is got ready: the
+ * one game someone came for, or all of them behind the home page (`load`).
+ * Another game is made ready on the way in, from what is there already.
+ *
  * `status` says whether to play in it:
  *   idle     nobody has asked for it yet
  *   loading  on its way
@@ -11,7 +15,7 @@
  *            every game falls back to its flat screen, and stays there
  */
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
-import type { AtticCue, AtticWorld } from "@/attic/world.js";
+import type { AtticCue, AtticScene, AtticWorld } from "@/attic/world.js";
 import { noteRoom } from "./perfVitals";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
@@ -28,6 +32,9 @@ let bytesSince = 0;
 let world: AtticWorld | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let loading: Promise<boolean> | null = null;
+/** What the last one to ask came for; "" is everything. */
+let wanted: AtticScene = "";
+let askedAt: number | null = null;
 let sound: SoundModule | null = null;
 let soundOn = false;
 const listeners = new Set<() => void>();
@@ -49,7 +56,7 @@ export function slowConnection(): boolean {
   return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
 }
 
-/** What the 3D needs to arrive while someone waits: about 5.5 MB. */
+/** What the 3D needs to arrive while someone waits: about 5 MB. */
 const TOO_SLOW_MBPS = 2.5;
 /**
  * The speed at which this page itself arrived says at once that the 3D would
@@ -92,7 +99,7 @@ async function build(): Promise<boolean> {
   try {
     const { createWorld } = await import("@/attic/world.js");
     // The banner, the flaps, the scoreboard and the shirts are painted with the page's fonts.
-    await Promise.allSettled([
+    const fonts = Promise.allSettled([
       document.fonts?.load("40px 'Bowlby One'"),
       document.fonts?.load("40px 'Bowlby One'", "ćğ"),
     ]);
@@ -101,13 +108,14 @@ async function build(): Promise<boolean> {
       (k) => {
         if (!bytesSince) bytesSince = performance.now();
         progress = k;
-        if (status === "loading") emit();
+        if (status !== "off") emit();
       },
-      { base: ATTIC_BASE },
+      { base: ATTIC_BASE, first: wanted, fonts },
     );
     made.calm(reducedMotion());
     made.size(window.innerWidth, window.innerHeight);
-    await made.warm(["FORGOTTEN", "CLUB"]);
+    // Not what was wanted when the download began: a tap on the home page may have come since.
+    await made.warm(["FORGOTTEN", "CLUB"], wanted || undefined);
     if (canvas !== c || made.tooSlow()) {
       made.dispose?.();
       if (canvas === c) drop("off");
@@ -125,25 +133,48 @@ async function build(): Promise<boolean> {
   }
 }
 
+/** Gets the room ready for one more scene. */
+async function ensure(scene: AtticScene): Promise<boolean> {
+  const w = world;
+  if (!w) return false;
+  if (w.has(scene)) return true;
+  await w.ready(scene).catch((err) => console.error("3D attic failed:", err));
+  if (world !== w || !w.has(scene)) return false;
+  if (w.tooSlow()) {
+    drop("off");
+    return false;
+  }
+  emit();
+  return true;
+}
+
 export const attic = {
   status: () => status,
   progress: () => progress,
   /** Roughly how many more ms it will take, at the speed so far. Null before there is a speed to judge by. */
   eta(): number | null {
+    // The room is here, and only the next game has to be got ready in it: that is not judged by the download's clock.
+    if (world) return 0;
     const ms = performance.now() - bytesSince;
     return bytesSince && ms > 600 && progress > 0 ? (ms / progress) * (1 - progress) : null;
   },
+  /** Since when someone has been waiting for the scene asked for last. */
+  askedAt: () => askedAt,
   world: () => world,
 
-  /** Loads it once. False when this phone cannot show it. */
-  load(): Promise<boolean> {
+  /** Loads it once, and makes it ready for `scene` ("": all of them). False when this phone cannot show it. */
+  load(scene: AtticScene = ""): Promise<boolean> {
     if (status === "off") return Promise.resolve(false);
+    if (askedAt === null || wanted !== scene) askedAt = performance.now();
+    wanted = scene;
     if (!loading) {
       set("loading");
       loading = build();
     }
-    return loading;
+    return loading.then((ok) => ok && ensure(scene));
   },
+  /** Whether `scene` can be shown this moment. */
+  has: (scene: AtticScene): boolean => status === "on" && (world?.has(scene) ?? false),
 
   /** The player will not wait, or chose the plain screens. */
   giveUp() {
@@ -215,6 +246,10 @@ export const attic = {
 
 export function useAtticStatus(): AtticStatus {
   return useSyncExternalStore(attic.subscribe, attic.status, attic.status);
+}
+/** Whether the room can show `scene` now ("": the home page, which shows them all). */
+export function useAtticHas(scene: AtticScene): boolean {
+  return useSyncExternalStore(attic.subscribe, () => attic.has(scene), () => attic.has(scene));
 }
 /** This visit to a game is played flat although the attic may still arrive: nothing changes under a player's hands (AtticGate). */
 export const AtticFlat = createContext(false);

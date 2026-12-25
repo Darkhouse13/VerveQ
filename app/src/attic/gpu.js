@@ -9,6 +9,8 @@ export const ss=k=>k*k*(3-2*k),easeOut=k=>1-(1-k)**3,easeIn=k=>k*k*k,back=k=>1+2
 export const bump=(t,a,b,c,d)=>ss(seg(t,a,b))*(1-ss(seg(t,c,d)));
 // Getting the attic ready takes seconds on a phone. It is done in small pieces, and between two pieces the page may answer a tap or draw.
 let since=0;export const breathe=async(ms=8)=>{if(document.hidden||performance.now()-since<ms)return;await new Promise(r=>setTimeout(r));since=performance.now()};
+// how far the room is, for the statistics: attic:files, room, toys, compiled, drawn, ready
+export const mark=n=>{try{performance.mark('attic:'+n)}catch{}};
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 const v1=x=>({value:x});
@@ -101,8 +103,9 @@ export function createGPU(canvas){
   Mblur.uniforms.a.value=b1.texture;Mblur.uniforms.px.value.set(1.6/b1.width,0);pass(Mblur,b2);Mblur.uniforms.a.value=b2.texture;Mblur.uniforms.px.value.set(0,1.6/b1.height);pass(Mblur,b1);
   const u=Mout.uniforms;u.a.value=main.texture;u.d.value=disc.texture;u.b.value=b1.texture;u.fx.value.set(fx.fringe||0,(U.uTime.value*7)%10,fx.flash||0,fx.glow??.85);u.tint.value.set(fx.tint||'#ffffff');pass(Mout,null)}
  // Every effect is handed to the phone's graphics driver at once, and it works on them in the background; asking for them one by one would hold the page up for each.
- async function compile(scene,cam){const was=quad.material;for(const m of[Mdown,Mdisc,Mbright,Mblur,Mout]){quad.material=m;R.compile(qs,qc)}quad.material=was;
-  const seen=new Set(),all=[];scene.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine)all.push(o)});
+ // only: just these things of the scene.
+ async function compile(scene,cam,only){const was=quad.material;for(const m of[Mdown,Mdisc,Mbright,Mblur,Mout]){quad.material=m;R.compile(qs,qc)}quad.material=was;
+  const seen=new Set(),all=[],take=o=>{if(o.isMesh||o.isPoints||o.isLine)all.push(o)};only?only.forEach(take):scene.traverse(take);
   for(const o of all){const own=o.material,kids=o.children;o.children=[];R.compile(o,cam,scene);
    const g=o.geometry,kind=[!!o.isSkinnedMesh,!!o.isInstancedMesh,g.morphAttributes.position?.length||0,g.morphAttributes.normal?.length||0,!!g.morphAttributes.color].join();
    if(o.layers.isEnabled(1)&&!seen.has(kind)){seen.add(kind);o.material=Mdep;R.compile(o,cam,scene);o.material=own}

@@ -7,7 +7,7 @@ const kitOf=h=>({p:'plain',a:h,b:'#fff7f0',s:'#fff7f0',k:h});
 
 export function makeMore(X,K){
  const{st,cat,men,hero,lit,strung,blink,oA,oB,aim,cheer}=X,{own,once,wooden,since,older,letters,CK,LB,layout}=K,G=()=>K.g(),fr=()=>X.calm()?9:1;
- const F5=[men[0],men[1],men[2],men[3],hero];
+ const F5=()=>[men[0],men[1],men[2],men[3],hero()];
  // a toy on a round base standing somewhere, doing something
  function stand(f,x,y,z,k,t,list,yaw=0,face={}){f.show(true);f.full();f.root.rotation.z=0;if(f.base){f.stand(x,z,y);f.base.rotation.z=0;f.base.scale.setScalar(k)}f.pose(list||[{c:'keeper_idle',t:-20,loop:1,o:x,x,y,z,r:yaw,f:0}],t);f.root.scale.setScalar(k);f.root.updateMatrixWorld(true);f.morph({blink:clamp(blink(t+x)),...face})}
  const act=(c,x,y,z,r,sp=1,o={})=>[{c:'keeper_idle',t:-20,loop:1,o:x,x,y,z,r,f:0},{c,t:.12,s:sp,x,y,z,r,f:.14,...o}];
@@ -71,7 +71,7 @@ export function makeMore(X,K){
 
  // ---------- the pitch: friends on their boxes ----------
  const arena=t=>{const g=G(),P=g.players||[],n=P.length||1,c=cols(),D=since('deal',t),R=since('reveal',t),E=since('final',t),gap=Math.min(1.7,(X.wide()?6.6:4.35)/n),k=Math.min(1.0,gap*.98);st.board(E>=0?'MIAOW':g.i>=0?`${g.i+1}/${g.n||5}`:'');lit({lamp:1,moon:1,wake:R>=0||E>=0?1:.45,wa:oB,fill:.9,string:1});strung(1,oA,oB,t);if(R>=0||E>=0)cheer(.7,.7,(R>=0?R:E)*2.2,[0,0,-9]);else X.crowdIdle(t);if(cat)cat.greet(t+X.phase(),1,0,.7,.9);st.goalBulbs(30,t,E>=0,oA,oB);
-  P.forEach((p,i)=>{const f=F5[i],x=(i-(n-1)/2)*gap,z=7.4,m=c[i],rank=E>=0?p.rank:9,h0=.42,h=E>=0?mix(h0,rank===1?2.1:rank===2?1.45:rank===3?1.0:.42,back(ss(seg(E,.1+.15*(4-Math.min(4,rank)),.8+.15*(4-Math.min(4,rank)))))):h0,j=g.in?.[i]?bump((t-(g.at?.[i]??-9)),0,.12,.16,.34)*.35:0;m.visible=true;m.scale.set(gap*.56,1,gap*.56);m.position.set(x,h-3.5,z);
+  P.forEach((p,i)=>{const f=F5()[i],x=(i-(n-1)/2)*gap,z=7.4,m=c[i],rank=E>=0?p.rank:9,h0=.42,h=E>=0?mix(h0,rank===1?2.1:rank===2?1.45:rank===3?1.0:.42,back(ss(seg(E,.1+.15*(4-Math.min(4,rank)),.8+.15*(4-Math.min(4,rank)))))):h0,j=g.in?.[i]?bump((t-(g.at?.[i]??-9)),0,.12,.16,.34)*.35:0;m.visible=true;m.scale.set(gap*.56,1,gap*.56);m.position.set(x,h-3.5,z);
    const right=R>=0?g.right?.[i]:E>=0?rank===1:null,go=right==null?null:[{c:'keeper_idle',t:-20,loop:1,o:i*.7,x,y:h,z,r:-x*.05,f:0},{c:right?'celebrate_small':'slump',t:t-(R>=0?R:E)+(E>=0?.9:.05+i*.04),s:1.1,x,y:h,z,r:-x*.05,f:.12}];
    stand(f,x,h+j,z,k,t,go||[{c:'keeper_idle',t:-20,loop:1,o:i*.7,x,y:h+j,z,r:-x*.05,f:0}],0,right==null?{wide:g.in?.[i]?.0:.3,grin:g.in?.[i]?.6:0}:right?{grin:1,shout:.4}:{worried:1})});
   return X.wide()?{p:[0,2.4,18.6],l:[0,1.75,0],f:42,foc:11.2,ap:.12}:{p:[0,2.7,17.0],l:[0,2.7,0],f:47,foc:9.6,ap:.12}};
@@ -88,21 +88,21 @@ export function makeMore(X,K){
   if(cat){if(told&&!ok&&!X.calm())X.catSmug(cat,t,R-n*PTS);else cat.greet(t+X.phase(),1,0,-.35,.95)}
   if(L<0){ // the draft: three on their boxes
    const gap=X.wide()?2.2:1.42;for(let i=0;i<3;i++){const x=(i-1)*gap,d=D-.08-i*.09,gone=K>=0&&g.who!==i,mine=K>=0&&g.who===i,h=.5+(g.on===i&&K<0?.34*back(ss(seg(t-(g.onAt??-9),0,.28))):mine?.34:0),up=X.calm()?(gone?40:0):d<0?9:(d<.32?9*(1-(d/.32)**2):0)+(gone?70*K*K:0),m=c[i];m.visible=true;m.scale.set(.74,1,.74);m.position.set(x,h-3.5,DZ);
-     stand(F5[i],x,h+up,DZ,1.08,t,mine?act('celebrate_small',x,h,DZ,-x*.05,1.1).map(e=>e.c==='keeper_idle'?e:{...e,t:t-K+.4}):[{c:'keeper_idle',t:-20,loop:1,o:i*.9,x,y:h+up,z:DZ,r:-x*.06,f:0}],0,mine?{grin:1,shout:.4}:{wide:.2,grin:g.on===i?.6:0})}
+     stand(F5()[i],x,h+up,DZ,1.08,t,mine?act('celebrate_small',x,h,DZ,-x*.05,1.1).map(e=>e.c==='keeper_idle'?e:{...e,t:t-K+.4}):[{c:'keeper_idle',t:-20,loop:1,o:i*.9,x,y:h+up,z:DZ,r:-x*.06,f:0}],0,mine?{grin:1,shout:.4}:{wide:.2,grin:g.on===i?.6:0})}
   }else{const gap=drawGap(),f5=g.five||[0,1,2,3,4];f5.forEach((_,i)=>{const x=(i-2)*gap,z=DZ+(i%2?-.55:0),fl=.17,d=(W>=0&&g.who===i?W:L-i*.06),up=X.calm()?0:d<0?9:d<.32?9*(1-(d/.32)**2):0,q=R-i*PTS,j=R>=0&&!X.calm()?bump(q,0,.12,.16,.34)*.55:0;if(i<5){const m=c[i];m.visible=true;m.scale.set(gap*.52,1,.5);m.position.set(x,fl-3.5-(d<0?.4:0),z)}
      const list=told?[{c:'keeper_idle',t:-20,loop:1,o:i*.7,x,y:fl,z,r:-x*.05,f:0},{c:ok?'celebrate_small':'slump',t:t-(R-n*PTS-.25)+i*.05,s:1.1,x,y:fl,z,r:-x*.05,f:.14}]:[{c:'keeper_idle',t:-20,loop:1,o:i*.7,x,y:fl+up+j,z,r:-x*.05,f:0}];
-     stand(F5[i],x,fl+up+j,z,1.0,t,list,0,told?(ok?{grin:1,shout:.4}:{worried:1}):{wide:.15,grin:R>=0&&q>0?.8:.1})})}
+     stand(F5()[i],x,fl+up+j,z,1.0,t,list,0,told?(ok?{grin:1,shout:.4}:{worried:1}):{wide:.15,grin:R>=0&&q>0?.8:.1})})}
   return X.wide()?{p:[0,3.0,19.2],l:[0,3.6,0],f:44,foc:12,ap:.10}:{p:[0,3.1,17.4],l:[0,4.0,0],f:52,foc:10.2,ap:.10}};
 
  // the same three on the front page, for its Draw stop: D = seconds since they were called
- const three=D=>{const c=cols();for(let i=0;i<3;i++){const x=(i-1)*1.42,d=D-i*.09,h=.5+(i===1?.34:0),up=X.calm()?0:d<0?9:d<.32?9*(1-(d/.32)**2):0,m=c[i];m.visible=true;m.scale.set(.74,1,.74);m.position.set(x,h-3.5,DZ);stand(F5[i],x,h+up,DZ,1.08,D,[{c:'keeper_idle',t:-20,loop:1,o:i*.9,x,y:h+up,z:DZ,r:-x*.06,f:0}],0,{wide:.2,grin:i===1?.7:.2})}};
+ const three=D=>{const c=cols();for(let i=0;i<3;i++){const x=(i-1)*1.42,d=D-i*.09,h=.5+(i===1?.34:0),up=X.calm()?0:d<0?9:d<.32?9*(1-(d/.32)**2):0,m=c[i];m.visible=true;m.scale.set(.74,1,.74);m.position.set(x,h-3.5,DZ);stand(F5()[i],x,h+up,DZ,1.08,D,[{c:'keeper_idle',t:-20,loop:1,o:i*.9,x,y:h+up,z:DZ,r:-x*.06,f:0}],0,{wide:.2,grin:i===1?.7:.2})}};
  return{three,draw:{quiz,blitz,high,path,grid,survival,arena,draw:drawGame},
   tell:{high(what,a,g){if(what==='deal'){wooden(men[0],kitOf(BIB[0]),7);wooden(men[1],kitOf(BIB[1]),9)}if(what==='next'){g.flip=!g.flip;const r=g.a>0?g.b/g.a:1;g.hWas=hTo(r)}},
    path(what,a){if(what==='reveal'&&a.kit){wooden(men[0],a.kit,a.no||10)}},
    survival(what,a,g){if(what==='deal')g.name=null},
    // toys wear the colour of the box they stood on, so your man is still your man on the pitch
-   draw(what,a,g,t){const bib=(i,b,no)=>wooden(F5[i],kitOf(BIB[b%5]),no||i+2);if(what==='deal')[0,1,2].forEach(i=>bib(i,i,(a.no??1)+i));if(what==='on')g.onAt=t;if(what==='field'||what==='swap')(a.five||[]).forEach((p,i)=>bib(i,p.bib,p.no))},
-   arena(what,a,g,t){if(what==='deal'&&a.players)a.players.forEach((p,i)=>wooden(F5[i],kitOf(BIB[p.bib??i]),i+7));if(what==='in'){g.in={...g.in,[a.who]:1};g.at={...g.at,[a.who]:t}}}},
+   draw(what,a,g,t){const bib=(i,b,no)=>wooden(F5()[i],kitOf(BIB[b%5]),no||i+2);if(what==='deal')[0,1,2].forEach(i=>bib(i,i,(a.no??1)+i));if(what==='on')g.onAt=t;if(what==='field'||what==='swap')(a.five||[]).forEach((p,i)=>bib(i,p.bib,p.no))},
+   arena(what,a,g,t){if(what==='deal'&&a.players)a.players.forEach((p,i)=>wooden(F5()[i],kitOf(BIB[p.bib??i]),i+7));if(what==='in'){g.in={...g.in,[a.who]:1};g.at={...g.at,[a.who]:t}}}},
   marks:{quiz(){const b=tvBox();return[['screen',b.c.toArray(),0,0,[b.r.x*b.w,b.h,b.r.z*b.w]]]},
    // show: what must be in sight, whatever the screen; the page fits the camera to it
    path:()=>[['show',[0,57,-127.6],17.5,17.5],['man',[0,PT.y+2.1,PT.z],1.5,2.6]],
@@ -119,4 +119,4 @@ export function makeMore(X,K){
    survival:g=>({deal:[0,1,2,3,4,5].map(i=>[i*.07,'tick',.8]),help:[0,1,2,3].map(i=>[i*.06,'tick',.7]),lose:[[0,'lamp_die',.8]],reveal:[[.1,g.correct?'crowd_mid':'cat_purr',.9]]}),
    draw:g=>({deal:[[.3,'step_1',.6],[.4,'step_2',.6],[.5,'step_3',.6]],on:[[0,'ui_tap',.8]],pick:[[0,'point_1',.6],[.05,'whoosh_slow',.4]],field:[0,1,2,3,4].map(i=>[.28+i*.06,'step_'+(1+i%3),.5]),swap:[[.28,'step_2',.6]],play:[...(g.pts||[]).map((_,i)=>[i*PTS,'tick',1]),...(g.pts||[]).map((_,i)=>[i*PTS+.12,'tick',.7]),[(g.pts||[]).length*PTS+.25,g.cleared?'crowd_mid':'ui_wrong',.9],...(g.cleared?[]:[[(g.pts||[]).length*PTS+.5,'cat_purr',.8]])]}),
    arena:g=>({deal:[[.2,'step_1',.6]],in:[[0,'tick',.7]],reveal:[[0,'crowd_mid',.8]],final:[[.3,'final_theme',1],[.8,'crowd_big',.8]]})},
-  prepare:()=>{cols();bulbs();wedge();const q=(n,o={},...ev)=>[n,[['deal',{i:0,...o}],...ev],1];return[q('quiz'),q('quiz',{},['reveal',{correct:false}]),q('blitz'),q('high',{a:12,b:20}),q('path',{},['reveal',{correct:true,kit:kitOf('#ff6a00')}]),q('grid',{},['reveal',{correct:false}]),q('survival',{initials:'RV',lives:2}),q('draw',{need:484}),q('draw',{need:484},['field',{five:[0,1,2,3,4].map(i=>({bib:i,no:i+2}))}],['play',{pts:[90,90,90,90,90],total:500,cleared:true}]),q('arena',{players:[0,1,2,3,4].map(i=>({rank:i+1}))},['final',{}])]}}}
+  prepare:only=>{if(!only){cols();bulbs();wedge()}const q=(n,o={},...ev)=>[n,[['deal',{i:0,...o}],...ev],1];return[q('quiz'),q('quiz',{},['reveal',{correct:false}]),q('blitz'),q('high',{a:12,b:20}),q('path',{},['reveal',{correct:true,kit:kitOf('#ff6a00')}]),q('grid',{},['reveal',{correct:false}]),q('survival',{initials:'RV',lives:2}),q('draw',{need:484}),q('draw',{need:484},['field',{five:[0,1,2,3,4].map(i=>({bib:i,no:i+2}))}],['play',{pts:[90,90,90,90,90],total:500,cleared:true}]),q('arena',{players:[0,1,2,3,4].map(i=>({rank:i+1}))},['final',{}])]}}}

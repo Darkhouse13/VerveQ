@@ -1,13 +1,13 @@
 /** One rule for every game: when to stop waiting for the 3D. */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ eta: null as number | null, page: false }));
-vi.mock("@/lib/attic", () => ({ attic: { eta: () => state.eta }, pageCameSlowly: () => state.page }));
+const state = vi.hoisted(() => ({ eta: null as number | null, page: false, asked: null as number | null }));
+vi.mock("@/lib/attic", () => ({ attic: { eta: () => state.eta, askedAt: () => state.asked }, pageCameSlowly: () => state.page }));
 import { whenTooLong } from "@/lib/atticWait";
 
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(state, { eta: null, page: false });
+  Object.assign(state, { eta: null, page: false, asked: null });
 });
 afterEach(() => vi.useRealTimers());
 
@@ -18,6 +18,17 @@ it("gives up once, eight seconds in at the latest", () => {
   vi.advanceTimersByTime(7900);
   expect(go).not.toHaveBeenCalled();
   vi.advanceTimersByTime(5000);
+  expect(go).toHaveBeenCalledTimes(1);
+});
+
+it("counts from the moment they came, not from when the bar appeared", () => {
+  const go = vi.fn();
+  state.eta = 0;
+  state.asked = performance.now() - 3000; // signing in took three seconds, and the room was on its way
+  whenTooLong(go);
+  vi.advanceTimersByTime(4700);
+  expect(go).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(800);
   expect(go).toHaveBeenCalledTimes(1);
 });
 

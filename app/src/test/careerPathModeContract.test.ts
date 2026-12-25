@@ -86,7 +86,7 @@ describe("career path is guest-playable (zero login)", () => {
 
   it("routes career path publicly — no username/account guard", () => {
     // The marketed mode: a logged-out visitor plays instantly.
-    expect(app).toContain("<ShellGate><AtticGate><CareerPathPlayScreen /></AtticGate></ShellGate>");
+    expect(app).toContain('<ShellGate><AtticGate game="path"><CareerPathPlayScreen /></AtticGate></ShellGate>');
     expect(app).not.toMatch(/<UsernameOnlyRoute>\s*<CareerPathPlayScreen/);
   });
 

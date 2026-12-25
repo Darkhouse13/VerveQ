@@ -168,7 +168,7 @@ describe("App.tsx deep-link wiring (source contract)", () => {
   });
 
   it("keeps the arena lobby code in the URL", () => {
-    expect(appSource).toContain('path="/arena/:code" element={<ShellGate><AtticGate><ArenaPlayScreen />');
+    expect(appSource).toContain('path="/arena/:code" element={<ShellGate><AtticGate game="arena"><ArenaPlayScreen />');
   });
 
   it("redirects every old /v2 URL", () => {

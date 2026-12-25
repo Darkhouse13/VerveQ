@@ -4,8 +4,8 @@ import { attic, pageCameSlowly } from "@/lib/attic";
 /** The player may always go on without it. */
 export const OFFER_FLAT_MS = 1500;
 /** No picture has even started to arrive by now: a slow connection. */
-const SILENCE_MS = 2600;
-/** The longest anyone waits for the 3D. */
+const SILENCE_MS = 4000;
+/** The longest anyone waits for the 3D, from the moment they came for it. */
 const PATIENCE_MS = 8000;
 
 /** Calls `go` once it is clear that waiting for the 3D would take too long, at once if that is known already. The returned function stops watching. */
@@ -15,7 +15,7 @@ export function whenTooLong(go: () => void): () => void {
     go();
     return () => undefined;
   }
-  const since = performance.now();
+  const since = attic.askedAt() ?? performance.now();
   const judge = window.setInterval(() => {
     const waited = performance.now() - since;
     const eta = attic.eta();

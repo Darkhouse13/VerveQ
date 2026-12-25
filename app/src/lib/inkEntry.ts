@@ -1,3 +1,4 @@
+import type { AtticScene } from "@/attic/world.js";
 import { mayHaveSession } from "@/lib/guestPermit";
 
 /**
@@ -11,6 +12,21 @@ const INK_ENTRY = /^\/(older|whos-older|letters|missing-letters|forgotten|forgot
 export function isInkEntryPath(pathname: string): boolean {
   return INK_ENTRY.test(pathname);
 }
+
+/** The scene behind each address a link can open (AtticGate in App.tsx has the same names). */
+export const ROOMS: [RegExp, AtticScene][] = [
+  [/^\/(letters|missing-letters)(\/|$)/, "letters"],
+  [/^\/(older|whos-older)(\/|$)/, "older"],
+  [/^\/(forgotten|forgotten-club)(\/|$)/, "forgotten"],
+  [/^\/draw(\/|$)/, "draw"],
+  [/^\/(daily|daily-quiz)\/?$/, "quiz"],
+  [/^\/daily-survival\/?$/, "survival"],
+  [/^\/blitz\/?$/, "blitz"],
+  [/^\/(higher-lower|higherlower)\/?$/, "high"],
+  [/^\/(verve-grid|vervegrid)\/?$/, "grid"],
+  [/^\/career-path\/?$/, "path"],
+  [/^\/arena\/[^/]+\/?$/, "arena"],
+];
 
 /**
  * Start downloading the landing screen's code at boot. The daily games sit
@@ -38,4 +54,9 @@ export function prefetchEntryRoute(pathname: string): void {
   if (load) void load().catch(() => {});
   // What stands in front of every daily (App.tsx), or it would be asked for last.
   if (/^\/(older|whos-older|letters|missing-letters)(\/|$)/.test(pathname)) void import("@/components/shell/play/attic/AtticGate").catch(() => {});
+  // The room those games are played in is the longest wait of all: it is on its way while the guest signs in.
+  const scene = ROOMS.find(([path]) => path.test(pathname))?.[1];
+  if (scene && typeof WebGL2RenderingContext !== "undefined") {
+    void import("@/lib/attic").then(({ attic, slowConnection }) => slowConnection() || attic.load(scene)).catch(() => {});
+  }
 }

@@ -11,9 +11,10 @@ vi.mock("@/lib/attic", async () => {
   const { createContext } = await import("react");
   return {
     AtticFlat: createContext(false),
-    attic: { load: () => Promise.resolve(true), eta: () => state.eta, giveUp: state.giveUp },
+    attic: { load: () => Promise.resolve(true), eta: () => state.eta, askedAt: () => null, giveUp: state.giveUp },
     slowConnection: () => state.slow,
     pageCameSlowly: () => state.page,
+    useAtticHas: () => false,
     useAtticProgress: () => 0.2,
     useAtticStatus: () => "loading",
   };
@@ -29,7 +30,7 @@ describe("the wait for the 3D", () => {
     Object.assign(state, { eta: null, slow: false, page: false });
     state.giveUp.mockReset();
   });
-  const open = () => render(<AtticGate>the game</AtticGate>);
+  const open = () => render(<AtticGate game="letters">the game</AtticGate>);
   afterEach(() => vi.useRealTimers());
 
   it("goes on waiting while it is nearly there", () => {
@@ -55,7 +56,7 @@ describe("the wait for the 3D", () => {
 
   it("plays flat when nothing arrives at all", () => {
     open();
-    after(2000);
+    after(3500);
     expect(game()).toBeNull();
     after(1000);
     expect(game()).toBeTruthy();
