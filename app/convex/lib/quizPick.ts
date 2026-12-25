@@ -25,21 +25,27 @@ export const QUIZ_STEPS: ReadonlyArray<{ image: boolean; from: number; to: numbe
   { image: false, from: 30, to: 42 },
 ];
 
-/** No question comes back within this many days. */
-export const QUIZ_REST_DAYS = 60;
+/**
+ * How far back the day looks for what was asked. A regular in autumn 2026 got
+ * two new questions in ten, some again within two weeks, while half the bank
+ * had never been asked: now a new question goes first, then the one asked
+ * longest ago. The bank lasts over 120 days, so nothing comes back sooner.
+ */
+export const QUIZ_LOOK_BACK_DAYS = 150;
 
 /**
  * `shuffled` is the day's own order of the pool, so everyone gets the same ten.
+ * `lastAsked` is the date a question was last in the quiz, "" for never.
  * Null when a step cannot be filled: the caller then draws the old way.
  */
 export function climb<T extends Candidate>(
   shuffled: readonly T[],
   ease: Readonly<Record<string, number>>,
-  rested: (checksum: string) => boolean,
+  lastAsked: (checksum: string) => string,
 ): T[] | null {
   const ten: T[] = [];
   for (const step of QUIZ_STEPS) {
-    const fits = (q: T, fresh: boolean) => {
+    const fits = (q: T) => {
       const e = ease[q.checksum];
       return (
         e !== undefined &&
@@ -47,11 +53,11 @@ export function climb<T extends Candidate>(
         e <= step.to &&
         Boolean(q.imageId || q.imageUrl) === step.image &&
         // One question per subject, and no answer twice: one would give the other away.
-        !ten.some((t) => t.category === q.category || t.correctAnswer === q.correctAnswer) &&
-        (!fresh || rested(q.checksum))
+        !ten.some((t) => t.category === q.category || t.correctAnswer === q.correctAnswer)
       );
     };
-    const next = shuffled.find((q) => fits(q, true)) ?? shuffled.find((q) => fits(q, false));
+    let next: T | null = null;
+    for (const q of shuffled) if (fits(q) && (!next || lastAsked(q.checksum) < lastAsked(next.checksum))) next = q;
     if (!next) return null;
     ten.push(next);
   }

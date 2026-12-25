@@ -26,7 +26,7 @@ import { resolveQuestionImageUrl } from "./lib/questionServe";
 import { recordPlayForStreak } from "./lib/streaks";
 import { orderAnswerOptions } from "./lib/answerOptions";
 import { questionHasImage } from "./lib/imageQuestions";
-import { climb, QUIZ_REST_DAYS } from "./lib/quizPick";
+import { climb, QUIZ_LOOK_BACK_DAYS } from "./lib/quizPick";
 import quizEase from "./data/quizEase.json";
 import {
   composeLocalizedQuestion,
@@ -329,16 +329,20 @@ async function pickDailyQuiz(ctx: MutationCtx, sport: string, date: string) {
           .collect(),
       ),
     );
-    const since = new Date(getUTCDateStartMs(date) - QUIZ_REST_DAYS * DAY_MS).toISOString().slice(0, 10);
+    const since = new Date(getUTCDateStartMs(date) - QUIZ_LOOK_BACK_DAYS * DAY_MS).toISOString().slice(0, 10);
     const recent = await ctx.db
       .query("dailyChallenges")
       .withIndex("by_date_sport_mode", (q) => q.gte("date", since))
       .collect();
-    const asked = new Set(recent.filter((c) => c.sport === sport && c.mode === "quiz").flatMap((c) => c.questionChecksums));
+    const asked = new Map<string, string>();
+    for (const c of recent) {
+      if (c.sport !== sport || c.mode !== "quiz") continue;
+      for (const checksum of c.questionChecksums) if (c.date > (asked.get(checksum) ?? "")) asked.set(checksum, c.date);
+    }
     const ten = climb(
       seededShuffle(tiers.flat().filter(isStandardMcqQuestion), `${date}-${sport}-quiz-climb`),
       quizEase as Record<string, number>,
-      (checksum) => !asked.has(checksum),
+      (checksum) => asked.get(checksum) ?? "",
     );
     if (ten) return ten;
   }

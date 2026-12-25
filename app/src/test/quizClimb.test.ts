@@ -17,7 +17,7 @@ const known = Object.fromEntries(pool.map((q, i) => [q.checksum, 30 + (i % 66)])
 describe("the Daily Quiz climbs from easy to hard", () => {
   it("fills ten steps, each inside its range, one per subject and no answer twice", () => {
     for (let day = 1; day <= 60; day++) {
-      const ten = climb(seededShuffle(pool, `day-${day}`), known, () => true)!;
+      const ten = climb(seededShuffle(pool, `day-${day}`), known, () => "")!;
       expect(ten).toHaveLength(10);
       ten.forEach((q, i) => {
         expect(known[q.checksum]).toBeGreaterThanOrEqual(QUIZ_STEPS[i].from);
@@ -30,20 +30,23 @@ describe("the Daily Quiz climbs from easy to hard", () => {
   });
 
   it("gives everyone the same ten on a day", () => {
-    const pick = () => climb(seededShuffle(pool, "2026-12-26"), known, () => true)!.map((q) => q.checksum);
+    const pick = () => climb(seededShuffle(pool, "2026-12-26"), known, () => "")!.map((q) => q.checksum);
     expect(pick()).toEqual(pick());
   });
 
-  it("rests a question that was just asked, and repeats one rather than have no quiz", () => {
-    const first = new Set(climb(seededShuffle(pool, "a"), known, () => true)!.map((q) => q.checksum));
-    const next = climb(seededShuffle(pool, "a"), known, (c) => !first.has(c))!;
-    expect(next.some((q) => first.has(q.checksum))).toBe(false);
-    expect(climb(seededShuffle(pool, "a"), known, () => false)).toHaveLength(10);
+  it("asks a new question before an old one, and the oldest before a recent one", () => {
+    const pick = (lastAsked: (c: string) => string) => climb(seededShuffle(pool, "a"), known, lastAsked)!.map((q) => q.checksum);
+    const first = new Set(pick(() => ""));
+    const second = pick((c) => (first.has(c) ? "2026-12-26" : ""));
+    expect(second.some((c) => first.has(c))).toBe(false);
+    // Everything asked before: the ones of longest ago come back.
+    const back = pick((c) => (first.has(c) ? "2026-08-01" : "2026-12-01"));
+    expect(new Set(back)).toEqual(first);
   });
 
   it("says so when it cannot fill a day, and never asks a question it knows nothing about", () => {
-    expect(climb(pool, {}, () => true)).toBeNull();
-    expect(climb(pool.slice(0, 20), known, () => true)).toBeNull();
+    expect(climb(pool, {}, () => "")).toBeNull();
+    expect(climb(pool.slice(0, 20), known, () => "")).toBeNull();
   });
 
   it("has enough scored questions, none that almost nobody gets", () => {
