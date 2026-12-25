@@ -1,3 +1,5 @@
+import people from "../../convex/data/gridPeople.json";
+import { countMen, famousNamed, isAmong } from "../../convex/lib/gridPeople";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,7 +9,7 @@ import {
 
 /**
  * VerveGrid search must behave like a full-roster autocomplete, not an answer
- * oracle: results are ranked purely by name relevance, and the only exclusion
+ * oracle: results are ranked by name and fame, never by the box, and the only exclusion
  * is players already locked into other cells. Correctness is decided on
  * lock-in (submitGuess), never in search.
  */
@@ -128,5 +130,46 @@ describe("rankRosterSearchResults — full names & compound surnames", () => {
     expect(
       rankRosterSearchResults(stars, "Bellinghan").map((r) => r.externalId),
     ).toContain("bellingham");
+  });
+});
+
+/** Until 2026-12-25 "silva" listed Silvan Hefti first and Thiago Silva nowhere. */
+describe("the names people know come first", () => {
+  const { twins, famous } = people as unknown as { twins: [string, string][]; famous: [string, string, number][] };
+  const row = (name: string) => ({ externalId: famous.find((f) => f[1] === name)![0], name });
+  const first = (typed: string) => famousNamed(typed, 10).map((p) => p.name);
+
+  it("finds a star by his surname, his short name or a plain keyboard", () => {
+    expect(first("silva").slice(0, 3)).toEqual(["David Silva", "Thiago Silva", "Bernardo Silva"]);
+    expect(first("martinez").slice(0, 2)).toEqual(["Lautaro Martínez", "Emiliano Martínez"]);
+    expect(first("ronaldo").slice(0, 2)).toEqual(["Cristiano Ronaldo", "Ronaldo Nazário"]);
+    expect(first("xavi")[0]).toBe("Xavi");
+    expect(first("odegaard")[0]).toBe("Martin Ødegaard");
+    expect(first("son")[0]).toBe("Son Heung-min");
+    expect(first("neymar jr")[0]).toBe("Neymar");
+    expect(first("messi")[0]).toBe("Lionel Messi");
+  });
+
+  it("ranks him over an unknown whose name begins with the same letters", () => {
+    const hefti = { externalId: "fb_player_x1", name: "Silvan Hefti" };
+    expect(rankRosterSearchResults([hefti, row("Thiago Silva")], "silva").map((r) => r.name)).toEqual(["Thiago Silva", "Silvan Hefti"]);
+  });
+
+  it("guesses at a slip only when nothing fits", () => {
+    const rows = [row("N'Golo Kanté"), { externalId: "x1", name: "Cédric Kanté" }, { externalId: "x2", name: "Ibrahima Kanté" }, row("Harry Kane")];
+    expect(rankRosterSearchResults(rows, "kante").map((r) => r.name)).not.toContain("Harry Kane");
+    expect(rankRosterSearchResults([row("Harry Kane")], "kanr").map((r) => r.name)).toEqual(["Harry Kane"]);
+  });
+
+  it("takes a man with two rows for one man, in the list and in the box", () => {
+    const [second, shown] = twins.find((t) => t[1] === famous.find((f) => f[1] === "Louis Saha")![0])!;
+    expect(rankRosterSearchResults([{ externalId: shown, name: "Louis Saha" }, { externalId: second, name: "Louis Saha" }], "saha")).toHaveLength(1);
+    expect(isAmong([second], shown)).toBe(true);
+    expect(isAmong([shown], second)).toBe(true);
+    expect(isAmong([shown], "fb_player_x1")).toBe(false);
+    expect(countMen([shown, second, "fb_player_x1"])).toBe(2);
+    const drops = new Set(twins.map((t) => t[0]));
+    expect(drops.size).toBe(twins.length);
+    expect(twins.some((t) => drops.has(t[1]))).toBe(false);
   });
 });

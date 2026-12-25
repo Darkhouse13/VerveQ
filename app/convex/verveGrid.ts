@@ -7,6 +7,7 @@ import { assertSessionUser } from "./lib/authz";
 import { normalizeAnswer } from "./lib/scoring";
 import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
+import { countMen, famousNamed, fits, isAmong, known, plainWords, sameMan, typedWords, weight } from "./lib/gridPeople";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -139,13 +140,17 @@ type RosterPlayer = {
   nationality?: string;
 };
 
-/** 0 if the player's (expanded) display name starts with the query — these lead. */
-function leadsByPrefix(player: RosterPlayer, normalizedQuery: string): number {
-  const display = expandPlayerDisplayName(player.name, player.firstName, player.lastName);
-  return normalizeAnswer(display).startsWith(normalizedQuery) ? 0 : 1;
+/** The name a player is shown by: the one he is known by, or the table's own. */
+function shownName(player: RosterPlayer): string {
+  return known(player.externalId)?.name ?? expandPlayerDisplayName(player.name, player.firstName, player.lastName);
 }
 
-/** Rank + dedupe + cap full-roster search hits. Pure so the contract can pin it. */
+/**
+ * Rank + dedupe + cap full-roster search hits. Pure so the contract can pin it.
+ * First whose name is what was typed, then whose shown name it fits, then whose
+ * full name; the best known first, so "silva" begins with David and Thiago. Fame
+ * says nothing about the box being filled: this stays no answer oracle.
+ */
 export function rankRosterSearchResults<T extends RosterPlayer>(
   players: T[],
   queryText: string,
@@ -153,23 +158,25 @@ export function rankRosterSearchResults<T extends RosterPlayer>(
   limit = 10,
 ): T[] {
   const normalized = normalizeAnswer(queryText);
+  const typed = typedWords(queryText);
   const seen = new Set<string>();
-  return players
-    .filter((player) => {
-      if (seen.has(player.externalId)) return false;
-      seen.add(player.externalId);
-      return (
-        !excludedExternalIds.has(player.externalId) &&
-        matchesPlayerSearch(player, normalized)
-      );
+  const found = players
+    .flatMap((player) => {
+      const man = sameMan(player.externalId);
+      if (seen.has(man) || excludedExternalIds.has(man)) return [];
+      const name = plainWords(shownName(player));
+      const fit = typed.length > 1 && name.join(" ") === typed.join(" ") ? 0
+        : fits(typed, name) ? 1
+        : fits(typed, playerSearchTokens(player.name, player.firstName, player.lastName)) ? 2
+        : 3;
+      if (fit === 3 && !matchesPlayerSearch(player, normalized)) return [];
+      seen.add(man);
+      return [{ player, fit, fame: weight(typed, known(man)), leads: name.join(" ").startsWith(typed.join(" ")) ? 0 : 1 }];
     })
-    .sort((a, b) => {
-      const aStarts = leadsByPrefix(a, normalized);
-      const bStarts = leadsByPrefix(b, normalized);
-      if (aStarts !== bStarts) return aStarts - bStarts;
-      return a.name.localeCompare(b.name);
-    })
-    .slice(0, limit);
+    .sort((a, b) => a.fit - b.fit || b.fame - a.fame || a.leads - b.leads || a.player.name.localeCompare(b.player.name));
+  // A slip of the finger is only guessed at when little fits as typed.
+  const good = found.filter((x) => x.fit < 3);
+  return (good.length > 2 ? good : found).slice(0, limit).map((x) => x.player);
 }
 
 function getCellRarity(validAnswerCount: number) {
@@ -183,7 +190,7 @@ function getCellRarity(validAnswerCount: number) {
 }
 
 function publicCellMetadata(cell: { rowIdx: number; colIdx: number; validPlayerIds: string[] }) {
-  const validAnswerCount = cell.validPlayerIds.length;
+  const validAnswerCount = countMen(cell.validPlayerIds);
   return {
     rowIdx: cell.rowIdx,
     colIdx: cell.colIdx,
@@ -317,16 +324,18 @@ export const searchPlayers = query({
       }
       for (const [index, gridCell] of session.cells.entries()) {
         if (index !== cellIndex && gridCell.correct === true && typeof gridCell.guessedPlayerId === "string") {
-          usedPlayerIds.add(gridCell.guessedPlayerId);
+          usedPlayerIds.add(sameMan(gridCell.guessedPlayerId));
         }
       }
     }
 
-    // Gather a candidate pool from two sources, then let rankRosterSearchResults
-    // decide relevance. Dedupe by externalId.
+    // Gather a candidate pool, then let rankRosterSearchResults decide relevance.
     const candidatesById = new Map<string, RosterPlayer>();
+    const wanted = new Set<string>();
     const addCandidate = (player: RosterPlayer) => {
-      candidatesById.set(player.externalId, player);
+      // His second row stands for the first, which is fetched below.
+      if (sameMan(player.externalId) === player.externalId) candidatesById.set(player.externalId, player);
+      else wanted.add(sameMan(player.externalId));
     };
 
     // (1) Full-text search index over `searchText` (name + firstName + lastName
@@ -363,16 +372,26 @@ export const searchPlayers = query({
       for (const player of [...byName, ...byLastName]) addCandidate(player);
     }
 
+    // (3) The best known men of that name, by their own rows: a common surname
+    // has hundreds, and the scans above stop long before Lautaro Martínez.
+    for (const p of famousNamed(queryText, 10)) wanted.add(p.externalId);
+    const rows = await Promise.all(
+      [...wanted]
+        .filter((id) => !candidatesById.has(id))
+        .map((id) => ctx.db.query("sportsPlayers").withIndex("by_external_id", (q) => q.eq("externalId", id)).first()),
+    );
+    for (const player of rows) if (player?.sport === sport) candidatesById.set(player.externalId, player);
+
     return rankRosterSearchResults(
       [...candidatesById.values()],
       queryText,
       new Set<string>(),
     ).map((player) => ({
       // Shown, but not to pick: he fills another box already.
-      used: usedPlayerIds.has(player.externalId) || undefined,
+      used: usedPlayerIds.has(sameMan(player.externalId)) || undefined,
       externalId: player.externalId,
       // Show the recognisable full name ("Harry Kane"), not the stored "H. Kane".
-      name: expandPlayerDisplayName(player.name, player.firstName, player.lastName),
+      name: shownName(player),
       photo: player.photo,
       position: player.position,
       nationality: player.nationality,
@@ -410,14 +429,15 @@ export const submitGuess = mutation({
     const alreadyUsed = cells.some(
       (gridCell, index) =>
         index !== cellIndex &&
-        gridCell.guessedPlayerId === playerExternalId &&
+        gridCell.guessedPlayerId !== undefined &&
+        sameMan(gridCell.guessedPlayerId) === sameMan(playerExternalId) &&
         gridCell.correct === true,
     );
     if (alreadyUsed) {
       return { correct: false, alreadyUsed: true, remainingGuesses: session.remainingGuesses };
     }
 
-    const correct = cell.validPlayerIds.includes(playerExternalId);
+    const correct = isAmong(cell.validPlayerIds, playerExternalId);
     const newRemaining = session.remainingGuesses - 1;
     const newCorrectCount = correct ? session.correctCount + 1 : session.correctCount;
 
@@ -503,8 +523,8 @@ export const getSession = query({
       cells: session.cells.map((cell) => ({
         rowIdx: cell.rowIdx,
         colIdx: cell.colIdx,
-        validAnswerCount: cell.validPlayerIds.length,
-        ...getCellRarity(cell.validPlayerIds.length),
+        validAnswerCount: countMen(cell.validPlayerIds),
+        ...getCellRarity(countMen(cell.validPlayerIds)),
         guessedPlayerId: cell.guessedPlayerId,
         guessedPlayerName: cell.guessedPlayerName,
         correct: cell.correct,

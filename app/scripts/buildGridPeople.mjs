@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * Who is who in the grid's player table: convex/data/gridPeople.json.
+ *
+ *   python3 scripts/readPlayerTable.py <folder>            (reads the live table, changes nothing)
+ *   node scripts/buildGridPeople.mjs <folder>/players.jsonl
+ *
+ * twins:  one man, two rows (one source writes 1976-1-7 for 1976-07-01). Each
+ *         row was right in other boxes, so a right name could be marked wrong.
+ *         [row to drop, row to show]
+ * famous: [row, the name he is known by, fame]. Fame is the number of
+ *         Wikimedia pages on him (seo/data.mjs); without it a search for
+ *         "silva" listed Silvan Hefti first and Thiago Silva nowhere.
+ * Whoever cannot be told apart is left out.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { loadPlayers } from "../seo/data.mjs";
+
+const MIN_FAME = 25;
+const fold = (s) =>
+  (s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/ø/g, "o").replace(/ł/g, "l").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/đ/g, "d")
+    .replace(/&apos;|['’.\u00ad]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const SAME_NATION = { usa: "united states", "cote divoire": "ivory coast", turkiye: "turkey", "korea republic": "south korea", czechia: "czech republic", "congo dr": "dr congo", "democratic republic of the congo": "dr congo", "republic of ireland": "ireland" };
+const nation = (s) => SAME_NATION[fold(s)] ?? fold(s);
+const words = (s) => fold(s).split(" ").filter(Boolean);
+
+const rows = readFileSync(process.argv[2], "utf8").trim().split("\n").map((l) => {
+  const r = JSON.parse(l);
+  const [y, a, b] = (r.birthDate || "0-0-0").split("-").map(Number);
+  return { ...r, id: r.externalId, tokens: new Set(words([r.name, r.firstName, r.lastName].join(" "))), first: words(r.firstName), known: fold(r.name), nat: nation(r.nationality), year: y, day: [a, b].sort((x, z) => x - z).join() };
+});
+
+// ── one man, two rows ──
+/** Known by a name the table does not have, or shared by two men of one year: looked up one by one. */
+const BY_HAND = {
+  Xavi: "fb_player_42041", "Raúl": "fb_player_115023", "Dirk Kuyt": "fb_player_93990", Fernandinho: "fb_player_640", Vitinha: "fb_player_128384",
+  Gabi: "fb_player_42039", "Zé Roberto": "fb_player_80364", Michu: "fb_player_105060", "Jóhann Berg Guðmundsson": "fb_player_2790",
+  "Hal Robson-Kanu": "fb_player_19168", "Valeri Bojinov": "fb_player_11033",
+};
+const long = (x) => words(x.name).filter((w) => w.length > 1);
+const within = (a, b) => long(a).length > 1 && long(a).every((w) => b.tokens.has(w));
+const twins = [];
+for (const group of Map.groupBy(rows.filter((r) => r.year), (r) => `${r.year},${r.day}`).values()) {
+  group.forEach((a, i) => group.slice(0, i).forEach((b) => {
+    if (a.nat !== b.nat && !(within(a, b) && within(b, a))) return;
+    if (!(a.known === b.known || within(a, b) || within(b, a))) return;
+    // Real twins share a surname, a birthday and an initial, never a first name.
+    if (a.first.length && b.first.length && !a.first.some((w) => b.first.includes(w))) return;
+    const [show, drop] = [a, b].sort((x, z) => Number(z.id.startsWith("fb_wd_")) - Number(x.id.startsWith("fb_wd_")) || long(z).length - long(x).length);
+    twins.push([drop.id, show.id]);
+  }));
+}
+const main = new Map(twins);
+
+// ── who is known, and by what name ──
+const byId = new Map(rows.map((r) => [r.id, r]));
+const byYear = Map.groupBy(rows.filter((r) => !main.has(r.id)), (r) => r.year);
+const famous = [];
+const missed = [];
+const taken = new Set();
+for (const p of loadPlayers().players.filter((p) => p.fame >= MIN_FAME).sort((a, b) => b.fame - a.fame)) {
+  const w = words(p.name);
+  const year = byYear.get(p.birthYear) ?? [];
+  const same = (x) => x.nat === nation(p.nation);
+  let hits = byId.has(`fb_wd_${p.qid}`) ? [byId.get(`fb_wd_${p.qid}`)] : year.filter((x) => w.every((t) => x.tokens.has(t)));
+  if (w.length === 1) hits = hits.filter((x) => x.known === w[0] || same(x));
+  if (hits.length > 1 && hits.some(same)) hits = hits.filter(same);
+  if (hits.length > 1 && hits.some((x) => x.known === w.join(" "))) hits = hits.filter((x) => x.known === w.join(" "));
+  // "Dani Alves" stands in the table as "Daniel Alves da Silva", "Joe Hart" as "J. Hart".
+  if (!hits.length && w.length > 1) hits = year.filter((x) => same(x) && x.tokens.has(w.at(-1)) && [...x.tokens].some((t) => t !== w.at(-1) && (t.slice(0, 2) === w[0].slice(0, 2) || t === w[0][0])));
+  if (hits.length !== 1 && BY_HAND[p.name]) hits = [byId.get(BY_HAND[p.name])];
+  const id = hits.length === 1 ? (main.get(hits[0].id) ?? hits[0].id) : null;
+  if (!id || taken.has(id)) missed.push(`${p.name} ${p.birthYear} ${p.fame} (${hits.map((h) => h.id).join("+") || 0})`);
+  else {
+    taken.add(id);
+    famous.push([id, p.name, p.fame]);
+  }
+}
+
+const list = (l) => l.map((x) => JSON.stringify(x)).join(",\n");
+writeFileSync(new URL("../convex/data/gridPeople.json", import.meta.url), `{"twins":[\n${list(twins)}\n],"famous":[\n${list(famous)}\n]}\n`);
+console.log(`${twins.length} men with two rows; ${famous.length} famous rows; ${missed.length} not found or not told apart:`);
+console.log(missed.slice(0, 60).join(", "));
+console.log("player to player:", twins.filter((t) => t.every((x) => x.startsWith("fb_player"))).map((t) => t.map((x) => `${byId.get(x).name}/${byId.get(x).firstName}`).join(" = ")).join("; "));
