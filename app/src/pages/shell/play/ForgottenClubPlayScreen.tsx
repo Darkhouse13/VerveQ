@@ -57,6 +57,8 @@ import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { useStreakLinkClaim } from "@/hooks/useStreakLinkClaim";
 import { useAuth } from "@/contexts/AuthContext";
+import { attic, slowConnection } from "@/lib/attic";
+import { OFFER_FLAT_MS, whenTooLong } from "@/lib/atticWait";
 import { abandonRun, completeRun, noteQuestionAnswered, startRun } from "@/lib/gameAnalytics";
 import { FORGOTTEN_ROUNDS, QUESTION_MS } from "../../../../convex/lib/forgottenClub";
 import { api } from "../../../../convex/_generated/api";
@@ -69,8 +71,6 @@ type Hit = { reveal: Reveal; index: number; late: boolean; lit: boolean };
 
 /** A reply slower than this gets a line saying the answer is safe. */
 const SLOW_MS = 2500;
-/** When the loading card offers to go on without the 3D stadium. */
-const OFFER_FLAT_MS = 5000;
 /** When a server that has not answered yet is mentioned. */
 const WAITING_MS = 6000;
 /** Waits between tries for the answer given as the clock ran out. */
@@ -91,12 +91,6 @@ function deferred() {
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-
-/** A connection that said so itself: do not make it ask for eight megabytes. */
-function slowConnection(): boolean {
-  const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
-}
 
 /** The drawn pitch only moves up and down. */
 const FLAT_LIFT: Record<string, number | undefined> = { title: 0.13, ask: -0.12 };
@@ -562,17 +556,36 @@ export default function ForgottenClubPlayScreen() {
       }
       if (!host.stage) {
         const t0 = performance.now();
-        const offer = window.setTimeout(() => mounted.current && setOfferFlat(true), slowConnection() ? 0 : OFFER_FLAT_MS);
-        const ok = await Promise.race([host.load(), flatChosen.current.promise]);
-        window.clearTimeout(offer);
+        let why: "loaded" | "failed" | "chosen" | "waited" | "slow" = "slow";
+        if (slowConnection()) attic.giveUp();
+        else {
+          const offer = window.setTimeout(() => mounted.current && setOfferFlat(true), OFFER_FLAT_MS);
+          const arrival = host.load();
+          let stop = () => undefined as void;
+          why = await Promise.race([
+            arrival.then((ok) => (ok ? ("loaded" as const) : ("failed" as const))),
+            flatChosen.current.promise.then(() => "chosen" as const),
+            new Promise<"waited">((go) => (stop = whenTooLong(() => go("waited")))),
+          ]);
+          stop();
+          window.clearTimeout(offer);
+          // Late, it joins on the start screen; after that, with the next player.
+          if (why === "waited") {
+            void arrival.then((ok) => {
+              if (!ok || !mounted.current || now.current.phase !== "home" || !host.adopt()) return;
+              restage();
+              settleLift();
+            });
+          }
+        }
         if (!mounted.current) return;
         if (!host.stage) {
-          if (ok) host.adopt();
-          else host.flat(true);
+          if (why === "loaded") host.adopt();
+          else host.flat(why !== "waited");
         }
         track("forgotten_club_stage", {
-          stage: ok ? "3d" : "flat",
-          reason: ok ? "loaded" : flatChosen.current.taken ? "chosen" : "failed",
+          stage: why === "loaded" ? "3d" : "flat",
+          reason: why,
           load_ms: Math.round(performance.now() - t0),
         });
         setOfferFlat(false);
@@ -585,7 +598,7 @@ export default function ForgottenClubPlayScreen() {
     } catch (err) {
       fail("failed to load", err);
     }
-  }, [arrive, fail, guessMut, showHome, showQuestion, startDailyMut]);
+  }, [arrive, fail, guessMut, restage, settleLift, showHome, showQuestion, startDailyMut]);
 
   const goFlat = () => {
     hostRef.current?.flat(true);

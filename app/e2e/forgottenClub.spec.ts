@@ -239,6 +239,36 @@ test("a phone without WebGL plays the whole day on the drawn pitch", async ({ br
   expect(errors).toEqual([]);
 });
 
+test("a slow connection starts on the drawn pitch, and the stadium joins when it is there", async ({ browser }) => {
+  const { page, errors } = await visitor(browser);
+  const held: Array<() => void> = [];
+  await page.route(/\/attic\/v\d+\/env\.glb/, async (route) => {
+    await new Promise<void>((go) => held.push(go));
+    await route.continue();
+  });
+  await page.goto("/forgotten");
+  await expect(at(page, "play")).toBeVisible({ timeout: 25_000 });
+  await begin(page);
+  await shoot(page, nameOf(rarest(await current(page)).c));
+  await toSheet(page);
+  const kind = () => page.evaluate(() => (document.querySelector<HTMLCanvasElement>(".fc-canvas")!.getContext("webgl2") ? "3d" : "flat"));
+  expect(await kind()).toBe("flat");
+  held.forEach((go) => go());
+  // The very copy the page runs: the dev server may have given it a longer address.
+  const status = () =>
+    page.evaluate(async () => {
+      const src = performance.getEntriesByType("resource").find((e) => e.name.includes("/src/lib/attic.ts"))!.name;
+      return ((await import(src)) as { attic: { status: () => string } }).attic.status();
+    });
+  await expect.poll(status, { timeout: 30_000 }).toBe("on");
+  await nextPlayer(page);
+  expect(await kind()).toBe("3d");
+  await page.screenshot({ path: "e2e/artifacts/forgotten-club/joined.png" });
+  await shoot(page, nameOf(rarest(await current(page)).c));
+  await toSheet(page);
+  expect(errors).toEqual([]);
+});
+
 test("losing the 3D context mid-question keeps the player, the word and the clock", async ({ browser }) => {
   const { page, errors } = await visitor(browser);
   await open(page);

@@ -159,6 +159,9 @@ const CAT_S = 1;
 const ease = (k: number) => 1 - (1 - k) ** 3;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
+/** Less than this between the panels is no place for a goal and a shirt. */
+const MIN_ROOM = 90;
+
 export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Stage {
   const g = canvas.getContext("2d");
   let w = canvas.clientWidth || window.innerWidth;
@@ -168,6 +171,10 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
   let still = false;
   let left = 1;
   let lift = 0;
+  /** What the page leaves free, screen by screen: name, goal and shirt share it. */
+  let free: Partial<Record<Framed, Room>> = {};
+  /** A phone on its side: the panels cover the place of the shirt, and the ticket that of the goal too. */
+  let bare = false;
   let nope = -1e9;
   let raf = 0;
   const cream = brandColor("cream");
@@ -177,6 +184,15 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
     const dark = s.kind === "cat" ? 1 - 0.75 * clamp(t / 0.4) : 1;
     const u = Math.min(W, H * 0.62);
     const cx = W / 2;
+    // Name, goal and shirt stand under each other in the room there is, with the same air around each.
+    const own =
+      s.kind === "title" ? (free.title ?? { top: H * 0.13, bottom: H * 0.78 }) : s.kind === "team" ? undefined : free[s.kind === "shot" ? "goal" : s.kind];
+    const word = Math.min(u * 0.15, (W * 0.86) / Math.max(...lines.map((l) => l.length)) / 0.72);
+    const tall = [s.kind === "title" ? lines.length * word : 0, u * 0.27, u * 0.37];
+    const all = tall[0] + tall[1] + tall[2];
+    const fit = own ? Math.min(1, ((own.bottom - own.top) * 0.84) / all) : 1;
+    const gap = own ? (own.bottom - own.top - all * fit) / (tall[0] ? 4 : 3) : 0;
+    const ground = own ? own.bottom - 2 * gap - tall[2] * fit : H * 0.46;
     c.fillStyle = brandColor("ink");
     c.fillRect(0, 0, W, H);
     // Two desk lamps over a pitch.
@@ -191,16 +207,16 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
     c.globalAlpha = 0.55 * dark;
     c.fillStyle = "darkgreen";
     c.beginPath();
-    c.moveTo(cx - u * 0.52, H * 0.46);
-    c.lineTo(cx + u * 0.52, H * 0.46);
+    c.moveTo(cx - u * 0.52, ground);
+    c.lineTo(cx + u * 0.52, ground);
     c.lineTo(cx + W, H);
     c.lineTo(cx - W, H);
     c.fill();
     // The goal.
-    const gw = u * 0.62;
-    const gh = u * 0.27;
-    const gy = H * 0.46 - gh;
-    if (s.kind !== "team") {
+    const gw = u * 0.62 * fit;
+    const gh = tall[1] * fit;
+    const gy = ground - gh;
+    if (s.kind !== "team" && !(s.kind === "ask" && bare)) {
       c.globalAlpha = 0.28 * dark;
       c.strokeStyle = cream;
       c.lineWidth = 1;
@@ -220,17 +236,18 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
     }
     c.globalAlpha = 1;
 
-    const py = H * 0.62;
-    const ps = u * 0.36;
+    const py = own ? ground + gap + (tall[2] * fit) / 2 : H * 0.62;
+    const ps = u * 0.36 * fit;
     if (s.kind === "title") {
       c.fillStyle = cream;
       c.textAlign = "center";
       c.textBaseline = "middle";
-      const size = Math.min(u * 0.15, (W * 0.86) / Math.max(...lines.map((l) => l.length)) / 0.72);
+      const size = word * fit;
       c.font = `${size}px 'Bowlby One', 'Arial Black', sans-serif`;
-      lines.forEach((line, i) => c.fillText(line.toUpperCase(), cx, H * 0.2 + i * size * 1.05));
+      lines.forEach((line, i) => c.fillText(line.toUpperCase(), cx, ground - gh - gap - (lines.length - i - 0.5) * size));
       drawShirt(c, BARE_KIT, 9, { x: cx, y: py, size: ps });
     } else if (s.kind === "ask") {
+      if (bare) return;
       const shake = still ? 0 : Math.max(0, 1 - (performance.now() - nope) / 350);
       drawShirt(c, BARE_KIT, s.player.no, {
         x: cx + Math.sin(performance.now() / 22) * shake * 9,
@@ -239,7 +256,7 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
         alpha: 0.6 + 0.4 * left,
       });
     } else if (s.kind === "cat") {
-      drawShirt(c, BARE_KIT, s.player.no, { x: cx, y: py, size: ps, alpha: 0.35 });
+      if (!bare) drawShirt(c, BARE_KIT, s.player.no, { x: cx, y: py, size: ps, alpha: 0.35 });
       const open = clamp((t - 0.35) / 0.2);
       c.fillStyle = brandColor("lime");
       for (const side of [-1, 1]) {
@@ -250,8 +267,10 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
       c.fillStyle = brandColor("ink");
       for (const side of [-1, 1]) c.fillRect(cx + side * u * 0.075 - u * 0.006, gy + gh * 0.52 - u * 0.035 * open, u * 0.012, u * 0.07 * open);
     } else if (s.kind === "shot") {
-      drawShirt(c, BARE_KIT, s.player.no, { x: cx, y: py, size: ps });
-      drawShirt(c, s.club.kit, s.player.no, { x: cx, y: py, size: ps, alpha: clamp(t / 0.45) });
+      if (!bare) {
+        drawShirt(c, BARE_KIT, s.player.no, { x: cx, y: py, size: ps });
+        drawShirt(c, s.club.kit, s.player.no, { x: cx, y: py, size: ps, alpha: clamp(t / 0.45) });
+      }
       const k = ease(clamp((t - 0.45) / 0.55));
       const bx = cx + (s.pts % 2 ? 1 : -1) * k * gw * 0.34;
       const by = py + ps * 0.62 + (gy + gh * 0.36 - py - ps * 0.62) * k;
@@ -328,8 +347,17 @@ export function createFlatStage(canvas: HTMLCanvasElement, lines: string[]): Sta
       left = k;
       again();
     },
-    frame: (_what, _room, _height, flat) => moveBy(flat),
-    lift: moveBy,
+    frame: (what, room, _height, flat) => {
+      const fits = room.bottom - room.top > MIN_ROOM;
+      free = fits ? { [what]: room } : {};
+      bare = !fits;
+      moveBy(fits ? 0 : flat);
+    },
+    lift: (k) => {
+      free = {};
+      bare = false;
+      moveBy(k);
+    },
     shot: (_i, player, pts, club) => {
       start({ kind: "shot", player, pts, club });
       return SHOT_S;

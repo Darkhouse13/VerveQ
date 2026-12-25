@@ -7,15 +7,10 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AtticFlat, attic, pageCameSlowly, slowConnection, useAtticProgress, useAtticStatus } from "@/lib/attic";
+import { AtticFlat, attic, slowConnection, useAtticProgress, useAtticStatus } from "@/lib/attic";
+import { OFFER_FLAT_MS, whenTooLong } from "@/lib/atticWait";
 import "./attic.css";
 
-/** The player may always go on without it. */
-const OFFER_FLAT_MS = 1500;
-/** No picture has even started to arrive by now: a slow connection. */
-const SILENCE_MS = 2600;
-/** The longest anyone waits for the 3D. */
-const PATIENCE_MS = 8000;
 
 export function AtticGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation("play");
@@ -31,20 +26,10 @@ export function AtticGate({ children }: { children: ReactNode }) {
       return;
     }
     void attic.load();
-    // Already on its way since the home page, it is judged by its own speed.
-    if (attic.eta() === null && pageCameSlowly()) {
-      setFlat(true);
-      return;
-    }
-    const since = performance.now();
-    const judge = window.setInterval(() => {
-      const waited = performance.now() - since;
-      const eta = attic.eta();
-      if (eta === null ? waited > SILENCE_MS : waited + eta > PATIENCE_MS) setFlat(true);
-    }, 250);
+    const stop = whenTooLong(() => setFlat(true));
     const id = window.setTimeout(() => setOffer(true), OFFER_FLAT_MS);
     return () => {
-      window.clearInterval(judge);
+      stop();
       window.clearTimeout(id);
     };
   }, [waiting]);
