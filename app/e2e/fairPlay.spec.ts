@@ -17,6 +17,13 @@ test("Back asks before a run is thrown away", async ({ page }) => {
   await page.goto("/home");
   await page.goto("/blitz");
   await expect(page.locator(".at-opt").first()).toBeVisible({ timeout: 45_000 });
+  // Nothing answered yet: Back simply leaves.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/home/);
+  await page.goForward();
+  await page.locator(".at-opt").first().click({ timeout: 45_000 });
+  await expect(page.locator('.at-opt:disabled').first()).toBeAttached();
+  await page.waitForTimeout(1_500);
   await page.goBack();
   await expect(page.getByRole("dialog")).toContainText("Quit this run?");
   await page.getByRole("button", { name: "Keep playing" }).click();

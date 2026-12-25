@@ -49,6 +49,8 @@ export interface SoloBlitzState {
   loading: boolean;
   question: QuestionData | null;
   score: number;
+  /** An answer was given: from here on there is a run to lose. */
+  begun: boolean;
   /** Server-authoritative end of the run; the clock counts down to this. */
   endTimeMs: number;
   selected: number | null;
@@ -80,6 +82,7 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
   const [sessionId, setSessionId] = useState<Id<"blitzSessions"> | null>(null);
   const [question, setQuestion] = useState<QuestionData | null>(null);
   const [score, setScore] = useState(0);
+  const [begun, setBegun] = useState(false);
   const [endTimeMs, setEndTimeMs] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -274,6 +277,7 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
         // the question it burns stays on screen and pickable, so counting it
         // there would tally the same question twice.
         noteQuestionAnswered(sessionId);
+        setBegun(true);
         if (res.correctAnswer !== null) {
           const right = question.optionValues.indexOf(res.correctAnswer);
           answered.current.push({
@@ -345,6 +349,7 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
     loading,
     question,
     score,
+    begun,
     endTimeMs,
     selected,
     revealed,

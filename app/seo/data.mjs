@@ -305,8 +305,28 @@ const POSITION_LABEL = { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", A
 
 function spellText(spells) {
   return spells
-    .map((s) => (s.start && s.end ? (s.start === s.end ? `${s.start}` : `${s.start}–${s.end}`) : s.start ? `${s.start}–present` : "?"))
+    .map((s) => (s.start && s.end ? (s.start === s.end ? `${s.start}` : `${s.start}–${s.end}`) : s.start ? (s.now ? `${s.start}–present` : `from ${s.start}`) : "?"))
     .join(", ");
+}
+
+/**
+ * Wikidata often has no leaving year, which is not the same as "still there"
+ * (Peter Crouch at Burnley). seo/spellEnds.json holds what the career table on
+ * the player's own Wikipedia page says of every such spell: the year he left,
+ * or "now". A spell it cannot settle is shown with its first year only.
+ */
+function settleOpenSpells(players) {
+  const { ends } = JSON.parse(readFileSync(path.join(HERE, "spellEnds.json"), "utf8"));
+  for (const p of players) for (const c of p.clubs) {
+    if (!c.spells.some((s) => s.start && !s.end)) continue;
+    c.rawSpells = c.spells;
+    c.spells = c.spells.map((s) => {
+      const end = s.start && !s.end ? ends[`${p.qid}|${c.qid}|${s.start}`] : undefined;
+      return end === "now" ? { ...s, now: true } : end ? { ...s, end } : s;
+    });
+    c.spellText = spellText(c.spells);
+    c.lastYear = Math.max(...c.spells.map((s) => (s.now ? 9999 : s.end ?? s.start ?? 0)));
+  }
 }
 
 /**
@@ -403,6 +423,7 @@ export function loadPlayers() {
     }
     players.push({ id: null, qid, name, nation, nationAdj: nation ? nationAdjective(nation) : null, position: POSITION_LABEL[position] ?? null, birthYear, clubs, careerPath: null, fame });
   }
+  settleOpenSpells(players);
   dropNamesakes(players);
   cache = { players, careerPaths };
   return cache;

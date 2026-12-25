@@ -15,6 +15,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "no
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { generate } from "../../seo/build.mjs";
+import { loadPlayers } from "../../seo/data.mjs";
 import {
   ROUTE_META,
   DEFAULT_META,
@@ -84,6 +85,16 @@ describe("generated static surface", () => {
       expect(d, `${p} has no description`).toBeTruthy();
       expect(d!.length, `${p} description is ${d!.length} chars`).toBeLessThanOrEqual(DESCRIPTION_MAX);
     }
+  });
+
+  it('says "present" of a player only where that was checked', () => {
+    // Peter Crouch stood at Burnley "2019–present": no leaving year on file is not "still there".
+    const { ends } = JSON.parse(read("seo/spellEnds.json")) as { ends: Record<string, number | "now"> };
+    const now = Object.values(ends).filter((e) => e === "now").length;
+    const shown = loadPlayers().players.flatMap((p) => p.clubs.map((c) => c.spellText)).filter((t) => t.includes("present")).length;
+    expect(shown).toBeGreaterThan(500);
+    expect(shown).toBeLessThanOrEqual(now);
+    expect(loadPlayers().players.find((p) => p.name === "Peter Crouch")?.clubs.find((c) => c.name === "Burnley")?.spellText).toBe("2019");
   });
 
   it("gives every page a unique title and description", () => {

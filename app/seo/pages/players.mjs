@@ -163,7 +163,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
 <p class="seo-lede"><strong>${n} players</strong> from VerveQ's games played for both ${esc(A.name)} and ${esc(B.name)}. The most recent of them is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}</p>
 ${cta("/verve-grid?ref=seo_wpf", "Play the football grid")}</div>
 <h2>Players who played for both clubs</h2>
-<p>Years are each player's spells at the club (loans included), sourced from Wikidata. Most recent first. Others may have played for both: this covers the players in VerveQ's games, not every squad ever.</p>
+<p>Years are each player's spells at the club (loans included), from Wikidata and the players' Wikipedia pages. Most recent first. Others may have played for both: this covers the players in VerveQ's games, not every squad ever.</p>
 ${table}
 ${direct.length ? `<h2>Players who moved directly between ${esc(A.name)} and ${esc(B.name)}</h2><ul>${direct
           .map((r) => `<li><strong>${esc(r.p.name)}</strong>: ${r.moves.map((m) => `${m.from === sa ? `${esc(A.name)} → ${esc(B.name)}` : `${esc(B.name)} → ${esc(A.name)}`} (${m.year})`).join(", ")}</li>`)
