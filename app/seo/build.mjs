@@ -26,7 +26,7 @@ import { ORIGIN, esc, renderBody, renderHead } from "./lib.mjs";
 import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
 import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
 import { buildQuizArchive } from "./pages/quizArchive.mjs";
-import { buildIntlQuizArchive } from "./pages/quizArchiveIntl.mjs";
+import { buildIntlQuizArchive, loadTranslations, questionKey } from "./pages/quizArchiveIntl.mjs";
 import { buildPairPages } from "./pages/pairs.mjs";
 import { buildPlayerPages } from "./pages/players.mjs";
 import { buildHome } from "./pages/home.mjs";
@@ -44,14 +44,14 @@ const EDITIONS_SNAPSHOT = path.join(HERE, "snapshots", "daily-editions.json");
 const HEAD_RE = /<!--seo:head:start-->[\s\S]*?<!--seo:head:end-->\n?/;
 const BODY_MARK = "<!--seo:body-->";
 
-async function fetchQuery(convexUrl, name, ok) {
+async function fetchQuery(convexUrl, name, ok, args = {}) {
   const url = `${convexUrl.replace(/\/$/, "")}/api/query`;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: `seoArchive:${name}`, args: {}, format: "json" }),
+        body: JSON.stringify({ path: `seoArchive:${name}`, args, format: "json" }),
         signal: AbortSignal.timeout(20000),
       });
       const json = await res.json();
@@ -65,14 +65,40 @@ async function fetchQuery(convexUrl, name, ok) {
   return null;
 }
 
+/** The game's French and Spanish of every question, on `q.tr`; the committed snapshot's if the game cannot be read. */
+async function addTranslations(convexUrl, live) {
+  const questions = live.days.flatMap((d) => d.questions);
+  await Promise.all(["fr", "es"].map(async (lang) => {
+    const ids = [...new Set(questions.map((q) => q.checksum).filter(Boolean))];
+    const parts = [];
+    for (let i = 0; i < ids.length; i += 400) parts.push(fetchQuery(convexUrl, "quizTranslations", Array.isArray, { locale: lang, checksums: ids.slice(i, i + 400) }));
+    const read = await Promise.all(parts);
+    const said = new Map(read.flatMap((r) => r ?? []).map((t) => [t.checksum, t]));
+    const kept = new Map();
+    if (read.includes(null) && existsSync(SNAPSHOT))
+      for (const q of JSON.parse(readFileSync(SNAPSHOT, "utf8")).days.flatMap((d) => d.questions)) if (q.tr?.[lang]) kept.set(questionKey(q), q.tr[lang]);
+    for (const q of questions) {
+      const t = said.get(q.checksum);
+      const options = t && q.options.map((o) => t.options[t.values.indexOf(o)]);
+      const tr = options?.every(Boolean) ? { question: t.question, options, explanation: t.explanation } : kept.get(questionKey(q));
+      if (tr) q.tr = { ...q.tr, [lang]: tr };
+    }
+  }));
+  for (const q of questions) delete q.checksum;
+}
+
 async function loadArchive({ refreshSnapshot }) {
   const convexUrl = process.env.VITE_CONVEX_URL;
   // DEV deployments are a clone and can drift; only prod is the archive of record.
   const live = convexUrl && /different-lynx-153/.test(convexUrl) ? await fetchQuery(convexUrl, "dailyQuizArchive", (v) => Array.isArray(v?.days)) : null;
   if (live) {
+    await addTranslations(convexUrl, live);
     if (refreshSnapshot) {
       mkdirSync(path.dirname(SNAPSHOT), { recursive: true });
-      writeFileSync(SNAPSHOT, JSON.stringify(live));
+      // What the hand-made files say already is not kept twice.
+      const byHand = { fr: loadTranslations("fr"), es: loadTranslations("es") };
+      const slim = (q) => ({ ...q, tr: byHand.fr[questionKey(q)] && byHand.es[questionKey(q)] ? undefined : q.tr });
+      writeFileSync(SNAPSHOT, JSON.stringify({ ...live, days: live.days.map((d) => ({ ...d, questions: d.questions.map(slim) })) }));
       console.log(`[seo] snapshot refreshed (${live.days.length} days)`);
     }
     return { archive: live, source: "live" };
@@ -272,10 +298,13 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const [{ archive, source }, editions] = await Promise.all([loadArchive({ refreshSnapshot }), loadEditions({ refreshSnapshot })]);
   const { players, careerPaths } = loadPlayers();
   const quiz = buildQuizArchive(archive);
+  const frQuiz = buildIntlQuizArchive(archive, "fr");
+  const esQuiz = buildIntlQuizArchive(archive, "es");
   const uniqueQuestions = [...new Map(archive.days.flatMap((d) => d.questions).filter((q) => !q.imageUrl).map((q) => [q.question, q])).values()];
   const playerPages = buildPlayerPages({ quizQuestions: uniqueQuestions });
   const ctx = {
     recentQuizDays: quiz.recentDays,
+    ofTheDay: { en: quiz.ofTheDay, fr: frQuiz.ofTheDay, es: esQuiz.ofTheDay },
     topicPages: quiz.topicPages,
     topPairPages: playerPages.topPairPages,
     careerSets: playerPages.careerSets,
@@ -287,8 +316,6 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const gamePages = buildGamePages(ctx);
   const intlPages = buildIntlGamePages(ctx);
   const dailyPages = buildDailyPages(editions, { en: otherGamesEn, fr: (key) => otherGames("fr", key), es: (key) => otherGames("es", key) });
-  const frQuiz = buildIntlQuizArchive(archive, "fr");
-  const esQuiz = buildIntlQuizArchive(archive, "es");
   const pages = [...gamePages, ...dailyPages, ...buildPairPages(), ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
   attachAlternates([home, ...pages], [...frQuiz.groups, ...esQuiz.groups]);
 

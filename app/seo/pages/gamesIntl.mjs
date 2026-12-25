@@ -146,6 +146,7 @@ export function buildIntlGamePages(ctx) {
 <p class="seo-lede">Chaque jour, VerveQ propose <strong>dix questions de foot, les mêmes pour tous les joueurs du monde</strong>. Une seule tentative. Réponds vite pour gagner plus de points, puis partage ton score avec tes potes.</p>
 ${cta("/daily?ref=seo_daily_fr", "Jouer au quiz du jour")}
 <p class="seo-note">${UI.fr.free}</p></div>
+${ctx.ofTheDay.fr?.html ?? ""}
 <h2>Comment ça marche</h2>
 <ul>
 <li><strong>Ça commence facile, puis ça se corse.</strong> La plupart des joueurs trouvent la première, environ un sur trois la dernière.</li>
@@ -159,6 +160,7 @@ ${cta("/daily?ref=seo_daily_fr", "Jouer au quiz du jour")}
 <p>Tu as raté un jour ? Tous les quiz passés sont publiés avec leurs réponses dans les <a href="/fr/quiz-foot/">archives du quiz foot</a>.</p>`,
     faqs: [
       { q: "À quelle heure change le quiz foot du jour ?", a: "Un nouveau quiz est publié chaque jour à minuit UTC, soit 2 h du matin en France l'été et 1 h l'hiver." },
+      ...(ctx.ofTheDay.fr ? [{ q: "Quelle est la question foot du jour ?", a: `Une question du dernier quiz terminé, et une nouvelle chaque jour. La dernière : « ${esc(ctx.ofTheDay.fr.question)} » La réponse est sur cette page. Pour dix nouvelles questions, joue au quiz du jour.` }] : []),
       { q: "Le quiz est-il gratuit ?", a: "Oui, entièrement gratuit, et tu peux jouer sans créer de compte." },
       { q: "Le jeu est-il en français ?", a: "Oui, VerveQ est disponible en français, en anglais et en espagnol." },
     ],
@@ -321,6 +323,7 @@ ${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, n
 <p class="seo-lede">Cada día VerveQ publica <strong>diez preguntas de fútbol, las mismas para todo el mundo</strong>. Un solo intento. Responde rápido para sumar más puntos y comparte tu resultado con tus amigos.</p>
 ${cta("/daily?ref=seo_daily_es", "Jugar el quiz de hoy")}
 <p class="seo-note">${UI.es.free}</p></div>
+${ctx.ofTheDay.es?.html ?? ""}
 <h2>Cómo funciona</h2>
 <ul>
 <li><strong>Empieza fácil y se complica.</strong> Casi todos aciertan la primera; la última, más o menos uno de cada tres.</li>
@@ -334,6 +337,7 @@ ${cta("/daily?ref=seo_daily_es", "Jugar el quiz de hoy")}
 <p>¿Te perdiste un día? Todos los quiz anteriores están publicados con sus respuestas en el <a href="/es/quiz-futbol/">archivo de preguntas de fútbol</a>.</p>`,
     faqs: [
       { q: "¿A qué hora cambia el quiz de fútbol diario?", a: "Cada día a medianoche UTC se publica un quiz nuevo." },
+      ...(ctx.ofTheDay.es ? [{ q: "¿Cuál es la pregunta de fútbol del día?", a: `Una pregunta del último quiz terminado, y una nueva cada día. La última: «${esc(ctx.ofTheDay.es.question)}» La respuesta está en esta página. Para diez preguntas nuevas, juega el quiz de hoy.` }] : []),
       { q: "¿Es gratis?", a: "Sí, totalmente gratis y puedes jugar sin crear una cuenta." },
       { q: "¿Está en español?", a: "Sí, VerveQ está disponible en español, inglés y francés." },
     ],

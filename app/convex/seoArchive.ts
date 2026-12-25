@@ -5,6 +5,8 @@ import { addDaysToDateKey } from "./lib/whosOlderRetention";
 import { buildDailyPairs, editionNumberForDate, olderSide, type WhosOlderPlayer } from "./lib/whosOlder";
 import { buildDailyBoards, lettersEditionForDate, publicTiles, type MissingLettersPlayer } from "./lib/missingLetters";
 import { forgottenEditionForDate, type ForgottenData } from "./lib/forgottenClub";
+import { fetchQuestionTranslation } from "./lib/contentI18n";
+import { publishable } from "./lib/quizArchive";
 import { resolveQuestionImageUrl } from "./lib/questionServe";
 import whosOlderPlayers from "./data/whos_older_players.json";
 import lettersPlayers from "./data/missing_letters_players.json";
@@ -15,9 +17,10 @@ import forgottenData from "./data/forgottenClub.json";
  * layer (app/seo/build.mjs) to publish /football-quiz/<date>/ pages.
  *
  * Only days strictly before today (UTC) are returned: today's quiz is still
- * being played and its answers must never be public. The frozen
- * `questionSnapshots` are exactly what players were served that day, so the
- * archive can't drift from the game. No user data is read.
+ * being played and its answers must never be public. The days and their
+ * questions come from the frozen `questionSnapshots`; the wording and the
+ * answer are the bank's of today, so a question corrected or taken out of the
+ * game is corrected or taken out here too. No user data is read.
  */
 const MAX_DAYS = 400;
 
@@ -38,25 +41,51 @@ export const dailyQuizArchive = query({
       const snapshots = row.questionSnapshots ?? [];
       if (snapshots.length === 0) continue;
       const questions = [];
+      let changed = 0;
       for (const s of snapshots) {
-        // Difficulty lives on the bank row, not the frozen snapshot.
         const bank = await ctx.db
           .query("quizQuestions")
           .withIndex("by_checksum", (q) => q.eq("checksum", s.checksum))
           .first();
+        const now = publishable(s, bank, s.checksum);
+        if (!now || now.changed) changed += 1;
+        if (!now) continue;
         questions.push({
+          checksum: s.checksum,
           difficulty: bank?.difficulty ?? null,
-          question: s.question,
-          options: s.options,
-          correctAnswer: s.correctAnswer,
-          explanation: s.explanation ?? null,
+          question: now.question,
+          options: now.options,
+          correctAnswer: now.correctAnswer,
+          explanation: now.explanation,
           category: s.category,
           imageUrl: await resolveQuestionImageUrl(ctx, s),
         });
       }
-      days.push({ date: row.date, questions });
+      if (questions.length > 0) days.push({ date: row.date, questions, changed });
     }
     return { today, days };
+  },
+});
+
+/** Two reads a question, and a query may do 4,096. */
+const MAX_TRANSLATIONS = 400;
+
+/**
+ * The game's own French or Spanish of archived questions, for the pages in
+ * those languages. `values` are the bank's options, in the same order as the
+ * translated `options`: pair by value, a day shows them in another order.
+ */
+export const quizTranslations = query({
+  args: { locale: v.union(v.literal("fr"), v.literal("es")), checksums: v.array(v.string()) },
+  handler: async (ctx, { locale, checksums }) => {
+    const out = [];
+    for (const checksum of checksums.slice(0, MAX_TRANSLATIONS)) {
+      const translation = await fetchQuestionTranslation(ctx, checksum, locale);
+      const bank = translation && (await ctx.db.query("quizQuestions").withIndex("by_checksum", (q) => q.eq("checksum", checksum)).first());
+      if (!bank || bank.options.length !== translation.options.length) continue;
+      out.push({ checksum, question: translation.question, values: bank.options, options: translation.options, explanation: translation.explanation ?? null });
+    }
+    return out;
   },
 });
 

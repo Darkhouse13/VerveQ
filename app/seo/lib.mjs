@@ -97,7 +97,7 @@ export function faqLd(faqs) {
     mainEntity: faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: stripTags(f.a) },
+      acceptedAnswer: { "@type": "Answer", text: stripTags(f.a).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&") },
     })),
   };
 }

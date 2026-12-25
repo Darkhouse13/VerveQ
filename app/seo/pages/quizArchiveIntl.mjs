@@ -1,7 +1,8 @@
 /**
  * French and Spanish quiz archives (/fr/quiz-foot/…, /es/quiz-futbol/…): the
  * same closed daily quizzes as /football-quiz/, translated. Translations live
- * in seo/translations/<lang>.json keyed by questionKey(); a day is published in
+ * in the game itself (`tr` on the question, build.mjs); seo/translations/<lang>.json,
+ * keyed by questionKey(), only helps when it cannot be read. A day is published in
  * a language only when EVERY one of its questions is translated, so nothing
  * half-translated ships. Same indexing rule as English: a day is indexable only
  * if most of its questions are appearing for the first time.
@@ -13,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
-import { TOPICS } from "./quizArchive.mjs";
+import { questionOfTheDay, TOPICS } from "./quizArchive.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,7 +22,7 @@ export function questionKey(q) {
   return createHash("sha1").update(`${q.question}\u0001${q.options.join("\u0001")}`).digest("hex").slice(0, 16);
 }
 
-function loadTranslations(lang) {
+export function loadTranslations(lang) {
   const file = path.resolve(HERE, `../translations/${lang}.json`);
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 }
@@ -47,6 +48,10 @@ const L = {
     dayTitle: (label) => [`Quiz foot du ${label} — questions et réponses | VerveQ`, `Quiz foot du ${label} — questions et réponses`, `Quiz foot du ${label} | VerveQ`],
     dayH1: (label) => `Quiz foot du ${label}`,
     dayLede: (n, long) => `Voici les ${n} questions du quiz foot du jour de VerveQ du ${long}, les mêmes pour tous les joueurs. Essaie-les, puis révèle chaque réponse. Le quiz en direct ne dure qu'un jour : celui de demain est toujours nouveau.`,
+    oneTitle: "La question foot du jour",
+    oneLede: (d) => `Une question tirée du quiz du ${d}. Réfléchis d'abord, puis ouvre la réponse.`,
+    oneAll: "Toutes les questions de ce jour-là, avec les réponses",
+    changed: "Depuis, une réponse au moins a changé : elle est corrigée ici, ou la question a été retirée.",
     dayDesc: (long, n, first) => `Le quiz foot VerveQ du ${long} : ${n} questions avec réponses et explications. ${first}`,
     similar: "D'autres questions du même genre",
     otherDays: "Autres jours",
@@ -112,6 +117,10 @@ const L = {
     dayTitle: (label) => [`Quiz de fútbol del ${label} — con respuestas | VerveQ`, `Quiz de fútbol del ${label} — con respuestas`, `Quiz de fútbol del ${label}`],
     dayH1: (label) => `Quiz de fútbol del ${label}`,
     dayLede: (n, long) => `Estas son las ${n} preguntas del quiz de fútbol diario de VerveQ del ${long}, las mismas para todos los jugadores. Pruébalas y descubre cada respuesta. El quiz en directo solo dura un día: el de mañana siempre es nuevo.`,
+    oneTitle: "La pregunta de fútbol del día",
+    oneLede: (d) => `Una pregunta del quiz del ${d}. Piensa primero y luego abre la respuesta.`,
+    oneAll: "Todas las preguntas de ese día, con respuestas",
+    changed: "Desde entonces ha cambiado al menos una respuesta: aquí está corregida, o la pregunta se ha retirado.",
     dayDesc: (long, n, first) => `El quiz de fútbol de VerveQ del ${long}: ${n} preguntas con respuestas y explicaciones. ${first}`,
     similar: "Más preguntas como estas",
     otherDays: "Otros días",
@@ -169,7 +178,7 @@ function clip(text) {
   return text.slice(0, 152).replace(/\s+\S*$/, "") + "…";
 }
 
-export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 12 } = {}) {
+export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 10 } = {}) {
   const loc = L[lang];
   const tr = loadTranslations(lang);
   const label = (iso, weekday = false) => {
@@ -178,7 +187,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
     return weekday ? `${loc.days[d.getUTCDay()]} ${s}` : s;
   };
   const translate = (q) => {
-    const t = tr[questionKey(q)];
+    const t = q.tr?.[lang] ?? tr[questionKey(q)];
     if (!t || !Array.isArray(t.options) || t.options.length !== q.options.length) return null;
     const idx = q.options.indexOf(q.correctAnswer);
     if (idx < 0) return null;
@@ -202,7 +211,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
     .filter((d) => d.tq.every(Boolean));
   const pages = [];
   const groups = [];
-  if (days.length === 0) return { pages, groups, dayCount: 0 };
+  if (days.length === 0) return { pages, groups, dayCount: 0, ofTheDay: null };
 
   const HOME = { name: loc.home, path: "/" };
   const HUB = { name: loc.hubName, path: loc.base };
@@ -212,7 +221,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
       ? `<p><img src="${esc(q.imageUrl)}" alt="${esc(loc.imageAlt(n))}" loading="lazy" decoding="async" width="400" height="240" style="width:100%;max-width:400px;height:240px;object-fit:contain;border-radius:8px;background:#fff"></p>`
       : "";
     const idx = q.options.indexOf(q.correctAnswer);
-    return `<div class="seo-q"><h3>${n}. ${esc(q.question)}</h3>${img}<ol>${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
+    return `<div class="seo-q"><h3>${n ? `${n}. ` : ""}${esc(q.question)}</h3>${img}<ol>${q.options.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
 <details class="seo-reveal"><summary>${esc(loc.show)}</summary><p><strong>${idx >= 0 ? `${letters[idx]}${lang === "fr" ? " : " : ": "}` : ""}${esc(q.correctAnswer)}</strong>.${q.explanation ? ` ${esc(q.explanation)}` : ""}${from ? ` <span class="seo-note">${from}</span>` : ""}</p></details></div>`;
   };
 
@@ -290,7 +299,8 @@ ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuent
       ],
       body: `<div class="seo-hero"><span class="seo-tag">${esc(long)}</span>
 <h1>${esc(loc.dayH1(label(day.date)))}</h1>
-<p class="seo-lede">${esc(loc.dayLede(day.tq.length, long))}</p>
+<p class="seo-lede">${esc(loc.dayLede(day.tq.length, long))}</p>${day.changed ? `
+<p class="seo-note">${esc(loc.changed)}</p>` : ""}
 ${cta(`/daily?ref=seo_quiz_day_${lang}`, loc.play)}</div>
 ${day.tq.map((q, n) => renderQ(q, n + 1)).join("\n")}
 ${topics.length ? `<h2>${esc(loc.similar)}</h2>${linkGrid(topics.map((t) => ({ href: t.page.path, label: loc.topicLink(t.name.replace(/^(la |le |l'|les |el |los |las )/i, "")), note: loc.nq(t.count) })))}` : ""}
@@ -345,5 +355,13 @@ ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuent
   });
   groups.push({ key: "hub", lang, path: loc.base, en: "/football-quiz/" });
 
-  return { pages, groups, dayCount: days.length };
+  const one = questionOfTheDay(days[0].tq);
+  const ofTheDay = one && {
+    question: one.question,
+    html: `<h2>${esc(loc.oneTitle)}</h2>
+<p>${esc(loc.oneLede(label(days[0].date)))}</p>
+${renderQ(one, null)}
+<p><a href="${loc.base}${days[0].date}/">${esc(loc.oneAll)}</a></p>`,
+  };
+  return { pages, groups, dayCount: days.length, ofTheDay };
 }

@@ -38,10 +38,16 @@ export const TOPICS = [
   { slug: "guess-the-footballer-picture-quiz", name: "Guess the player", cats: ["player_silhouette"], h1: "Guess the Footballer From the Picture" },
   { slug: "football-badge-quiz", name: "Club badges", cats: ["badge_identification"], h1: "Football Badge Quiz: Name the Club" },
 ];
-const MIN_TOPIC_QUESTIONS = 12;
+const MIN_TOPIC_QUESTIONS = 10;
 
 function topicFor(category) {
   return TOPICS.find((t) => t.cats.includes(category)) ?? null;
+}
+
+/** The one question of a finished quiz that stands on the daily page: no picture, and with something to learn if there is one. */
+export function questionOfTheDay(questions) {
+  const plain = questions.filter((q) => !q.imageUrl);
+  return plain.find((q) => q.explanation) ?? plain[0] ?? null;
 }
 
 function renderQuestion(q, n, { dateLink = null } = {}) {
@@ -54,14 +60,14 @@ function renderQuestion(q, n, { dateLink = null } = {}) {
   const letter = idx >= 0 ? `${letters[idx]}: ` : "";
   const explanation = q.explanation ? ` ${esc(q.explanation)}` : "";
   const from = dateLink ? ` <span class="seo-note">(from the <a href="${dateLink.href}">${esc(dateLink.label)}</a> quiz)</span>` : "";
-  return `<div class="seo-q"><h3>${n}. ${esc(q.question)}</h3>${img}<ol>${opts}</ol>
+  return `<div class="seo-q"><h3>${n ? `${n}. ` : ""}${esc(q.question)}</h3>${img}<ol>${opts}</ol>
 <details class="seo-reveal"><summary>Show answer</summary><p><strong>${letter}${esc(q.correctAnswer)}</strong>.${explanation}${from}</p></details></div>`;
 }
 
 export function buildQuizArchive(archive) {
   const days = [...(archive?.days ?? [])].sort((a, b) => (a.date < b.date ? 1 : -1));
   const pages = [];
-  if (days.length === 0) return { pages, recentDays: [], topicPages: [] };
+  if (days.length === 0) return { pages, recentDays: [], topicPages: [], ofTheDay: null };
 
   const recentDays = days.map((d) => ({ ...d, label: dateLabel(d.date) }));
 
@@ -167,7 +173,8 @@ ${faqSection(faqs)}
       ],
       body: `<div class="seo-hero"><span class="seo-tag">${esc(long)}</span>
 <h1>Football Quiz: ${esc(dateLabel(day.date))}</h1>
-<p class="seo-lede">These are the ${day.questions.length} questions every VerveQ player faced in the daily football quiz on ${esc(long)}. Try them yourself, then reveal each answer. The live quiz only runs for one day; tomorrow's is always new.</p>
+<p class="seo-lede">These are the ${day.questions.length} questions that every VerveQ player faced in the daily football quiz on ${esc(long)}. Try them yourself, then reveal each answer. The live quiz only runs for one day; tomorrow's is always new.</p>${day.changed ? `
+<p class="seo-note">At least one answer has changed since: it is corrected here, or the question is taken out.</p>` : ""}
 ${cta("/daily?ref=seo_quiz_day", "Play today's quiz")}</div>
 ${day.questions.map((q, n) => renderQuestion(q, n + 1)).join("\n")}
 ${topics.length ? `<h2>More questions like these</h2>${linkGrid(topics.map((t) => { const tp = topicPages.find((x) => x.topic.slug === t.slug); return { href: tp.page.path, label: `${t.name} quiz questions`, note: `${tp.count} questions` }; }))}` : ""}
@@ -223,5 +230,13 @@ ${monthsHtml}
 ${faqSection(hubFaqs)}`,
   });
 
-  return { pages, recentDays, topicPages };
+  const one = questionOfTheDay(days[0].questions);
+  const ofTheDay = one && {
+    question: one.question,
+    html: `<h2>Football question of the day</h2>
+<p>One question from the daily quiz of ${esc(dateLabel(days[0].date))}. Think first, then open the answer.</p>
+${renderQuestion(one, null)}
+<p><a href="/football-quiz/${days[0].date}/">All the questions from that day, with answers</a></p>`,
+  };
+  return { pages, recentDays, topicPages, ofTheDay };
 }

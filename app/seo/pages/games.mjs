@@ -125,6 +125,7 @@ export function buildGamePages(ctx) {
 <p class="seo-lede">Every day VerveQ serves <strong>ten football questions, the same ten for every player in the world</strong>. You get one attempt. Answer fast for bonus points, then share your score and find out who in your group chat actually knows their football.</p>
 ${cta("/daily?ref=seo_daily", "Play today's quiz — free")}
 <p class="seo-note">No download, no sign-up. Runs in your browser on phone or desktop.</p></div>
+${ctx.ofTheDay.en?.html ?? ""}
 <h2>How the daily quiz works</h2>
 <ul>
 <li><strong>It starts easy and gets harder.</strong> Most people get the first question, about one in three the last.</li>
@@ -144,6 +145,7 @@ ${linkGrid(archiveLinks)}` : ""}
 ${moreGames("daily-football-quiz")}`,
       faqs: [
         { q: "When does the daily football quiz reset?", a: "A new quiz goes live every day at midnight UTC. Everyone in the world gets the same ten questions until the next reset." },
+        ...(ctx.ofTheDay.en ? [{ q: "What is the football question of the day?", a: `One question from the last finished daily quiz, and a new one every day. The latest: “${esc(ctx.ofTheDay.en.question)}” The answer is on this page. For ten new ones, play today's quiz.` }] : []),
         { q: "Is the daily football quiz free?", a: "Yes. It is completely free and runs in your browser. You can play without creating an account." },
         { q: "Can I play yesterday's quiz?", a: 'You can read every previous quiz, with answers and explanations, in the <a href="/football-quiz/">football quiz archive</a>. Only today\'s quiz is scored.' },
         { q: "How is the daily quiz scored?", a: "Each correct answer is worth up to 100 points, and the points decay the longer you take, so fast correct answers score best. Wrong answers score zero." },
