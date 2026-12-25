@@ -1,6 +1,6 @@
 // The director. Every scene is a function of time, so it can be skipped, replayed, or rendered frame by frame into a reel.
 // t = seconds the viewer sees. s = seconds inside the scene (slow motion bends s against t).
-import {T,V,U,clamp,mix,seg,ss,easeOut,easeIn,back,bump} from './gpu.js';
+import {T,V,U,clamp,mix,seg,ss,easeOut,easeIn,back,bump,breathe} from './gpu.js';
 import {lin} from './parts.js';
 import {loadStage} from './stage.js';
 import {Figure,SKINS,HAIRS} from './actors.js';
@@ -17,9 +17,9 @@ export async function createWorld(canvas,progress){
  const st=await loadStage(canvas,progress),{G,S,env,fx,net,net2,banner,crowd}=st;S.matrixWorldAutoUpdate=false;const cam=new T.PerspectiveCamera(45,.5,.08,420);cam.layers.enable(0);
  const lib={gltf:st.pg,tex:st.tex,scene:S},clips=st.player?.clips||{};
  const K=n=>{const c=clips[n]||{};return{dur:1.2,disp:[0,0,0],...c,hit:c.contact?.t??.5,ball:c.contact?.ball||[.12,.17,.45]}};
- const hero=new Figure(lib,{hair:'hair_crop'}),keeper=new Figure(lib,{hair:'hair_crop',gloves:true,base:false}),men=[0,1,2,3].map(()=>new Figure(lib,{hair:'hair_crop'})),model=new Figure(lib,{hair:'hair_crop',base:false,shadow:false});
+ await breathe();const hero=new Figure(lib,{hair:'hair_crop'});await breathe();const keeper=new Figure(lib,{hair:'hair_crop',gloves:true,base:false}),men=[];for(let i=0;i<4;i++){await breathe();men.push(new Figure(lib,{hair:'hair_crop'}))}await breathe();const model=new Figure(lib,{hair:'hair_crop',base:false,shadow:false});
  model.root.traverse(o=>o.layers.set(2));
- const ball=makeBall(st),ball2=makeBall(st),cat=makeCat(st),fan=makeFan(st);
+ const ball=makeBall(st),ball2=makeBall(st),cat=makeCat(st);await breathe();const fan=makeFan(st);await breathe();
  const A=new T.Color(),B=new T.Color(),wA=new T.Color(),wB=new T.Color(),oA=lin(new T.Color(),ORANGE),oB=lin(new T.Color(),'#ffb25c');
  // ---------- state ----------
  let W=390,H=780,mode='title',arg={},t0=performance.now(),frozen=null,calm=false,left=1,goals=0,vA=0,vB=0,vT=-9,vD=1,vC=null,gz=[0,0],gzTo=[0,0],leftV=1,leftR=0,leftAt=0,lift=0,liftTo=0,plan=null,nopeAt=-9,phase=0,lastT=0,from=null,now_={},menOld=false,warming=false,side=0,sideTo=0;
@@ -248,7 +248,8 @@ export async function createWorld(canvas,progress){
  let pf=0,n=0,late=0,bench=0,half=false,calmN=0,ups=0,want=0,floor=-1; // floor: the last level that really ran late here
  const fans=()=>crowd.count([1,1,.85,.65,.45][G.tier]),dense=()=>G.info().w*G.scale/W;
  const step=()=>{if(want>G.tier){const d=dense();G.tier=want;G.scale=1;G.scale=Math.min(1,d/dense());fans()}else if(calmN>240&&ups<6){if(G.scale<1)G.scale=Math.min(1,G.scale/.86);else if(G.tier-1>floor){G.tier=want=G.tier-1;fans()}else return;ups++;calmN=0}};
- function pace(now){const d=now-pf;pf=now;if(seen<34||d<=0||d>400)return;const T=Math.max(15,gap*every);n++;if(d>T*1.35){late++;calmN=0}else calmN++;
+ let heavy=0,slow=false; // slow: even the plainest picture comes too late on this machine
+ function pace(now){const d=now-pf;pf=now;if(seen>34&&d<3000){heavy=Math.max(0,heavy+(d>(G.tier>2?75:150)?1:-1));if(heavy>90)slow=true}if(seen<34||d<=0||d>400)return;const T=Math.max(15,gap*every);n++;if(d>T*1.35){late++;calmN=0}else calmN++;
   if(n>=24||late>=7){if(late>=7){if(G.scale>.6&&dense()>.95)G.scale*=.86;else if(G.tier<4){if(want>G.tier)step();else{floor=Math.max(floor,G.tier);want=G.tier+1}}else half=true}n=late=0}}
  // fast screens (90 to 240 Hz) get an even 60-ish pictures a second instead of a race they lose; very slow phones an even 30
  let gap=16.7,every=1,seen=0,tk=0,lt=0;const gaps=[];
@@ -285,14 +286,17 @@ export async function createWorld(canvas,progress){
   st,G,cam,U,hero,
   calm(v){calm=v},size(w,h){W=w;H=h;G.size(w,h);if(!loop&&frozen==null)return},
   side(v){sideTo=v},lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},score(n){goals=n},nope(){nopeAt=(performance.now()-t0)/1000},
-  async warm(lines){progress(.92);warming=true;pads.warm(true);keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();
+  async warm(lines){progress(.92);warming=true;pads.warm(true);keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();await breathe();
+   const list=games.prepare();await G.compile(S,cam);progress(.95);if(gone)return;
    // draw every scene once at postage-stamp size so no shader or texture is prepared during play
    const w=W,h=H;W=64;H=128;G.size(64,128);const kit={p:'stripes',a:'#d0021b',b:'#111114',s:'#fff7f0',k:'#111114'};dress(hero,0,kit,9);club(kit);banner.set(BRAND,lines);const shots=[['title',[1,4]],['ask',[1]],['cat',[1.5,3,4.5]]];
-   for(const[m,ts]of shots){start(m,{no:9,i:0});for(const t of ts){frozen=t;frame(0,true)}}for(const n of[3,5]){this.shot(0,9,n,kit,'X');for(const t of[1,2.6,4.6,7,9.6,11,13,15]){frozen=t;frame(0,true)}}icon(0,kit,9);icons.clear();
-   for(const[n,ev,at]of games.prepare()){frozen=0;this.open(n);let u=.1;for(const[w,a]of ev){games.tell(n,w,a,u);u+=.05}frozen=at;frame(0,true)}
-   start('team',{list:[1,1,1,1,1].map(()=>({kit})),score:20,cats:1});frozen=1;frame(0,true);await new Promise(r=>setTimeout(r));if(gone)return;frozen=null;warming=false;pads.warm(false);W=w;H=h;G.size(w,h);
+   for(const[m,ts]of shots){start(m,{no:9,i:0});for(const t of ts){frozen=t;frame(0,true);await breathe()}}for(const n of[3,5]){this.shot(0,9,n,kit,'X');for(const t of[1,2.6,4.6,7,9.6,11,13,15]){frozen=t;frame(0,true);await breathe()}}await G.settled();icon(0,kit,9);icons.clear();await breathe();progress(.97);
+   for(const[n,ev,at]of list){frozen=0;this.open(n);let u=.1;for(const[w,a]of ev){games.tell(n,w,a,u);u+=.05}frozen=at;frame(0,true);await breathe()}
+   start('team',{list:[1,1,1,1,1].map(()=>({kit})),score:20,cats:1});frozen=1;frame(0,true);await breathe(0);if(gone)return;progress(.99);frozen=null;warming=false;pads.warm(false);W=w;H=h;G.size(w,h);
    // pick a starting quality by timing the heaviest view, so slow phones never see a slow first scene
-   {const px=new Uint8Array(4),R=G.R,gl=R.getContext(),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);this.shot(0,9,5,kit,'X');for(let k=0;k<4;k++){frozen=11.2;frame(0,true);sync();const a=performance.now();for(let i=0;i<5;i++){frozen=11.2+i*.03;frame(0,true);sync()}const ms=(performance.now()-a)/5;bench=ms;if(ms<[7,8.5,10.5,13][G.tier]||G.tier>=4)break;G.tier=G.tier+1;fans()}frozen=null}
+   {await G.settled();const px=new Uint8Array(4),gl=G.R.getContext(),one=async gently=>{const a=performance.now();frame(0,true);if(gently)await G.settled();else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const ms=performance.now()-a;await breathe(40);return ms};this.shot(0,9,5,kit,'X');
+    for(;;){frozen=11.2;let first=await one(true);if(first>150&&G.tier<4){first=await one(true);if(first>150){G.tier=want=4;fans();continue}}
+     const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=11.2+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}frozen=null}
    from=null;now_={};lastT=phase=0;hero.last=null;mode='title';progress(1);loop=true;G.R.setAnimationLoop(tick)},
   title(lines){club(BRAND);dress(hero,4,BRAND,9);banner.set({p:'plain',a:ORANGE,b:'#ffb25c'},lines);start('title');lift=liftTo},
   ask(i,no,kits,look){const f=snap();if(f&&mode==='home'&&vB!==1){f.hero=f.base=f.ball=null;f.swoop=true} // from the cat's face the camera flies back over the pitch: nothing may stand or fall in its way
@@ -309,7 +313,7 @@ export async function createWorld(canvas,progress){
   // at: where they will be once the camera has arrived, if the picture were lifted that much (null while the scene is not up yet)
  marks(at,z){const keep=lift,kn=near,ks=side;if(at!=null){if(!now_.T)return null;lift=at;near=z??near;side=sideTo;view(now_.T,0)}const o={},q=V(),r=V();for(const[id,p,hw,hh,d]of games.draw[mode]?games.marks(mode):mode==='home'?stop():pitch()){q.set(...p).project(cam);r.set(p[0]+(d?d[0]:hw),p[1]+(d?d[1]:hh),p[2]+(d?d[2]:0)).project(cam);o[id]={x:(q.x*.5+.5)*W,y:(.5-q.y*.5)*H,w:Math.abs(r.x-q.x)*W,h:Math.abs(r.y-q.y)*H}}if(at!=null){lift=keep;near=kn;side=ks;view(now_.C,lastT)}return o},pause(v){halt=v},close(z,now){nearTo=z;if(calm||now)near=z},when:()=>lastT,
   survey(C,k){start('survey',{C,cat:k,snap:1})},
-  after(){oldMen()},pads,
+  after(){oldMen()},pads,tooSlow:()=>slow,
   cues:cueList,icon,photo,
   // leaving the page: stop, and give the phone its memory back
   dispose(){if(gone)return;gone=true;loop=false;queue=[];G.R.setAnimationLoop(null);const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},

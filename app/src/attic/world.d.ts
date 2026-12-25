@@ -66,6 +66,8 @@ export interface AtticWorld {
     /** What stands in hole `i` of the cabinet. */
     picture(i: number, canvas: HTMLCanvasElement | null): void;
   };
+  /** Even the plainest picture comes too late on this machine: play the flat screens. */
+  tooSlow(): boolean;
   dispose?(): void;
 }
 

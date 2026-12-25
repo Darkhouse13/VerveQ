@@ -1,5 +1,5 @@
 // Loads the assets and builds the attic stadium. Knows nothing about the game or the shots.
-import {T,V,U,mat,ADD,COMMON,SHADOW,createGPU,clamp,mix,seg,ss} from './gpu.js';
+import {T,V,U,mat,ADD,COMMON,SHADOW,createGPU,breathe,clamp,mix,seg,ss} from './gpu.js';
 import * as P from './parts.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {crowd,plainFan,PLAINVS,FANVS} from './crowd.js';
@@ -17,12 +17,14 @@ export async function loadStage(canvas,progress){
  const tex={};for(const n of['cat_albedo','cat_detail','cat_eye','cat_fur','cat_trim','crowd_albedo','crowd_mask','fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'])tex[n]=Tx(n+'.webp');
  const [env,player,catj,eg,pg,cg,crg,fg,prg,ballg,aA,lA,aB,lB,aC,lC,lP,probe,pd,pn]=await Promise.all([J('env.json'),J('player.json'),J('cat.json'),M('env.glb'),M('player.glb'),M('cat.glb'),M('crowd.glb'),M('fan.glb'),Promise.resolve(null),M('ball.glb'),Tx('envA_albedo.webp'),Tx('envA_light.webp'),Tx('envB_albedo.webp',{an:2}),Tx('envB_light.webp',{an:1}),Tx('envC_albedo.webp',{an:2}),Tx('envC_light.webp',{an:1}),Tx('envP_light.webp',{an:1}),Tx('probe.webp',{flip:true}),Tx('player_detail.webp'),Tx('player_normal.webp')]);
  for(const n of catj?.textures||[])if(!tex[n])tex[n]=Tx(n+'.webp');for(const k in tex)tex[k]=await tex[k];
+ await breathe();
  // ---------- light from the baked probe ----------
  const v3=o=>V(o.R,o.G,o.B),LS=env.lightScale;U.uProbe.value=probe;U.uProbeS.value.copy(v3(LS.probe));const SHg=[0,1,2].map(()=>new Float32Array(9));
  {const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.drawImage(probe.image,0,0,64,32);const d=g.getImageData(0,0,64,32).data,s=[LS.probe.R,LS.probe.G,LS.probe.B];let W=0;
   for(let y=0;y<32;y++){const la=((y+.5)/32-.5)*Math.PI,cy=Math.cos(la);for(let x=0;x<64;x++){const lo=((x+.5)/64-.5)*2*Math.PI,n=[Math.cos(lo)*cy,Math.sin(la),Math.sin(lo)*cy],w=cy;W+=w;const b=[.282095,.488603*n[1],.488603*n[2],.488603*n[0],1.092548*n[0]*n[1],1.092548*n[1]*n[2],.315392*(3*n[2]*n[2]-1),1.092548*n[0]*n[2],.546274*(n[0]*n[0]-n[1]*n[1])];
    for(let k=0;k<3;k++){const e=(d[(y*64+x)*4+k]/255)**2*s[k];for(let i=0;i<9;i++)SHg[k][i]+=e*w*b[i]}}}
   const A=[1,2/3,2/3,2/3,.25,.25,.25,.25,.25],Bn=[.282095,.488603,.488603,.488603,1.092548,1.092548,.315392,1.092548,.546274];for(let k=0;k<3;k++)for(let i=0;i<9;i++)SHg[k][i]*=4*Math.PI/W*A[i]*Bn[i]}
+ await breathe();
  // ---------- rooms ----------
  const parts={};if(eg)eg.scene.traverse(o=>{if(o.isMesh)parts[/^mesh_\d|^$/.test(o.name)?o.parent.name:o.name]=o});const own=o=>{if(!o)return null;o.updateWorldMatrix(true,false);const m=new T.Mesh(o.geometry);o.matrixWorld.decompose(m.position,m.quaternion,m.scale);m.matrixAutoUpdate=false;m.updateMatrix();S.add(m);return m};
  const set=(n,m,o)=>{const x=own(parts[n]);if(x){x.material=m;if(o!==undefined)x.renderOrder=o}return x};
@@ -33,15 +35,17 @@ export async function loadStage(canvas,progress){
   for(const l of M.values()){const h=new T.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(new T.BufferAttribute(pa.count>65535?new Uint32Array(l):new Uint16Array(l),1));const bb=new T.Box3();for(const i of l)bb.expandByPoint(q.fromBufferAttribute(pa,i));h.boundingBox=bb;h.boundingSphere=bb.getBoundingSphere(new T.Sphere());let r=0;for(const i of l)r=Math.max(r,q.fromBufferAttribute(pa,i).distanceTo(h.boundingSphere.center));h.boundingSphere.radius=r;
    const m=new T.Mesh(h,x.material);m.matrixAutoUpdate=false;m.matrix.copy(x.matrix);m.matrixWorldNeedsUpdate=true;m.renderOrder=x.renderOrder;S.add(m);blocks.push({m,o:x.renderOrder,c:h.boundingSphere.center.clone().applyMatrix4(x.matrix)})}};
  const nearFirst=cam=>{for(const b of blocks)b.m.renderOrder=b.o+Math.min(.98,b.c.distanceTo(cam.position)/220)};
- cut(set('envA',P.roomMat(aA,lA,v3(LS.A),true),1));cut(set('envB',P.roomMat(aB,lB,v3(LS.B),false),2));if(aC)cut(set('envC',P.roomMat(aC,lC,v3(LS.C),false),2));set('envP',P.pitchMat(lP,v3(LS.P)),0);
+ cut(set('envA',P.roomMat(aA,lA,v3(LS.A),true),1));await breathe();cut(set('envB',P.roomMat(aB,lB,v3(LS.B),false),2));await breathe();if(aC)cut(set('envC',P.roomMat(aC,lC,v3(LS.C),false),2));set('envP',P.pitchMat(lP,v3(LS.P)),0);
  const flat=(f,u)=>mat({uniforms:u,side:T.DoubleSide,vertexShader:`varying vec2 vU;varying vec3 vP;varying float vZ;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vec4 v=viewMatrix*w;vZ=-v.z;gl_Position=projectionMatrix*v;}`,fragmentShader:COMMON+`varying vec2 vU;varying vec3 vP;varying float vZ;`+f});
  const lampK=[{value:new T.Color()},{value:new T.Color()}];['L','R'].forEach((s,i)=>set('lampBulb'+s,flat(`uniform vec3 k;void main(){gl_FragColor=vec4(film(k),coc(vZ));}`,{k:lampK[i]}),1));
  const moonU={value:1};set('moon',flat(`uniform float k;void main(){vec2 p=vU-.5;float n=vn(p*3.+vec2(uTime*.01,2.))*.6+vn(p*7.+vec2(uTime*.02,0.))*.4;vec3 sky=mix(vec3(.012,.03,.10),vec3(.05,.10,.24),smoothstep(-.4,.4,-p.y+.1))*1.5;vec2 m=p-vec2(.10,-.08);float r=length(m);float d=smoothstep(.205,.195,r);float cr=.72+.28*vn(m*22.)*vn(m*9.+4.)*2.;vec3 c=sky+vec3(.35,.5,.9)*exp(-r*7.)*.55;c=mix(c,vec3(.95,.97,1.)*cr*1.7,d);c=mix(c,c*.35+vec3(.02,.035,.07),smoothstep(.45,.8,n)*.75);float st=step(.9965,h21(floor(vU*90.)))*(.5+.5*sin(uTime*2.+vU.x*90.));c+=st*(1.-d);gl_FragColor=vec4(film(c*k),coc(vZ));}`,{k:moonU}),2);
  const qc=document.createElement('canvas');qc.width=256;qc.height=200;{const g=qc.getContext('2d');g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='84px "Bowlby One"';g.fillText('QUIZ',128,104)}const qt=new T.CanvasTexture(qc);qt.flipY=false;
  const tvU={quiz:{value:0},txt:{value:1},mood:{value:0},zap:{value:0},tq:{value:qt},on:{value:.35},A:{value:new T.Color()},B:{value:new T.Color()}};set('tv',flat(`uniform float on,quiz,txt,mood,zap;uniform sampler2D tq;uniform vec3 A,B;void main(){vec2 u=vU;float t=floor(uTime*24.);float n=h21(floor(u*vec2(120.,90.))+t);float l=.55+.45*sin(u.y*260.);float roll=smoothstep(.0,.08,abs(fract(u.y+uTime*.13)-.5));vec3 s=vec3(.35,.45,.6)*(n*.8+.1)*roll;vec3 club=mix(A,B,step(.5,fract(u.x*3.+uTime*.4)))*(.7+.5*n);vec3 c=mix(s*.45,club*1.6,smoothstep(.5,1.,on))*l*on;if(quiz>.01){vec2 w=u+vec2(sin(u.y*40.+uTime*9.)*.004,0.);vec3 g=mix(vec3(.02,.05,.16),vec3(.05,.16,.42),1.-length(u-.5)*1.3)*(.8+.3*n)*(.75+.25*l);g*=mix(.42,1.,txt);g=mix(g,vec3(.0,.30,.09)*(.7+.3*n),max(0.,mood));g=mix(g,vec3(.42,.03,.03)*(.7+.3*n),max(0.,-mood));g+=zap*vec3(.5,.6,.8)*smoothstep(.12,.0,abs(fract(u.y+zap*1.3)-.5));g+=txt*vec3(1.,.80,.35)*1.5*texture2D(tq,w).a*(.7+.3*l);c=mix(c,g,quiz);}vec2 q=abs(u-.5)*2.;c*=1.-pow(max(q.x,q.y),6.);gl_FragColor=vec4(film(c),coc(vZ));}`,tvU),2);
+ await breathe();
  // ---------- scoreboard with flip letters ----------
  const bc=document.createElement('canvas');bc.width=512;bc.height=200;const bt=new T.CanvasTexture(bc);bt.flipY=false;bt.anisotropy=4;let boardTxt=null;set('board',flat(`uniform sampler2D m;void main(){vec3 c=toLin(texture2D(m,vU).rgb);gl_FragColor=vec4(film(c*(uLamp*.55+uWake*.5+.03)),coc(vZ));}`,{m:{value:bt}}),1);
  function board(s){s=String(s);if(s===boardTxt)return;boardTxt=s;const g=bc.getContext('2d'),n=5,w=512/n;g.fillStyle='#0c0b0a';g.fillRect(0,0,512,200);const p=s.length>n?s.slice(0,n):s.padStart(Math.ceil((n+s.length)/2)).padEnd(n);g.font='118px "Bowlby One"';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<n;i++){g.fillStyle='#211e1b';g.beginPath();g.roundRect(i*w+5,14,w-10,172,10);g.fill();g.fillStyle='#2b2723';g.beginPath();g.roundRect(i*w+5,14,w-10,84,10);g.fill();g.save();g.translate(i*w+w/2,106);g.scale(.82,1);g.fillStyle='#f6e6c4';g.fillText(p[i],0,0);g.restore();g.fillStyle='#0c0b0a';g.fillRect(i*w+5,98,w-10,4)}bt.needsUpdate=true}
+ await breathe();
  // ---------- goal, nets, lights, particles ----------
  const net=new P.Net(S),net2=new P.Net(S,43,-1),banner=new P.Banner(S);banner.mesh.position.set(0,14.6,-9.2);
  const gb=P.bulbs(S,env.goalBulbs.flat(),.5),sb=P.bulbs(S,env.stringBulbs.flat(),2.6);
@@ -51,7 +55,7 @@ export async function loadStage(canvas,progress){
  const ballG=P.glow(S),catG=[P.glow(S),P.glow(S)];
  const fx={conf:P.confetti(S),drops:P.drops(S),drops2:P.drops(S,60),smoke:P.smoke(S),dust:P.dust(S),trail:P.trail(S)};
  let cr;{let geo=null;crg?.scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('crowdFan'))geo=o.geometry});let t=tex.crowd_albedo;if(!t){t=new T.DataTexture(new Uint8Array([205,160,115,255]),1,1);t.needsUpdate=true}cr=crowd(S,env.seats,geo||plainFan(),t,{vs:geo?FANVS:PLAINVS},tex.crowd_mask)}
- const cc=new T.Color();
+ await breathe();const cc=new T.Color();
  // ---------- light desk: every scene calls this once per frame ----------
  const C=env.colours,cLamp=lin(new T.Color(),C.lamp),cMoon=lin(new T.Color(),C.moon),cWake=lin(new T.Color(),C.wake),mx=Math.max;const nrm=c=>c.multiplyScalar(1/mx(c.r,c.g,c.b));nrm(cLamp);nrm(cMoon);nrm(cWake);
  U.uKeyPos.value=env.lamps.map(l=>V(...l.rimCentre));U.uMoonDir.value.copy(md).negate().setY(.45).normalize();

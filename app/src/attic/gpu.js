@@ -7,6 +7,8 @@ export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,seg=(t,a,b)=>clamp((t-a)/(b-a));
 export const ss=k=>k*k*(3-2*k),easeOut=k=>1-(1-k)**3,easeIn=k=>k*k*k,back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2;
 export const bump=(t,a,b,c,d)=>ss(seg(t,a,b))*(1-ss(seg(t,c,d)));
+// Getting the attic ready takes seconds on a phone. It is done in small pieces, and between two pieces the page may answer a tap or draw.
+let since=0;export const breathe=async(ms=8)=>{if(document.hidden||performance.now()-since<ms)return;await new Promise(r=>setTimeout(r));since=performance.now()};
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 const v1=x=>({value:x});
@@ -47,7 +49,7 @@ export const mat=(o)=>new T.ShaderMaterial({...o,uniforms:{...U,...(o.uniforms||
 const FS='varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 export function createGPU(canvas){
  const R=new T.WebGLRenderer({canvas,antialias:false,alpha:false,stencil:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
- R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.autoClear=false;R.info.autoReset=false;T.ColorManagement.enabled=false;
+ R.outputColorSpace=T.LinearSRGBColorSpace;R.toneMapping=T.NoToneMapping;R.autoClear=false;R.info.autoReset=false;R.debug.checkShaderErrors=false;T.ColorManagement.enabled=false;
  const tri=new T.BufferGeometry();tri.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
  const quad=new T.Mesh(tri);quad.frustumCulled=false;const qs=new T.Scene();qs.add(quad);const qc=new T.Camera();
  const rt=(o={})=>new T.WebGLRenderTarget(4,4,{depthBuffer:false,type:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,...o});
@@ -98,5 +100,18 @@ export function createGPU(canvas){
   Mbright.uniforms.a.value=main.texture;Mbright.uniforms.px.value.set(2/w,2/h);pass(Mbright,b1);
   Mblur.uniforms.a.value=b1.texture;Mblur.uniforms.px.value.set(1.6/b1.width,0);pass(Mblur,b2);Mblur.uniforms.a.value=b2.texture;Mblur.uniforms.px.value.set(0,1.6/b1.height);pass(Mblur,b1);
   const u=Mout.uniforms;u.a.value=main.texture;u.d.value=disc.texture;u.b.value=b1.texture;u.fx.value.set(fx.fringe||0,(U.uTime.value*7)%10,fx.flash||0,fx.glow??.85);u.tint.value.set(fx.tint||'#ffffff');pass(Mout,null)}
- return{R,render,shadows,get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
+ // Every effect is handed to the phone's graphics driver at once, and it works on them in the background; asking for them one by one would hold the page up for each.
+ async function compile(scene,cam){const was=quad.material;for(const m of[Mdown,Mdisc,Mbright,Mblur,Mout]){quad.material=m;R.compile(qs,qc)}quad.material=was;
+  const seen=new Set(),all=[];scene.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine)all.push(o)});
+  for(const o of all){const own=o.material,kids=o.children;o.children=[];R.compile(o,cam,scene);
+   const g=o.geometry,kind=[!!o.isSkinnedMesh,!!o.isInstancedMesh,g.morphAttributes.position?.length||0,g.morphAttributes.normal?.length||0,!!g.morphAttributes.color].join();
+   if(o.layers.isEnabled(1)&&!seen.has(kind)){seen.add(kind);o.material=Mdep;R.compile(o,cam,scene);o.material=own}
+   o.children=kids;await breathe()}
+  const end=performance.now()+15000,left=()=>R.info.programs.some(p=>!p.isReady());while(left()&&performance.now()<end)await new Promise(r=>setTimeout(r,16));
+  for(const p of R.info.programs){p.getUniforms();p.getAttributes();await breathe()}
+  const T2=new Set();for(const o of all)for(const m of[].concat(o.material))for(const k in m.uniforms||{}){const t=m.uniforms[k].value;if(t?.isTexture&&!t.isDepthTexture&&!t.isRenderTargetTexture&&t.image&&t.version>0)T2.add(t)}
+  for(const t of T2){R.initTexture(t);await breathe()}}
+ // Until the graphics chip has drawn all it was given. A plain read-back would hold the page up for as long as that takes.
+ async function settled(){const gl=R.getContext(),s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!s)return;gl.flush();const end=performance.now()+15000;while(gl.getSyncParameter(s,gl.SYNC_STATUS)!==gl.SIGNALED&&!gl.isContextLost()&&performance.now()<end)await new Promise(r=>setTimeout(r,4));gl.deleteSync(s)}
+ return{R,render,shadows,compile,settled,get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
 }

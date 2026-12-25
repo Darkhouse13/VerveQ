@@ -16,6 +16,7 @@ import { firstRoundWait } from "./gameUp";
  *  - worst_inp_ms / p_high_inp_count — worst event-timing duration and how
  *    many interactions exceeded 200ms (the "needs improvement" INP line)
  *  - long_task_count / long_task_total_ms — main-thread stalls >50ms
+ *  - room — whether the games were played in 3D
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
  *    the first round showed (null: none did, they left first or had played today)
  *  - device class context (memory, cores, connection) to separate "slow
@@ -23,6 +24,12 @@ import { firstRoundWait } from "./gameUp";
  */
 
 let armed = false;
+
+/** How the 3D room went on this visit: "on", or "off" where every game is flat. Null when it was never asked for or is still on its way. */
+let room: "on" | "off" | null = null;
+export const noteRoom = (status: string): void => {
+  room = status === "on" || status === "off" ? status : room;
+};
 
 export function armPerfVitals(): void {
   if (armed || typeof PerformanceObserver === "undefined") return;
@@ -88,6 +95,7 @@ export function armPerfVitals(): void {
       interaction_count: interactionCount,
       long_task_count: longTaskCount,
       long_task_total_ms: Math.round(longTaskTotalMs),
+      room,
       opened_on: wait?.path ?? null,
       first_round_ms: wait?.ms ?? null,
       device_memory_gb: nav.deviceMemory ?? null,

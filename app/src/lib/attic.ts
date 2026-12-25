@@ -7,11 +7,12 @@
  *   idle     nobody has asked for it yet
  *   loading  on its way
  *   on       ready
- *   off      this phone cannot run it, lost it, or the player will not wait:
+ *   off      this phone cannot run it, is too slow for it, lost it, or the player will not wait:
  *            every game falls back to its flat screen, and stays there
  */
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticWorld } from "@/attic/world.js";
+import { noteRoom } from "./perfVitals";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
 export const ATTIC_BASE = "/attic/v1/";
@@ -38,6 +39,7 @@ function emit() {
 function set(next: AtticStatus) {
   if (status === next) return;
   status = next;
+  noteRoom(next);
   emit();
 }
 
@@ -106,8 +108,9 @@ async function build(): Promise<boolean> {
     made.calm(reducedMotion());
     made.size(window.innerWidth, window.innerHeight);
     await made.warm(["FORGOTTEN", "CLUB"]);
-    if (canvas !== c) {
+    if (canvas !== c || made.tooSlow()) {
       made.dispose?.();
+      if (canvas === c) drop("off");
       return false;
     }
     world = made;
@@ -160,6 +163,8 @@ export const attic = {
       c.remove();
       world?.pads.use(null);
       world?.pause(true);
+      // It crawled on the screen that is being left: the next ones are flat.
+      if (world?.tooSlow()) drop("off");
     };
   },
 
