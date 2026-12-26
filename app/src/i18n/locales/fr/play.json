@@ -509,6 +509,8 @@
     "endlessSubtitle": "Infini",
     "correct": "Bonne réponse",
     "wrong": "Raté",
+    "few_one": "Environ {{count}} joueur sur 10 y arrive",
+    "few_other": "Environ {{count}} joueurs sur 10 y arrivent",
     "forfeited": "Manche manquée",
     "standing_one": "Mieux que {{pct}} % des {{count}} joueurs du jour",
     "standing_other": "Mieux que {{pct}} % des {{count}} joueurs du jour",

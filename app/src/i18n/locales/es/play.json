@@ -509,6 +509,8 @@
     "endlessSubtitle": "Infinito",
     "correct": "Correcto",
     "wrong": "Fallo",
+    "few_one": "Lo acierta más o menos {{count}} de cada 10",
+    "few_other": "Lo aciertan más o menos {{count}} de cada 10",
     "forfeited": "Ronda perdida",
     "standing_one": "Mejor que el {{pct}} % de {{count}} jugador de hoy",
     "standing_other": "Mejor que el {{pct}} % de los {{count}} jugadores de hoy",

@@ -33,6 +33,7 @@ import {
 } from "./lib/dailyGames";
 import players from "./data/missing_letters_players.json";
 import morePlayers from "./data/missing_letters_more.json";
+import { fewGet } from "./lib/lettersShare";
 import type { Doc, Id } from "./_generated/dataModel";
 import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram";
 
@@ -69,6 +70,7 @@ function revealOf(round: Round) {
     first: round.first ?? null,
     forfeit: round.forfeit ?? null,
     correct: round.correct ?? false,
+    few: fewGet(round.id, round.tier),
   };
 }
 

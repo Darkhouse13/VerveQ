@@ -27,6 +27,8 @@ import {
   stillBlank,
 } from "../../convex/lib/missingLetters";
 import { guess } from "../../convex/missingLetters";
+import { fewGet } from "../../convex/lib/lettersShare";
+import shares from "../../convex/data/lettersShare.json";
 import { seededRandom } from "../../convex/lib/whosOlder";
 import { countryName } from "@/lib/countryName";
 import { missingLettersShortLinkTarget } from "@/lib/playShortLink";
@@ -111,6 +113,20 @@ describe("Missing Letters boards", () => {
     expect(isCorrectGuess(plain, "MA")).toBe(false);
     expect(isCorrectGuess(plain, "M")).toBe(false);
     expect(normalizeGuess("a-b c1")).toBe("ABC");
+  });
+});
+
+describe("Missing Letters, how many get a name", () => {
+  it("is told after the answer, for the hard ones only", async () => {
+    for (const [tier, names] of Object.entries(shares)) {
+      for (const [id, tenth] of Object.entries(names)) {
+        expect(tenth).toBeGreaterThanOrEqual(1);
+        expect(fewGet(id, tier)).toBe(tenth <= 4 ? tenth : null);
+      }
+    }
+    expect(fewGet("Q0", "easy")).toBeNull();
+    // Nothing of it with the board still open: it would be a clue.
+    expect(read("convex/missingLetters.ts").match(/fewGet\(/g)).toHaveLength(1);
   });
 });
 

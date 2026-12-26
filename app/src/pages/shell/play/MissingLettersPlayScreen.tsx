@@ -79,7 +79,7 @@ type Tier = Reveal["tier"];
 
 /** How long a reveal holds before the next board. A miss holds longer: the
  *  player needs to read the name they didn't get. */
-const REVEAL_HOLD_MS = { right: 1900, wrong: 3000 } as const;
+const REVEAL_HOLD_MS = { right: 1900, rightAndFew: 2700, wrong: 3000 } as const;
 /** A tap during the reveal skips it — but not the tap that answered. */
 const SKIP_GUARD_MS = 450;
 
@@ -443,7 +443,7 @@ export default function MissingLettersPlayScreen() {
     if (!reveal) return;
     const id = window.setTimeout(
       () => setReveal(null),
-      reveal.correct ? REVEAL_HOLD_MS.right : REVEAL_HOLD_MS.wrong,
+      !reveal.correct ? REVEAL_HOLD_MS.wrong : reveal.few ? REVEAL_HOLD_MS.rightAndFew : REVEAL_HOLD_MS.right,
     );
     return () => window.clearTimeout(id);
   }, [reveal]);
@@ -852,6 +852,8 @@ export default function MissingLettersPlayScreen() {
           : { label: t("missingLetters.wrong"), right: false }
     : null;
 
+  const few = reveal?.few ? t("missingLetters.few", { count: reveal.few }) : null;
+
   // Leaving an endless run with points on the board loses it; a daily
   // resumes where it was left, so it leaves without asking.
   const exitConfirm =
@@ -884,7 +886,7 @@ export default function MissingLettersPlayScreen() {
             nudge={nudgeEmpty}
             told={
               reveal && verdict
-                ? { name: reveal.name, blanks: board.blanks, guess: board.blanks.map((idx) => reveal.guess?.[reveal.hidden.indexOf(idx)] ?? null), correct: reveal.correct, verdict: verdict.label }
+                ? { name: reveal.name, blanks: board.blanks, guess: board.blanks.map((idx) => reveal.guess?.[reveal.hidden.indexOf(idx)] ?? null), correct: reveal.correct, verdict: verdict.label, few }
                 : null
             }
             busy={busy}
@@ -985,6 +987,7 @@ export default function MissingLettersPlayScreen() {
             >
               {reveal.name}
             </span>
+            {few && <p className="text-center text-body-sm text-muted-foreground" data-testid="missing-letters-few">{few}</p>}
           </div>
         ) : (
           <div className="shrink-0 flex flex-col gap-1.5">

@@ -22,7 +22,7 @@ export interface LettersViewProps {
   typed: ReadonlyArray<string | null>;
   cursor: number;
   nudge: boolean;
-  told: { name: string; blanks: ReadonlyArray<number>; guess: ReadonlyArray<string | null>; correct: boolean; verdict: string } | null;
+  told: { name: string; blanks: ReadonlyArray<number>; guess: ReadonlyArray<string | null>; correct: boolean; verdict: string; few: string | null } | null;
   busy: boolean;
   onLetter: (letter: string) => void;
   onDelete: () => void;
@@ -148,8 +148,9 @@ export function LettersView(p: LettersViewProps) {
         {told && (
           <div className="at-pv" data-ok={told.correct}>
             <b className="at-big">{told.verdict}</b>
-            <span className="at-paper" data-testid="missing-letters-answer">
-              {told.name}
+            <span className="at-paper">
+              <i data-testid="missing-letters-answer">{told.name}</i>
+              {told.few && <i data-testid="missing-letters-few">{told.few}</i>}
             </span>
           </div>
         )}

@@ -509,6 +509,8 @@
     "endlessSubtitle": "Endless",
     "correct": "Correct",
     "wrong": "Wrong",
+    "few_one": "Only about {{count}} in 10 get this one",
+    "few_other": "Only about {{count}} in 10 get this one",
     "forfeited": "Round missed",
     "standing_one": "Better than {{pct}}% of today's {{count}} player",
     "standing_other": "Better than {{pct}}% of today's {{count}} players",
