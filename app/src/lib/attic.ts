@@ -64,9 +64,11 @@ function set(next: AtticStatus) {
 }
 
 /** A connection that said so itself: do not make it ask for eight megabytes. */
-export function slowConnection(): boolean {
+export const slowConnection = (): boolean => connectionSays() !== null;
+function connectionSays(): "saver" | "2g" | null {
   const c = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
+  if (c?.saveData === true) return "saver";
+  return /(^|-)2g$/.test(c?.effectiveType ?? "") ? "2g" : null;
 }
 
 /** What the 3D needs to arrive while someone waits: about 5 MB. */
@@ -92,7 +94,7 @@ export function pageCameSlowly(): boolean {
 export const reducedMotion = (): boolean => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /** Why it went, for the statistics. */
-type Why = "late" | "crawled" | "lost" | "failed" | "asked";
+type Why = "late" | "crawled" | "lost" | "failed" | "asked" | "saver" | "2g";
 
 /** Gives the phone its memory back, for good. */
 function drop(why: Why) {
@@ -274,9 +276,9 @@ export const attic = {
   /** Whether `scene` can be shown this moment. */
   has: (scene: AtticScene): boolean => status === "on" && (world?.has(scene) ?? false),
 
-  /** The player will not wait, or chose the plain screens. */
+  /** The player will not wait, or the phone is to save data, or its line is a very slow one. */
   giveUp() {
-    if (status !== "on") drop("asked");
+    if (status !== "on") drop(connectionSays() ?? "asked");
   },
 
   /**

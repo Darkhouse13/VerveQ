@@ -21,7 +21,7 @@ import { firstRoundWait } from "./gameUp";
  *    many interactions exceeded 200ms (the "needs improvement" INP line)
  *  - long_task_count / long_task_total_ms — main-thread stalls >50ms
  *  - room — whether the games were played in 3D ("kept-off": an earlier visit showed that this phone is too slow)
- *  - room_why — why it ended ("late", "crawled", "lost", "failed", "asked"), and
+ *  - room_why — why it ended ("late", "crawled", "lost", "failed", "asked", "saver", "2g"), and
  *    flat_why — why a game began without waiting for it ("page", "line", "tap")
  *  - room_files_ms / _built_ms / _compiled_ms / _drawn_ms / _ready_ms — when each step of making it ready was done
  *  - room_for — what it was made ready for first: a game, or "home"

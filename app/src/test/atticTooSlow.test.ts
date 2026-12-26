@@ -97,6 +97,22 @@ describe("a machine too slow for the 3D", () => {
     clock.mockRestore();
   });
 
+  it("says why there is no 3D: data saver, a very slow line, or the player's own tap", async () => {
+    for (const [connection, why] of [
+      [{ saveData: true, effectiveType: "4g" }, "saver"],
+      [{ saveData: false, effectiveType: "slow-2g" }, "2g"],
+      [{ saveData: false, effectiveType: "3g" }, "asked"],
+      [undefined, "asked"],
+    ] as const) {
+      Object.defineProperty(navigator, "connection", { value: connection, configurable: true });
+      const attic = await fresh();
+      const { whyFlat } = await import("@/lib/perfVitals");
+      attic.giveUp();
+      expect([attic.status(), whyFlat()]).toEqual(["off", why]);
+    }
+    Reflect.deleteProperty(navigator, "connection");
+  });
+
   it("does not call a phone slow for the time it lay locked", async () => {
     let come = () => undefined as void;
     world.files = new Promise<void>((r) => (come = r));
