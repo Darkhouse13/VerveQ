@@ -88,7 +88,6 @@
     "failedToStart": "Failed to start survival",
     "tabSwitchWarning": "Don't switch tabs — it will cost you",
     "closeCheckSpelling": "Close! Check your spelling.",
-    "ambiguousSurname": "More than one player has that surname — type the full name.",
     "typoAccepted": "Close enough — we counted {{answer}}",
     "surnameAccepted": "Surname accepted: {{answer}}",
     "hiddenAnswerFound": "Hidden answer found!",

@@ -371,8 +371,7 @@ async function isKnownFootballer(ctx: Pick<MutationCtx, "db">, guess: string): P
     .withSearchIndex("search_text", (q) => q.search("searchText", words).eq("sport", "football"))
     .take(12);
   const found = hits.flatMap((h) => [h.name, [h.firstName, h.lastName].filter(Boolean).join(" ")]).filter(Boolean);
-  const best = findBestMatch(guess, found, { acceptSurname: true });
-  return best.matched || best.ambiguousSurname;
+  return findBestMatch(guess, found, { acceptSurname: true }).matched;
 }
 
 async function incrementCompletedCareerGame(

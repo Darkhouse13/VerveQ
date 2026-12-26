@@ -7,7 +7,7 @@
  * the server. The client only renders what the server projects: the initials,
  * the masked name (letters are filled in exclusively by server-side help-ladder
  * responses — the full name never reaches the client while a round is live),
- * the current pot, and the outcome flags (close call / ambiguous surname /
+ * the current pot, and the outcome flags (close call /
  * typo / hidden answer / earned life).
  *
  * Reveal Ladder rules, for orientation:
@@ -481,7 +481,7 @@ function SurvivalRun({
         guess: guess.trim(),
       });
 
-      // Close call / ambiguous surname: shake, keep input, free retry
+      // Close call: shake, keep input, free retry
       if (res.closeCall) {
         setCloseCallShake(true);
         setTimeout(() => setCloseCallShake(false), 600);
@@ -490,9 +490,7 @@ function SurvivalRun({
           message:
             "wrongInitials" in res && res.wrongInitials
               ? t("survival.wrongInitials", { initials: challenge?.initials ?? "" })
-              : res.ambiguousSurname
-                ? t("survival.ambiguousSurname")
-                : t("survival.closeCheckSpelling"),
+              : t("survival.closeCheckSpelling"),
         });
         setSubmitting(false);
         return;

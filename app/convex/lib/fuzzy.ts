@@ -58,17 +58,16 @@ export interface MatchResult {
   matchedPlayer: string;
   closeCall: boolean;
   typoAccepted: boolean;
-  /** Matched via an unambiguous surname (name suffix) rather than the full name. */
+  /** Matched via the surname (name suffix) rather than the full name. */
   surnameMatch: boolean;
-  /** Guess matched the surname of 2+ valid players — the full name is needed. */
-  ambiguousSurname: boolean;
 }
 
 export interface FindBestMatchOptions {
   /**
    * Accept a guess that names only the surname (any word-suffix of the full
-   * name, e.g. "De Bruyne" or "Bruyne" for "Kevin De Bruyne") when exactly one
-   * valid player carries it. Off by default so full-name modes (Career Path,
+   * name, e.g. "De Bruyne" or "Bruyne" for "Kevin De Bruyne"). Any valid
+   * player will do, so a shared one goes to the closest spelling, then to the
+   * first listed ("Kane" is Harry, not Herbie). Off by default so full-name modes (Career Path,
    * logo answers) keep their stricter contract.
    */
   acceptSurname?: boolean;
@@ -110,7 +109,6 @@ export function findBestMatch(
       closeCall: false,
       typoAccepted: false,
       surnameMatch: false,
-      ambiguousSurname: false,
     };
   }
   let bestDistance = Infinity;
@@ -138,7 +136,6 @@ export function findBestMatch(
       closeCall: false,
       typoAccepted: false,
       surnameMatch: false,
-      ambiguousSurname: false,
     };
   }
 
@@ -150,18 +147,16 @@ export function findBestMatch(
       closeCall: false,
       typoAccepted: true,
       surnameMatch: false,
-      ambiguousSurname: false,
     };
   }
 
   if (options.acceptSurname && normalizedGuess.length >= 2) {
-    const surnameHits: Array<{ player: string; distance: number }> = [];
+    let hit: { player: string; distance: number } | null = null;
     for (const player of validPlayers) {
-      const dist = bestSurnameDistance(normalizedGuess, normalizeAnswer(player));
-      if (dist !== null) surnameHits.push({ player, distance: dist });
+      const distance = bestSurnameDistance(normalizedGuess, normalizeAnswer(player));
+      if (distance !== null && (hit === null || distance < hit.distance)) hit = { player, distance };
     }
-    if (surnameHits.length === 1) {
-      const hit = surnameHits[0];
+    if (hit) {
       return {
         matched: true,
         distance: hit.distance,
@@ -169,18 +164,6 @@ export function findBestMatch(
         closeCall: false,
         typoAccepted: hit.distance > 0,
         surnameMatch: true,
-        ambiguousSurname: false,
-      };
-    }
-    if (surnameHits.length >= 2) {
-      return {
-        matched: false,
-        distance: Math.min(...surnameHits.map((hit) => hit.distance)),
-        matchedPlayer: bestPlayer,
-        closeCall: true,
-        typoAccepted: false,
-        surnameMatch: false,
-        ambiguousSurname: true,
       };
     }
   }
@@ -197,6 +180,5 @@ export function findBestMatch(
     closeCall,
     typoAccepted: false,
     surnameMatch: false,
-    ambiguousSurname: false,
   };
 }

@@ -9,7 +9,8 @@ vi.mock("@convex-dev/auth/server", () => ({ getAuthUserId: vi.fn(async () => "u1
 
 import known from "../../convex/data/known_players.json";
 import { ensureDailySurvivalChallenge, initialsOf, submitGuess } from "../../convex/survivalSessions";
-import { build, initialsOf as builtInitials } from "../../scripts/build-known-players.mjs";
+import also from "../../convex/data/survival_also.json";
+import { build, buildAlso, initialsOf as builtInitials } from "../../scripts/build-known-players.mjs";
 
 type Row = { date: string; survivalChallenges: Array<{ initials: string; primaryPlayer: string; validPlayers: string[] }> };
 const fame = new Map((known as Array<{ name: string; fame?: number }>).map((p) => [p.name, p.fame]));
@@ -33,6 +34,7 @@ function ctx(rows: Row[] = []) {
 describe("Survival's players", () => {
   it("the list is built from the other games' lists as they are now", () => {
     expect(known).toEqual(build());
+    expect(also).toEqual(buildAlso(known));
     for (const p of known) expect(builtInitials(p.name)).toBe(initialsOf(p.name));
   });
 
@@ -60,6 +62,14 @@ describe("Survival's players", () => {
     ["JC", "Johan Cruyff"],
     ["RB", "Roberto Baggio"],
     ["MO", "Martin Odegaard"],
+    ["GB", "George Best"],
+    ["GB", "best"],
+    ["HK", "kane"],
+    ["LM", "modric"],
+    ["AA", "Álvaro Arbeloa"],
+    ["PR", "Paolo Rosi"],
+    ["DL", "Denis Law"],
+    ["TA", "Tony Adams"],
   ])("%s takes %s", async (initials, guess) => {
     const session = {
       _id: "s1",

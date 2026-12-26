@@ -88,7 +88,6 @@
     "failedToStart": "No se pudo iniciar la supervivencia",
     "tabSwitchWarning": "No cambies de pestaña — te costará caro",
     "closeCheckSpelling": "¡Casi! Revisa la ortografía.",
-    "ambiguousSurname": "Más de un jugador tiene ese apellido — escribe el nombre completo.",
     "typoAccepted": "Casi — contamos {{answer}}",
     "surnameAccepted": "Apellido aceptado: {{answer}}",
     "hiddenAnswerFound": "¡Respuesta oculta encontrada!",

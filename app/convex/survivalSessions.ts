@@ -3,7 +3,7 @@ import { closeOpenRankedSurvivalRuns } from "./lib/rankedOpenRuns";
 import { alreadyAttemptedError } from "./lib/dailyAttemptErrors";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { findBestMatch } from "./lib/fuzzy";
+import { findBestMatch, type MatchResult } from "./lib/fuzzy";
 import {
   assertFullAccountUser,
   assertSessionUser,
@@ -16,6 +16,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 // Survival data loaded inline for Convex (no filesystem access in mutations)
 // These are imported at bundle time.
 import knownPlayers from "./data/known_players.json";
+import alsoPlayers from "./data/survival_also.json";
 import tennisData from "./data/survival_initials_map_tennis.json";
 import nbaData from "./data/nba_survival_data.json";
 import nbaMetadata from "./data/nba_player_metadata.json";
@@ -1017,6 +1018,19 @@ function getChallengeValidGuessPlayers(
 }
 
 /**
+ * What a typed name comes to. The well-known players only VerveGrid knows
+ * (George Best for "GB") come second: the lists above are the better known.
+ */
+function matchGuess(sport: string, challenge: Pick<SurvivalChallenge, "initials" | "validPlayers">, guess: string): MatchResult {
+  const first = findBestMatch(guess, getChallengeValidGuessPlayers(sport, challenge), { acceptSurname: true });
+  const more = sport === "football" ? (alsoPlayers as Record<string, string[]>)[challenge.initials] : undefined;
+  if (first.matched || !more) return first;
+  const second = findBestMatch(guess, more, { acceptSurname: true });
+  if (second.matched) return second;
+  return !first.closeCall && second.closeCall ? second : first;
+}
+
+/**
  * The hint target for a football bucket — the player who drives the clues,
  * the mask, and the letter reveals. Two dataset diseases force this shape
  * (audit 2026-07): the curated index's topPlayerName does NOT track fame
@@ -1616,10 +1630,6 @@ export const submitGuess = mutation({
     const challenge = session.currentChallenge;
     if (!challenge) throw new Error("No active challenge");
 
-    const validGuessPlayers = getChallengeValidGuessPlayers(
-      session.sport,
-      challenge,
-    );
     const {
       matched: correct,
       distance,
@@ -1627,8 +1637,7 @@ export const submitGuess = mutation({
       closeCall,
       typoAccepted,
       surnameMatch,
-      ambiguousSurname,
-    } = findBestMatch(guess, validGuessPlayers, { acceptSurname: true });
+    } = matchGuess(session.sport, challenge, guess);
 
     const helpStage = session.helpStage ?? 0;
     const potFloored = session.potFloorRound === session.round;
@@ -1640,7 +1649,6 @@ export const submitGuess = mutation({
         correct: false,
         closeCall: true,
         wrongInitials: true,
-        ambiguousSurname: false,
         typoAccepted: false,
         surnameMatch: false,
         matchDistance: distance,
@@ -1660,8 +1668,6 @@ export const submitGuess = mutation({
     }
 
     // Close call: one free retry per round, then it counts as a miss.
-    // An ambiguous surname ("Silva" when several Silvas fit) rides the same
-    // free-retry lane with its own flag so the UI can ask for the full name.
     if (!correct && closeCall) {
       const closeCallsThisRound =
         session.closeCallRound === session.round
@@ -1679,7 +1685,6 @@ export const submitGuess = mutation({
         return {
           correct: false,
           closeCall: true,
-          ambiguousSurname,
           typoAccepted: false,
           surnameMatch: false,
           matchDistance: distance,
@@ -1769,7 +1774,6 @@ export const submitGuess = mutation({
       return {
         correct: true,
         closeCall: false,
-        ambiguousSurname: false,
         typoAccepted,
         surnameMatch,
         matchDistance: distance,
@@ -1831,7 +1835,6 @@ export const submitGuess = mutation({
       return {
         correct: false,
         closeCall: false,
-        ambiguousSurname: false,
         typoAccepted: false,
         surnameMatch: false,
         matchDistance: distance,

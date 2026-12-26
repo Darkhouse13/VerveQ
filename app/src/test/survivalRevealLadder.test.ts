@@ -81,7 +81,7 @@ function makeCtx(
 }
 
 describe("surname acceptance in fuzzy matching", () => {
-  it("accepts an unambiguous surname", () => {
+  it("accepts a surname", () => {
     const result = findBestMatch(
       "de bruyne",
       ["Kevin De Bruyne", "Quentin Quaranta"],
@@ -101,15 +101,11 @@ describe("surname acceptance in fuzzy matching", () => {
     expect(result.typoAccepted).toBe(true);
   });
 
-  it("flags a surname shared by several valid players instead of guessing", () => {
-    const result = findBestMatch(
-      "silva",
-      ["Bernardo Silva", "Thiago Silva"],
-      { acceptSurname: true },
-    );
-    expect(result.matched).toBe(false);
-    expect(result.ambiguousSurname).toBe(true);
-    expect(result.closeCall).toBe(true);
+  it("gives a shared surname to the closest spelling, then to the first listed", () => {
+    const who = (guess: string, players: string[]) => findBestMatch(guess, players, { acceptSurname: true }).matchedPlayer;
+    expect(who("kane", ["Harry Kane", "Herbie Kane"])).toBe("Harry Kane");
+    expect(who("rossi", ["Pedro Rosso", "Paolo Rossi"])).toBe("Paolo Rossi");
+    expect(findBestMatch("silva", ["Bernardo Silva", "Thiago Silva"], { acceptSurname: true })).toMatchObject({ matched: true, closeCall: false });
   });
 
   it("does not accept first names", () => {
@@ -117,7 +113,6 @@ describe("surname acceptance in fuzzy matching", () => {
       acceptSurname: true,
     });
     expect(result.matched).toBe(false);
-    expect(result.ambiguousSurname).toBe(false);
   });
 
   it("stays off unless explicitly opted in (Career Path keeps full names)", () => {
@@ -236,26 +231,10 @@ describe("close calls stay sealed", () => {
     });
   });
 
-  it("asks for the full name when a surname is ambiguous, without spending a life", async () => {
-    const { ctx } = makeCtx(
-      {},
-      {
-        validPlayers: ["Bernardo Silva", "Thiago Silva"],
-        primaryPlayer: "Bernardo Silva",
-      },
-    );
-    const result = (await handlerOf(survivalSessions.submitGuess)(ctx, {
-      sessionId: "surv_rl",
-      guess: "Silva",
-    })) as Record<string, unknown>;
-
-    expect(result).toMatchObject({
-      correct: false,
-      closeCall: true,
-      ambiguousSurname: true,
-      correctAnswer: null,
-      lives: 3,
-    });
+  it("takes a surname that several players share: any of them is right", async () => {
+    const { ctx } = makeCtx({}, { validPlayers: ["Bernardo Silva", "Thiago Silva"], primaryPlayer: "Bernardo Silva" });
+    const result = (await handlerOf(survivalSessions.submitGuess)(ctx, { sessionId: "surv_rl", guess: "Silva" })) as Record<string, unknown>;
+    expect(result).toMatchObject({ correct: true, closeCall: false, lives: 3 });
   });
 });
 
