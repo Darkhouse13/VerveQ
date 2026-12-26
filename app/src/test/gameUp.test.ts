@@ -84,7 +84,7 @@ it("says whether a phone had the 3D, though it measures nothing else", async () 
   vi.stubGlobal("PerformanceObserver", class { static supportedEntryTypes = []; });
   window.history.replaceState(null, "", "/home");
   await load();
-  const { armPerfVitals, noteFlat, noteRoom, noteRoomEnd } = await import("@/lib/perfVitals");
+  const { armPerfVitals, noteFlat, noteRoom, noteRoomEnd, whyFlat } = await import("@/lib/perfVitals");
   armPerfVitals();
   noteRoom("on", 1);
   // The first reason is the one that counts: what follows comes of it.
@@ -93,6 +93,39 @@ it("says whether a phone had the 3D, though it measures nothing else", async () 
   noteRoomEnd("lost");
   window.dispatchEvent(new Event("pagehide"));
   expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ room: "on", room_level: 1, flat_why: "line", room_why: "lost", interaction_count: 0 }));
+  expect(whyFlat()).toBe("line");
+  vi.unstubAllGlobals();
+  vi.doUnmock("@/lib/analytics");
+});
+
+it("reports a phone that hides the page and never closes it, and no more than it has to", async () => {
+  vi.resetModules();
+  const trackOnExit = vi.fn();
+  vi.doMock("@/lib/analytics", () => ({ trackOnExit }));
+  vi.stubGlobal("PerformanceObserver", class { static supportedEntryTypes = []; });
+  const seen = vi.spyOn(document, "visibilityState", "get");
+  const hide = (hidden: boolean) => {
+    seen.mockReturnValue(hidden ? "hidden" : "visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  const { armPerfVitals, noteRoom, noteFlat, whyFlat } = await import("@/lib/perfVitals");
+  armPerfVitals();
+  expect(whyFlat()).toBeNull();
+  noteRoom("kept-off");
+  expect(whyFlat()).toBe("kept-off");
+  hide(true);
+  // Closed right after, or put away again with nothing new: not said twice.
+  window.dispatchEvent(new Event("pagehide"));
+  hide(false);
+  hide(true);
+  expect(trackOnExit).toHaveBeenCalledTimes(1);
+  noteFlat("tap");
+  hide(true);
+  expect(trackOnExit).toHaveBeenCalledTimes(2);
+  const [first, second] = trackOnExit.mock.calls.map(([, sent]) => sent);
+  expect([first.report, second.report]).toEqual([1, 2]);
+  expect(second.page).toBe(first.page);
+  seen.mockRestore();
   vi.unstubAllGlobals();
   vi.doUnmock("@/lib/analytics");
 });

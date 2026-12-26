@@ -1,4 +1,5 @@
 import { attic } from "@/lib/attic";
+import { whyFlat } from "@/lib/perfVitals";
 import { track, trackOnExit } from "./analytics";
 import { getEntrySource } from "./entrySource";
 import type { AccountState } from "@/contexts/AuthContext";
@@ -147,6 +148,7 @@ export function startRun(
     start_trigger: opts.startTrigger ?? "auto",
     // How many still play over the still picture (no 3D, or a slow connection).
     look: attic.in3d() ? "3d" : "still",
+    ...(!attic.in3d() && { flat_why: whyFlat() }),
   });
 }
 

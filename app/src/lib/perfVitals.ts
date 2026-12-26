@@ -8,9 +8,13 @@ import { firstRoundWait } from "./gameUp";
  * confirmed or dismissed from data.
  *
  * Posture matches the rest of the analytics layer: no-op unless analytics
- * initialized (prod + key), no PII, and exactly ONE summary event per page
- * lifetime — `perf_vitals`, sent via sendBeacon on pagehide. No per-
- * interaction events, no continuous streaming.
+ * initialized (prod + key), no PII, and one summary event — `perf_vitals`, sent
+ * via sendBeacon when the page is put away. Phones often drop a hidden page
+ * without ever closing it (only 22% of iPhone players were heard of while this
+ * waited for pagehide, December 2026), so it goes out as soon as the page is
+ * hidden. Whoever comes back and plays on is reported again, up to REPORTS
+ * times: every report covers the whole visit so far, `report` counts them, and
+ * the last one of a page (`page`) is the one to read.
  *
  * Captured:
  *  - worst_inp_ms / p_high_inp_count — worst event-timing duration and how
@@ -26,6 +30,8 @@ import { firstRoundWait } from "./gameUp";
  *  - device class context (memory, cores, connection) to separate "slow
  *    phone" from "broken app"
  */
+
+const REPORTS = 4;
 
 let armed = false;
 
@@ -47,6 +53,9 @@ let roomWhy: string | null = null;
 let flatWhy: string | null = null;
 export const noteRoomEnd = (why: string): void => void (roomWhy ??= why);
 export const noteFlat = (why: string): void => void (flatWhy ??= why);
+
+/** Why there is no 3D on this visit, as far as is known: what a flat game says of itself when it starts. */
+export const whyFlat = (): string | null => flatWhy ?? roomWhy ?? (room === "kept-off" ? room : null);
 
 export function armPerfVitals(): void {
   if (armed || typeof PerformanceObserver === "undefined") return;
@@ -95,19 +104,27 @@ export function armPerfVitals(): void {
     }
   }
 
-  let reported = false;
-  window.addEventListener("pagehide", () => {
-    if (reported) return;
-    reported = true;
+  const page = Math.random().toString(36).slice(2, 10);
+  let reports = 0;
+  let told = "";
+  const report = () => {
+    if (reports === REPORTS) return;
     // Nothing measured and nothing to contextualize — skip the empty event.
     const wait = firstRoundWait();
     // An iPhone counts no long tasks, and older ones no taps: whether it had the 3D is worth knowing by itself.
     if (interactionCount === 0 && longTaskCount === 0 && !wait && !room && !flatWhy) return;
+    // Leaving a page hides it and then closes it: said once.
+    const now = [interactionCount, longTaskCount, room, roomWhy, flatWhy, wait?.ms].join();
+    if (now === told) return;
+    told = now;
+    reports += 1;
     const nav = navigator as Navigator & {
       deviceMemory?: number;
       connection?: { effectiveType?: string };
     };
     trackOnExit("perf_vitals", {
+      page,
+      report: reports,
       worst_inp_ms: Math.round(worstInpMs),
       high_inp_count: highInpCount,
       interaction_count: interactionCount,
@@ -128,5 +145,9 @@ export function armPerfVitals(): void {
       cpu_cores: navigator.hardwareConcurrency ?? null,
       connection_type: nav.connection?.effectiveType ?? null,
     });
+  };
+  window.addEventListener("pagehide", report);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") report();
   });
 }
