@@ -174,26 +174,27 @@ export function CareerPathLadderResult({
       }
       actions={
         <ResultActions
-          primary={{
-            label: t("careerPath.shareResult"),
-            icon: <Share2 size={18} aria-hidden="true" />,
-            onClick: onShare,
-            testId: "career-path-share",
-          }}
-          secondary={[
+          {...firstThing(
+            solved,
+            {
+              label: t("careerPath.shareResult"),
+              icon: <Share2 size={18} aria-hidden="true" />,
+              onClick: onShare,
+              testId: "career-path-share",
+            },
             {
               label: t("careerPath.playAgain"),
               icon: <RotateCcw size={18} aria-hidden="true" />,
               onClick: onPlayAgain,
               testId: "career-path-play-again",
             },
-            {
-              label: t("careerPath.changeMode"),
-              icon: <Repeat size={18} aria-hidden="true" />,
-              onClick: onChangeMode,
-              testId: "career-path-change-mode",
-            },
-          ]}
+          )}
+          last={{
+            label: t("careerPath.changeMode"),
+            icon: <Repeat size={18} aria-hidden="true" />,
+            onClick: onChangeMode,
+            testId: "career-path-change-mode",
+          }}
           note={<NextTodayFor from={null} mode="career-path-ladder" gamesOnly />}
         />
       }

@@ -34,9 +34,11 @@ export interface ResultActionsProps {
   secondary?: ReadonlyArray<ResultAction>;
   /** A quiet line under the secondaries (e.g. the best endless streak). */
   note?: ReactNode;
+  /** The least wanted way on: under everything, so that the note stays on the first screen. */
+  last?: ResultAction;
 }
 
-export function ResultActions({ primary, asked = false, next, secondary = [], note }: ResultActionsProps) {
+export function ResultActions({ primary, asked = false, next, secondary = [], note, last }: ResultActionsProps) {
   return (
     <div className="flex flex-col gap-3">
       <Button
@@ -53,22 +55,20 @@ export function ResultActions({ primary, asked = false, next, secondary = [], no
       </Button>
       {next}
       {secondary.map((a) => (
-        <Button
-          key={a.testId ?? a.label}
-          variant="secondary"
-          size="md"
-          block
-          onClick={a.onClick}
-          disabled={a.disabled}
-          loading={a.loading}
-          data-testid={a.testId}
-        >
-          {a.icon}
-          {a.label}
-        </Button>
+        <Quieter key={a.testId ?? a.label} action={a} />
       ))}
       {note}
+      {last && <Quieter action={last} />}
     </div>
+  );
+}
+
+function Quieter({ action: a }: { action: ResultAction }) {
+  return (
+    <Button variant="secondary" size="md" block onClick={a.onClick} disabled={a.disabled} loading={a.loading} data-testid={a.testId}>
+      {a.icon}
+      {a.label}
+    </Button>
   );
 }
 

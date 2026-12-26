@@ -109,6 +109,25 @@ describe("the way to today's games, from the games without a day", () => {
 });
 
 describe("VerveGrid result screen", () => {
+  it("nothing right: a new grid first; today's next game before the board review", () => {
+    renderIn(
+      <GridResult
+        allSolved={false}
+        correctCount={0}
+        totalCells={9}
+        points={14}
+        cells={[true, false, true, true, true, true, false, true, undefined]}
+        onShare={noop}
+        onNewGrid={noop}
+        onReview={noop}
+      />,
+    );
+    const root = screen.getByTestId("grid-result");
+    expectSinglePrimaryShare(root, "grid-new");
+    const order = [...root.querySelectorAll('[data-testid="grid-share"], [data-testid="result-next-today"], [data-testid="grid-review"]')].map((e) => e.getAttribute("data-testid"));
+    expect(order).toEqual(["grid-share", "result-next-today", "grid-review"]);
+  });
+
   it("one primary — Share — then a new grid and the board review", () => {
     renderIn(
       <GridResult

@@ -12,6 +12,7 @@ import { Grid3x3, RotateCcw, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
+import { firstThing } from "@/components/shell/play/result/firstThing";
 import { NextTodayFor } from "@/components/shell/play/result/NextTodayFor";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
 
@@ -57,26 +58,27 @@ export function GridResult({
       }
       actions={
         <ResultActions
-          primary={{
-            label: t("dailyShare.cta"),
-            icon: <Share2 size={18} aria-hidden="true" />,
-            onClick: onShare,
-            testId: "grid-share",
-          }}
-          secondary={[
+          {...firstThing(
+            correctCount,
+            {
+              label: t("dailyShare.cta"),
+              icon: <Share2 size={18} aria-hidden="true" />,
+              onClick: onShare,
+              testId: "grid-share",
+            },
             {
               label: t("grid.newGrid"),
               icon: <RotateCcw size={18} aria-hidden="true" />,
               onClick: onNewGrid,
               testId: "grid-new",
             },
-            {
-              label: t("grid.reviewBoard"),
-              icon: <Grid3x3 size={18} aria-hidden="true" />,
-              onClick: onReview,
-              testId: "grid-review",
-            },
-          ]}
+          )}
+          last={{
+            label: t("grid.reviewBoard"),
+            icon: <Grid3x3 size={18} aria-hidden="true" />,
+            onClick: onReview,
+            testId: "grid-review",
+          }}
           note={<NextTodayFor from={null} mode="verve-grid" gamesOnly />}
         />
       }
