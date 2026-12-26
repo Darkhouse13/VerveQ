@@ -12,9 +12,16 @@ it("every file is there, as big as the loading bar thinks", () => {
 });
 
 it("every file can be kept near the players, and nginx knows its type", () => {
-  expect(there.filter((n) => !/\.(bin|webp)$/.test(n))).toEqual([]);
+  expect(there.filter((n) => !/\.(bin|webp|avif)$/.test(n))).toEqual([]);
   const conf = readFileSync("../deploy/nginx.conf", "utf8");
   const attic = conf.slice(conf.indexOf("location ^~ /attic/"), conf.indexOf("immutable", conf.indexOf("location ^~ /attic/")));
   expect(attic).toMatch(/model\/gltf-binary bin;/);
+  expect(attic).toMatch(/image\/avif avif;/);
   expect(attic).toMatch(/gzip_types [^;]*model\/gltf-binary/);
+});
+
+it("a picture's lighter twin is lighter, and never the only one", () => {
+  const twins = there.filter((n) => n.endsWith(".avif"));
+  expect(twins.length).toBeGreaterThan(10);
+  for (const n of twins) expect(statSync(FOLDER + n).size).toBeLessThan(statSync(FOLDER + n.replace(".avif", ".webp")).size);
 });

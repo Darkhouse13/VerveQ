@@ -7,16 +7,19 @@ import {crowd,plainFan,PLAINVS,FANVS} from './crowd.js';
 import {digits,LIVE} from './actors.js';
 const lin=P.lin;
 import SIZES from './sizes.js';
+// Most pictures also come as AVIF: closer to the original than the WebP, at half the weight. For Chrome and what is built on it (Android's
+// in-app browsers too), where it was tried; an iPhone gets the WebP. A picture that will not open is asked for again as WebP.
+const AVIF=+(/ Chrome\/(\d+)/.exec(navigator.userAgent)?.[1]??0)>=90,light=u=>{const a=u.replace('.webp','.avif');return AVIF&&SIZES[a]?a:u};
 // What only some games show. The room comes first; these come with it, or later.
 export const LATER={toys:['player.json.bin','player.glb.bin','player_detail.webp','player_normal.webp'],show:['ball.glb.bin','ball_color.webp','ball_normal.webp','fan.glb.bin','fan_albedo.webp','fan_detail.webp','fan_eye.webp','fan_scarf.webp']};
 export async function loadStage(canvas,progress,want=['toys','show'],fonts=null){
  const G=createGPU(canvas),S=new T.Scene();S.matrixWorldAutoUpdate=true;
  // progress counts bytes as they arrive (sizes.js), so it can say how long is left; low priority: the page's own files go first
- let done=0;const skip=Object.keys(LATER).filter(g=>!want.includes(g)).flatMap(g=>LATER[g]),total=Object.entries(SIZES).reduce((a,[u,x])=>a+(skip.includes(u)?0:x[1]),0),add=n=>{if(done<total)progress(Math.min(1,(done+=n)/total)*.9)},kept={};
- const get=u=>kept[u]||(kept[u]=load(u)),load=async u=>{const[raw,wire]=SIZES[u]||[1,0];let got=0;const r=await fetch('/attic/v1/'+u,{priority:'low'});if(!r.ok)throw Error(u);if(!r.body?.getReader||!wire){const b=await r.blob();add(wire);return b}
+ let done=0;const skip=Object.keys(LATER).filter(g=>!want.includes(g)).flatMap(g=>LATER[g]),total=Object.keys(SIZES).reduce((a,u)=>a+(u.endsWith('.avif')||skip.includes(u)?0:SIZES[light(u)][1]),0),add=n=>{if(done<total)progress(Math.min(1,(done+=n)/total)*.9)},kept={};
+ const get=u=>kept[u]||(kept[u]=load(light(u)).catch(e=>{if(light(u)===u)throw e;return load(u)})),load=async u=>{const[raw,wire]=SIZES[u]||[1,0];let got=0;const r=await fetch('/attic/v1/'+u,{priority:'low'});if(!r.ok)throw Error(u);if(!r.body?.getReader||!wire){const b=await r.blob();add(wire);return b}
   const d=r.body.getReader(),parts=[];for(;;){const{done:end,value}=await d.read();if(end)break;parts.push(value);const n=Math.min(raw-got,value.length);got+=n;add(n/raw*wire)}add((raw-got)/raw*wire);return new Blob(parts,{type:r.headers.get('content-type')||''})};
  const J=u=>get(u).then(b=>b.text()).then(JSON.parse).catch(()=>null),gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),M=u=>get(u).then(b=>b.arrayBuffer()).then(b=>b.byteLength>99?gl.parseAsync(b,''):null).catch(e=>(console.warn(u,e.message),null));
- const Tx=(u,o={})=>get(u).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})})).then(im=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null));
+ const open=(b,o)=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})}),Tx=(u,o={})=>get(u).then(b=>open(b,o).catch(e=>{if(light(u)===u)throw e;return load(u).then(b=>open(b,o))})).then(im=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null));
  const tex={};for(const n of['cat_albedo','cat_detail','cat_eye','cat_fur','cat_trim','crowd_albedo','crowd_mask'])tex[n]=Tx(n+'.webp');
  const late={tex},more=async g=>{if(g==='toys')[late.player,late.pg,tex.detail,tex.normal]=await Promise.all([J('player.json.bin'),M('player.glb.bin'),Tx('player_detail.webp'),Tx('player_normal.webp')]);
   else{const n=['fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'],[a,b,...t]=await Promise.all([M('ball.glb.bin'),M('fan.glb.bin'),...n.map(x=>Tx(x+'.webp'))]);late.ballg=a;late.fg=b;n.forEach((x,i)=>tex[x]=t[i])}for(const u of LATER[g])delete kept[u]},
