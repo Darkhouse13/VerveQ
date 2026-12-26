@@ -18,7 +18,7 @@ export function AtticGate({ game, children }: { game: AtticGame; children: React
   const here = useAtticHas(game);
   const progress = useAtticProgress();
   const [offer, setOffer] = useState(false);
-  const [flat, setFlat] = useState(false);
+  const [flat, setFlat] = useState<"page" | "line" | "tap" | null>(null);
   const waiting = !flat && status !== "off" && !here;
   useEffect(() => {
     if (!waiting) return;
@@ -27,7 +27,7 @@ export function AtticGate({ game, children }: { game: AtticGame; children: React
       return;
     }
     void attic.load(game);
-    const stop = whenTooLong(() => setFlat(true));
+    const stop = whenTooLong(setFlat);
     const id = window.setTimeout(() => setOffer(true), OFFER_FLAT_MS);
     return () => {
       stop();
@@ -37,10 +37,10 @@ export function AtticGate({ game, children }: { game: AtticGame; children: React
   // Played flat while the 3D is still on its way: it must not take the phone's time from the game.
   useEffect(() => {
     if (!flat) return;
-    attic.playFlat();
+    attic.playFlat(flat);
     return () => attic.goOn();
   }, [flat]);
-  if (!waiting) return <AtticFlat.Provider value={flat}>{children}</AtticFlat.Provider>;
+  if (!waiting) return <AtticFlat.Provider value={flat !== null}>{children}</AtticFlat.Provider>;
   return (
     <div className="at-load" data-testid="attic-loading">
       <p className="at-big">VerveQ</p>
@@ -56,7 +56,7 @@ export function AtticGate({ game, children }: { game: AtticGame; children: React
       </div>
       <div className="at-load-more">
         {offer && (
-          <button type="button" className="at-plain" onClick={() => setFlat(true)} data-testid="attic-flat">
+          <button type="button" className="at-plain" onClick={() => setFlat("tap")} data-testid="attic-flat">
             {t("forgottenClub.goFlat")}
           </button>
         )}

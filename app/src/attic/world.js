@@ -303,7 +303,7 @@ export async function createWorld(canvas,progress,opts={}){
   if(n!==FC)for(const[g,ev,at]of games.prepare(n))L.push([()=>{frozen=0;api.open(g);let u=.1;for(const[w,a]of ev){games.tell(g,w,a,u);u+=.05}},[at]]);
   if(fc)L.push([()=>start('team',{list:[1,1,1,1,1].map(()=>({kit:KIT1})),score:20,cats:1}),[1]]);return L}
  async function get(n=''){busy=warming=true;pads.warm(true);await have(n);if(gone)return;if(hero){keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();dress(hero,0,KIT1,9)}club(KIT1);banner.set(BRAND,LINES);await breathe();
-  const L=moments(n),w=W,h=H,look=async f=>{for(const[go,ts]of L){go();for(const t of ts){frozen=t;frame(0,true);f?.();await breathe();if(gone)return}}};
+  const L=moments(n),w=W,h=H,look=async f=>{for(const[go,ts]of L){go();for(const t of ts){frozen=t;frame(0,true);if(f)f();else await G.paced();await breathe();if(gone)return}}};
   // one game: only what can be seen in it
   let need=null;if(n){need=new Set();dry=true;await look(()=>S.traverseVisible(o=>need.add(o)));dry=false;if(PORTRAIT[n]){dress(model,0,KIT1,9);if(PORTRAIT[n].wood)games.wooden(model,KIT1,9);model.root.traverse(o=>need.add(o))}}
   if(gone)return;await G.compile(S,cam,need);mark('compiled');progress(.95);if(gone)return;
@@ -317,7 +317,8 @@ export async function createWorld(canvas,progress,opts={}){
   for(;;){frozen=T;let first=await one(true);if(first>150&&G.tier<4){first=await one(true);if(first>150){G.tier=want=4;fans();continue}}
    const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=T+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}}
  mark('toys');
- const api={
+ const free=()=>{const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()};
+const api={
   st,G,cam,U,get hero(){return hero},
   calm(v){calm=v},size(w,h){W=w;H=h;G.size(w,h);if(!loop&&frozen==null)return},
   side(v){sideTo=v},lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},score(n){goals=n},nope(){nopeAt=(performance.now()-t0)/1000},
@@ -344,7 +345,8 @@ export async function createWorld(canvas,progress,opts={}){
   after(){oldMen()},pads,tooSlow:()=>slow,
   cues:cueList,icon,photo,
   // leaving the page: stop, and give the phone its memory back
-  dispose(){if(gone)return;gone=true;G.stop();loop=false;queue=[];G.R.setAnimationLoop(null);const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},
+  // giving the memory back holds the page up until the chip has drawn all it was given (22 seconds, once): it is let finish first, and one that is stuck is left alone
+  dispose(){if(gone)return;gone=true;G.stop();loop=false;queue=[];G.R.setAnimationLoop(null);void G.settled(60000).then(ok=>ok&&free())},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},
   // numbers for the glitch hunt: where everything is on this frame
   dbg(){const v=(o)=>{const q=V();o.getWorldPosition(q);return[q.x,q.y,q.z]},scr=p=>{const q=V(...p).project(cam);return[q.x,q.y,q.z]},f=(k)=>k.root.visible?{hips:v(k.bones.hips),head:v(k.bones.head),fl:v(k.bones.footL),fr:v(k.bones.footR),tl:v(k.bones.toeL),tr:v(k.bones.toeR),hl:v(k.bones.handL),hr:v(k.bones.handR),r:k.root.rotation.y,lvl:k.u.lvl.value,base:k.base?.visible?k.base.position.toArray():null}:null;return{mode,t:frozen,cam:cam.position.toArray(),q:cam.quaternion.toArray(),fov:cam.fov,ball:ball.visible?ball.position.toArray():null,ballScr:ball.visible?scr(ball.position.toArray()):null,hero:f(hero),heroScr:hero.root.visible?scr(v(hero.bones.head)):null,keeper:f(keeper),men:men.map(f),lamp:U.uLamp.value.r,moon:U.uMoon.value.b,wake:U.uWake.value.r}},info:()=>({...G.info(),gap,every,half,bench:Math.round(bench*10)/10})};
  return api}

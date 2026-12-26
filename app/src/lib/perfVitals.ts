@@ -17,6 +17,8 @@ import { firstRoundWait } from "./gameUp";
  *    many interactions exceeded 200ms (the "needs improvement" INP line)
  *  - long_task_count / long_task_total_ms — main-thread stalls >50ms
  *  - room — whether the games were played in 3D ("kept-off": an earlier visit showed that this phone is too slow)
+ *  - room_why — why it ended ("late", "crawled", "lost", "failed", "asked"), and
+ *    flat_why — why a game began without waiting for it ("page", "line", "tap")
  *  - room_files_ms / _built_ms / _compiled_ms / _drawn_ms / _ready_ms — when each step of making it ready was done
  *  - room_level — the picture quality this phone was given, 0 (best) to 4
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
@@ -40,6 +42,11 @@ export const noteRoom = (status: string, quality?: number): void => {
   level = quality ?? level;
   room = status === "on" || status === "off" || status === "kept-off" ? status : room;
 };
+
+let roomWhy: string | null = null;
+let flatWhy: string | null = null;
+export const noteRoomEnd = (why: string): void => void (roomWhy ??= why);
+export const noteFlat = (why: string): void => void (flatWhy ??= why);
 
 export function armPerfVitals(): void {
   if (armed || typeof PerformanceObserver === "undefined") return;
@@ -95,7 +102,7 @@ export function armPerfVitals(): void {
     // Nothing measured and nothing to contextualize — skip the empty event.
     const wait = firstRoundWait();
     // An iPhone counts no long tasks, and older ones no taps: whether it had the 3D is worth knowing by itself.
-    if (interactionCount === 0 && longTaskCount === 0 && !wait && !room) return;
+    if (interactionCount === 0 && longTaskCount === 0 && !wait && !room && !flatWhy) return;
     const nav = navigator as Navigator & {
       deviceMemory?: number;
       connection?: { effectiveType?: string };
@@ -107,6 +114,8 @@ export function armPerfVitals(): void {
       long_task_count: longTaskCount,
       long_task_total_ms: Math.round(longTaskTotalMs),
       room,
+      room_why: roomWhy,
+      flat_why: flatWhy,
       room_files_ms: roomAt("files"),
       room_built_ms: roomAt("toys"),
       room_compiled_ms: roomAt("compiled"),

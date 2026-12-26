@@ -84,11 +84,15 @@ it("says whether a phone had the 3D, though it measures nothing else", async () 
   vi.stubGlobal("PerformanceObserver", class { static supportedEntryTypes = []; });
   window.history.replaceState(null, "", "/home");
   await load();
-  const { armPerfVitals, noteRoom } = await import("@/lib/perfVitals");
+  const { armPerfVitals, noteFlat, noteRoom, noteRoomEnd } = await import("@/lib/perfVitals");
   armPerfVitals();
   noteRoom("on", 1);
+  // The first reason is the one that counts: what follows comes of it.
+  noteFlat("line");
+  noteFlat("tap");
+  noteRoomEnd("lost");
   window.dispatchEvent(new Event("pagehide"));
-  expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ room: "on", room_level: 1, interaction_count: 0 }));
+  expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ room: "on", room_level: 1, flat_why: "line", room_why: "lost", interaction_count: 0 }));
   vi.unstubAllGlobals();
   vi.doUnmock("@/lib/analytics");
 });

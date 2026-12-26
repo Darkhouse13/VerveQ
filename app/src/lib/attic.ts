@@ -17,7 +17,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticScene, AtticWorld } from "@/attic/world.js";
 import { phoneCrawled, phoneIsFlat, phoneKeptUp, phoneLevel, phoneWasLate } from "./atticPhone";
-import { noteRoom } from "./perfVitals";
+import { noteFlat, noteRoom, noteRoomEnd } from "./perfVitals";
 import { captureError } from "./sentry";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
@@ -91,22 +91,26 @@ export function pageCameSlowly(): boolean {
 
 export const reducedMotion = (): boolean => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
+/** Why it went, for the statistics. */
+type Why = "late" | "crawled" | "lost" | "failed" | "asked";
+
 /** Gives the phone its memory back, for good. */
-function drop(next: "off") {
+function drop(why: Why) {
+  if (status !== "off") noteRoomEnd(why);
   const w = world ?? making;
   world = making = null;
   worked = null;
   hold(false);
   canvas?.remove();
   canvas = null;
-  set(next);
+  set("off");
   w?.dispose?.();
 }
 
 /** It came too late on this phone, even at its plainest: flat now, and the next time from the start. */
 function crawled() {
   phoneCrawled();
-  drop("off");
+  drop("crawled");
 }
 
 /** Someone plays flat while the rest of the 3D is still being made: making it can wait, their taps cannot. */
@@ -144,7 +148,7 @@ function watchWork(mine: HTMLCanvasElement) {
     if (worked < (wanted ? WORK_MS : WORK_ALL_MS)) return;
     stop();
     phoneWasLate();
-    drop("off");
+    drop("late");
   }, 500);
 }
 
@@ -159,7 +163,7 @@ async function build(): Promise<boolean> {
   c.setAttribute("aria-hidden", "true");
   c.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
-    if (canvas === c) drop("off");
+    if (canvas === c) drop("lost");
   });
   canvas = c;
   try {
@@ -207,7 +211,7 @@ async function build(): Promise<boolean> {
   } catch (err) {
     // A build given up on, or dropped with its lost picture, fails as a matter of course.
     if (canvas === c) failed(err);
-    if (canvas === c) drop("off");
+    if (canvas === c) drop("failed");
     return false;
   }
 }
@@ -267,18 +271,19 @@ export const attic = {
 
   /** The player will not wait, or chose the plain screens. */
   giveUp() {
-    if (status !== "on") drop("off");
+    if (status !== "on") drop("asked");
   },
 
   /**
    * The gate stopped waiting and a flat game begins. A slow line may still bring the 3D for the next
    * screen, but nothing is made of it while they play. A slow phone is spared the rest.
    */
-  playFlat() {
+  playFlat(why = "line") {
+    noteFlat(why);
     flat = true;
     if (status !== "loading" || worked === null || worked < WORK_SLOW_MS || progress >= NEARLY) return hold(true);
     phoneWasLate();
-    drop("off");
+    drop("late");
   },
   /** They leave the flat screens. Who comes back to the same game waits anew. */
   goOn() {
@@ -313,7 +318,7 @@ export const attic = {
       world?.pause(true);
       // It crawled on the screen that is being left: the next ones are flat.
       remember();
-      if (world?.tooSlow()) drop("off");
+      if (world?.tooSlow()) drop("crawled");
     };
   },
 

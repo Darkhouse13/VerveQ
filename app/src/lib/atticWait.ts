@@ -9,10 +9,10 @@ const SILENCE_MS = 4000;
 const PATIENCE_MS = 8000;
 
 /** Calls `go` once it is clear that waiting for the 3D would take too long, at once if that is known already. The returned function stops watching. */
-export function whenTooLong(go: () => void): () => void {
+export function whenTooLong(go: (why: "page" | "line") => void): () => void {
   // Already on its way since the home page, it is judged by its own speed.
   if (attic.eta() === null && pageCameSlowly()) {
-    go();
+    go("page");
     return () => undefined;
   }
   const since = attic.askedAt() ?? performance.now();
@@ -21,7 +21,7 @@ export function whenTooLong(go: () => void): () => void {
     const eta = attic.eta();
     if (eta === null ? waited <= SILENCE_MS : waited + eta <= PATIENCE_MS) return;
     window.clearInterval(judge);
-    go();
+    go("line");
   }, 250);
   return () => window.clearInterval(judge);
 }

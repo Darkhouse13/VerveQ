@@ -117,6 +117,11 @@ export function createGPU(canvas){
   const T2=new Set();for(const o of all)for(const m of[].concat(o.material))for(const k in m.uniforms||{}){const t=m.uniforms[k].value;if(t?.isTexture&&!t.isDepthTexture&&!t.isRenderTargetTexture&&t.image&&t.version>0)T2.add(t)}
   for(const t of T2){if(over)return;R.initTexture(t);await breathe()}}
  // Until the graphics chip has drawn all it was given. A plain read-back would hold the page up for as long as that takes.
- async function settled(){const gl=R.getContext(),s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!s)return;gl.flush();const end=performance.now()+15000;while(gl.getSyncParameter(s,gl.SYNC_STATUS)!==gl.SIGNALED&&!gl.isContextLost()&&performance.now()<end)await new Promise(r=>setTimeout(r,4));gl.deleteSync(s)}
- return{R,render,shadows,compile,settled,stop(){over=true},get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
+ // False when it still had not after ms.
+ const fence=()=>{const gl=R.getContext(),s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(s)gl.flush();return s};
+ async function drawn(s,ms){const gl=R.getContext(),end=performance.now()+ms;while(gl.getSyncParameter(s,gl.SYNC_STATUS)!==gl.SIGNALED&&!gl.isContextLost()){if(performance.now()>end){gl.deleteSync(s);return false}await new Promise(r=>setTimeout(r,4))}gl.deleteSync(s);return true}
+ async function settled(ms=15000){const s=fence();return!s||drawn(s,ms)}
+ // While pictures are made ahead of time: never more than a few that a slow chip has not drawn yet, for the page itself is drawn by the same chip, behind them.
+ const due=[];async function paced(){const s=fence();if(s)due.push(s);while(due.length>3&&!over)await drawn(due.shift(),15000)}
+ return{R,render,shadows,compile,settled,paced,stop(){over=true},get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
 }
