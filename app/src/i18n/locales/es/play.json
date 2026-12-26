@@ -571,6 +571,8 @@
     "oneTry": "Dos intentos por nombre. Rellena todos los huecos y comprueba.",
     "secondTry_one": "Casi. Queda {{count}} letra, último intento.",
     "secondTry_other": "Casi. Quedan {{count}} letras, último intento.",
+    "secondTryNot": "Casi. Queda 1 letra, no es {{letter}}. Último intento.",
+    "sameLetter": "Ahí no va: {{letters}}. Prueba otra letra.",
     "secondTryNone": "Ninguna acertada. Último intento.",
     "aFriendMid": "un amigo",
     "blank": "hueco"

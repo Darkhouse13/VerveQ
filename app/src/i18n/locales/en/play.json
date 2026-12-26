@@ -571,6 +571,8 @@
     "oneTry": "Two tries per name. Fill every blank, then check.",
     "secondTry_one": "Close. {{count}} letter left, last try.",
     "secondTry_other": "Close. {{count}} letters left, last try.",
+    "secondTryNot": "Close. 1 letter left, not {{letter}}. Last try.",
+    "sameLetter": "{{letters}} was wrong there. Try another letter.",
     "secondTryNone": "None of those. Last try.",
     "aFriendMid": "a friend",
     "blank": "blank"

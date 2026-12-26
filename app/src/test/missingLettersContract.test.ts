@@ -21,6 +21,7 @@ import {
   FAIR_BOARDS_SINCE,
   publicTiles,
   secondGuess,
+  triedLetters,
   stillBlank,
 } from "../../convex/lib/missingLetters";
 import { guess } from "../../convex/missingLetters";
@@ -113,6 +114,12 @@ describe("Missing Letters second try", () => {
     expect(isCorrectGuess(board, secondGuess(board, "XIXX", "AIO"))).toBe(false);
   });
 
+  it("knows the wrong letter of each blank that is left", () => {
+    expect(triedLetters(board, undefined)).toBe("");
+    expect(triedLetters(board, "AIIO")).toBe("O");
+    expect(triedLetters(board, "XIYO")).toBe("XYO");
+  });
+
   /** Plays the real mutation against one stored session. */
   const table = (over: object = {}) => {
     const round = { id: "Q1", nation: "Spain", tier: "easy", ...board };
@@ -125,7 +132,7 @@ describe("Missing Letters second try", () => {
   it("keeps the right letters, tells no name, and scores a right second try", async () => {
     const { play } = table();
     const one = await play({ letters: "AIIO", attempt: 1 });
-    expect(one).toMatchObject({ applied: true, reveal: null, session: { roundIndex: 0, score: 0, pending: { attempt: 2, kept: 3 } } });
+    expect(one).toMatchObject({ applied: true, reveal: null, session: { roundIndex: 0, score: 0, pending: { attempt: 2, kept: 3, tried: "O" } } });
     expect(one.session.pending!.tiles.filter((c) => c === null)).toHaveLength(1);
     expect(JSON.stringify(one)).not.toContain("David");
     // The same request again (a retry) is not the second try.

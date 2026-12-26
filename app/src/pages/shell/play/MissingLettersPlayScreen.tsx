@@ -149,6 +149,8 @@ export default function MissingLettersPlayScreen() {
   // board order, and which blank the next key fills.
   const [typed, setTyped] = useState<Array<string | null>>([]);
   const [cursor, setCursor] = useState(0);
+  // On the last try: letters put back where they were already wrong.
+  const [refused, setRefused] = useState<string | null>(null);
   const revealedAt = useRef(0);
   const inFlight = useRef(false);
 
@@ -305,6 +307,7 @@ export default function MissingLettersPlayScreen() {
   useEffect(() => {
     setTyped(blanks.map(() => null));
     setCursor(0);
+    setRefused(null);
   }, [boardKey, blanks]);
 
   const submit = useCallback(
@@ -351,13 +354,24 @@ export default function MissingLettersPlayScreen() {
   const [nudgeEmpty, setNudgeEmpty] = useState(false);
   const check = useCallback(() => {
     if (complete) {
+      // The same wrong letter in the same place would only burn the last try
+      // ("RODRIGUES" was sent twice for Rodríguez): it comes off the board.
+      const tried = pending?.tried ?? "";
+      const same = typed.flatMap((c, i) => (c !== null && c === tried[i] ? [i] : []));
+      if (same.length > 0) {
+        setRefused([...new Set(same.map((i) => tried[i]))].join(", "));
+        setTyped(typed.map((c, i) => (same.includes(i) ? null : c)));
+        setCursor(same[0]);
+        setNudgeEmpty(true);
+        return;
+      }
       void submit({ letters: typed.join("") });
       return;
     }
     const firstEmpty = typed.findIndex((c) => c === null);
     if (firstEmpty >= 0) setCursor(firstEmpty);
     setNudgeEmpty(true);
-  }, [complete, typed, submit]);
+  }, [complete, typed, submit, pending]);
   useEffect(() => {
     if (!nudgeEmpty) return;
     const id = window.setTimeout(() => setNudgeEmpty(false), 900);
@@ -741,8 +755,12 @@ export default function MissingLettersPlayScreen() {
   const kept = view.pending?.kept ?? 0;
   const hint = reveal
     ? undefined
-    : again
-      ? kept > 0
+    : refused !== null
+      ? t("missingLetters.sameLetter", { letters: refused })
+      : again
+      ? kept > 0 && view.pending?.tried?.length === 1
+        ? t("missingLetters.secondTryNot", { letter: view.pending.tried })
+        : kept > 0
         ? t("missingLetters.secondTry", { count: blanks.length })
         : t("missingLetters.secondTryNone")
       : view.history.length === 0

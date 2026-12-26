@@ -279,6 +279,12 @@ export function stillBlank(board: Pick<LettersBoard, "name" | "hidden">, first: 
   return board.hidden.filter((idx, i) => chars[idx] !== first[i]);
 }
 
+/** The wrong letters of a first try, one per blank that is left. */
+export function triedLetters(board: Pick<LettersBoard, "name" | "hidden">, first: string | undefined): string {
+  if (first === undefined) return "";
+  return stillBlank(board, first).map((idx) => first[board.hidden.indexOf(idx)]).join("");
+}
+
 /** A second try fills those blanks only; the letters the first got right stand. */
 export function secondGuess(board: Pick<LettersBoard, "name" | "hidden">, first: string, letters: string): string {
   const left = stillBlank(board, first);

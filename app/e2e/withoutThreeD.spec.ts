@@ -54,7 +54,13 @@ test("Missing Letters: the board, a check, the verdict", async ({ page }) => {
   // Wrong: the board stays, with one more try.
   await expect(page.getByTestId("missing-letters-one-try")).toContainText("ast try");
   await expect(page.getByTestId("missing-letters-answer")).toHaveCount(0);
-  for (let i = await blanks.count(); i > 0; i--) await page.getByTestId("missing-letters-key-A").click();
+  // The same wrong letter again does not cost the last try: it comes off the board.
+  const left = await blanks.count();
+  for (let i = left; i > 0; i--) await page.getByTestId("missing-letters-key-A").click();
+  await page.getByTestId("missing-letters-check").click();
+  await expect(page.getByTestId("missing-letters-one-try")).toContainText("A was wrong there");
+  await expect(blanks).toHaveCount(left);
+  for (let i = left; i > 0; i--) await page.getByTestId("missing-letters-key-Q").click();
   await page.getByTestId("missing-letters-check").click();
   await expect(page.getByTestId("missing-letters-answer")).toBeVisible();
 });

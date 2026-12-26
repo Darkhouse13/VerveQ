@@ -73,14 +73,14 @@ async function nextBoard(page: Page): Promise<boolean> {
   throw new Error("no board and no result");
 }
 
-/** Fill every blank with the on-screen A key and Check, twice: a wrong first try leaves one more. */
+/** Fill every blank with the A key and Check, then with Q: a wrong first try leaves one more, and refuses A. */
 async function guessBlind(page: Page) {
   const answer = page.getByTestId("missing-letters-answer");
   const last = page.getByTestId("missing-letters-one-try").filter({ hasText: /last try/i });
   for (let attempt = 1; attempt <= 2; attempt++) {
     const blanks = await page.getByTestId("missing-letters-blank").count();
     expect(await check(page).isDisabled()).toBe(true);
-    for (let i = 0; i < blanks; i++) await page.getByTestId("missing-letters-key-A").click();
+    for (let i = 0; i < blanks; i++) await page.getByTestId(`missing-letters-key-${attempt === 1 ? "A" : "Q"}`).click();
     await expect(check(page)).toBeEnabled();
     await check(page).click();
     await expect(answer.or(last).first()).toBeVisible({ timeout: 10_000 });

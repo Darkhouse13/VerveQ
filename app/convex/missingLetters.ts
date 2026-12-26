@@ -19,6 +19,7 @@ import {
   publicTiles,
   secondGuess,
   stillBlank,
+  triedLetters,
   type LettersBoard,
   type MissingLettersPlayer,
 } from "./lib/missingLetters";
@@ -88,6 +89,8 @@ function publicView(session: SessionDoc) {
           tiles: publicTiles({ name: pending.name, hidden: stillBlank(pending, pending.first) }),
           attempt: pending.first === undefined ? 1 : 2,
           kept: pending.first === undefined ? 0 : pending.hidden.length - stillBlank(pending, pending.first).length,
+          // What the first try had in the blanks that are left, in order.
+          tried: triedLetters(pending, pending.first),
         }
       : null,
     history: session.rounds.slice(0, session.current).map(revealOf),

@@ -571,6 +571,8 @@
     "oneTry": "Deux essais par nom. Remplis toutes les cases, puis valide.",
     "secondTry_one": "Presque. Encore {{count}} lettre, dernier essai.",
     "secondTry_other": "Presque. Encore {{count}} lettres, dernier essai.",
+    "secondTryNot": "Presque. Encore 1 lettre, pas {{letter}}. Dernier essai.",
+    "sameLetter": "{{letters}} : déjà essayé ici. Mets une autre lettre.",
     "secondTryNone": "Aucune bonne lettre. Dernier essai.",
     "aFriendMid": "un ami",
     "blank": "vide"
