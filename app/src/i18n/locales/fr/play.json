@@ -102,7 +102,7 @@
     "onFire": "🔥 En feu",
     "streak": "⚡ Série ×{{count}}",
     "whoHasInitials": "Qui a ces initiales ?",
-    "anyPlayerCounts": "N'importe quel joueur avec ces initiales compte",
+    "anyPlayerCounts": "Tout joueur avec ces initiales compte",
     "maskLabel": "Réponse la plus connue :",
     "hintsTarget": "Les indices désignent le joueur le plus connu avec ces initiales",
     "clueLabel": "Indice {{number}} :",
@@ -116,12 +116,16 @@
     "helpLetter": "🔤 Lettre (-15 %)",
     "skip": "Passer ({{count}})",
     "noSkipsLeft": "Plus de passes",
+    "skipPaid": "Passer, −1 vie",
+    "skipLast": "Abandonner",
+    "skipped": "C'était {{name}}.",
+    "cluesGoAllTheWay": "Bloqué ? Les indices peuvent épeler tout le nom.",
+    "giveUpTitle": "Finir la partie du jour ?",
+    "giveUpBody": "Passer coûte ta dernière vie. Tu gardes tes points. Les indices peuvent encore épeler tout le nom.",
+    "giveUpYes": "Finir",
     "cashOut": "Encaisser",
     "cashingOut": "Encaissement…",
-    "cashOutConfirmTitle": "Encaisser maintenant ?",
-    "cashOutConfirmBody": "Cela termine la partie du jour. Tu as une partie de Survie quotidienne par jour.",
-    "cashOutConfirmYes": "Encaisser",
-    "cashOutConfirmNo": "Continuer",
+    "keepPlaying": "Continuer",
     "cheatingDetected": "Changement d'onglet — manche perdue",
     "cheatingDescription": "Tu as encore quitté la fenêtre du jeu : cette manche te coûte 1 vie.",
     "tabSwitchCaughtTitle": "Reste dans le jeu",
@@ -157,7 +161,7 @@
       "leftPage": "Tu as quitté la page : cette manche vaut le minimum."
     },
     "wrongInitials": "Ses initiales ne sont pas {{initials}}. Réessaie, aucune vie perdue.",
-    "firstRule": "N'importe quel joueur avec ces initiales compte. Un mauvais nom coûte une vie."
+    "firstRule": "Tout joueur avec ces initiales compte. Un mauvais nom coûte une vie."
   },
   "careerPath": {
     "modePickerSubtitle": "Choisis ta façon de jouer",

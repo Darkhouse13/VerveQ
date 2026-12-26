@@ -30,6 +30,8 @@ export interface ConfirmDialogProps {
   busy?: boolean;
   /** Confirm above cancel, full width (long labels). Default: side by side. */
   stacked?: boolean;
+  /** Going on is what they most likely want: Cancel comes first, in the bright colour. */
+  preferCancel?: boolean;
   presentation?: "dialog" | "sheet";
   /** Extra content between the body and the buttons. */
   children?: ReactNode;
@@ -49,6 +51,7 @@ export function ConfirmDialog({
   danger = false,
   busy = false,
   stacked = false,
+  preferCancel = false,
   presentation = "dialog",
   children,
   className,
@@ -57,7 +60,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const confirm = (
     <NeoButton
-      variant={danger ? "danger" : "primary"}
+      variant={danger ? "danger" : preferCancel ? "secondary" : "primary"}
       size="md"
       className="w-full"
       disabled={busy}
@@ -68,7 +71,7 @@ export function ConfirmDialog({
     </NeoButton>
   );
   const cancel = (
-    <NeoButton variant="secondary" size="md" className="w-full" onClick={() => onOpenChange(false)}>
+    <NeoButton variant={preferCancel ? "primary" : "secondary"} size="md" className="w-full" onClick={() => onOpenChange(false)}>
       {cancelLabel}
     </NeoButton>
   );
@@ -87,8 +90,8 @@ export function ConfirmDialog({
         {children}
         {stacked ? (
           <div className="flex flex-col gap-2">
-            {confirm}
-            {cancel}
+            {preferCancel ? cancel : confirm}
+            {preferCancel ? confirm : cancel}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

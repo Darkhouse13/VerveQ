@@ -252,7 +252,7 @@ describe("in-play verdict pattern (source contracts)", () => {
       expect(source, key).not.toMatch(new RegExp(`notify\\.\\w+\\(\\s*t\\("survival\\.${key}`));
     }
     // Cash out is a secondary; no lime fills on the initials or letters.
-    expect(source).toMatch(/variant="secondary"[\s\S]{0,200}setConfirmCashOut\(true\)/);
+    expect(source).toMatch(/variant="secondary"[\s\S]{0,200}handleCashOut/);
     expect(source).not.toContain('variant="accent"');
     expect(source).not.toContain("bg-primary");
   });

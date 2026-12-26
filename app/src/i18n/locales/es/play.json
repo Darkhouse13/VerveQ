@@ -116,12 +116,16 @@
     "helpLetter": "🔤 Letra (-15 %)",
     "skip": "Saltar ({{count}})",
     "noSkipsLeft": "Sin saltos",
+    "skipPaid": "Saltar, −1 vida",
+    "skipLast": "Rendirse",
+    "skipped": "Era {{name}}.",
+    "cluesGoAllTheWay": "¿Atascado? Las pistas pueden deletrear todo el nombre.",
+    "giveUpTitle": "¿Terminar la partida de hoy?",
+    "giveUpBody": "Saltar cuesta tu última vida. Conservas tus puntos. Las pistas aún pueden deletrear todo el nombre.",
+    "giveUpYes": "Terminar",
     "cashOut": "Cobrar",
     "cashingOut": "Cobrando…",
-    "cashOutConfirmTitle": "¿Cobrar ahora?",
-    "cashOutConfirmBody": "Esto termina la partida de hoy. Tienes una partida de Supervivencia diaria al día.",
-    "cashOutConfirmYes": "Cobrar",
-    "cashOutConfirmNo": "Seguir jugando",
+    "keepPlaying": "Seguir jugando",
     "cheatingDetected": "Cambio de pestaña — ronda perdida",
     "cheatingDescription": "Volviste a salir de la ventana del juego: esta ronda te cuesta 1 vida.",
     "tabSwitchCaughtTitle": "No salgas del juego",
@@ -157,7 +161,7 @@
       "leftPage": "Saliste de la página: esta ronda vale el mínimo."
     },
     "wrongInitials": "Sus iniciales no son {{initials}}. Prueba otra vez, no pierdes vida.",
-    "firstRule": "Vale cualquier jugador con estas iniciales. Un nombre equivocado cuesta una vida."
+    "firstRule": "Vale cualquier jugador con esas iniciales. Un error cuesta una vida."
   },
   "careerPath": {
     "modePickerSubtitle": "Elige cómo quieres jugar",

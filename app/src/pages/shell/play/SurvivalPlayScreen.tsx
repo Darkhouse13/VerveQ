@@ -14,8 +14,11 @@
  * - each round is a pot (Easy 100 → Expert 300) that shrinks 15% of base per
  *   help press and floors at 10, so every round is finishable;
  * - one HELP button: 2 metadata clues, then letter-by-letter reveals;
- * - lives are only lost on committed wrong guesses (skips are free, budget 3);
- * - CASH OUT ends the run voluntarily and banks the score into ELO/results.
+ * - lives are lost on committed wrong guesses, and in the daily run on skips
+ *   after the three free ones, so there is always a way on;
+ * - CASH OUT ends a ranked run voluntarily and banks the score. The daily has
+ *   none: its points are kept however it ends, and the button only talked
+ *   people out of the game (144 of 237 finished runs, half with every life left).
  *
  * VerveQ ONE P3.1: the run ends in place on the shared ResultScreen (it used
  * to leave the shell for the v1 /results and /daily-results pages); every
@@ -90,6 +93,8 @@ interface ClueI18n {
 const MASK_CHAR = "•";
 /** How long a verdict stands on the 3D board before what follows it. */
 const VERDICT_3D_MS = 2100;
+/** How long the note says who the skipped round was about; two notes at once would hide the initials on a small phone. */
+const PASSED_MS = 4000;
 
 /** The masked name as tappable-looking letter boxes, word by word. */
 function MaskedName({ maskedName }: { maskedName: string }) {
@@ -234,6 +239,13 @@ function SurvivalRun({
 
   // Skip budget (free — lives are never lost on skips)
   const [skipsLeft, setSkipsLeft] = useState(3);
+  /** Who the round just skipped was about, for a moment. */
+  const [passed, setPassed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!passed) return;
+    const id = window.setTimeout(() => setPassed(null), PASSED_MS);
+    return () => window.clearTimeout(id);
+  }, [passed]);
 
   // Close call state
   const [closeCallShake, setCloseCallShake] = useState(false);
@@ -244,7 +256,7 @@ function SurvivalRun({
   );
   const [shakeKey, setShakeKey] = useState(0);
   const [endingRun, setEndingRun] = useState(false);
-  const [confirmCashOut, setConfirmCashOut] = useState(false);
+  const [confirmGiveUp, setConfirmGiveUp] = useState(false);
 
   const startTime = useRef(Date.now());
 
@@ -260,6 +272,7 @@ function SurvivalRun({
   );
 
   const applyChallenge = useCallback((next: ChallengeData) => {
+    setPassed(null);
     setChallenge(next);
     setMaskedName(next.maskedName);
     setPotValue(next.potValue);
@@ -556,7 +569,7 @@ function SurvivalRun({
   const skipping = useRef(false);
   const handleSkip = async () => {
     // One tap, one skip: the next round has to be up before another counts.
-    if (!sessionId || skipsLeft <= 0 || skipping.current || submitting || (verdict && verdict.kind !== "close")) return;
+    if (!sessionId || (skipsLeft <= 0 && !daily) || skipping.current || submitting || (verdict && verdict.kind !== "close")) return;
     skipping.current = true;
     window.setTimeout(() => (skipping.current = false), 700);
     try {
@@ -564,6 +577,8 @@ function SurvivalRun({
       if (!res) return;
       if (daily) dailyOutcomesRef.current.push("⬜");
       setSkipsLeft(res.skipsLeft);
+      setLives(res.lives);
+      setGuess("");
       setVerdict(null);
       setSpeedStreak(0);
       setIsOnFire(false);
@@ -571,6 +586,7 @@ function SurvivalRun({
         goToResults(res.score, res.round);
       } else if (res.challenge) {
         applyChallenge(res.challenge);
+        setPassed(res.passed ?? null);
         setRound(res.round);
       }
     } catch {
@@ -588,6 +604,18 @@ function SurvivalRun({
       notify.error(t("survival.failedToCashOut"));
       setEndingRun(false);
     }
+  };
+
+  /** Always possible in the daily run; the skip that costs the last life asks first. */
+  const skip = {
+    label:
+      skipsLeft > 0
+        ? t("survival.skip", { count: skipsLeft })
+        : !daily
+          ? t("survival.noSkipsLeft")
+          : t(lives > 1 ? "survival.skipPaid" : "survival.skipLast"),
+    off: skipsLeft <= 0 && !daily,
+    onPress: () => (skipsLeft <= 0 && lives <= 1 ? setConfirmGiveUp(true) : void handleSkip()),
   };
 
   const metrics = { score, lives, streak: speedStreak };
@@ -630,20 +658,21 @@ function SurvivalRun({
       ...(nationality != null && { nationality: countryName(String(nationality), i18n?.language) }),
     });
   };
-  /* Daily runs are one a day, so cashing out asks first. */
+  /* One run a day: the last life is not given away by a slip. */
   const dialogs = (
     <>
       <ConfirmDialog
-        open={confirmCashOut}
-        onOpenChange={setConfirmCashOut}
-        title={t("survival.cashOutConfirmTitle")}
-        description={t("survival.cashOutConfirmBody")}
-        confirmLabel={t("survival.cashOutConfirmYes")}
-        cancelLabel={t("survival.cashOutConfirmNo")}
+        open={confirmGiveUp}
+        onOpenChange={setConfirmGiveUp}
+        title={t("survival.giveUpTitle")}
+        description={t("survival.giveUpBody")}
+        confirmLabel={t("survival.giveUpYes")}
+        cancelLabel={t("survival.keepPlaying")}
         stacked
+        preferCancel
         onConfirm={() => {
-          setConfirmCashOut(false);
-          void handleCashOut();
+          setConfirmGiveUp(false);
+          void handleSkip();
         }}
       />
 
@@ -699,9 +728,11 @@ function SurvivalRun({
                 ? clues.map(clueText).join(" · ")
                 : helpStage > 0
                   ? ""
-                  : t(fresh ? "survival.firstRule" : "survival.anyPlayerCounts")
+                  : passed
+                    ? t("survival.skipped", { name: passed })
+                    : t(daily && skipsLeft <= 0 ? "survival.cluesGoAllTheWay" : fresh ? "survival.firstRule" : "survival.anyPlayerCounts")
           }
-          say={verdict?.kind === "close" || clues.length > 0 || fresh}
+          say={verdict?.kind === "close" || clues.length > 0 || fresh || passed !== null || (daily && skipsLeft <= 0 && helpStage === 0)}
           close={closeCallShake}
           guess={guess}
           onGuessChange={setGuess}
@@ -709,16 +740,16 @@ function SurvivalRun({
           busy={submitting || graded !== null}
           sending={submitting}
           help={{ label: helpLabel, off: helpLoading || helpExhausted, onPress: () => void handleHelp() }}
-          skip={{
-            label: skipsLeft > 0 ? t("survival.skip", { count: skipsLeft }) : t("survival.noSkipsLeft"),
-            off: skipsLeft <= 0,
-            onPress: () => void handleSkip(),
-          }}
-          cashOut={{
-            label: endingRun ? t("survival.cashingOut") : t("survival.cashOut"),
-            off: endingRun,
-            onPress: daily ? () => setConfirmCashOut(true) : () => void handleCashOut(),
-          }}
+          skip={skip}
+          cashOut={
+            daily
+              ? undefined
+              : {
+                  label: endingRun ? t("survival.cashingOut") : t("survival.cashOut"),
+                  off: endingRun,
+                  onPress: () => void handleCashOut(),
+                }
+          }
           told={
             graded && {
               correct: graded.kind === "right",
@@ -876,7 +907,7 @@ function SurvivalRun({
         </NeoButton>
 
         {/* Help + Skip + Cash Out */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className={cn("grid gap-3", daily ? "grid-cols-2" : "grid-cols-3")}>
           <NeoButton
             variant="blue"
             size="md"
@@ -888,22 +919,22 @@ function SurvivalRun({
           <NeoButton
             variant="secondary"
             size="md"
-            onClick={handleSkip}
-            disabled={skipsLeft <= 0}
+            onClick={skip.onPress}
+            disabled={skip.off}
           >
-            {skipsLeft > 0
-              ? t("survival.skip", { count: skipsLeft })
-              : t("survival.noSkipsLeft")}
+            {skip.label}
           </NeoButton>
           {/* Secondary: the screen's one lime action is Submit. */}
-          <NeoButton
-            variant="secondary"
-            size="md"
-            onClick={daily ? () => setConfirmCashOut(true) : handleCashOut}
-            disabled={endingRun}
-          >
-            {endingRun ? t("survival.cashingOut") : t("survival.cashOut")}
-          </NeoButton>
+          {!daily && (
+            <NeoButton
+              variant="secondary"
+              size="md"
+              onClick={handleCashOut}
+              disabled={endingRun}
+            >
+              {endingRun ? t("survival.cashingOut") : t("survival.cashOut")}
+            </NeoButton>
+          )}
         </div>
       </div>
 

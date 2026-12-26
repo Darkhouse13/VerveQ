@@ -67,7 +67,28 @@ test("Daily Survival: leaving costs the round's points, never the run", async ({
   await page.getByTestId("stage-exit").click();
   await expect(page.getByTestId("home-daily-survival-card")).toContainText("Finish your game");
   await page.getByTestId("home-daily-survival-card").click();
-  await page.getByTestId("survival-cash-out").click({ timeout: 20_000 });
-  await page.getByRole("button", { name: /end|yes|cash/i }).last().click();
+  // Three skips are free and say who it was; after that each costs a life, and the last one asks first.
+  const skip = page.getByTestId("survival-skip");
+  const note = page.getByTestId("survival-note");
+  await expect(page.getByTestId("survival-cash-out")).toHaveCount(0);
+  for (const label of ["Skip (3)", "Skip (2)", "Skip (1)"]) {
+    await expect(skip).toHaveText(label, { timeout: 20_000 });
+    await page.waitForTimeout(800);
+    await skip.click();
+    await expect(note).toContainText(/That was .+\./);
+  }
+  await expect(note).toHaveText("Stuck? Clues can spell out the whole name.", { timeout: 6_000 });
+  for (let i = 0; i < 2; i++) {
+    await expect(skip).toHaveText("Skip, −1 life");
+    await page.waitForTimeout(800);
+    await skip.click();
+  }
+  await expect(skip).toHaveText("Give up");
+  await page.waitForTimeout(800);
+  await skip.click();
+  await page.getByRole("button", { name: "Keep playing" }).click();
+  await expect(page.getByTestId("daily-survival-result")).toHaveCount(0);
+  await skip.click();
+  await page.getByRole("button", { name: "End it" }).click();
   await expect(page.locator("[data-testid=result-answers] li")).toHaveCount(10, { timeout: 20_000 });
 });

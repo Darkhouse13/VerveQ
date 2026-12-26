@@ -27,7 +27,8 @@ export interface SurvivalViewProps {
   sending: boolean;
   help: { label: string; off: boolean; onPress: () => void };
   skip: { label: string; off: boolean; onPress: () => void };
-  cashOut: { label: string; off: boolean; onPress: () => void };
+  /** Only where the points are at stake. */
+  cashOut?: { label: string; off: boolean; onPress: () => void };
   told: { correct: boolean; name: string; verdict: string; lines: string[] } | null;
 }
 
@@ -118,7 +119,7 @@ export function SurvivalView(p: SurvivalViewProps) {
         <div className="at-three">
           {key(p.help, "survival-help")}
           {key(p.skip, "survival-skip")}
-          {key(p.cashOut, "survival-cash-out")}
+          {p.cashOut && key(p.cashOut, "survival-cash-out")}
         </div>
       </div>
       <Verdict told={p.told} testId="survival-verdict" />

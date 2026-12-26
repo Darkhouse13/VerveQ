@@ -265,6 +265,30 @@ describe("Daily Survival contract", () => {
     expect(await handlerOf(survivalSessions.startDailyGame)({ db: fake.db }, {})).toMatchObject({ resumed: true, round: 4, score: 300 });
   });
 
+  it("always goes on: three skips are free, each one after that costs a life, and says who it was", async () => {
+    authState.userId = "user_1";
+    const fake = makeFakeDb({ user_1: FULL_USER });
+    const { sessionId } = (await handlerOf(survivalSessions.startDailyGame)({ db: fake.db }, {})) as { sessionId: string };
+    const names = ([...fake.docs.values()].find((d) => Array.isArray(d.survivalChallenges))!.survivalChallenges as Array<{ primaryPlayer: string }>).map((c) => c.primaryPlayer);
+    const told: unknown[] = [];
+    for (let round = 1; round <= 6; round++) {
+      const r = (await handlerOf(survivalSessions.skipChallenge)({ db: fake.db }, { sessionId, round })) as Record<string, unknown>;
+      told.push([r.skipsLeft, r.lives, r.gameOver, r.passed]);
+      // The same tap again takes nothing.
+      if (round < 6) expect(await handlerOf(survivalSessions.skipChallenge)({ db: fake.db }, { sessionId, round })).toBeNull();
+    }
+    expect(told).toEqual([
+      [2, 3, false, names[0]],
+      [1, 3, false, names[1]],
+      [0, 3, false, names[2]],
+      [0, 2, false, names[3]],
+      [0, 1, false, names[4]],
+      [0, 0, true, names[5]],
+    ]);
+    const attempt = [...fake.docs.values()].find((d) => d.mode === "survival" && "completed" in d)!;
+    expect(attempt).toMatchObject({ completed: true, forfeited: false });
+  });
+
   it("a finished run shows every round: what was said, and the player it was", async () => {
     authState.userId = "user_1";
     const fake = makeFakeDb({ user_1: FULL_USER });

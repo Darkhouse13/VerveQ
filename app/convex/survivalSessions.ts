@@ -1954,13 +1954,16 @@ export const skipChallenge = mutation({
       throw new Error("Session expired");
     }
 
-    // Skips never cost a life in the Reveal Ladder — lives are only lost on
-    // committed wrong guesses. A small per-game budget keeps skip-fishing for
-    // favourable initials bounded.
+    // The first skips are free. In the daily run (the same ten names for
+    // everybody, nothing to fish for) each one after that costs a life, so
+    // there is always a way on: 68 of the 144 runs given up in a month had no
+    // skip left.
     const skipsLeft = session.skipsLeft ?? SKIPS_PER_GAME;
-    if (skipsLeft <= 0) throw new Error("No skips remaining");
-    const newSkips = skipsLeft - 1;
-    const newLives = session.lives;
+    const paid = skipsLeft <= 0;
+    if (paid && !session.dailyDate) throw new Error("No skips remaining");
+    const newSkips = Math.max(0, skipsLeft - 1);
+    const newLives = paid ? session.lives - 1 : session.lives;
+    const passed = session.currentChallenge ? getChallengePrimaryPlayer(session.sport, session.currentChallenge) : null;
 
     const next = await nextChallengeForSession(ctx, session, session.round + 1);
     const isGameOver = newLives <= 0 || !next;
@@ -1968,6 +1971,7 @@ export const skipChallenge = mutation({
     await ctx.db.patch(sessionId, {
       ...logDailyRound(session, { outcome: "skip", points: 0, helped: (session.helpStage ?? 0) > 0 }),
       skipsLeft: newSkips,
+      lives: newLives,
       gameOver: isGameOver,
       speedStreak: 0,
       lastAnswerAt: 0,
@@ -1994,6 +1998,8 @@ export const skipChallenge = mutation({
     return {
       lives: newLives,
       skipsLeft: newSkips,
+      /** Who it was: that round is over. */
+      passed,
       score: session.score,
       round: next ? session.round + 1 : session.round,
       gameOver: isGameOver,

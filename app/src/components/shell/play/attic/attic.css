@@ -227,6 +227,7 @@
 @keyframes at-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .at-play .at-two { display: grid; grid-template-columns: minmax(max-content, 1fr) 2fr; gap: var(--s2); white-space: nowrap; }
 .at-play .at-three { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: var(--s2); }
+.at-play .at-three:not(:has(> :nth-child(3))) { grid-template-columns: 1fr 1fr; }
 .at-play .at-three .at-go { min-width: 0; padding: var(--s1) var(--s1) var(--s2); font-size: calc(15px * var(--k)); overflow-wrap: anywhere; }
 .at-play .at-row2 { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); white-space: nowrap; }
 .at-play .at-left { display: flex; gap: var(--s2); }
@@ -376,6 +377,8 @@
 .at-play[data-game="survival"] :is(.at-note:not(:empty), .at-ask) { justify-self: center; border-radius: 8px; background: hsl(var(--at-night) / 0.66); padding: var(--s1) var(--s3); }
 .at-play[data-game="survival"] .at-ask em { background: none; padding: 0; color: hsl(var(--lime)); }
 .at-play[data-game="survival"] .at-note span { display: inline-block; margin: 0 var(--s1); }
+/* Two lines at most, or the initials under it are covered. */
+.at-frame[data-tight="2"] .at-play[data-game="survival"] .at-note[data-say] { font-size: 13px; padding: var(--s1) var(--s2); }
 
 /* ---- arena: a name under each player ---- */
 .at-play .at-names { position: absolute; inset: 0; pointer-events: none; }
