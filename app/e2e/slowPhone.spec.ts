@@ -16,7 +16,7 @@ const still = (page: Page) => expect(page.locator('.at-frame[data-attic="still"]
 test("it crawled the last time: every game opens flat at once and asks for none of the 3D", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => /\/attic\/v\d+\/(?!sfx)/.test(r.url()) && asked.push(r.url()));
-  await start(page, { engine: 1, slow: 1, level: 4, at: Date.now(), until: Date.now() + 86_400_000 });
+  await start(page, { engine: 2, slow: 1, level: 4, at: Date.now(), until: Date.now() + 86_400_000 });
   await page.goto("/verve-grid");
   await still(page);
   await expect(page.locator(".at-cell")).toHaveCount(9);
@@ -31,7 +31,7 @@ test("it crawled the last time: every game opens flat at once and asks for none 
 });
 
 test("the level it settled on is where the next visit starts", async ({ page }) => {
-  await start(page, { engine: 1, level: 4, at: Date.now() });
+  await start(page, { engine: 2, level: 4, at: Date.now() });
   await page.goto("/missing-letters");
   await expect(page.locator('.at-frame[data-attic="on"] canvas')).toBeVisible({ timeout: 30_000 });
   // The plainest picture has fewer dots than the page, the best has more.
@@ -62,4 +62,15 @@ test("a flat game begun on a slow line is left in peace; the 3D is finished once
   if (await leave.isVisible().catch(() => false)) await leave.click();
   else if (page.url().includes("verve-grid")) await page.locator(".at-frame button").first().click();
   await expect.poll(() => marks(page), { timeout: 30_000 }).toContain("attic:ready");
+});
+
+test("a game in 3D stays in 3D while the rest is fetched for later", async ({ page }) => {
+  await start(page);
+  await page.goto("/missing-letters");
+  const on = page.locator('.at-frame[data-attic="on"] canvas');
+  await expect(on).toBeVisible({ timeout: 30_000 });
+  // Fetching starts 4 s after it is ready, and a phone is given 10 s to get ready.
+  await page.waitForTimeout(18_000);
+  await expect(on).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("vq.attic.phone") ?? "{}").late ?? 0)).toBe(0);
 });

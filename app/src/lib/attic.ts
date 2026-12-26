@@ -124,7 +124,7 @@ function watchWork(mine: HTMLCanvasElement) {
   worked = 0;
   const id = window.setInterval(() => {
     const now = performance.now();
-    if (canvas !== mine || worked === null) return window.clearInterval(id);
+    if (canvas !== mine || worked === null || world) return window.clearInterval(id);
     if (!holding && !document.hidden) worked += now - last;
     last = now;
     if (worked < (wanted ? WORK_MS : WORK_ALL_MS)) return;
@@ -161,7 +161,8 @@ async function build(): Promise<boolean> {
       (k) => {
         if (!bytesSince) bytesSince = performance.now();
         progress = k;
-        if (k >= 0.9 && worked === null && canvas === c) watchWork(c);
+        // Only until it is ready: what is fetched for later reports here too, while someone plays.
+        if (k >= 0.9 && worked === null && canvas === c && !world) watchWork(c);
         if (status !== "off") emit();
       },
       { base: ATTIC_BASE, first: wanted, fonts, level: phoneLevel() },

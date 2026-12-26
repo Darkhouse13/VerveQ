@@ -8,8 +8,8 @@
  *   until  flat screens until then; after that the 3D gets another chance
  */
 const KEY = "vq.attic.phone";
-/** Counts up when the 3D has become so much lighter that every phone deserves a new try. */
-const ENGINE = 1;
+/** Counts up when what was kept no longer holds: the 3D became much lighter, or the verdicts were wrong (1: a phone at play was called late). */
+const ENGINE = 2;
 const DAY = 86_400_000;
 /** A level is measured afresh after this: a phone that was hot or busy once must not look plain for ever. */
 const LEVEL_DAYS = 7;

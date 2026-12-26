@@ -2,13 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const DAY = 86_400_000;
-const w = vi.hoisted(() => ({ slow: false, tier: 2, level: undefined as number | undefined, warm: null as Promise<void> | null, hold: vi.fn(), dispose: vi.fn(), made: 0, at: 0.9 }));
+const w = vi.hoisted(() => ({ slow: false, tier: 2, level: undefined as number | undefined, warm: null as Promise<void> | null, hold: vi.fn(), dispose: vi.fn(), made: 0, at: 0.9, later: () => undefined as void }));
 vi.mock("@/attic/world.js", () => ({
   hold: w.hold,
   createWorld: async (_c: unknown, progress: (k: number) => void, opts: { level?: number }) => {
     w.made++;
     w.level = opts.level;
     progress(w.at);
+    w.later = () => progress(0.9);
     return {
       calm: () => undefined,
       size: () => undefined,
@@ -118,6 +119,17 @@ describe("what a phone showed about the 3D", () => {
     attic.playFlat();
     expect(attic.status()).toBe("off");
     expect((await visit()).status()).toBe("off");
+  });
+
+  it("never judges a phone by what is fetched for later, while someone plays", async () => {
+    const attic = await visit();
+    await attic.load("letters");
+    attic.hang(document.body.appendChild(document.createElement("div")), "x");
+    w.later();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(attic.status()).toBe("on");
+    expect(w.dispose).not.toHaveBeenCalled();
+    expect(localStorage.getItem("vq.attic.phone")).toBeNull();
   });
 
   it("lets a phone that was nearly done finish after the flat game", async () => {
