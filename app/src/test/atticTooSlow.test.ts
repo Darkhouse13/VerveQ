@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const world = vi.hoisted(() => ({ slow: false, broken: false, dispose: vi.fn(), done: new Set<string>() }));
 vi.mock("@/attic/world.js", () => ({
+  hold: () => undefined,
   createWorld: async (_c: unknown, progress: (k: number) => void) => ({
     calm: () => {
       if (world.broken) throw new Error("no picture");
@@ -35,6 +36,7 @@ describe("a machine too slow for the 3D", () => {
     world.slow = world.broken = false;
     report.mockReset();
     world.done.clear();
+    localStorage.clear();
     world.dispose.mockReset();
     vi.stubGlobal("matchMedia", undefined);
   });

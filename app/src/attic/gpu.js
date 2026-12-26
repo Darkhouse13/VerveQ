@@ -8,7 +8,9 @@ export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,seg=(t,a,b)
 export const ss=k=>k*k*(3-2*k),easeOut=k=>1-(1-k)**3,easeIn=k=>k*k*k,back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2;
 export const bump=(t,a,b,c,d)=>ss(seg(t,a,b))*(1-ss(seg(t,c,d)));
 // Getting the attic ready takes seconds on a phone. It is done in small pieces, and between two pieces the page may answer a tap or draw.
-let since=0;export const breathe=async(ms=8)=>{if(document.hidden||performance.now()-since<ms)return;await new Promise(r=>setTimeout(r));since=performance.now()};
+// hold: someone is playing without the attic meanwhile, so nothing more is made until they are done.
+let held=null;export const hold=v=>{if(v&&!held){let go;held=new Promise(r=>go=r);held.go=go}else if(!v&&held){held.go();held=null}};
+let since=0;export const breathe=async(ms=8)=>{while(held)await held;if(document.hidden||performance.now()-since<ms)return;await new Promise(r=>setTimeout(r));since=performance.now()};
 // how far the room is, for the statistics: attic:files, room, toys, compiled, drawn, ready
 export const mark=n=>{try{performance.mark('attic:'+n)}catch{}};
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -104,17 +106,17 @@ export function createGPU(canvas){
   const u=Mout.uniforms;u.a.value=main.texture;u.d.value=disc.texture;u.b.value=b1.texture;u.fx.value.set(fx.fringe||0,(U.uTime.value*7)%10,fx.flash||0,fx.glow??.85);u.tint.value.set(fx.tint||'#ffffff');pass(Mout,null)}
  // Every effect is handed to the phone's graphics driver at once, and it works on them in the background; asking for them one by one would hold the page up for each.
  // only: just these things of the scene.
- async function compile(scene,cam,only){const was=quad.material;for(const m of[Mdown,Mdisc,Mbright,Mblur,Mout]){quad.material=m;R.compile(qs,qc)}quad.material=was;
+ let over=false;async function compile(scene,cam,only){const was=quad.material;for(const m of[...TIER[tier].dof?[Mdown,Mdisc]:[],Mbright,Mblur,Mout]){quad.material=m;R.compile(qs,qc)}quad.material=was;
   const seen=new Set(),all=[],take=o=>{if(o.isMesh||o.isPoints||o.isLine)all.push(o)};only?only.forEach(take):scene.traverse(take);
   for(const o of all){const own=o.material,kids=o.children;o.children=[];R.compile(o,cam,scene);
    const g=o.geometry,kind=[!!o.isSkinnedMesh,!!o.isInstancedMesh,g.morphAttributes.position?.length||0,g.morphAttributes.normal?.length||0,!!g.morphAttributes.color].join();
    if(o.layers.isEnabled(1)&&!seen.has(kind)){seen.add(kind);o.material=Mdep;R.compile(o,cam,scene);o.material=own}
-   o.children=kids;await breathe()}
-  const end=performance.now()+15000,left=()=>R.info.programs.some(p=>!p.isReady());while(left()&&performance.now()<end)await new Promise(r=>setTimeout(r,16));
-  for(const p of R.info.programs){p.getUniforms();p.getAttributes();await breathe()}
+   o.children=kids;await breathe();if(over)return}
+  const end=performance.now()+15000,left=()=>R.info.programs.some(p=>!p.isReady());while(!over&&left()&&performance.now()<end)await new Promise(r=>setTimeout(r,16));
+  for(const p of R.info.programs){if(over)return;p.getUniforms();p.getAttributes();await breathe()}
   const T2=new Set();for(const o of all)for(const m of[].concat(o.material))for(const k in m.uniforms||{}){const t=m.uniforms[k].value;if(t?.isTexture&&!t.isDepthTexture&&!t.isRenderTargetTexture&&t.image&&t.version>0)T2.add(t)}
-  for(const t of T2){R.initTexture(t);await breathe()}}
+  for(const t of T2){if(over)return;R.initTexture(t);await breathe()}}
  // Until the graphics chip has drawn all it was given. A plain read-back would hold the page up for as long as that takes.
  async function settled(){const gl=R.getContext(),s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!s)return;gl.flush();const end=performance.now()+15000;while(gl.getSyncParameter(s,gl.SYNC_STATUS)!==gl.SIGNALED&&!gl.isContextLost()&&performance.now()<end)await new Promise(r=>setTimeout(r,4));gl.deleteSync(s)}
- return{R,render,shadows,compile,settled,get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
+ return{R,render,shadows,compile,settled,stop(){over=true},get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
 }

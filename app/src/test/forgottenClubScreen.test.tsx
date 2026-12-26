@@ -21,7 +21,7 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ accountState: "anon
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/gameAnalytics", () => ({ startRun: vi.fn(), noteQuestionAnswered: vi.fn(), completeRun: vi.fn(), abandonRun: vi.fn() }));
 vi.mock("@/hooks/useStreakLinkClaim", () => ({ useStreakLinkClaim: () => true }));
-vi.mock("@/attic/world.js", () => ({ createWorld: async () => { throw new Error("no WebGL"); } }));
+vi.mock("@/attic/world.js", () => ({ hold: () => {}, createWorld: async () => { throw new Error("no WebGL"); } }));
 vi.mock("@/attic/sound.js", () => ({ sound: async () => {}, play: () => {}, cues: () => {}, bed: () => {}, hush: () => {} }));
 
 import ForgottenClubPlayScreen from "@/pages/shell/play/ForgottenClubPlayScreen";

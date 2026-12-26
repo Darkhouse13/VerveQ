@@ -11,11 +11,12 @@
  *   idle     nobody has asked for it yet
  *   loading  on its way
  *   on       ready
- *   off      this phone cannot run it, is too slow for it, lost it, or the player will not wait:
+ *   off      this phone cannot run it, is too slow for it (now, or on its last visit), lost it, or the player will not wait:
  *            every game falls back to its flat screen, and stays there
  */
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticScene, AtticWorld } from "@/attic/world.js";
+import { phoneCrawled, phoneIsFlat, phoneKeptUp, phoneLevel, phoneWasLate } from "./atticPhone";
 import { noteRoom } from "./perfVitals";
 import { captureError } from "./sentry";
 
@@ -27,10 +28,18 @@ type SoundModule = typeof import("@/attic/sound.js");
 
 const SOUND = "vq.forgotten.sound";
 
-let status: AtticStatus = "idle";
+let status: AtticStatus = phoneIsFlat() ? "off" : "idle";
+if (status === "off") noteRoom("kept-off");
 let progress = 0;
 let bytesSince = 0;
 let world: AtticWorld | null = null;
+/** The world while it is being got ready. */
+let making: AtticWorld | null = null;
+let engine: typeof import("@/attic/world.js") | null = null;
+let holding = false;
+/** How long this phone has been at work on the files, in ms: only while someone looks and nothing holds it. Null before they are here and after. */
+let worked: number | null = null;
+let hungAt = 0;
 let canvas: HTMLCanvasElement | null = null;
 let loading: Promise<boolean> | null = null;
 /** What the last one to ask came for; "" is everything. */
@@ -81,12 +90,48 @@ export const reducedMotion = (): boolean => window.matchMedia?.("(prefers-reduce
 
 /** Gives the phone its memory back, for good. */
 function drop(next: "off") {
-  const w = world;
-  world = null;
+  const w = world ?? making;
+  world = making = null;
+  worked = null;
+  hold(false);
   canvas?.remove();
   canvas = null;
   set(next);
   w?.dispose?.();
+}
+
+/** It came too late on this phone, even at its plainest: flat now, and the next time from the start. */
+function crawled() {
+  phoneCrawled();
+  drop("off");
+}
+
+/** Someone plays flat while the rest of the 3D is still being made: making it can wait, their taps cannot. */
+function hold(v: boolean) {
+  holding = v;
+  engine?.hold(v);
+}
+
+/** How long a phone may work on the files before it is plainly not up to it: one game, or the home page with all of them. */
+const WORK_MS = 10_000;
+const WORK_ALL_MS = 20_000;
+/** At work this long when a player's patience ends, it is the phone that is slow and not the line. */
+const WORK_SLOW_MS = 4500;
+/** The progress bar from here on: all effects are made, and only a last look is left. */
+const NEARLY = 0.95;
+function watchWork(mine: HTMLCanvasElement) {
+  let last = performance.now();
+  worked = 0;
+  const id = window.setInterval(() => {
+    const now = performance.now();
+    if (canvas !== mine || worked === null) return window.clearInterval(id);
+    if (!holding && !document.hidden) worked += now - last;
+    last = now;
+    if (worked < (wanted ? WORK_MS : WORK_ALL_MS)) return;
+    window.clearInterval(id);
+    phoneWasLate();
+    drop("off");
+  }, 500);
 }
 
 /** Every game goes on without it, so nobody would ever tell us. */
@@ -104,31 +149,41 @@ async function build(): Promise<boolean> {
   });
   canvas = c;
   try {
-    const { createWorld } = await import("@/attic/world.js");
+    engine = await import("@/attic/world.js");
+    engine.hold(holding);
     // The banner, the flaps, the scoreboard and the shirts are painted with the page's fonts.
     const fonts = Promise.allSettled([
       document.fonts?.load("40px 'Bowlby One'"),
       document.fonts?.load("40px 'Bowlby One'", "ćğ"),
     ]);
-    const made = await createWorld(
+    const made = await engine.createWorld(
       c,
       (k) => {
         if (!bytesSince) bytesSince = performance.now();
         progress = k;
+        if (k >= 0.9 && worked === null && canvas === c) watchWork(c);
         if (status !== "off") emit();
       },
-      { base: ATTIC_BASE, first: wanted, fonts },
+      { base: ATTIC_BASE, first: wanted, fonts, level: phoneLevel() },
     );
+    // Given up on in the meantime.
+    if (canvas !== c) {
+      made.dispose?.();
+      return false;
+    }
+    making = made;
     made.calm(reducedMotion());
     made.size(window.innerWidth, window.innerHeight);
     // Not what was wanted when the download began: a tap on the home page may have come since.
     await made.warm(["FORGOTTEN", "CLUB"], wanted || undefined);
     if (canvas !== c || made.tooSlow()) {
-      made.dispose?.();
-      if (canvas === c) drop("off");
+      if (canvas === c) crawled();
+      else made.dispose?.();
       return false;
     }
     world = made;
+    making = null;
+    worked = null;
     noteRoom("on", made.info().tier);
     made.pause(!c.isConnected);
     window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => world?.calm(reducedMotion()));
@@ -150,12 +205,22 @@ async function ensure(scene: AtticScene): Promise<boolean> {
   await w.ready(scene).catch(failed);
   if (world !== w || !w.has(scene)) return false;
   if (w.tooSlow()) {
-    drop("off");
+    crawled();
     return false;
   }
   emit();
   return true;
 }
+
+/** Someone has played in it: what that showed about this phone is kept. A glance shows nothing. */
+function remember() {
+  if (!world) return;
+  if (world.tooSlow()) phoneCrawled();
+  else if (performance.now() - hungAt > 20_000) phoneKeptUp(world.info().tier);
+}
+// They may never come back to this page.
+if (typeof document !== "undefined")
+  document.addEventListener("visibilitychange", () => document.hidden && canvas?.isConnected && remember());
 
 export const attic = {
   status: () => status,
@@ -190,12 +255,25 @@ export const attic = {
     if (status !== "on") drop("off");
   },
 
+  /**
+   * The gate stopped waiting and a flat game begins. A slow line may still bring the 3D for the next
+   * screen, but nothing is made of it while they play. A slow phone is spared the rest.
+   */
+  playFlat() {
+    if (status !== "loading" || worked === null || worked < WORK_SLOW_MS || progress >= NEARLY) return hold(true);
+    phoneWasLate();
+    drop("off");
+  },
+  /** The flat game is over. */
+  goOn: () => hold(false),
+
   /** Puts the picture inside `host`, behind everything. The returned function takes it out again. */
   hang(host: HTMLElement, className: string): () => void {
     const c = canvas;
     if (!c || !world) return () => undefined;
     c.className = className;
     host.prepend(c);
+    hungAt = performance.now();
     world.pause(false);
     return () => {
       // The next screen may already have taken it.
@@ -204,6 +282,7 @@ export const attic = {
       world?.pads.use(null);
       world?.pause(true);
       // It crawled on the screen that is being left: the next ones are flat.
+      remember();
       if (world?.tooSlow()) drop("off");
     };
   },

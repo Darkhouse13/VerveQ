@@ -82,5 +82,7 @@ export interface AtticWorld {
 export function createWorld(
   canvas: HTMLCanvasElement,
   progress: (k: number) => void,
-  opts?: { base?: string; first?: AtticScene; fonts?: Promise<unknown> },
+  opts?: { base?: string; first?: AtticScene; fonts?: Promise<unknown>; level?: number },
 ): Promise<AtticWorld>;
+/** While true, nothing more is got ready (downloads go on). */
+export function hold(v: boolean): void;

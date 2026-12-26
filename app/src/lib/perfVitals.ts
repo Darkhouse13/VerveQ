@@ -16,8 +16,8 @@ import { firstRoundWait } from "./gameUp";
  *  - worst_inp_ms / p_high_inp_count — worst event-timing duration and how
  *    many interactions exceeded 200ms (the "needs improvement" INP line)
  *  - long_task_count / long_task_total_ms — main-thread stalls >50ms
- *  - room — whether the games were played in 3D
- *  - room_files_ms / _compiled_ms / _drawn_ms / _ready_ms — when each step of making it ready was done
+ *  - room — whether the games were played in 3D ("kept-off": an earlier visit showed that this phone is too slow)
+ *  - room_files_ms / _built_ms / _compiled_ms / _drawn_ms / _ready_ms — when each step of making it ready was done
  *  - room_level — the picture quality this phone was given, 0 (best) to 4
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
  *    the first round showed (null: none did, they left first or had played today)
@@ -34,11 +34,11 @@ const roomAt = (step: string): number | null => {
 };
 
 /** How the 3D room went on this visit: "on", or "off" where every game is flat. Null when it was never asked for or is still on its way. */
-let room: "on" | "off" | null = null;
+let room: "on" | "off" | "kept-off" | null = null;
 let level: number | null = null;
 export const noteRoom = (status: string, quality?: number): void => {
   level = quality ?? level;
-  room = status === "on" || status === "off" ? status : room;
+  room = status === "on" || status === "off" || status === "kept-off" ? status : room;
 };
 
 export function armPerfVitals(): void {
@@ -107,6 +107,7 @@ export function armPerfVitals(): void {
       long_task_total_ms: Math.round(longTaskTotalMs),
       room,
       room_files_ms: roomAt("files"),
+      room_built_ms: roomAt("toys"),
       room_compiled_ms: roomAt("compiled"),
       room_drawn_ms: roomAt("drawn"),
       room_ready_ms: roomAt("ready"),

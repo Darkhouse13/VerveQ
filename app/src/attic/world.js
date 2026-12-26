@@ -1,6 +1,7 @@
 // The director. Every scene is a function of time, so it can be skipped, replayed, or rendered frame by frame into a reel.
 // t = seconds the viewer sees. s = seconds inside the scene (slow motion bends s against t).
 import {T,V,U,clamp,mix,seg,ss,easeOut,easeIn,back,bump,breathe,mark} from './gpu.js';
+export {hold} from './gpu.js';
 import {lin} from './parts.js';
 import {loadStage} from './stage.js';
 import {Figure,SKINS,HAIRS} from './actors.js';
@@ -253,6 +254,8 @@ export async function createWorld(canvas,progress,opts={}){
  let pf=0,n=0,late=0,bench=0,half=false,calmN=0,ups=0,want=0,floor=-1; // floor: the last level that really ran late here
  const fans=()=>crowd.count([1,1,.85,.65,.45][G.tier]),dense=()=>G.info().w*G.scale/W;
  const step=()=>{if(want>G.tier){const d=dense();G.tier=want;G.scale=1;G.scale=Math.min(1,d/dense());fans()}else if(calmN>240&&ups<6){if(G.scale<1)G.scale=Math.min(1,G.scale/.86);else if(G.tier-1>floor){G.tier=want=G.tier-1;fans()}else return;ups++;calmN=0}};
+ // the level this phone settled on last time. From 3 down there is no focus blur, so its effects are not made at all, and nothing climbs to where they would be needed
+ if(opts.level){G.tier=want=opts.level;if(G.tier>2)floor=2;fans()}
  let heavy=0,slow=false; // slow: even the plainest picture comes too late on this machine
  function pace(now){const d=now-pf;pf=now;if(seen>34&&d<3000){heavy=Math.max(0,heavy+(d>(G.tier>2?75:150)?1:-1));if(heavy>90)slow=true}if(seen<34||d<=0||d>400)return;const T=Math.max(15,gap*every);n++;if(d>T*1.35){late++;calmN=0}else calmN++;
   if(n>=24||late>=7){if(late>=7){if(G.scale>.6&&dense()>.95)G.scale*=.86;else if(G.tier<4){if(want>G.tier)step();else{floor=Math.max(floor,G.tier);want=G.tier+1}}else half=true}n=late=0}}
@@ -341,7 +344,7 @@ export async function createWorld(canvas,progress,opts={}){
   after(){oldMen()},pads,tooSlow:()=>slow,
   cues:cueList,icon,photo,
   // leaving the page: stop, and give the phone its memory back
-  dispose(){if(gone)return;gone=true;loop=false;queue=[];G.R.setAnimationLoop(null);const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},
+  dispose(){if(gone)return;gone=true;G.stop();loop=false;queue=[];G.R.setAnimationLoop(null);const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},
   // numbers for the glitch hunt: where everything is on this frame
   dbg(){const v=(o)=>{const q=V();o.getWorldPosition(q);return[q.x,q.y,q.z]},scr=p=>{const q=V(...p).project(cam);return[q.x,q.y,q.z]},f=(k)=>k.root.visible?{hips:v(k.bones.hips),head:v(k.bones.head),fl:v(k.bones.footL),fr:v(k.bones.footR),tl:v(k.bones.toeL),tr:v(k.bones.toeR),hl:v(k.bones.handL),hr:v(k.bones.handR),r:k.root.rotation.y,lvl:k.u.lvl.value,base:k.base?.visible?k.base.position.toArray():null}:null;return{mode,t:frozen,cam:cam.position.toArray(),q:cam.quaternion.toArray(),fov:cam.fov,ball:ball.visible?ball.position.toArray():null,ballScr:ball.visible?scr(ball.position.toArray()):null,hero:f(hero),heroScr:hero.root.visible?scr(v(hero.bones.head)):null,keeper:f(keeper),men:men.map(f),lamp:U.uLamp.value.r,moon:U.uMoon.value.b,wake:U.uWake.value.r}},info:()=>({...G.info(),gap,every,half,bench:Math.round(bench*10)/10})};
  return api}

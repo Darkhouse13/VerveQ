@@ -557,7 +557,8 @@ export default function ForgottenClubPlayScreen() {
       if (!host.stage) {
         const t0 = performance.now();
         let why: "loaded" | "failed" | "chosen" | "waited" | "slow" = "slow";
-        if (slowConnection()) attic.giveUp();
+        // Kept off from an earlier visit is the same: this phone is slow, nothing failed.
+        if (slowConnection() || attic.status() === "off") attic.giveUp();
         else {
           const offer = window.setTimeout(() => mounted.current && setOfferFlat(true), OFFER_FLAT_MS);
           const arrival = host.load();
