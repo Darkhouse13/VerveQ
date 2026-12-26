@@ -12,7 +12,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { appPageMatcher, freshPage } from "@/lib/freshPage";
 import {
   armInstallPromptCapture,
   getDeferredInstallPrompt,
@@ -219,9 +220,64 @@ describe("service worker exclusions", () => {
 
   maybe("never serves the app shell in place of the /s/d/ share route", () => {
     const sw = readFileSync(swPath, "utf8");
-    const denylist = sw.match(/denylist:\[(.+?)\]/)?.[1] ?? "";
-    expect(denylist).toContain("\\/s\\/d\\/");
+    const pages = sw.match(/"navigate"===\w+\.request\.mode&&!\[(.+?)\]\.some/)?.[1] ?? "";
+    expect(pages).toContain("\\/s\\/d\\/");
     // And it is a NetworkOnly route too, so subresource fetches pass through.
     expect(sw).toContain("registerRoute(/^\\/s\\/d\\//,new");
+  });
+
+  maybe("puts no saved page in front of the network", () => {
+    const sw = readFileSync(swPath, "utf8");
+    expect(sw).not.toContain("NavigationRoute");
+    expect(sw).not.toContain('url:"index.html"');
+    expect(sw).toContain('url:"app-shell.html"');
+  });
+});
+
+describe("a page of the app, answered by the service worker", () => {
+  const request = new Request("https://verveq.com/career-path");
+  const saved = new Response("saved");
+  const answer = async (network: Promise<Response>, shell: Response | undefined = saved) => {
+    vi.stubGlobal("fetch", () => network);
+    vi.stubGlobal("caches", { match: async () => shell });
+    return freshPage({ request });
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("is the newest one, even with a saved one at hand", async () => {
+    const newest = new Response("newest");
+    expect(await answer(Promise.resolve(newest))).toBe(newest);
+  });
+
+  it("is the saved one offline", async () => {
+    expect(await answer(Promise.reject(new TypeError("offline")))).toBe(saved);
+  });
+
+  it("is the saved one after three seconds, or the late one when nothing is saved", async () => {
+    vi.useFakeTimers();
+    const late = new Response("late");
+    const slow = () => new Promise<Response>((r) => setTimeout(() => r(late), 9000));
+    const first = answer(slow());
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await first).toBe(saved);
+    vi.stubGlobal("caches", { match: async () => undefined });
+    vi.stubGlobal("fetch", slow);
+    const second = freshPage({ request });
+    await vi.advanceTimersByTimeAsync(9000);
+    expect(await second).toBe(late);
+  });
+
+  it("covers the app's pages and leaves nginx's own files alone", () => {
+    const isAppPage = appPageMatcher([/^\/games(?:\/|$)/]);
+    const to = (path: string, mode = "navigate", sameOrigin = true) =>
+      isAppPage({ sameOrigin, request: { mode: mode as RequestMode }, url: new URL(path, "https://verveq.com") });
+    expect(to("/")).toBe(true);
+    expect(to("/career-path?ref=x")).toBe(true);
+    expect(to("/games/career-path/")).toBe(false);
+    expect(to("/career-path", "cors")).toBe(false);
+    expect(to("/", "navigate", false)).toBe(false);
   });
 });

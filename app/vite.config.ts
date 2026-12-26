@@ -4,6 +4,7 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 import { bootTags } from "./src/lib/bootTags";
+import { appPageMatcher, freshPage } from "./src/lib/freshPage";
 
 // Near-black brand ink: `--ink` / `--background` are `0 0% 7%` in
 // src/index.css. Drives the manifest's theme_color and the
@@ -40,8 +41,8 @@ const SHARE_ROUTE_PATTERN = /^\/s\/d\//;
 // ── The static layer ────────────────────────────────────────────────────────
 // nginx serves these from disk (`location /` → `try_files $uri $uri/`) and the
 // SPA router has no route for any of them. They are NOT SPA paths, so a
-// navigation must reach the network; answering one from `navigateFallback`
-// hands back index.html and the app renders its own 404.
+// navigation must reach the network; answering one from the saved shell
+// hands back app-shell.html and the app renders its own 404.
 //
 // This is not hypothetical: /games/* shipped missing from the denylist, so a
 // first-time visitor (no SW yet) and a crawler got the real SEO landing pages
@@ -158,7 +159,7 @@ export default defineConfig(({ mode }) => ({
         // their whole weight on every install for assets most sessions never
         // request.
         globPatterns: [
-          "index.html",
+          // Not index.html: a saved home page would be served before the new one.
           "app-shell.html",
           "assets/**/*.{js,css,woff2}",
           "favicon.svg",
@@ -170,25 +171,26 @@ export default defineConfig(({ mode }) => ({
         // face: only that game's players download them.
         globIgnores: ["assets/attic-*", "assets/bowlby-*"],
         cleanupOutdatedCaches: true,
-        // app-shell.html, not index.html: the homepage now carries its own
-        // server-rendered head and content (seo/build.mjs), which every other
-        // route must not inherit.
-        navigateFallback: "/app-shell.html",
-        // Everything nginx serves from something other than the SPA shell.
-        // Without these a navigation to any of them would be answered with
-        // index.html out of the precache and soft-404 as the app.
-        navigateFallbackDenylist: [
-          SHARE_ROUTE_PATTERN,
-          STATIC_PAGES_PATTERN,
-          STATIC_ASSET_DIR_PATTERN,
-          WEBMANIFEST_PATTERN,
-          STATIC_FILE_EXT_PATTERN,
-          /^\/healthz$/,
-          /^\/robots\.txt$/,
-          /^\/sitemap\.xml$/,
-          /\.map$/,
-        ],
+        // No saved page in front of the network (the plugin's default would
+        // be index.html): see src/lib/freshPage.ts, the first rule below.
+        navigateFallback: null,
         runtimeCaching: [
+          {
+            // Everything nginx serves from something other than the SPA shell
+            // is left out: offline, the app would answer it with its own 404.
+            urlPattern: appPageMatcher([
+              SHARE_ROUTE_PATTERN,
+              STATIC_PAGES_PATTERN,
+              STATIC_ASSET_DIR_PATTERN,
+              WEBMANIFEST_PATTERN,
+              STATIC_FILE_EXT_PATTERN,
+              /^\/healthz$/,
+              /^\/robots\.txt$/,
+              /^\/sitemap\.xml$/,
+              /\.map$/,
+            ]),
+            handler: freshPage,
+          },
           // Order matters — Workbox matches routes in registration order, so
           // every pass-through rule is declared before any caching one.
           //
