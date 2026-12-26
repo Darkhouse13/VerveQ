@@ -58,6 +58,23 @@ test("a reload keeps the player being guessed in Career Path", async ({ page }) 
   expect(await clubs.textContent()).toBe(before);
 });
 
+test("Career Path: four names to pick from, still there after a reload, and one tap ends it", async ({ page }) => {
+  await page.goto("/career-path");
+  await page.getByText("One at a time").click();
+  await page.getByTestId("career-path-names").click({ timeout: 45_000 });
+  const names = page.locator(".at-opt");
+  await expect(names).toHaveCount(4);
+  await expect(page.getByTestId("career-path-verdict-slot")).toHaveText("One tap, for 300 points");
+  for (const name of await names.all()) await expect(name).toBeInViewport({ ratio: 1 });
+  const before = await names.allTextContents();
+  await page.reload();
+  await page.getByText("One at a time").click();
+  await expect(names).toHaveCount(4, { timeout: 45_000 });
+  expect(await names.allTextContents()).toEqual(before);
+  await names.first().click();
+  await expect(page.getByTestId("career-path-result")).toBeVisible({ timeout: 15_000 });
+});
+
 test("a wrong room code is said before a name is asked for", async ({ page }) => {
   await page.goto("/arena/ZZZZZZ");
   await expect(page.getByText("No room has this code")).toBeVisible({ timeout: 45_000 });

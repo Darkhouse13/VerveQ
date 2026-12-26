@@ -1578,6 +1578,8 @@ export default defineSchema({
     // prompt is delivered in the previous round's terminal response.
     startsAt: v.optional(v.number()),
     deadlineAt: v.optional(v.number()),
+    // The four names once the player asked for them (careerPath.showNames).
+    names: v.optional(v.array(v.string())),
     resolution: v.optional(v.union(
       v.literal("guessed"),
       v.literal("skipped"),

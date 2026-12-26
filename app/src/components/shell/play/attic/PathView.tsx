@@ -6,6 +6,8 @@ import { clubsForDisplay, clubName, type CareerPathClub } from "../../../../../c
 import { brandColor } from "@/lib/brandTokens";
 import { clubKit } from "./clubKit";
 import { around, inkOn, isPale, useStage } from "./stage";
+import { nameStates } from "@/hooks/useFourNames";
+import { Choices } from "./Choices";
 import { Typing } from "./Typing";
 import { Verdict } from "./Verdict";
 
@@ -46,6 +48,11 @@ export interface PathViewProps {
   sending: boolean;
   inputRef: RefObject<HTMLInputElement>;
   onSkip?: () => void;
+  /** The four names once asked for: tapped, not typed. */
+  names: ReadonlyArray<string> | null;
+  picked: string | null;
+  onNames: () => void;
+  onPick: (name: string) => void;
   told: { correct: boolean; verdict: string; lines: string[] } | null;
 }
 
@@ -136,7 +143,7 @@ export function PathView(p: PathViewProps) {
           {p.lead}
           <span className="at-left" role="img" aria-label={t("careerPath.guessMeta", { wrong: p.wrong, max: p.guessesTotal })}>
             {Array.from({ length: p.guessesTotal }, (_, i) => (
-              <i key={i} className={i < p.guessesLeft ? undefined : "at-gone"} />
+              <i key={i} className={i < (p.names ? 1 : p.guessesLeft) ? undefined : "at-gone"} />
             ))}
           </span>
         </div>
@@ -146,7 +153,15 @@ export function PathView(p: PathViewProps) {
             <s key={i}>{name}</s>
           ))}
         </p>
-        <Typing
+        {p.names ? (
+          <Choices
+            options={p.names}
+            states={nameStates(p.names, p.picked, undefined)}
+            disabled={p.busy}
+            onPick={(i) => p.onPick(p.names![i])}
+            stage={stage}
+          />
+        ) : <Typing
           value={p.guess}
           onChange={p.onGuessChange}
           onSubmit={p.onGuess}
@@ -158,11 +173,20 @@ export function PathView(p: PathViewProps) {
           inputTestId="career-path-input"
           goTestId="career-path-guess"
           testId="career-path"
-        />
-        {p.onSkip && (
-          <button type="button" className="at-plain at-sk" onClick={p.onSkip} disabled={p.busy} data-testid="career-path-skip">
-            {t("careerPath.skip")}
-          </button>
+        />}
+        {(!p.names || p.onSkip) && (
+          <div className="at-ways">
+            {!p.names && (
+              <button type="button" className="at-plain at-sk" onClick={p.onNames} disabled={p.busy} data-testid="career-path-names">
+                {t("careerPath.showNames")}
+              </button>
+            )}
+            {p.onSkip && (
+              <button type="button" className="at-plain at-sk" onClick={p.onSkip} disabled={p.busy} data-testid="career-path-skip">
+                {t("careerPath.skip")}
+              </button>
+            )}
+          </div>
         )}
       </div>
       <Verdict told={p.told} testId="career-path-reveal" />

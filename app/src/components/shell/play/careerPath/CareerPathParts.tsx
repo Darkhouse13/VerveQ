@@ -4,6 +4,8 @@
  * screens, on the shared ResultScreen: score hero → one lime Share → the next
  * action → details folded.
  */
+import { nameStates, type FourNames } from "@/hooks/useFourNames";
+import { AnswerOption } from "@/components/shell/play/AnswerOption";
 import { ArrowRight, Check, Repeat, RotateCcw, Share2, Shirt, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -134,6 +136,19 @@ export interface LadderRoundSummary {
   answerName?: string;
   score: number;
   resolution: "guessed" | "skipped" | "timed_out";
+}
+
+/** The four names on the flat screen: one tap each, no letters. */
+export function NameChoices({ four, busy, onPick }: { four: FourNames; busy: boolean; onPick: (name: string) => void }) {
+  const names = four.names ?? [];
+  const states = nameStates(names, four.picked, undefined);
+  return (
+    <div className="space-y-2">
+      {names.map((name, i) => (
+        <AnswerOption key={name} letter={"ABCD"[i]} label={name} state={states[i]} disabled={busy} onClick={() => onPick(name)} />
+      ))}
+    </div>
+  );
 }
 
 export function CareerPathLadderResult({

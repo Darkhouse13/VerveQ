@@ -234,6 +234,9 @@
 .at-play .at-left i { width: 12px; height: 12px; border-radius: 50%; background: hsl(var(--lime)); }
 .at-play .at-left .at-gone { background: hsl(var(--cream) / 0.25); }
 .at-play .at-sk { justify-self: center; }
+/* Two by two: no taller than the keys they replace, so the scarves stay as they hang. */
+.at-play[data-game="path"] .at-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.at-play .at-ways { display: flex; justify-content: center; gap: var(--s4); }
 .at-kbup[data-tight="2"] .at-sk { display: none; }
 
 /* ---- who is older: half the screen is each toy, so a thumb cannot miss ---- */

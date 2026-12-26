@@ -15,6 +15,7 @@
  * rail carries ONLY meta (score, guesses remaining as `lives`) — the ambient
  * panels are content-blind by contract (answer-leak ESLint guard).
  */
+import { useFourNames } from "@/hooks/useFourNames";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useConvex, useMutation } from "convex/react";
@@ -33,7 +34,7 @@ import { PathView } from "@/components/shell/play/attic/PathView";
 import { useAtticHold, useIn3d } from "@/lib/attic";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
-import { CareerPathClassicResult, ClubPath } from "@/components/shell/play/careerPath/CareerPathParts";
+import { CareerPathClassicResult, ClubPath, NameChoices } from "@/components/shell/play/careerPath/CareerPathParts";
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { cn } from "@/lib/utils";
@@ -123,6 +124,8 @@ export default function CareerPathClassicGame() {
   const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" | "first" } | { kind: "miss"; left: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const four = useFourNames(sessionId, guestToken, "classic");
+  const restoreNames = four.restore;
   const inputRef = useRef<HTMLInputElement>(null);
   const trimmedGuess = guess.trim();
 
@@ -230,12 +233,13 @@ export default function CareerPathClassicGame() {
       setMaxGuesses(live.maxGuesses ?? 3);
       setWrongGuessCount(live.wrongGuessCount ?? 0);
       setGuessHistory(live.guesses ?? []);
+      restoreNames(live._id, live.names);
       setLoading(false);
       return true;
     } catch {
       return false;
     }
-  }, [convex, sport, guestToken]);
+  }, [convex, sport, guestToken, restoreNames]);
 
   // Arriving provisions exactly ONE session per sport. Every other start is an
   // explicit user action — "Next player" and "Try again" call startGame
@@ -291,8 +295,22 @@ export default function CareerPathClassicGame() {
   liveSessionRef.current = sessionId;
   useEffect(() => () => abandonRun(liveSessionRef.current), []);
 
-  const handleSubmitGuess = async () => {
-    const submittedGuess = guess.trim();
+  const showNames = async () => {
+    if (submitting || gameOver) return;
+    const left = await four.show();
+    if (left === null) return;
+    setScore(left);
+    setNotice(null);
+    setGuess("");
+  };
+
+  const pickName = (name: string) => {
+    four.setPicked(name);
+    void handleSubmitGuess(name);
+  };
+
+  const handleSubmitGuess = async (name?: string) => {
+    const submittedGuess = name ?? guess.trim();
     if (!sessionId || !submittedGuess || submitting || gameOver) return;
     setSubmitting(true);
     try {
@@ -338,6 +356,7 @@ export default function CareerPathClassicGame() {
       }
     } catch (err) {
       console.error("Submit error:", err);
+      four.setPicked(null);
     } finally {
       setSubmitting(false);
     }
@@ -462,15 +481,21 @@ export default function CareerPathClassicGame() {
                 ? t(`careerPath.free.${notice.kind}`)
                 : notice?.kind === "miss"
                 ? t("careerPath.wrongGuessesLeft", { count: notice.left })
+                : four.names
+                ? t("careerPath.oneTry", { score })
                 : ""
           }
           close={closeCallShake}
           guess={guess}
           onGuessChange={setGuess}
           onGuess={() => void handleSubmitGuess()}
-          busy={submitting || gameOver}
+          busy={submitting || gameOver || four.loading}
           sending={submitting}
           inputRef={inputRef}
+          names={four.names}
+          picked={four.picked}
+          onNames={() => void showNames()}
+          onPick={pickName}
           told={
             result && revealing
               ? {
@@ -538,6 +563,8 @@ export default function CareerPathClassicGame() {
             <VerdictBadge right={false} testId="career-path-miss">
               {t("careerPath.wrongGuessesLeft", { count: notice.left })}
             </VerdictBadge>
+          ) : four.names ? (
+            <p className="text-body-sm font-bold">{t("careerPath.oneTry", { score })}</p>
           ) : null}
         </VerdictSlot>
 
@@ -554,6 +581,9 @@ export default function CareerPathClassicGame() {
 
           {/* Guess input — free text only, NO player suggestions (the server's
               typo budget does the forgiving, not an autocomplete). */}
+          {four.names ? (
+            <NameChoices four={four} busy={submitting} onPick={pickName} />
+          ) : (<>
           <Input
             ref={inputRef}
             placeholder={t("careerPath.guessPlaceholder")}
@@ -571,13 +601,17 @@ export default function CareerPathClassicGame() {
             variant="primary"
             size="lg"
             block
-            onClick={handleSubmitGuess}
+            onClick={() => void handleSubmitGuess()}
             disabled={!trimmedGuess || submitting}
             data-testid="career-path-guess"
           >
             <User size={16} aria-hidden="true" />
             {submitting ? t("careerPath.checking") : t("careerPath.guess")}
           </Button>
+          <Button variant="ghost" block onClick={() => void showNames()} disabled={submitting || four.loading} data-testid="career-path-names">
+            {t("careerPath.showNames")}
+          </Button>
+          </>)}
         </div>
       </div>
     </PlayStage>

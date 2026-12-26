@@ -220,7 +220,7 @@ export const ALLOWLIST = [
   {
     file: "src/components/shell/play/attic/PathView.tsx",
     pattern: "rawButton",
-    count: 1,
+    count: 2,
     reason: ATTIC,
   },
   {

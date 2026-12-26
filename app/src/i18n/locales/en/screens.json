@@ -17,8 +17,8 @@
     "startGame": "Start game"
   },
   "result": {
-    "achievementUnlocked_one": "Achievement unlocked! ({{count}} new)",
-    "achievementUnlocked_other": "Achievement unlocked! ({{count}} new)",
+    "achievementUnlocked_one": "Achievement unlocked ({{count}} new)",
+    "achievementUnlocked_other": "Achievement unlocked ({{count}} new)",
     "kFactorPlacement": "Your first games move your rating faster while it settles.",
     "kFactorHighTier": "Above 2,000 rating, it moves more slowly.",
     "playAgain": "Play again"
@@ -52,7 +52,7 @@
     "rematchSentTitle": "Rematch sent",
     "waitingForOpponentToPlay": "Waiting for @{{name}} to play.",
     "open": "Open",
-    "opponentWantsRematch": "@{{name}} wants a rematch!",
+    "opponentWantsRematch": "@{{name}} wants a rematch",
     "acceptRematch": "Accept rematch",
     "shareBeatMyScore": "Beat my {{score}}",
     "linkCopied": "Link copied",
@@ -101,7 +101,7 @@
     "rematchDeclined": "Rematch declined",
     "errorCouldNotDecline": "Could not decline",
     "title": "Duel result",
-    "opponentWantsRematch": "@{{name}} wants a rematch!",
+    "opponentWantsRematch": "@{{name}} wants a rematch",
     "decline": "Decline",
     "rematchSentTitle": "Rematch sent",
     "waitingForOpponentToPlay": "Waiting for @{{name}} to play.",
@@ -196,7 +196,7 @@
     "recentResults": "Recent results",
     "history": "History",
     "noFinishedDuels": "No finished duels yet.",
-    "rematchIncoming": "Rematch!",
+    "rematchIncoming": "Rematch",
     "duelHistory": "Duel history",
     "resultsCount_one": "{{count}} result",
     "resultsCount_other": "{{count}} results",

@@ -62,8 +62,8 @@ describe("career path offers no autocomplete help", () => {
     expect(screen).not.toContain("Suggestion");
   });
 
-  it("the raw typed string is what reaches the server", () => {
-    expect(screen).toContain("const submittedGuess = guess.trim();");
+  it("the raw typed string is what reaches the server, or the one of the four names that was tapped", () => {
+    expect(screen).toContain("const submittedGuess = name ?? guess.trim();");
     expect(screen).toContain("guess: submittedGuess");
   });
 

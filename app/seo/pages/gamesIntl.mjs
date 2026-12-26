@@ -176,12 +176,13 @@ ${pickQuiz(ctx.careerSamples.fr, { lang: "fr", href: "/career-path?ref=seo_caree
 <li><strong>Tout le parcours est affiché d'emblée.</strong> Lis, réfléchis, tape le nom.</li>
 <li><strong>Trois essais par joueur.</strong> Chaque erreur réduit les points restants.</li>
 <li><strong>Les fautes de frappe sont pardonnées.</strong> Pas d'autocomplétion, mais l'orthographe approximative passe.</li>
+<li><strong>Bloqué ? Voir 4 noms.</strong> Il est l'un des quatre. Un seul essai, pour 30 % des points restants.</li>
 <li><strong>Deux modes.</strong> Un joueur à la fois sans chrono, ou le défi 10 parcours : 30 secondes par joueur, de plus en plus dur.</li>
 </ul>`,
     faqs: [
       { q: "Comment jouer au quiz parcours carrière ?", a: "Tu vois les clubs d'un footballeur dans l'ordre chronologique et tu dois trouver son nom. Tu as trois essais par joueur." },
       { q: "Combien de joueurs y a-t-il ?", a: "Plus de 1 300 carrières, des Ballons d'or aux joueurs cultes, transferts récents compris." },
-      { q: "Faut-il écrire le nom parfaitement ?", a: "Non, les petites fautes sont acceptées. Mais il n'y a pas d'autocomplétion : il faut vraiment connaître le joueur." },
+      { q: "Faut-il écrire le nom parfaitement ?", a: "Non, les petites fautes sont acceptées. Il n'y a pas d'autocomplétion. Si le nom ne vient pas, Voir 4 noms t'en propose quatre, pour moins de points." },
     ],
   });
   fr("grid", {
@@ -353,7 +354,8 @@ ${pickQuiz(ctx.careerSamples.es, { lang: "es", href: "/career-path?ref=seo_caree
 <ul>
 <li><strong>Toda la trayectoria desde el principio.</strong> Lee, piensa y escribe.</li>
 <li><strong>Tres intentos por jugador.</strong> Cada fallo reduce los puntos.</li>
-<li><strong>Se perdonan las erratas.</strong> Sin autocompletar: tienes que saberlo tú.</li>
+<li><strong>Se perdonan las erratas.</strong> Sin autocompletar.</li>
+<li><strong>¿Atascado? Ver 4 nombres.</strong> Él es uno de los cuatro. Un solo intento, por el 30 % de los puntos que quedan.</li>
 <li><strong>Dos modos.</strong> Uno a uno sin reloj, o el reto de 10 trayectorias con 30 segundos cada una.</li>
 </ul>`,
     faqs: [

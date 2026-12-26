@@ -4,7 +4,8 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx, MutationCtx } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { findBestMatch } from "./lib/fuzzy";
-import { namesHim } from "./lib/careerName";
+import { namesHim, type Named } from "./lib/careerName";
+import { fourNames } from "./lib/fourNames";
 import { incrementTotalGames } from "./lib/playCount";
 import type { CareerPathClub } from "./lib/careerPathClubs";
 import careerPathEntries from "./data/football_career_paths.json";
@@ -87,6 +88,8 @@ const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
 const BASE_SCORE = 1000;
 const CLOSE_CALL_SCORE_MULTIPLIER = 0.9;
 const WRONG_GUESS_SCORE_MULTIPLIER = 0.5;
+/** What is left to win once the four names are up. */
+export const NAMES_SCORE_MULTIPLIER = 0.3;
 export const CAREER_PATH_MAX_GUESSES = 3;
 export const CAREER_PATH_SPORT = "football";
 export const CAREER_PATH_LADDER_ROUNDS = 10;
@@ -500,7 +503,10 @@ export const submitGuess = mutation({
     }
 
     const entry = ENTRIES.find((candidate) => candidate.id === session.entryId);
-    const result = namesHim(guess, session.answerName, buildCareerPathAnswerAliases(session.answerName, entry?.acceptedAnswers));
+    if (session.names && !session.names.includes(guess)) throw new Error("Not one of the four names");
+    const result: Named = session.names
+      ? { verdict: guess === session.answerName ? "right" : "wrong", typo: false }
+      : namesHim(guess, session.answerName, buildCareerPathAnswerAliases(session.answerName, entry?.acceptedAnswers));
 
     if (result.verdict === "right") {
       await incrementCompletedCareerGame(ctx, session);
@@ -549,7 +555,9 @@ export const submitGuess = mutation({
 
     // Only a footballer he could have been costs a guess.
     const typed = normalizeAnswer(guess);
-    const free = result.verdict === "first"
+    const free = session.names
+      ? null
+      : result.verdict === "first"
       ? ("first" as const)
       : session.guesses.some((g) => !g.closeCall && normalizeAnswer(g.guessName) === typed)
       ? ("repeat" as const)
@@ -571,7 +579,8 @@ export const submitGuess = mutation({
     }
 
     const wrongGuessCount = session.wrongGuessCount + 1;
-    const gameOver = wrongGuessCount >= session.maxGuesses;
+    // Of four names there is one pick.
+    const gameOver = Boolean(session.names) || wrongGuessCount >= session.maxGuesses;
     // Each wrong guess halves the remaining potential; a failed round earns 0.
     const newScore = gameOver ? 0 : Math.floor(session.score * WRONG_GUESS_SCORE_MULTIPLIER);
     const guesses = [
@@ -614,6 +623,35 @@ export const submitGuess = mutation({
           ...(nextRound ? { nextRound } : {}),
         }
       : response;
+  },
+});
+
+/**
+ * Puts up four names to pick from: one tap, for less of the points. Asked twice,
+ * the same four come back at the same price.
+ */
+export const showNames = mutation({
+  args: { sessionId: v.id("careerPathSessions"), guestToken: v.optional(v.string()) },
+  handler: async (ctx, { sessionId, guestToken }): Promise<{ names: string[]; score: number }> => {
+    const actor = await resolveActor(ctx, guestToken);
+    const session = await ctx.db.get(sessionId);
+    if (!session) throw new Error("Session not found");
+    if (!ownsSession(session, actor)) throw new Error("Not authorized");
+    if (session.status !== "active" || Date.now() > session.expiresAt) throw new Error("Game is not active");
+    if (session.startsAt && Date.now() < session.startsAt) throw new Error("Round has not started");
+    if (session.deadlineAt && Date.now() >= session.deadlineAt) throw new Error("Round is over");
+    if (session.names) return { names: session.names, score: session.score };
+    const entry = ENTRIES.find((candidate) => candidate.id === session.entryId);
+    if (!entry) throw new Error("Career path is unavailable");
+    const names = fourNames(
+      { ...entry, answerName: session.answerName },
+      ENTRIES,
+      (e) => easeOf(e as CareerPathEntry),
+      session.guesses.map((g) => g.guessName),
+    );
+    const score = Math.floor(session.score * NAMES_SCORE_MULTIPLIER);
+    await ctx.db.patch(sessionId, { names, score });
+    return { names, score };
   },
 });
 
@@ -710,6 +748,8 @@ export const getSession = query({
       guesses: session.guesses,
       wrongGuessCount: session.wrongGuessCount,
       maxGuesses: session.maxGuesses,
+      // All four or nothing: which one is right stays here.
+      names: session.names,
     };
   },
 });

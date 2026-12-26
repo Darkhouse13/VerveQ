@@ -17,8 +17,8 @@
     "startGame": "Empezar partida"
   },
   "result": {
-    "achievementUnlocked_one": "¡Logro desbloqueado! ({{count}} nuevo)",
-    "achievementUnlocked_other": "¡Logro desbloqueado! ({{count}} nuevos)",
+    "achievementUnlocked_one": "Logro desbloqueado ({{count}} nuevo)",
+    "achievementUnlocked_other": "Logro desbloqueado ({{count}} nuevos)",
     "kFactorPlacement": "Tus primeras partidas mueven tu puntuación más rápido mientras se asienta.",
     "kFactorHighTier": "Por encima de 2.000 puntos, tu puntuación se mueve más despacio.",
     "playAgain": "Jugar otra vez"
@@ -52,7 +52,7 @@
     "rematchSentTitle": "Revancha enviada",
     "waitingForOpponentToPlay": "Esperando a que @{{name}} juegue.",
     "open": "Abrir",
-    "opponentWantsRematch": "¡@{{name}} quiere la revancha!",
+    "opponentWantsRematch": "@{{name}} quiere la revancha",
     "acceptRematch": "Aceptar revancha",
     "shareBeatMyScore": "Supera mis {{score}}",
     "linkCopied": "Enlace copiado",
@@ -101,7 +101,7 @@
     "rematchDeclined": "Revancha rechazada",
     "errorCouldNotDecline": "No se pudo rechazar",
     "title": "Resultado del duelo",
-    "opponentWantsRematch": "¡@{{name}} quiere la revancha!",
+    "opponentWantsRematch": "@{{name}} quiere la revancha",
     "decline": "Rechazar",
     "rematchSentTitle": "Revancha enviada",
     "waitingForOpponentToPlay": "Esperando a que @{{name}} juegue.",
@@ -196,7 +196,7 @@
     "recentResults": "Resultados recientes",
     "history": "Historial",
     "noFinishedDuels": "Aún no hay duelos terminados.",
-    "rematchIncoming": "¡Revancha!",
+    "rematchIncoming": "Revancha",
     "duelHistory": "Historial de duelos",
     "resultsCount_one": "{{count}} resultado",
     "resultsCount_other": "{{count}} resultados",

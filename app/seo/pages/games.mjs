@@ -207,18 +207,19 @@ ${pickQuiz(ctx.careerSamples.en, { href: "/career-path?ref=seo_career_score", la
 <li><strong>The whole path is shown up front.</strong> No drip-feed: read it, think, type.</li>
 <li><strong>Three guesses per player.</strong> Each miss lowers the points still on the table.</li>
 <li><strong>Typos are forgiven.</strong> There is no autocomplete, but the matching absorbs spelling slips: "Lewandowsky" still counts.</li>
+<li><strong>Stuck? Show 4 names.</strong> He is one of the four. You get one tap, for 30% of the points left.</li>
 <li><strong>Close calls cost less.</strong> Almost-right answers are flagged as near misses instead of burning a full guess.</li>
 <li><strong>Two ways to play.</strong> One at a time with no timer, or the 10 Path Challenge where the careers get harder and you have 30 seconds each.</li>
 </ul>
 <h2>Why no autocomplete?</h2>
-<p>Because autocomplete turns a recall game into a recognition game. Scrolling a dropdown until a name looks familiar isn't knowing football. On VerveQ you type the name you remember, and the fuzzy matching handles the spelling, not the remembering.</p>
+<p>Because autocomplete turns a recall game into a recognition game. Scrolling a dropdown until a name looks familiar isn't knowing football. On VerveQ you type the name you remember, and the fuzzy matching handles the spelling, not the remembering. When the name will not come, Show 4 names makes it a choice, and it pays less for that reason.</p>
 ${careerSetLinks.length ? `<h2>Career path quizzes by club</h2><p>Ten career paths per quiz, with your score. Browse all of them in the <a href="/career-path-quiz/">career path quiz</a> section.</p>${linkGrid(careerSetLinks)}` : ""}
 ${moreGames("career-path")}`,
       faqs: [
         { q: "What is a football career path quiz?", a: "You see the clubs a footballer played for, in order, and you have to name the player. It is also called guess the footballer by transfers or by career." },
         { q: "How many career paths are there?", a: "VerveQ has more than 1,300 career paths sourced from Wikidata, from Ballon d'Or winners to cult-hero journeymen, with current transfers included." },
         { q: "Is there a daily limit?", a: "No. Career Path is unlimited: when one player is done, the next is dealt straight away." },
-        { q: "Do I need to spell the name perfectly?", a: "No. The answer check forgives typos and flags near misses, but there is no autocomplete. You have to remember the player yourself." },
+        { q: "Do I need to spell the name perfectly?", a: "No. The answer check forgives typos and flags near misses, but there is no autocomplete. If the name will not come, Show 4 names gives you four to pick from, for fewer points." },
         { q: "Is the career path game free?", a: "Yes. Career Path is free and playable instantly in your browser with no account." },
         { q: "Can I practise career paths with answers?", a: 'Yes. The <a href="/career-path-quiz/">career path quiz</a> section has sets of ten paths by club and difficulty. Tap a name to see if you are right.' },
       ],

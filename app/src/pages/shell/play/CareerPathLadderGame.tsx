@@ -1,3 +1,4 @@
+import { useFourNames } from "@/hooks/useFourNames";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "convex/react";
@@ -13,7 +14,7 @@ import { keysMode } from "@/components/shell/play/keyboard/useOwnKeys";
 import { PathView } from "@/components/shell/play/attic/PathView";
 import { StageScore, StepDots, TierBadge } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, StageTimer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
-import { CareerPathLadderResult, ClubPath } from "@/components/shell/play/careerPath/CareerPathParts";
+import { CareerPathLadderResult, ClubPath, NameChoices } from "@/components/shell/play/careerPath/CareerPathParts";
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import { useAuth } from "@/contexts/AuthContext";
 import { getOrCreateCareerPathGuestToken } from "@/lib/careerPathGuest";
@@ -112,6 +113,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
   const [results, setResults] = useState<RoundResult[]>([]);
   const [finished, setFinished] = useState(false);
 
+  const four = useFourNames(sessionId, guestToken, "ladder");
   const inputRef = useRef<HTMLInputElement>(null);
   const startedRef = useRef(false);
   const runIdRef = useRef<string | null>(null);
@@ -286,8 +288,22 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
 
   useEffect(() => () => abandonRun(runIdRef.current), []);
 
-  const handleSubmitGuess = async () => {
-    const submittedGuess = guess.trim();
+  const showNames = async () => {
+    if (pendingAction || result) return;
+    const left = await four.show();
+    if (left === null) return;
+    setScore(left);
+    setNotice(null);
+    setGuess("");
+  };
+
+  const pickName = (name: string) => {
+    four.setPicked(name);
+    void handleSubmitGuess(name);
+  };
+
+  const handleSubmitGuess = async (name?: string) => {
+    const submittedGuess = name ?? guess.trim();
     if (!sessionId || !submittedGuess || pendingAction || result) return;
     setPendingAction("guess");
     try {
@@ -330,6 +346,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
       }
     } catch (error) {
       console.error("Career ladder guess failed:", error);
+      four.setPicked(null);
     } finally {
       setPendingAction(null);
     }
@@ -462,15 +479,21 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                 ? t(`careerPath.free.${notice.kind}`)
                 : notice?.kind === "miss"
                 ? t("careerPath.wrongGuessesLeft", { count: notice.left })
+                : four.names
+                ? t("careerPath.oneTry", { score })
                 : ""
           }
           close={closeCallShake}
           guess={guess}
           onGuessChange={setGuess}
           onGuess={() => void handleSubmitGuess()}
-          busy={pendingAction !== null || result !== null}
+          busy={pendingAction !== null || result !== null || four.loading}
           sending={pendingAction === "guess"}
           inputRef={inputRef}
+          names={four.names}
+          picked={four.picked}
+          onNames={() => void showNames()}
+          onPick={pickName}
           onSkip={() => void resolveWithoutGuess("skipped")}
           told={
             result
@@ -544,9 +567,12 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                 <VerdictBadge right={false} testId="career-path-miss">
                   {t("careerPath.wrongGuessesLeft", { count: notice.left })}
                 </VerdictBadge>
+              ) : four.names ? (
+                <p className="text-body-sm font-bold">{t("careerPath.oneTry", { score })}</p>
               ) : null}
             </VerdictSlot>
             <div className="space-y-3">
+              {four.names ? <NameChoices four={four} busy={pendingAction !== null} onPick={pickName} /> : <>
               <Input
                 ref={inputRef}
                 placeholder={t("careerPath.guessPlaceholder")}
@@ -558,8 +584,9 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                 data-testid="career-path-input"
               />
               <KeysUnder value={guess} onChange={setGuess} testId="career-path" disabled={pendingAction !== null} />
-              <div className="grid grid-cols-[1fr_auto] gap-3">
-                <Button
+              </>}
+              <div className={four.names ? "grid" : "grid grid-cols-[1fr_auto] gap-3"}>
+                {!four.names && <Button
                   variant="primary"
                   size="lg"
                   onClick={() => void handleSubmitGuess()}
@@ -567,7 +594,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                   data-testid="career-path-guess"
                 >
                   <User size={16} aria-hidden="true" /> {pendingAction === "guess" ? t("careerPath.checking") : t("careerPath.guess")}
-                </Button>
+                </Button>}
                 <Button
                   variant="secondary"
                   size="lg"
@@ -578,9 +605,14 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
                   <SkipForward size={16} aria-hidden="true" /> {t("careerPath.skip")}
                 </Button>
               </div>
+              {!four.names && <>
+              <Button variant="ghost" block onClick={() => void showNames()} disabled={pendingAction !== null || four.loading} data-testid="career-path-names">
+                {t("careerPath.showNames")}
+              </Button>
               <p className="text-center font-body text-meta text-muted-foreground">
                 {t("careerPath.ladderGuessMeta", { count: guessesRemaining })}
               </p>
+              </>}
             </div>
           </>
         ) : (

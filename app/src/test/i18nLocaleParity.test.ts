@@ -66,3 +66,12 @@ describe("i18n locale completeness", () => {
     }
   }
 });
+
+describe("the voice", () => {
+  it("has no exclamation marks, in any language (docs/BRAND.md)", () => {
+    const loud = Object.entries(modules).flatMap(([file, data]) =>
+      Object.entries(flatten(data)).filter(([, v]) => /[!¡]/.test(v)).map(([k, v]) => `${file.slice(16)} ${k}: ${v}`),
+    );
+    expect(loud).toEqual([]);
+  });
+});
