@@ -123,6 +123,33 @@ describe("generated static surface", () => {
     }
   });
 
+  it("tells what people answer in the grid, only where ten or more did, and never calls an answer unsaid that was given", () => {
+    const boxes = Object.values(JSON.parse(read("seo/gridAnswers.json")).boxes) as Array<{ people: number; picks: Array<[string, string, number]> }>;
+    expect(boxes.every((b) => b.people >= 10 && b.picks.every((p) => p[2] <= b.people))).toBe(true);
+    const says = pages.filter((p) => html(p).includes("What people answer in our football grid"));
+    expect(says.length).toBeGreaterThan(25);
+    for (const p of says) {
+      const part = html(p).split("What people answer in our football grid</h2>")[1].split('class="seo-note"')[0];
+      const [, people] = part.match(/<strong>(\d+) people<\/strong>/)!;
+      const [, top, n] = part.match(/most common answer is <strong>(.*?)<\/strong>: (\d+) of the/)!;
+      expect(Number(people), p).toBeGreaterThanOrEqual(10);
+      expect(Number(n), p).toBeLessThanOrEqual(Number(people));
+      const table = html(p).split("<tbody>")[1].split("</tbody>")[0];
+      const named = [top, ...[...part.matchAll(/<li><strong>(.*?)<\/strong>/g)].map((m) => m[1])];
+      const unsaid = (part.match(/Nobody has said (.*?) yet/)?.[1] ?? "").split(/, | or /).filter(Boolean);
+      for (const name of [...named, ...unsaid]) expect(table, `${p} ${name}`).toContain(`<strong>${name}</strong>`);
+      expect(unsaid.filter((name) => named.includes(name)), p).toEqual([]);
+    }
+  });
+
+  it("has the men our source gives no dates for, with the years they left", () => {
+    const spells = (name: string) => loadPlayers().players.filter((p) => p.name === name).flatMap((p) => p.clubs.map((c) => `${c.name} ${c.spellText}`));
+    expect(spells("Bukayo Saka")).toContain("Arsenal 2018–present");
+    expect(spells("Yannick Carrasco")).toContain("Atlético Madrid 2015–2018, 2020–2023");
+    expect(spells("Dominik Szoboszlai")).toContain("Red Bull Salzburg 2018–2021");
+    expect(loadPlayers().players.some((p) => ["Rod Stewart", "Jason Statham"].includes(p.name))).toBe(false);
+  });
+
   it("has the derbies, and the short lists people do search for, in the sitemap", () => {
     const xml = read(path.join(dist, "sitemap.xml"));
     for (const p of ["manchester-city-and-manchester-united", "atletico-madrid-and-real-madrid", "arsenal-and-tottenham", "lazio-and-roma", "everton-and-liverpool", "boca-juniors-and-river-plate", "lyon-and-paris-saint-germain", "barcelona-and-galatasaray", "chelsea-and-germany"]) {

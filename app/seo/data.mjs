@@ -345,6 +345,33 @@ function dropNamesakes(players) {
   for (const p of players) p.clubs = p.clubs.filter((c) => owner.get(c.slug) === c.qid);
 }
 
+/** He left years before our source says (Szoboszlai, Salzburg): the career table's own end year. */
+function shortenSpells(players) {
+  const { left = {} } = readGames();
+  for (const p of players) for (const c of p.clubs) {
+    const end = left[`${p.qid}|${c.qid}`];
+    if (!end || c.spells.length !== 1 || !c.spells[0].start || !(c.spells[0].end > end) || c.spells[0].start > end) continue;
+    c.rawSpells ??= c.spells;
+    c.asGiven = c.spells; // what scripts/clubGames.py must compare with, or a second run would forget this
+    c.spells = [{ ...c.spells[0], end }];
+    c.spellText = spellText(c.spells);
+    c.lastYear = end;
+  }
+}
+
+/** A loan that became a transfer is one stay: "2020–2023", not "2020, 2020–2023". */
+function backToBack(spells) {
+  const out = [];
+  for (const s of spells) {
+    const last = out[out.length - 1];
+    if (last && last.start && last.end && s.start && s.start <= last.end) {
+      const { end, now, ...rest } = last;
+      out[out.length - 1] = s.now || !s.end ? { ...rest, ...(s.now ? { now: true } : {}) } : { ...rest, end: Math.max(end, s.end) };
+    } else out.push(s);
+  }
+  return out;
+}
+
 /**
  * What the career table on a player's Wikipedia page has and our source leaves
  * out: a return to a club (Dessena, Cagliari) or a whole club (Cristante, Roma).
@@ -368,7 +395,7 @@ function addMissingSpells(players) {
       p.everyClub?.add(c.slug);
     }
     c.rawSpells ??= c.spells;
-    c.spells = [...c.spells, ...years.map(spell)].sort((x, y) => (x.start ?? x.end) - (y.start ?? y.end));
+    c.spells = backToBack([...c.spells, ...years.map(spell)].sort((x, y) => (x.start ?? x.end) - (y.start ?? y.end)));
     c.spellText = spellText(c.spells);
     c.firstYear = Math.min(...c.spells.map((x) => x.start ?? 9999));
     c.lastYear = Math.max(...c.spells.map((x) => (x.now ? 9999 : x.end ?? x.start ?? 0)));
@@ -484,6 +511,7 @@ export function loadPlayers() {
     players.push({ id: null, qid, name, nation, nationAdj: nation ? nationAdjective(nation) : null, position: POSITION_LABEL[position] ?? null, birthYear, clubs, careerPath: null, fame });
   }
   settleOpenSpells(players);
+  shortenSpells(players);
   addMissingSpells(players);
   addCountries(players);
   dropNamesakes(players);

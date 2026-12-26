@@ -13,6 +13,7 @@ import { pickQuiz } from "./quizPick.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gridAnswersFor, gridSays, gridSaysLine } from "./gridSays.mjs";
 import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
 import { loadPlayers, readGames, readMore } from "../data.mjs";
@@ -51,6 +52,8 @@ const { searched } = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLTo
 /** Above this share of a club's players, a country is the home one: hundreds more than we hold. */
 const HOME_SHARE = 0.35;
 const LOOKED_FOR = new Set(searched);
+/** A box ten people or more have filled in our own grid: a full list and what they answered earn a page. */
+const played = (a, b, list) => list.length >= INDEX_MIN && gridAnswersFor(a, b, list) !== null;
 const thin = { robots: "noindex, follow", noSitemap: true };
 
 /**
@@ -154,7 +157,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
   for (const [key, list] of pairs) {
     const [sa, sb] = key.split("|");
     const rivals = DERBIES.has(key) || (big.has(sa) && big.has(sb) && wellKnown(list));
-    if (list.length < PAIR_MIN || (!rivals && ownCount(list) < PAIR_MIN && !pagesBefore.has(`${sa}-and-${sb}`))) continue;
+    if (list.length < PAIR_MIN || (!rivals && ownCount(list) < PAIR_MIN && !pagesBefore.has(`${sa}-and-${sb}`) && !played(sa, sb, list))) continue;
     const A = clubMeta.get(sa);
     const B = clubMeta.get(sb);
     const path = `/who-played-for/${sa}-and-${sb}/`;
@@ -173,6 +176,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
     const earliest = [...rows].sort((x, y) => Math.min(x.ca.firstYear, x.cb.firstYear) - Math.min(y.ca.firstYear, y.cb.firstYear))[0];
     const n = rows.length;
     const most = mostGames(rows, (r) => [r.ca, r.cb]);
+    const says = gridAnswersFor(sa, sb, list);
     const faqs = [
       { q: `Who played for both ${A.name} and ${B.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} all played for both clubs. This is not a complete list: it covers the players in VerveQ's games.` },
       { q: `Who is the most recent player to play for ${A.name} and ${B.name}?`, a: `${mostRecent.p.name}: ${A.name} ${mostRecent.ca.spellText || "(years unknown)"}, ${B.name} ${mostRecent.cb.spellText || "(years unknown)"}.` },
@@ -182,7 +186,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
       ...(direct.length
         ? [{ q: `Which players moved directly between ${A.name} and ${B.name}?`, a: `${listJoin(direct.slice(0, 6).map((r) => r.p.name))}${direct.length > 6 ? ` and ${direct.length - 6} more` : ""} moved straight from one club to the other.` }]
         : []),
-      { q: `Who can I use for ${A.name} × ${B.name} in a football grid?`, a: `Any player on this list fits ${article(A.name)} ${A.name} × ${B.name} cell. Well-known answers are ${listJoin(famous(rows).slice(0, 2))}; for a rarer pick try ${rows[rows.length - 1].p.name}.` },
+      { q: `Who can I use for ${A.name} × ${B.name} in a football grid?`, a: `Any player on this list fits ${article(A.name)} ${A.name} × ${B.name} cell. Well-known answers are ${listJoin(famous(rows).slice(0, 2))}; for a rarer pick try ${rows[rows.length - 1].p.name}.${gridSaysLine(says)}` },
     ];
     const crumbs = [HOME, WPF, { name: `${A.name} and ${B.name}`, path }];
     const table = `<table class="seo-fit"><thead><tr><th>Player</th><th>${esc(A.name)}</th><th>${esc(B.name)}</th></tr></thead><tbody>${rows
@@ -228,6 +232,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
 <h1>Who played for ${esc(A.name)} and ${esc(B.name)}?</h1>
 <p class="seo-lede"><strong>${n} players</strong> from VerveQ's games played for both ${esc(A.name)} and ${esc(B.name)}. The most recent of them is <strong>${esc(mostRecent.p.name)}</strong>; the earliest is ${esc(earliest.p.name)}.${topNation && topNation[1] > 1 ? ` The most common nationality among them is ${esc(topNation[0])} (${topNation[1]}).` : ""}${most ? ` <strong>${esc(most.top[0].r.p.name)}</strong> played the most league games for the two clubs combined: ${most.top[0].n}.` : ""}</p>
 <div id="seo-try"></div></div>
+${gridSays(says, `${A.name} × ${B.name}`)}
 <h2>Players who played for both clubs</h2>
 <p>Years are each player's spells at the club (loans included), from Wikidata and the players' Wikipedia pages. Most recent first. Others may have played for both: this covers the players in VerveQ's games, not every squad ever.</p>
 ${table}
@@ -257,7 +262,7 @@ ${faqSection(faqs)}
     for (const [nation, list] of byNation) {
       const adj = list[0].nationAdj;
       const nslug = slugify(nation);
-      if (list.length < NATION_MIN || (!(big.has(slug) && wellKnown(list) && list.length <= club.players.length * HOME_SHARE) && ownCount(list) < NATION_MIN && !pagesBefore.has(`${slug}-and-${nslug}`))) continue;
+      if (list.length < NATION_MIN || (!(big.has(slug) && wellKnown(list) && list.length <= club.players.length * HOME_SHARE) && ownCount(list) < NATION_MIN && !pagesBefore.has(`${slug}-and-${nslug}`) && !played(slug, nslug, list))) continue;
       const path = `/who-played-for/${slug}-and-${nslug}/`;
       const rows = list
         .map((p) => {
@@ -268,13 +273,14 @@ ${faqSection(faqs)}
       const n = rows.length;
       const crumbs = [HOME, WPF, { name: `${adj} players at ${club.name}`, path }];
       const most = mostGames(rows, (r) => [r.c]);
+      const says = gridAnswersFor(slug, nslug, list);
       const faqs = [
         { q: `Which ${adj} players have played for ${club.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} among others. This is not a complete list: it covers the players in VerveQ's games.` },
         { q: `Who is the most recent ${adj} player at ${club.name}?`, a: `${rows[0].p.name} (${club.name} ${rows[0].c.spellText || "years unknown"}).` },
         ...(most
           ? [{ q: `Which ${adj} player has the most appearances for ${club.name}?`, a: `${most.top[0].r.p.name}, with ${most.top[0].n} league games, ahead of ${listJoin(most.top.slice(1, 3).map((x) => `${x.r.p.name} (${x.n})`))}. This covers the players on this page, league games only.` }]
           : []),
-        { q: `Who can I use for ${club.name} × ${nation} in a football grid?`, a: `Any player on this list fits ${article(club.name)} ${club.name} × ${nation} cell, for example ${listJoin(famous(rows).slice(0, 2))}.` },
+        { q: `Who can I use for ${club.name} × ${nation} in a football grid?`, a: `Any player on this list fits ${article(club.name)} ${club.name} × ${nation} cell, for example ${listJoin(famous(rows).slice(0, 2))}.${gridSaysLine(says)}` },
       ];
       nationPages.push({
         key: `${slug}|${nslug}`,
@@ -315,6 +321,7 @@ ${faqSection(faqs)}
 <h1>${esc(adj)} players who played for ${esc(club.name)}</h1>
 <p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.${most ? ` <strong>${esc(most.top[0].r.p.name)}</strong> played the most league games: ${most.top[0].n}.` : ""}</p>
 <div id="seo-try"></div></div>
+${gridSays(says, `${club.name} × ${nation}`)}
 <h2>${esc(adj)} ${esc(club.name)} players and their years</h2>
 <p>Others may have played there: this covers the players in VerveQ's games, not every squad ever.</p>
 <table class="seo-fit"><thead><tr><th>Player</th><th>Years at ${esc(club.name)}</th><th>Other clubs</th></tr></thead><tbody>${rows
@@ -481,7 +488,7 @@ ${faqSection(faqs)}
     sets.push({ path, linkLabel: name, note: tag });
   };
 
-  for (const c of clubs.slice(0, 64)) {
+  for (const c of clubs.slice(0, 65)) {
     const qs = questionsAboutClub(c, quizQuestions).slice(0, 12);
     const extra = [
       hubSlugs.has(c.slug)

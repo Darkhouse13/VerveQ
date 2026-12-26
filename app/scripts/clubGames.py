@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""League games per club for the players on the who-played-for pages: seo/clubGames.json.
+"""League games per club for the players on the who-played-for pages, and the well-known ones our source gives no dates for (Saka, Dalot): seo/clubGames.json.
 
 Run from app/, after a season or a transfer window:
     python3 -I scripts/clubGames.py <work folder>
@@ -14,7 +14,7 @@ never by a likely name (Real and Atlético, City and United). Empty the work fol
 import collections,datetime,json,os,re,subprocess,sys
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lib'))
 from career_table import RES,ch,api,fetch,norm
-EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)||!x.nation||x.nationWiki).map(x=>[x.qid,x.name,x.clubs.filter(c=>!c.wiki).map(c=>[c.qid,c.name,c.spells.filter(s=>!s.wiki)]),x.nationWiki?null:x.nation])))})"""
+EXPORT="""Promise.all([import('./seo/data.mjs'),import('./seo/pages/players.mjs')]).then(([d,p])=>{const on=new Set();for(const x of p.buildPlayerPages().pages??p.buildPlayerPages())for(const m of JSON.stringify(x.jsonLd??[]).matchAll(/wikidata\\.org\\/wiki\\/(Q\\d+)/g))on.add(m[1]);console.log(JSON.stringify(d.loadPlayers().players.filter(x=>on.has(x.qid)||x.fame>=25||!x.nation||x.nationWiki).map(x=>[x.qid,x.name,x.clubs.filter(c=>!c.wiki).map(c=>[c.qid,c.name,(c.asGiven??c.spells).filter(s=>!s.wiki)]),x.nationWiki?null:x.nation])))})"""
 P=json.loads(subprocess.run(['node','--input-type=module','-e',EXPORT],capture_output=True,text=True,check=True).stdout)
 print(len(P),'players on pages',flush=True)
 YEAR=datetime.date.today().year
@@ -65,7 +65,7 @@ for i,b in enumerate(ch(sorted({x[0] for r in tables.values() for x in r if x[0]
     if i%10==9: json.dump(L,open(F,'w')); print(len(L),'clubs',flush=True)
 json.dump(L,open(F,'w'))
 OURS={c[0] for p in P for c in p[2]}
-PAGED={k for k,v in collections.Counter(c[0] for p in P for c in p[2]).items() if v>=60}
+PAGED={k for k,v in collections.Counter(c[0] for p in P for c in p[2]).items() if v>=25}
 HELD={f"{x['qid']}|{x['clubQid']}" for x in json.load(open('seo/heldBack.json'))['facts']}; N={}
 plain=lambda x:sorted(set(norm(x))-{'fc','cf','afc','sc','ac','bc','the','football','club','de','futbol','calcio'})
 def is_club(x,cq,cn):
@@ -73,7 +73,7 @@ def is_club(x,cq,cn):
     if any(RES.search(z) for z in x[1]) and not RES.search(cn): return False
     k=L.get(x[0]) if x[0] else None
     return k==cq or (k not in OURS and any(plain(z)==plain(cn) for z in x[1]))
-R={}; D={}; X={}; B=[]; n=collections.Counter(); ex=collections.defaultdict(list)
+R={}; D={}; X={}; E={}; B=[]; n=collections.Counter(); ex=collections.defaultdict(list)
 for qid,name,clubs,*_ in P:
     r=tables.get(qid)
     for cq,cn,sp in clubs:
@@ -87,6 +87,8 @@ for qid,name,clubs,*_ in P:
         v=('no page' if r is None else 'no table' if not r else 'no row' if not m else 'no dates' if any(x[2] is None for x in m)
            else 'no number' if any(x[4] is None for x in m) else 'row outside our dates' if not all(any(meets(x,s) for s in sp) for x in m)
            else 'our spell has no row' if not all(any(meets(x,s) for x in m) or end(s)<=min(x[2] for x in m) for s in sp) else sum(x[4] for x in m))
+        # He left years before our source says (Szoboszlai, Salzburg 2021, not 2023): one stay, begun the same year, the table's own end.
+        if len(sp)==1 and m and all(L.get(x[0])==cq and x[2] and x[2]<=x[3] for x in m) and sp[0].get('start') and sp[0].get('end') and min(x[2] for x in m)==sp[0]['start'] and not any(x[5] for x in m) and max(x[3] for x in m)<=sp[0]['end']-2: E[f'{qid}|{cq}']=[max(x[3] for x in m),name,cn,sp[0]['start'],sp[0]['end']]
         if v in('row outside our dates','our spell has no row') and all(x[4] is not None for x in m): D[f'{qid}|{cq}']=sum(x[4] for x in m)
         if isinstance(v,int) and v>60*sum(max(1,x[3]-x[2]+1) for x in m): v='too many'
         if v in('no number','no dates') and any(L.get(x[0])==cq for x in m): B.append(f'{qid}|{cq}')
@@ -105,9 +107,9 @@ for qid,name,_,nation in P:
     k=country(W[T[qid]],NATIONS)
     if k: C[qid]=k
 print('countries found',len(C),'of',sum(1 for p in P if not p[3]),collections.Counter(C.values()).most_common(12))
-print(dict(n)); print('returns added',len(X),'clubs added',len(N))
+print(dict(n)); print('left earlier',len(E),*[v[1:]+v[:1] for v in list(E.values())[::max(1,len(E)//25)]],sep='\n  '); print('returns added',len(X),'clubs added',len(N))
 NAME={p[0]:p[1] for p in P}; CLUB={c[0]:c[1] for p in P for c in p[2]}
 for k in list(N)[::max(1,len(N)//40)][:40]: print('  new',NAME[k.split('|')[0]],'|',CLUB[k.split('|')[1]],N[k])
 for k,l in ex.items():
     if k not in('no page','no table'): print(k,*l[::max(1,len(l)//12)][:12],sep='\n  ')
-json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `countries`: the senior national team, for players whose country our source leaves open. `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'countries':dict(sorted(C.items())),'uncounted':sorted(B),'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)
+json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `countries`: the senior national team, for players whose country our source leaves open. `left`: the year he left, where our source has a later one. `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'countries':dict(sorted(C.items())),'uncounted':sorted(B),'left':{k:v[0] for k,v in sorted(E.items())},'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)

@@ -1,0 +1,2371 @@
+{
+"since":"2026-05-18",
+"until":"2026-12-26",
+"boxes":{
+"AC Milan|Belgium":{
+"people":11,
+"picks":[
+[
+"Alexis Saelemaekers",
+"fb_player_1417",
+7
+],
+[
+"Charles De Ketelaere",
+"fb_player_147859",
+4
+],
+[
+"Divock Okoth Origi",
+"fb_player_305",
+3
+],
+[
+"Koni De Winter",
+"fb_player_162141",
+3
+]
+]
+},
+"AC Milan|England":{
+"people":14,
+"picks":[
+[
+"D. Beckham",
+"fb_player_113755",
+6
+],
+[
+"Oluwafikayomi Tomori",
+"fb_player_19209",
+4
+],
+[
+"Kyle Walker",
+"fb_player_627",
+2
+],
+[
+"Ruben Loftus-Cheek",
+"fb_player_2292",
+2
+],
+[
+"Tammy Bakumo-Abraham",
+"fb_player_19194",
+1
+]
+]
+},
+"AC Milan|Portugal":{
+"people":22,
+"picks":[
+[
+"Rafael Leão",
+"fb_player_22236",
+15
+],
+[
+"João Félix",
+"fb_player_583",
+8
+],
+[
+"Rui Costa",
+"fb_wd_Q190608",
+3
+],
+[
+"André Silva",
+"fb_player_2063",
+2
+],
+[
+"Diogo Dalot",
+"fb_player_886",
+1
+]
+]
+},
+"AC Milan|RB Leipzig":{
+"people":11,
+"picks":[
+[
+"Christopher Nkunku",
+"fb_player_269",
+10
+],
+[
+"André Silva",
+"fb_player_2063",
+3
+]
+]
+},
+"AC Milan|Spain":{
+"people":10,
+"picks":[
+[
+"Fernando Torres",
+"fb_player_33413",
+5
+],
+[
+"Pepe Reina",
+"fb_player_1624",
+5
+],
+[
+"Suso",
+"fb_player_1650",
+3
+],
+[
+"Álvaro Morata",
+"fb_player_59",
+3
+],
+[
+"Samu Castillejo",
+"fb_player_1641",
+1
+]
+]
+},
+"Argentina|Chelsea":{
+"people":27,
+"picks":[
+[
+"Enzo Fernández",
+"fb_player_5996",
+17
+],
+[
+"Gonzalo Higuaín",
+"fb_player_2297",
+5
+],
+[
+"Hernán Crespo",
+"fb_player_115363",
+3
+],
+[
+"A. Garnacho",
+"fb_player_284324",
+2
+],
+[
+"Wilfredo Caballero Lazcano",
+"fb_player_2275",
+1
+]
+]
+},
+"Argentina|Liverpool":{
+"people":18,
+"picks":[
+[
+"Alexis Mac Allister",
+"fb_player_6716",
+15
+],
+[
+"Javier Mascherano",
+"fb_player_13073",
+3
+]
+]
+},
+"Argentina|Manchester City":{
+"people":24,
+"picks":[
+[
+"Sergio Agüero del Castillo",
+"fb_player_642",
+11
+],
+[
+"Julián Álvarez",
+"fb_player_6009",
+7
+],
+[
+"Nicolás Otamendi",
+"fb_player_624",
+5
+],
+[
+"Wilfredo Caballero Lazcano",
+"fb_player_2275",
+2
+],
+[
+"Carlos Tevez",
+"fb_player_5982",
+1
+],
+[
+"Gerónimo Rulli",
+"fb_player_47296",
+1
+],
+[
+"M. Demichelis",
+"fb_player_104837",
+1
+]
+]
+},
+"Argentina|Manchester United":{
+"people":27,
+"picks":[
+[
+"Lisandro Martínez",
+"fb_player_2467",
+10
+],
+[
+"Ángel Di María Hernández",
+"fb_player_266",
+8
+],
+[
+"Carlos Tevez",
+"fb_player_5982",
+7
+],
+[
+"A. Garnacho",
+"fb_player_284324",
+5
+],
+[
+"Gabriel Heinze",
+"fb_player_113865",
+3
+],
+[
+"Sergio Romero",
+"fb_player_884",
+1
+]
+]
+},
+"Argentina|Paris Saint Germain":{
+"people":35,
+"picks":[
+[
+"Lionel Messi Cuccittini",
+"fb_player_154",
+16
+],
+[
+"Ángel Di María Hernández",
+"fb_player_266",
+12
+],
+[
+"Leandro Paredes",
+"fb_player_271",
+6
+],
+[
+"Ezequiel Lavezzi",
+"fb_player_13093",
+3
+],
+[
+"Gabriel Heinze",
+"fb_player_113865",
+1
+],
+[
+"Mauro Icardi Rivero",
+"fb_player_216",
+1
+]
+]
+},
+"Atletico Madrid|Belgium":{
+"people":36,
+"picks":[
+[
+"Axel Lambert Witsel",
+"fb_player_20",
+16
+],
+[
+"Thibaut Courtois",
+"fb_player_730",
+14
+],
+[
+"Yannick Ferreira Carrasco",
+"fb_player_2923",
+12
+]
+]
+},
+"Atletico Madrid|Colombia":{
+"people":19,
+"picks":[
+[
+"Radamel García Zárate",
+"fb_player_119",
+17
+],
+[
+"Jackson Martínez Valencia",
+"fb_player_41373",
+3
+],
+[
+"Santiago Arias Naranjo",
+"fb_player_30",
+2
+]
+]
+},
+"Atletico Madrid|Italy":{
+"people":12,
+"picks":[
+[
+"Christian Vieri",
+"fb_wd_Q188696",
+6
+],
+[
+"Thiago Motta",
+"fb_player_85062",
+4
+],
+[
+"Matteo Ruggeri",
+"fb_player_162012",
+3
+],
+[
+"Alessio Cerci",
+"fb_player_50158",
+1
+]
+]
+},
+"Atletico Madrid|Liverpool":{
+"people":10,
+"picks":[
+[
+"Luis Suárez Díaz",
+"fb_player_157",
+7
+],
+[
+"Fernando Torres",
+"fb_player_33413",
+4
+]
+]
+},
+"Atletico Madrid|Manchester City":{
+"people":13,
+"picks":[
+[
+"Julián Álvarez",
+"fb_player_6009",
+8
+],
+[
+"Sergio Agüero del Castillo",
+"fb_player_642",
+5
+],
+[
+"Rodri",
+"fb_player_44",
+1
+],
+[
+"Stefan Savić",
+"fb_player_39",
+1
+]
+]
+},
+"Atletico Madrid|Manchester United":{
+"people":12,
+"picks":[
+[
+"David de Gea",
+"fb_player_882",
+5
+],
+[
+"Diego Forlán Corazo",
+"fb_player_110391",
+4
+],
+[
+"Radamel García Zárate",
+"fb_player_119",
+3
+],
+[
+"Memphis Depay",
+"fb_player_667",
+2
+],
+[
+"Reguilón",
+"fb_player_739",
+1
+]
+]
+},
+"Atletico Madrid|Portugal":{
+"people":20,
+"picks":[
+[
+"João Félix",
+"fb_player_583",
+18
+],
+[
+"Diogo Jota",
+"fb_player_2678",
+3
+],
+[
+"Simão Pedro Fonseca Sabrosa",
+"fb_player_116873",
+1
+],
+[
+"Tiago Cardoso Mendes",
+"fb_player_104839",
+1
+]
+]
+},
+"Atletico Madrid|Uruguay":{
+"people":29,
+"picks":[
+[
+"Diego Forlán Corazo",
+"fb_player_110391",
+13
+],
+[
+"Luis Suárez Díaz",
+"fb_player_157",
+12
+],
+[
+"Diego Godín Leal",
+"fb_player_32",
+11
+],
+[
+"José Giménez de Vargas",
+"fb_player_31",
+3
+]
+]
+},
+"Barcelona|Bayern München":{
+"people":33,
+"picks":[
+[
+"Robert Lewandowski",
+"fb_player_521",
+14
+],
+[
+"Thiago Alcântara",
+"fb_player_507",
+11
+],
+[
+"Arturo Vidal Pardo",
+"fb_player_151",
+5
+],
+[
+"João Cancelo",
+"fb_player_855",
+3
+],
+[
+"Philippe Coutinho",
+"fb_player_147",
+3
+],
+[
+"Mark van Bommel",
+"fb_player_115094",
+1
+],
+[
+"Pepe Reina",
+"fb_player_1624",
+1
+]
+]
+},
+"Barcelona|Borussia Dortmund":{
+"people":26,
+"picks":[
+[
+"Masour Dembélé",
+"fb_player_153",
+17
+],
+[
+"Robert Lewandowski",
+"fb_player_521",
+7
+],
+[
+"P. Aubameyang",
+"fb_player_1465",
+4
+],
+[
+"İ. Gündoğan",
+"fb_player_633",
+3
+],
+[
+"Marc Bartra",
+"fb_player_1561",
+2
+]
+]
+},
+"Barcelona|Napoli":{
+"people":16,
+"picks":[
+[
+"Diego Maradona",
+"fb_wd_Q17515",
+14
+],
+[
+"Pepe Reina",
+"fb_player_1624",
+3
+],
+[
+"Laurent Blanc",
+"fb_wd_Q1839",
+1
+]
+]
+},
+"Barcelona|Portugal":{
+"people":15,
+"picks":[
+[
+"João Cancelo",
+"fb_player_855",
+5
+],
+[
+"Luís Figo",
+"fb_wd_Q483145",
+3
+],
+[
+"Nélson Semedo",
+"fb_player_130",
+3
+],
+[
+"Ricardo Andrade Quaresma Bernardo",
+"fb_player_1989",
+3
+],
+[
+"André Gomes",
+"fb_player_18765",
+1
+],
+[
+"Trincão",
+"fb_player_41112",
+1
+]
+]
+},
+"Barcelona|RB Leipzig":{
+"people":16,
+"picks":[
+[
+"Dani Olmo",
+"fb_player_1323",
+16
+]
+]
+},
+"Barcelona|Uruguay":{
+"people":12,
+"picks":[
+[
+"Luis Suárez Díaz",
+"fb_player_157",
+10
+],
+[
+"Ronald Araújo da Silva",
+"fb_player_101814",
+3
+]
+]
+},
+"Bayer Leverkusen|Spain":{
+"people":15,
+"picks":[
+[
+"Álex Grimaldo",
+"fb_player_563",
+12
+],
+[
+"Aleix García",
+"fb_player_47516",
+3
+],
+[
+"Lucas Vázquez",
+"fb_player_757",
+1
+]
+]
+},
+"Bayern München|Chelsea":{
+"people":20,
+"picks":[
+[
+"Arjen Robben",
+"fb_player_516",
+14
+],
+[
+"Michael Ballack",
+"fb_player_115025",
+9
+],
+[
+"Claudio Pizarro Bossio",
+"fb_player_25331",
+2
+]
+]
+},
+"Bayern München|England":{
+"people":22,
+"picks":[
+[
+"Harry Kane",
+"fb_player_184",
+22
+],
+[
+"Eric Dier",
+"fb_player_175",
+1
+]
+]
+},
+"Bayern München|Liverpool":{
+"people":22,
+"picks":[
+[
+"Thiago Alcântara",
+"fb_player_507",
+6
+],
+[
+"Xabier Alonso Olano",
+"fb_player_90657",
+5
+],
+[
+"Luis Díaz Marulanda",
+"fb_player_2489",
+4
+],
+[
+"Philippe Coutinho",
+"fb_player_147",
+4
+],
+[
+"Sadio Mané",
+"fb_player_304",
+4
+],
+[
+"Pepe Reina",
+"fb_player_1624",
+2
+],
+[
+"Ryan Gravenberch",
+"fb_player_542",
+2
+],
+[
+"Emre Can",
+"fb_player_864",
+1
+]
+]
+},
+"Bayern München|Manchester United":{
+"people":19,
+"picks":[
+[
+"Bastian Schweinsteiger",
+"fb_player_50914",
+13
+],
+[
+"Matthijs de Ligt",
+"fb_player_532",
+3
+],
+[
+"Daley Blind",
+"fb_player_531",
+2
+],
+[
+"Joshua Zirkzee",
+"fb_player_70100",
+2
+],
+[
+"Noussair Mazraoui",
+"fb_player_545",
+2
+],
+[
+"Owen Hargreaves",
+"fb_player_114895",
+1
+]
+]
+},
+"Bayern München|Netherlands":{
+"people":22,
+"picks":[
+[
+"Arjen Robben",
+"fb_player_516",
+15
+],
+[
+"Matthijs de Ligt",
+"fb_player_532",
+8
+],
+[
+"Daley Blind",
+"fb_player_531",
+2
+],
+[
+"Mark van Bommel",
+"fb_player_115094",
+2
+]
+]
+},
+"Bayern München|Portugal":{
+"people":18,
+"picks":[
+[
+"Raphaël Guerreiro",
+"fb_player_8",
+9
+],
+[
+"João Cancelo",
+"fb_player_855",
+5
+],
+[
+"João Palhinha",
+"fb_player_41104",
+5
+],
+[
+"Renato Sanches",
+"fb_player_513",
+3
+]
+]
+},
+"Bayern München|Real Madrid":{
+"people":20,
+"picks":[
+[
+"Toni Kroos",
+"fb_player_752",
+10
+],
+[
+"Arjen Robben",
+"fb_player_516",
+5
+],
+[
+"Xabier Alonso Olano",
+"fb_player_90657",
+5
+],
+[
+"James Rodríguez Rubio",
+"fb_player_517",
+3
+],
+[
+"Odriozola",
+"fb_player_737",
+1
+]
+]
+},
+"Bayern München|Spain":{
+"people":13,
+"picks":[
+[
+"Thiago Alcântara",
+"fb_player_507",
+12
+],
+[
+"Javi Martínez",
+"fb_player_514",
+2
+],
+[
+"Bryan Zaragoza",
+"fb_player_286639",
+1
+]
+]
+},
+"Belgium|Borussia Dortmund":{
+"people":15,
+"picks":[
+[
+"Axel Lambert Witsel",
+"fb_player_20",
+6
+],
+[
+"T. Hazard",
+"fb_player_2929",
+6
+],
+[
+"Adnan Januzaj",
+"fb_player_2924",
+1
+],
+[
+"Julien Duranville",
+"fb_player_368230",
+1
+],
+[
+"Thomas Meunier",
+"fb_player_264",
+1
+]
+]
+},
+"Belgium|Chelsea":{
+"people":49,
+"picks":[
+[
+"Eden Hazard",
+"fb_player_2296",
+21
+],
+[
+"R. Lukaku",
+"fb_player_907",
+17
+],
+[
+"K. De Bruyne",
+"fb_player_629",
+13
+],
+[
+"Thibaut Courtois",
+"fb_player_730",
+4
+],
+[
+"Roméo Lavia",
+"fb_player_282125",
+2
+],
+[
+"T. Hazard",
+"fb_player_2929",
+2
+],
+[
+"Charly Musonda Junior",
+"fb_player_37125",
+1
+],
+[
+"Michy Batshuayi-Atunga",
+"fb_player_2927",
+1
+]
+]
+},
+"Belgium|Inter":{
+"people":24,
+"picks":[
+[
+"R. Lukaku",
+"fb_player_907",
+22
+],
+[
+"Radja Nainggolan",
+"fb_player_205",
+5
+],
+[
+"Zinho Vanheusden",
+"fb_player_2107",
+1
+]
+]
+},
+"Belgium|Liverpool":{
+"people":19,
+"picks":[
+[
+"Divock Okoth Origi",
+"fb_player_305",
+13
+],
+[
+"Christian Benteke Liolo",
+"fb_player_2928",
+5
+],
+[
+"Simon Mignolet",
+"fb_player_282",
+4
+]
+]
+},
+"Belgium|Manchester City":{
+"people":47,
+"picks":[
+[
+"K. De Bruyne",
+"fb_player_629",
+29
+],
+[
+"Jérémy Doku",
+"fb_player_1422",
+15
+],
+[
+"Vincent Mpoy Kompany",
+"fb_player_621",
+6
+]
+]
+},
+"Belgium|Manchester United":{
+"people":31,
+"picks":[
+[
+"R. Lukaku",
+"fb_player_907",
+17
+],
+[
+"Marouane Fellaini-Bakkioui",
+"fb_player_12753",
+14
+],
+[
+"Adnan Januzaj",
+"fb_player_2924",
+7
+],
+[
+"Ritchie De Laet",
+"fb_player_6898",
+1
+]
+]
+},
+"Belgium|Monaco":{
+"people":10,
+"picks":[
+[
+"Youri Tielemans",
+"fb_player_2926",
+9
+],
+[
+"Nacer Chadli",
+"fb_player_106",
+1
+],
+[
+"Samuel Nibombé",
+"fb_player_449676",
+1
+],
+[
+"Yannick Ferreira Carrasco",
+"fb_player_2923",
+1
+]
+]
+},
+"Belgium|Napoli":{
+"people":30,
+"picks":[
+[
+"K. De Bruyne",
+"fb_player_629",
+19
+],
+[
+"R. Lukaku",
+"fb_player_907",
+11
+],
+[
+"Dries Mertens",
+"fb_player_332",
+4
+]
+]
+},
+"Belgium|Real Madrid":{
+"people":48,
+"picks":[
+[
+"Thibaut Courtois",
+"fb_player_730",
+29
+],
+[
+"Eden Hazard",
+"fb_player_2296",
+22
+]
+]
+},
+"Borussia Dortmund|Chelsea":{
+"people":24,
+"picks":[
+[
+"J. Sancho",
+"fb_player_18",
+8
+],
+[
+"P. Aubameyang",
+"fb_player_1465",
+7
+],
+[
+"Christian Pulišić",
+"fb_player_17",
+6
+],
+[
+"André Schürrle",
+"fb_player_19031",
+3
+],
+[
+"Jamie Bynoe-Gittens",
+"fb_player_286894",
+2
+],
+[
+"T. Hazard",
+"fb_player_2929",
+2
+],
+[
+"Carney Chukwuemeka",
+"fb_player_138935",
+1
+],
+[
+"Michy Batshuayi-Atunga",
+"fb_player_2927",
+1
+]
+]
+},
+"Borussia Dortmund|England":{
+"people":15,
+"picks":[
+[
+"J. Bellingham",
+"fb_player_129718",
+14
+],
+[
+"J. Sancho",
+"fb_player_18",
+2
+]
+]
+},
+"Borussia Dortmund|Liverpool":{
+"people":14,
+"picks":[
+[
+"Alexander Isak",
+"fb_player_2864",
+7
+],
+[
+"Emre Can",
+"fb_player_864",
+6
+],
+[
+"Nuri Şahin",
+"fb_player_25325",
+5
+]
+]
+},
+"Borussia Dortmund|Manchester City":{
+"people":26,
+"picks":[
+[
+"Erling Braut Haaland",
+"fb_player_1100",
+18
+],
+[
+"İ. Gündoğan",
+"fb_player_633",
+5
+],
+[
+"J. Sancho",
+"fb_player_18",
+4
+],
+[
+"Manuel Akanji",
+"fb_player_5",
+1
+],
+[
+"Yan Couto",
+"fb_player_197448",
+1
+]
+]
+},
+"Borussia Dortmund|Manchester United":{
+"people":24,
+"picks":[
+[
+"J. Sancho",
+"fb_player_18",
+14
+],
+[
+"Shinji Kagawa",
+"fb_player_1991",
+9
+],
+[
+"Henrikh Hamlet Mkhitaryan",
+"fb_player_1457",
+3
+],
+[
+"Marcel Sabitzer",
+"fb_player_1159",
+3
+]
+]
+},
+"Borussia Dortmund|Marseille":{
+"people":10,
+"picks":[
+[
+"P. Aubameyang",
+"fb_player_1465",
+8
+],
+[
+"Leonardo Balerdi Rosa",
+"fb_player_6",
+2
+]
+]
+},
+"Borussia Dortmund|Real Madrid":{
+"people":21,
+"picks":[
+[
+"J. Bellingham",
+"fb_player_129718",
+16
+],
+[
+"Achraf Hakimi Mouh",
+"fb_player_9",
+2
+],
+[
+"Nuri Şahin",
+"fb_player_25325",
+2
+],
+[
+"Reinier",
+"fb_player_10166",
+1
+]
+]
+},
+"Borussia Dortmund|Spain":{
+"people":12,
+"picks":[
+[
+"Paco Alcácer",
+"fb_player_21",
+5
+],
+[
+"Marc Bartra",
+"fb_player_1561",
+3
+],
+[
+"Mikel Merino",
+"fb_player_47311",
+3
+],
+[
+"Mateu Morey",
+"fb_player_108519",
+1
+],
+[
+"Sergio Gómez",
+"fb_player_23",
+1
+]
+]
+},
+"Chelsea|Colombia":{
+"people":12,
+"picks":[
+[
+"Radamel García Zárate",
+"fb_player_119",
+7
+],
+[
+"J. Cuadrado",
+"fb_player_866",
+4
+],
+[
+"Joao Rodríguez González",
+"fb_player_81667",
+1
+]
+]
+},
+"Chelsea|Germany":{
+"people":27,
+"picks":[
+[
+"Kai Havertz",
+"fb_player_978",
+9
+],
+[
+"Michael Ballack",
+"fb_player_115025",
+9
+],
+[
+"Antonio Rüdiger",
+"fb_player_2285",
+8
+],
+[
+"André Schürrle",
+"fb_player_19031",
+3
+],
+[
+"Marko Marin",
+"fb_player_358",
+2
+]
+]
+},
+"Chelsea|Italy":{
+"people":20,
+"picks":[
+[
+"Gianfranco Zola",
+"fb_wd_Q9354",
+12
+],
+[
+"Emerson",
+"fb_player_2284",
+5
+],
+[
+"Jorginho",
+"fb_player_2289",
+5
+],
+[
+"Davide Zappacosta",
+"fb_player_2286",
+4
+],
+[
+"Carlo Cudicini",
+"fb_player_114825",
+1
+],
+[
+"Gianluca Vialli",
+"fb_wd_Q239688",
+1
+]
+]
+},
+"Chelsea|Napoli":{
+"people":20,
+"picks":[
+[
+"K. De Bruyne",
+"fb_player_629",
+12
+],
+[
+"R. Lukaku",
+"fb_player_907",
+4
+],
+[
+"Gonzalo Higuaín",
+"fb_player_2297",
+2
+],
+[
+"Billy Gilmour",
+"fb_player_130423",
+1
+],
+[
+"Jorginho",
+"fb_player_2289",
+1
+]
+]
+},
+"Chelsea|Netherlands":{
+"people":23,
+"picks":[
+[
+"Arjen Robben",
+"fb_player_516",
+15
+],
+[
+"Ruud Gullit",
+"fb_wd_Q173972",
+7
+],
+[
+"Nathan Aké",
+"fb_player_18861",
+4
+],
+[
+"Marco van Ginkel",
+"fb_player_93587",
+2
+],
+[
+"Ian Maatsen",
+"fb_player_138816",
+1
+],
+[
+"Patrick van Aanholt",
+"fb_player_18845",
+1
+]
+]
+},
+"Chelsea|RB Leipzig":{
+"people":13,
+"picks":[
+[
+"Christopher Nkunku",
+"fb_player_269",
+13
+],
+[
+"Timo Werner",
+"fb_player_1166",
+1
+]
+]
+},
+"Colombia|Juventus":{
+"people":11,
+"picks":[
+[
+"J. Cuadrado",
+"fb_player_866",
+11
+]
+]
+},
+"Colombia|Monaco":{
+"people":16,
+"picks":[
+[
+"James Rodríguez Rubio",
+"fb_player_517",
+9
+],
+[
+"Radamel García Zárate",
+"fb_player_119",
+9
+],
+[
+"Juan Pablo Pino Puello",
+"fb_player_95672",
+1
+]
+]
+},
+"Colombia|Real Madrid":{
+"people":21,
+"picks":[
+[
+"James Rodríguez Rubio",
+"fb_player_517",
+21
+]
+]
+},
+"Germany|Inter":{
+"people":10,
+"picks":[
+[
+"Karl-Heinz Rummenigge",
+"fb_wd_Q152871",
+3
+],
+[
+"Robin Gosens",
+"fb_player_30422",
+3
+],
+[
+"Oliver Bierhoff",
+"fb_wd_Q152844",
+2
+],
+[
+"Yann Bisseck",
+"fb_player_24953",
+2
+],
+[
+"Jürgen Klinsmann",
+"fb_wd_Q57079",
+1
+],
+[
+"Łukasz Podolski",
+"fb_player_33255",
+1
+]
+]
+},
+"Germany|Juventus":{
+"people":20,
+"picks":[
+[
+"Sami Khedira",
+"fb_player_868",
+16
+],
+[
+"Emre Can",
+"fb_player_864",
+4
+],
+[
+"Nick Woltemade",
+"fb_player_158054",
+1
+]
+]
+},
+"Germany|Liverpool":{
+"people":32,
+"picks":[
+[
+"Florian Wirtz",
+"fb_player_203224",
+27
+],
+[
+"Emre Can",
+"fb_player_864",
+7
+],
+[
+"Loris Karius",
+"fb_player_1972",
+2
+]
+]
+},
+"Germany|Manchester City":{
+"people":26,
+"picks":[
+[
+"İ. Gündoğan",
+"fb_player_633",
+23
+],
+[
+"J. Boateng",
+"fb_player_499",
+3
+],
+[
+"Leroy Sané",
+"fb_player_644",
+3
+]
+]
+},
+"Germany|Paris Saint Germain":{
+"people":18,
+"picks":[
+[
+"J. Draxler",
+"fb_player_267",
+13
+],
+[
+"Kevin Trapp",
+"fb_player_1800",
+4
+],
+[
+"Jan Kehrer",
+"fb_player_261",
+3
+]
+]
+},
+"Germany|Real Madrid":{
+"people":30,
+"picks":[
+[
+"Toni Kroos",
+"fb_player_752",
+16
+],
+[
+"Mesut Özil",
+"fb_player_1458",
+8
+],
+[
+"Antonio Rüdiger",
+"fb_player_2285",
+5
+],
+[
+"Sami Khedira",
+"fb_player_868",
+4
+]
+]
+},
+"Inter|Netherlands":{
+"people":12,
+"picks":[
+[
+"Wesley Sneijder",
+"fb_player_42309",
+7
+],
+[
+"Denzel Dumfries",
+"fb_player_226",
+4
+],
+[
+"Stefan de Vrij",
+"fb_player_194",
+3
+],
+[
+"Clarence  Seedorf",
+"fb_player_114537",
+1
+],
+[
+"Dennis Bergkamp",
+"fb_wd_Q185389",
+1
+]
+]
+},
+"Inter|Portugal":{
+"people":12,
+"picks":[
+[
+"João Cancelo",
+"fb_player_855",
+5
+],
+[
+"Luís Figo",
+"fb_wd_Q483145",
+4
+],
+[
+"Ricardo Andrade Quaresma Bernardo",
+"fb_player_1989",
+3
+]
+]
+},
+"Italy|Liverpool":{
+"people":21,
+"picks":[
+[
+"Federico Chiesa",
+"fb_player_30410",
+18
+],
+[
+"Alberto Aquilani",
+"fb_player_91451",
+1
+],
+[
+"Fabio Borini",
+"fb_player_1648",
+1
+],
+[
+"Giovanni Leoni",
+"fb_player_409047",
+1
+],
+[
+"Mario Barwuah Balotelli",
+"fb_player_1917",
+1
+]
+]
+},
+"Italy|Manchester City":{
+"people":34,
+"picks":[
+[
+"G. Donnarumma",
+"fb_player_1622",
+20
+],
+[
+"Mario Barwuah Balotelli",
+"fb_player_1917",
+15
+],
+[
+"Bernardo Corradi",
+"fb_player_115439",
+1
+]
+]
+},
+"Italy|Manchester United":{
+"people":14,
+"picks":[
+[
+"M. Darmian",
+"fb_player_887",
+10
+],
+[
+"Federico Macheda",
+"fb_player_26759",
+5
+],
+[
+"Giuseppe Rossi",
+"fb_player_91429",
+2
+]
+]
+},
+"Italy|Paris Saint Germain":{
+"people":37,
+"picks":[
+[
+"Marco Verratti",
+"fb_player_273",
+16
+],
+[
+"G. Donnarumma",
+"fb_player_1622",
+13
+],
+[
+"Gianluigi Buffon",
+"fb_player_254",
+7
+],
+[
+"Thiago Motta",
+"fb_player_85062",
+4
+],
+[
+"Salvatore Sirigu",
+"fb_player_30495",
+3
+],
+[
+"Alessandro Florenzi",
+"fb_player_769",
+2
+]
+]
+},
+"Italy|Real Madrid":{
+"people":25,
+"picks":[
+[
+"Fabio Cannavaro",
+"fb_player_118025",
+24
+],
+[
+"Antonio Cassano",
+"fb_player_115145",
+2
+]
+]
+},
+"Juventus|Netherlands":{
+"people":19,
+"picks":[
+[
+"Edgar Davids",
+"fb_wd_Q185115",
+8
+],
+[
+"Matthijs de Ligt",
+"fb_player_532",
+8
+],
+[
+"Teun Koopmeiners",
+"fb_player_36899",
+5
+],
+[
+"Edwin van der Sar",
+"fb_player_115977",
+1
+]
+]
+},
+"Juventus|Portugal":{
+"people":50,
+"picks":[
+[
+"Cristiano Ronaldo",
+"fb_player_874",
+40
+],
+[
+"João Cancelo",
+"fb_player_855",
+8
+],
+[
+"Francisco Conceição",
+"fb_player_161585",
+7
+],
+[
+"Renato Veiga",
+"fb_player_336671",
+2
+]
+]
+},
+"Juventus|Spain":{
+"people":11,
+"picks":[
+[
+"Álvaro Morata",
+"fb_player_59",
+10
+],
+[
+"Llorente",
+"fb_player_185",
+1
+],
+[
+"Pablo Moreno",
+"fb_player_880",
+1
+]
+]
+},
+"Juventus|Uruguay":{
+"people":10,
+"picks":[
+[
+"Rodrigo Bentancur Colmán",
+"fb_player_863",
+8
+],
+[
+"José Cáceres Silva",
+"fb_player_854",
+4
+],
+[
+"Alfonso Montero Benia",
+"fb_player_414441",
+1
+]
+]
+},
+"Liverpool|Netherlands":{
+"people":39,
+"picks":[
+[
+"Virgil van Dijk",
+"fb_player_290",
+22
+],
+[
+"Cody Gakpo",
+"fb_player_247",
+8
+],
+[
+"Dirk Kuijt",
+"fb_player_93990",
+4
+],
+[
+"G. Wijnaldum",
+"fb_player_300",
+3
+],
+[
+"Jeremie Frimpong",
+"fb_player_152654",
+3
+],
+[
+"Ryan Babel",
+"fb_player_19034",
+3
+],
+[
+"Ryan Gravenberch",
+"fb_player_542",
+3
+],
+[
+"Jan Kromkamp",
+"fb_wd_Q313054",
+1
+]
+]
+},
+"Liverpool|Portugal":{
+"people":26,
+"picks":[
+[
+"Diogo Jota",
+"fb_player_2678",
+25
+],
+[
+"Fábio Carvalho",
+"fb_player_153066",
+3
+],
+[
+"Raul José Trindade Meireles",
+"fb_player_114800",
+2
+]
+]
+},
+"Liverpool|RB Leipzig":{
+"people":11,
+"picks":[
+[
+"Dominik Szoboszlai",
+"fb_player_1096",
+6
+],
+[
+"Ibrahima Konaté",
+"fb_player_1145",
+4
+],
+[
+"Fábio Carvalho",
+"fb_player_153066",
+2
+],
+[
+"Naby Keïta",
+"fb_player_294",
+1
+]
+]
+},
+"Manchester City|Netherlands":{
+"people":27,
+"picks":[
+[
+"Nathan Aké",
+"fb_player_18861",
+17
+],
+[
+"Tijjani Reijnders",
+"fb_player_36902",
+11
+],
+[
+"Nigel de Jong",
+"fb_player_42188",
+4
+]
+]
+},
+"Manchester City|Portugal":{
+"people":35,
+"picks":[
+[
+"Bernardo Silva",
+"fb_player_636",
+18
+],
+[
+"Rúben Dias",
+"fb_player_567",
+11
+],
+[
+"João Cancelo",
+"fb_player_855",
+7
+],
+[
+"Matheus Nunes",
+"fb_player_41621",
+5
+]
+]
+},
+"Manchester United|Napoli":{
+"people":15,
+"picks":[
+[
+"R. Lukaku",
+"fb_player_907",
+7
+],
+[
+"S. McTominay",
+"fb_player_903",
+7
+],
+[
+"Rasmus Winther Højlund",
+"fb_player_288006",
+3
+],
+[
+"Edinson Cavani Gómez",
+"fb_player_274",
+1
+]
+]
+},
+"Manchester United|Paris Saint Germain":{
+"people":11,
+"picks":[
+[
+"Zlatan Ibrahimović",
+"fb_player_51070",
+4
+],
+[
+"Ángel Di María Hernández",
+"fb_player_266",
+3
+],
+[
+"D. Beckham",
+"fb_player_113755",
+2
+],
+[
+"Edinson Cavani Gómez",
+"fb_player_274",
+2
+],
+[
+"Manuel Ugarte Ribeiro",
+"fb_player_51494",
+1
+]
+]
+},
+"Manchester United|Portugal":{
+"people":45,
+"picks":[
+[
+"Cristiano Ronaldo",
+"fb_player_874",
+24
+],
+[
+"Bruno Fernandes",
+"fb_player_1485",
+14
+],
+[
+"Nani",
+"fb_player_50940",
+11
+],
+[
+"Diogo Dalot",
+"fb_player_886",
+7
+],
+[
+"Joel Pereira",
+"fb_player_8522",
+1
+]
+]
+},
+"Manchester United|RB Leipzig":{
+"people":12,
+"picks":[
+[
+"Benjamin Šeško",
+"fb_player_115589",
+7
+],
+[
+"Marcel Sabitzer",
+"fb_player_1159",
+5
+],
+[
+"Matheus Cunha",
+"fb_player_1165",
+4
+]
+]
+},
+"Manchester United|Spain":{
+"people":21,
+"picks":[
+[
+"David de Gea",
+"fb_player_882",
+9
+],
+[
+"Mata",
+"fb_player_901",
+7
+],
+[
+"Piqué",
+"fb_player_136",
+5
+],
+[
+"Ander Herrera",
+"fb_player_898",
+1
+],
+[
+"Ricardo Lopez Felipe",
+"fb_player_116975",
+1
+],
+[
+"Víctor Valdés Arribas",
+"fb_player_90515",
+1
+]
+]
+},
+"Manchester United|Uruguay":{
+"people":23,
+"picks":[
+[
+"Edinson Cavani Gómez",
+"fb_player_274",
+12
+],
+[
+"Manuel Ugarte Ribeiro",
+"fb_player_51494",
+8
+],
+[
+"Diego Forlán Corazo",
+"fb_player_110391",
+7
+],
+[
+"Facundo Pellistri Rebollo",
+"fb_player_70078",
+1
+]
+]
+},
+"Napoli|Real Madrid":{
+"people":12,
+"picks":[
+[
+"Fabio Cannavaro",
+"fb_player_118025",
+6
+],
+[
+"Gonzalo Higuaín",
+"fb_player_2297",
+5
+],
+[
+"José Callejón",
+"fb_player_330",
+1
+]
+]
+},
+"Netherlands|Paris Saint Germain":{
+"people":14,
+"picks":[
+[
+"G. Wijnaldum",
+"fb_player_300",
+10
+],
+[
+"Xavier Simons",
+"fb_player_162016",
+5
+],
+[
+"Mitchel Bakker",
+"fb_player_530",
+2
+]
+]
+},
+"Netherlands|Real Madrid":{
+"people":11,
+"picks":[
+[
+"Arjen Robben",
+"fb_player_516",
+7
+],
+[
+"Wesley Sneijder",
+"fb_player_42309",
+4
+],
+[
+"Ruud van Nistelrooy",
+"fb_wd_Q45626",
+2
+],
+[
+"Dean Huijsen",
+"fb_player_361497",
+1
+],
+[
+"Klaas-Jan Huntelaar",
+"fb_player_551",
+1
+]
+]
+},
+"Paris Saint Germain|Portugal":{
+"people":52,
+"picks":[
+[
+"Vitinha",
+"fb_player_128384",
+19
+],
+[
+"Nuno Mendes",
+"fb_player_263482",
+17
+],
+[
+"João Neves",
+"fb_player_335051",
+12
+],
+[
+"Gonçalo Ramos",
+"fb_player_41585",
+5
+],
+[
+"Danilo Pereira",
+"fb_player_381",
+4
+],
+[
+"Renato Sanches",
+"fb_player_513",
+2
+]
+]
+},
+"Paris Saint Germain|Uruguay":{
+"people":20,
+"picks":[
+[
+"Edinson Cavani Gómez",
+"fb_player_274",
+17
+],
+[
+"Manuel Ugarte Ribeiro",
+"fb_player_51494",
+6
+]
+]
+},
+"Portugal|Real Madrid":{
+"people":44,
+"picks":[
+[
+"Cristiano Ronaldo",
+"fb_player_874",
+21
+],
+[
+"Pepe",
+"fb_player_373",
+14
+],
+[
+"Luís Figo",
+"fb_wd_Q483145",
+10
+],
+[
+"Fábio Coentrão",
+"fb_player_41176",
+4
+],
+[
+"Bernardo Silva",
+"fb_player_636",
+1
+],
+[
+"Ricardo Carvalho",
+"fb_player_80933",
+1
+]
+]
+},
+"RB Leipzig|Spain":{
+"people":12,
+"picks":[
+[
+"Dani Olmo",
+"fb_player_1323",
+11
+],
+[
+"Angeliño",
+"fb_player_227",
+1
+]
+]
+},
+"Real Madrid|Uruguay":{
+"people":17,
+"picks":[
+[
+"Federico Valverde Dipetta",
+"fb_player_756",
+17
+]
+]
+}
+}
+}
