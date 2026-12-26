@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appPageMatcher, freshPage } from "@/lib/freshPage";
+import { bringForward, forwardScript, type ForwardEvent, type ForwardWorker } from "@/lib/bringForward";
 import {
   armInstallPromptCapture,
   getDeferredInstallPrompt,
@@ -232,6 +233,13 @@ describe("service worker exclusions", () => {
     expect(sw).not.toContain('url:"index.html"');
     expect(sw).toContain('url:"app-shell.html"');
   });
+
+  maybe("imports the file that brings people off an old saved version, before anything else", () => {
+    const sw = readFileSync(swPath, "utf8");
+    const file = sw.match(/importScripts\("(sw-forward-\w+\.js)"\)/)?.[1] ?? "";
+    expect(existsSync(path.resolve(path.dirname(swPath), file)) && file).toBeTruthy();
+    expect(sw.indexOf(file)).toBeLessThan(sw.indexOf("skipWaiting"));
+  });
 });
 
 describe("a page of the app, answered by the service worker", () => {
@@ -279,5 +287,66 @@ describe("a page of the app, answered by the service worker", () => {
     expect(to("/games/career-path/")).toBe(false);
     expect(to("/career-path", "cors")).toBe(false);
     expect(to("/", "navigate", false)).toBe(false);
+  });
+});
+
+describe("someone back with a version saved before 26 December", () => {
+  const visit = async (o: { savedHome?: boolean; took?: number; url?: string; shown?: string } = {}) => {
+    vi.useFakeTimers();
+    const on: Record<string, (event: ForwardEvent) => void> = {};
+    const opened: string[] = [];
+    // Workbox asks both events to wait for work that takes 20 seconds here.
+    const held: Promise<unknown>[] = [];
+    const event = () => {
+      const e: ForwardEvent = { waitUntil: (work) => void held.push(work) };
+      return e;
+    };
+    const askToWait = (e: ForwardEvent) => e.waitUntil(new Promise((done) => setTimeout(done, 20_000)));
+    const worker: ForwardWorker = {
+      addEventListener: (type, then) => void (on[type] = then),
+      caches: {
+        keys: async () => ["verveq-fonts", "workbox-precache-v2-https://verveq.com/"],
+        open: async (name) => ({
+          match: async (url) => (o.savedHome !== false && name.includes("precache") && url === "/index.html" ? {} : undefined),
+        }),
+      },
+      clients: {
+        claim: async () => {},
+        matchAll: async () => [
+          {
+            url: o.url ?? "https://verveq.com/missing-letters?ref=x",
+            visibilityState: o.shown ?? "visible",
+            navigate: async (url) => void opened.push(url),
+          },
+        ],
+      },
+    };
+    // From its text, as sw.js runs it: a name from outside would fail here.
+    new Function("self", forwardScript(/^\/(?:games|about)(?:\/|$)/))(worker);
+    let free = 0;
+    for (const type of ["install", "activate"]) {
+      const e = event();
+      on[type](e);
+      askToWait(e);
+      void held.at(-1)!.then(() => free++);
+      await vi.advanceTimersByTimeAsync(type === "install" ? (o.took ?? 300) : 10);
+    }
+    return { opened, waited: free < 2 };
+  };
+  afterEach(() => vi.useRealTimers());
+
+  it("gets the page again, new, when it is ready soon", async () => {
+    expect(bringForward).toBeTypeOf("function");
+    expect(await visit()).toEqual({ opened: ["https://verveq.com/missing-letters?ref=x"], waited: false });
+  });
+
+  it("is left alone once a game may be on, on a page of its own, or behind another tab", async () => {
+    for (const o of [{ took: 3200 }, { url: "https://verveq.com/games/missing-letters/" }, { shown: "hidden" }]) {
+      expect((await visit(o)).opened).toEqual([]);
+    }
+  });
+
+  it("happens once: a version that saves no home page is never opened again", async () => {
+    expect(await visit({ savedHome: false })).toEqual({ opened: [], waited: true });
   });
 });

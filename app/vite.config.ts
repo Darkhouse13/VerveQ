@@ -3,8 +3,10 @@ import react from "@vitejs/plugin-react";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
+import { createHash } from "crypto";
 import { bootTags } from "./src/lib/bootTags";
 import { appPageMatcher, freshPage } from "./src/lib/freshPage";
+import { forwardScript } from "./src/lib/bringForward";
 
 // Near-black brand ink: `--ink` / `--background` are `0 0% 7%` in
 // src/index.css. Drives the manifest's theme_color and the
@@ -65,6 +67,11 @@ const WEBMANIFEST_PATTERN = /^\/manifest\.webmanifest$/;
 const STATIC_FILE_EXT_PATTERN =
   /\.(?:js|css|png|jpe?g|gif|ico|svg|webp|woff2?)$/i;
 
+// What sw.js imports to bring people off a version saved before 26 December
+// (src/lib/bringForward.ts). Named by its content: nginx keeps .js for a month.
+const FORWARD_SCRIPT = forwardScript(STATIC_PAGES_PATTERN);
+const FORWARD_FILE = `sw-forward-${createHash("sha256").update(FORWARD_SCRIPT).digest("hex").slice(0, 8)}.js`;
+
 // Source-map upload to Sentry runs only when the deploy host provides the
 // full credential set (plus the release SHA the maps belong to). When it
 // does: maps are built as 'hidden' (no sourceMappingURL reference in the
@@ -123,6 +130,13 @@ export default defineConfig(({ mode }) => ({
     react(),
     { name: "verveq-boot-tags", transformIndexHtml: () => bootTags(loadEnv(mode, __dirname)) },
     seoStaticLayer(),
+    {
+      name: "sw-forward",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: FORWARD_FILE, source: FORWARD_SCRIPT });
+      },
+    },
     VitePWA({
       registerType: "autoUpdate",
       // Registration lives in src/main.tsx via `virtual:pwa-register`, so it
@@ -171,6 +185,7 @@ export default defineConfig(({ mode }) => ({
         // face: only that game's players download them.
         globIgnores: ["assets/attic-*", "assets/bowlby-*"],
         cleanupOutdatedCaches: true,
+        importScripts: [FORWARD_FILE],
         // No saved page in front of the network (the plugin's default would
         // be index.html): see src/lib/freshPage.ts, the first rule below.
         navigateFallback: null,
