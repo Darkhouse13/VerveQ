@@ -34,6 +34,12 @@ client except what is listed below.
 
 ## Event taxonomy
 
+### On every event
+
+`platform`, `in_app`, `visit_day_number` and, since 26 Dec 2026, `release`: the
+first seven characters of the commit the page was built from. A phone can hold
+on to an old copy, so read it before blaming a release (`app/src/lib/visitContext.ts`).
+
 ### Core loop (SPA)
 
 All three are keyed on the **server-minted session id** — the only honest
