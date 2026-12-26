@@ -406,12 +406,18 @@ export default function WhosOlderPlayScreen() {
 
   const exit = () => navigate(SHELL_ROUTES.home);
 
+  const next = nextTodayTarget("older", {
+    letters: lettersToday === undefined ? undefined : lettersToday.daily?.status === "completed",
+    forgotten: forgottenToday === undefined ? undefined : forgottenToday.daily?.status === "completed",
+  });
+
   // This finish's one ask, decided once today's numbers (and the streak) are in.
   const late = view != null && today != null && (view.kind === "challenge" || view.dateKey !== today.dateKey);
   const ask = useEndAsk({
     ready: view?.status === "completed" && !reveal && view.kind !== "endless" && today != null && (late || !!today.streak?.playedToday),
     streak: !!today?.streak?.playedToday,
     past: late,
+    more: next.kind === "game",
     game: "older",
     day: today?.streak?.current ?? null,
   });
@@ -467,10 +473,6 @@ export default function WhosOlderPlayScreen() {
       // Yesterday's game, played late, brought the run back: say so.
       const run = streak ?? (isChallengeRun && today?.streak?.wonBack ? today.streak : null);
       const total = daily.totalRounds ?? daily.history.length;
-      const next = nextTodayTarget("older", {
-        letters: lettersToday === undefined ? undefined : lettersToday.daily?.status === "completed",
-        forgotten: forgottenToday === undefined ? undefined : forgottenToday.daily?.status === "completed",
-      });
       return (
         <PlayStage mode="whos-older" theme={THEME} title={t("whosOlder.title")} subtitle={subtitle} onExit={exit} exitLabel={t("whosOlder.home")}>
           <ResultScreen

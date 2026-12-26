@@ -29,15 +29,21 @@ describe("endAsk: one ask per finish", () => {
 
   it("asks to leave Instagram first, and steps back once that was tapped", () => {
     setUa(IG);
-    expect(endAsk({ streak: true, past: false })).toBe("handoff");
+    expect(endAsk({ streak: true, past: false, more: false })).toBe("handoff");
     noteHandoffTap();
-    expect(endAsk({ streak: true, past: false })).toBe("challenge");
+    expect(endAsk({ streak: true, past: false, more: false })).toBe("challenge");
+  });
+
+  it("lets them play on first: no asking to leave Instagram while another of today's games is left", () => {
+    setUa(IG);
+    expect(endAsk({ streak: true, past: false, more: true })).toBe("challenge");
+    expect(endAsk({ streak: true, past: false, more: false })).toBe("handoff");
   });
 
   it("asks for a challenge in a normal browser, and for today's game after an old one", () => {
-    expect(endAsk({ streak: true, past: false })).toBe("challenge");
+    expect(endAsk({ streak: true, past: false, more: false })).toBe("challenge");
     setUa(IG);
-    expect(endAsk({ streak: false, past: false })).toBe("challenge");
-    expect(endAsk({ streak: true, past: true })).toBe("today");
+    expect(endAsk({ streak: false, past: false, more: false })).toBe("challenge");
+    expect(endAsk({ streak: true, past: true, more: false })).toBe("today");
   });
 });

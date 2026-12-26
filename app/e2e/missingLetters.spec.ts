@@ -201,6 +201,8 @@ test("streak link carries the streak to another browser", async ({ browser }) =>
   await expect(board(a)).toBeVisible({ timeout: 30_000 });
   while (await nextBoard(a)) await guessBlind(a);
   await expect(a.getByTestId("missing-letters-streak")).toContainText("Day 1", { timeout: 15_000 });
+  // With games left today, the next one shows without a scroll; the way out of Instagram waits below.
+  await expect(a.getByTestId("missing-letters-next-today")).toBeInViewport({ ratio: 0.5 });
   await expect(a.getByTestId("missing-letters-follow")).toBeVisible();
   // One tap leaves Instagram; if it is swallowed, the card then shows the link to copy.
   const card = a.getByTestId("missing-letters-open-in-browser");

@@ -1,9 +1,10 @@
 /**
  * The end of a daily asks for ONE thing (research/search-2026-12/04-retention.md
- * §9): a player inside Instagram is first asked to keep the streak in their
- * phone's own browser, everyone else to challenge a friend. Once that hand-off
- * has been tapped and they are still inside Instagram, it steps back into the
- * details and the challenge leads there too.
+ * §9). While another of today's games is left, that is to play on: the
+ * challenge leads and the next game stands right under it. Up to 2026-12-26 a
+ * player inside Instagram was asked to open Safari there first: 4 of 203 did,
+ * and the next game lay below the edge of the screen. With today's games done
+ * that ask leads, until it has been tapped; before, it is in the details.
  */
 import { useEffect, useRef } from "react";
 import { track } from "@/lib/analytics";
@@ -21,9 +22,9 @@ export function noteHandoffTap(): void {
   }
 }
 
-export function endAsk({ streak, past }: { streak: boolean; past: boolean }): EndAsk {
+export function endAsk({ streak, past, more }: { streak: boolean; past: boolean; more: boolean }): EndAsk {
   if (past) return "today";
-  if (!streak || !handoffPlatform()) return "challenge";
+  if (more || !streak || !handoffPlatform()) return "challenge";
   try {
     return localStorage.getItem(TAPPED_KEY) ? "challenge" : "handoff";
   } catch {
@@ -32,7 +33,7 @@ export function endAsk({ streak, past }: { streak: boolean; past: boolean }): En
 }
 
 /** Decided when the result appears, so a tap never reshuffles the screen under the finger. */
-export function useEndAsk(args: { ready: boolean; streak: boolean; past: boolean; game: string; day: number | null }): EndAsk {
+export function useEndAsk(args: { ready: boolean; streak: boolean; past: boolean; /** Another of today's games is still to play. */ more: boolean; game: string; day: number | null }): EndAsk {
   const decided = useRef<EndAsk | null>(null);
   if (args.ready && !decided.current) decided.current = endAsk(args);
   const kind = decided.current;

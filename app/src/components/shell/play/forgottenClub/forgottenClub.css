@@ -351,6 +351,14 @@
 .fc-score { font-size: clamp(24px, 11cqw, 40px); color: hsl(var(--fc-orange-ink)); white-space: nowrap; }
 .fc-rest { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .fc-status { border-radius: 10px; padding: 8px 12px; background: hsl(var(--fc-night) / 0.72); }
+/* A phone with a browser's bars round it: the photo gives up its strip of crowd, so that the next game shows without a scroll. */
+@media (max-height: 760px) and (max-aspect-ratio: 1/1) {
+  .fc-photo img { aspect-ratio: 4 / 3; object-position: 50% 88%; }
+  .fc-end, .fc-rest { gap: 12px; }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .fc-status [data-testid$="-tomorrow"] { display: none; }
+}
 .fc-answers li { border-bottom: 1px solid hsl(var(--cream) / 0.18); padding: 10px 0; }
 .fc-answers li:last-child { border-bottom: 0; }
 .fc-flash { position: absolute; inset: 0; z-index: 8; background: white; opacity: 0; pointer-events: none; animation: fc-flash 0.7s ease-out; }

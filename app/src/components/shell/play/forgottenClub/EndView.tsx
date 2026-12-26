@@ -111,6 +111,7 @@ export function EndView({
     ready: today != null && (past || !!today.streak?.playedToday),
     streak: streak != null,
     past,
+    more: next.kind === "game",
     game: "forgotten",
     day: today?.streak?.current ?? null,
   });

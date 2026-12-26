@@ -81,25 +81,28 @@ export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; tomor
   const filled = ((run.current - 1) % WEEK) + 1;
   return (
     <div data-testid={`${tid}-streak`} className="flex flex-col items-center gap-1.5 py-1 text-center">
-      <p className="inline-flex items-center gap-1.5 font-heading font-bold text-title-sm">
-        <Flame size={20} strokeWidth={2.5} className="text-mode-accent" aria-hidden="true" />
-        {t("run.day", { count: run.current })}
-        {run.best > run.current && (
-          <span className="font-body text-body-sm font-normal text-muted-foreground">{t("run.best", { count: run.best })}</span>
-        )}
-      </p>
-      <span className="flex gap-1.5" aria-hidden="true">
-        {Array.from({ length: WEEK }, (_, i) => (
-          <i key={i} className={cn("h-3 w-3 rounded-full border-2 border-mode-accent", i < filled && "bg-mode-accent")} />
-        ))}
-      </span>
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <p className="inline-flex items-center gap-1.5 font-heading font-bold text-title-sm">
+          <Flame size={20} strokeWidth={2.5} className="text-mode-accent" aria-hidden="true" />
+          {t("run.day", { count: run.current })}
+          {run.best > run.current && (
+            <span className="font-body text-body-sm font-normal text-muted-foreground">{t("run.best", { count: run.best })}</span>
+          )}
+        </p>
+        <span className="flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: WEEK }, (_, i) => (
+            <i key={i} className={cn("h-3 w-3 rounded-full border-2 border-mode-accent", i < filled && "bg-mode-accent")} />
+          ))}
+        </span>
+      </div>
       {run.winBack ? (
         <WinBackLink run={run.winBack} from={game} />
       ) : (
         <p className="text-balance text-body-sm text-muted-foreground">
           {run.wonBack && `${t("run.back")} `}
           {run.playedToday ? t("run.next", { next: run.current + 1 }) : t("run.today", { next: run.current + 1 })}{" "}
-          {run.wonBack
+          {/* On the first day there is nothing to rest from yet, and the next game must fit on the screen. */}
+          {run.wonBack || (run.current === 1 && run.playedToday && run.rested === 0)
             ? null
             : run.rested > 0
             ? t("run.rested", { count: run.rested })
