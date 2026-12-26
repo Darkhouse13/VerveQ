@@ -158,6 +158,12 @@ export const ALLOWLIST = [
     reason: ATTIC,
   },
   {
+    file: "src/components/shell/play/attic/ClubPicker.tsx",
+    pattern: "rawButton",
+    count: 2,
+    reason: "a plate in a club's own colour, and the 3D key under the list; a Button would paint its own body over both",
+  },
+  {
     file: "src/components/shell/play/attic/GridView.tsx",
     pattern: "rawButton",
     count: 3,

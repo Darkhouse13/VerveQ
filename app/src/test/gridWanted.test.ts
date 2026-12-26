@@ -1,6 +1,8 @@
 /** The grid a reader gets after "Who played for Bayern Munich and Barcelona?" has those clubs on it. */
 import { describe, expect, it } from "vitest";
-import { axisNames, closest, familiar, wantedScore } from "../../convex/lib/gridWanted";
+import { GRID_CLUBS, clubSlug } from "@/lib/gridClub";
+import { clubKit } from "@/components/shell/play/attic/clubKit";
+import { axisNames, closest, familiar, unseen, wantedScore } from "../../convex/lib/gridWanted";
 
 const team = (label: string) => ({ type: "team", label });
 const country = (label: string) => ({ type: "nationality", label });
@@ -50,5 +52,34 @@ describe("an Easy grid is one people want to play", () => {
 
   it("still gives a grid when there is no such one", () => {
     expect(familiar([byPlace, small], names)).toEqual([byPlace, small]);
+  });
+});
+
+describe("another grid", () => {
+  const names = (b: { r: string[]; c: string[] }) => b;
+  const a = { r: ["roma", "chelsea"], c: ["brazil"] };
+  const b = { r: ["roma", "arsenal"], c: ["brazil"] };
+
+  it("is not one of the last ones, though it lay on its side", () => {
+    expect(unseen([a, b], names, [{ r: ["brazil"], c: ["chelsea", "roma"] }])).toEqual([b]);
+  });
+
+  it("is never the one on screen while there are two", () => {
+    expect(unseen([a, b], names, [a, b, a])).toEqual([b]);
+    expect(unseen([a, b], names, [b, a])).toEqual([a]);
+  });
+
+  it("may come again when there is no other", () => {
+    expect(unseen([a], names, [a])).toEqual([a]);
+  });
+});
+
+describe("the clubs a player can ask for", () => {
+  it("are found on the grids by their names", () => {
+    for (const club of GRID_CLUBS) expect(wantedScore(axisNames({ rows: [team(club)], cols: [] }), [clubSlug(club)])).toBe(1);
+  });
+
+  it("all have colours for their plate", () => {
+    expect(GRID_CLUBS.filter((c) => !clubKit(c))).toEqual([]);
   });
 });

@@ -39,6 +39,8 @@ interface GridStageProps {
    * the stage stays presentation-only and does not know what the node means.
    */
   header?: ReactNode;
+  /** Stands in the board's place while it is there (choosing a club). */
+  over?: ReactNode;
 }
 
 /** How long the last pick stands in the 3D cabinet before the result. */
@@ -59,7 +61,7 @@ function useIsCompact(): boolean {
   return compact;
 }
 
-export function GridStage({ vm, subtitle, onExit, header }: GridStageProps) {
+export function GridStage({ vm, subtitle, onExit, header, over }: GridStageProps) {
   const { t } = useTranslation("play");
   const isCompact = useIsCompact();
   const stats: GridRunStats = {
@@ -112,7 +114,9 @@ export function GridStage({ vm, subtitle, onExit, header }: GridStageProps) {
   return (
     <PlayStage
       atticView={
-        showResult ? undefined : (
+        showResult ? undefined : over ? (
+          over
+        ) : (
           <GridView
             vm={vm}
             before={header}

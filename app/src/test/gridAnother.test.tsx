@@ -95,3 +95,20 @@ it("a grid that is over, or never touched, is not brought back", async () => {
     unmount();
   }
 });
+
+it("a chosen club is in every grid from then on, after the ones a search page asked for", async () => {
+  start.mockImplementation(async () => deal("Spain"));
+  const asked = () => start.mock.calls.map((c) => c[0].wanted);
+  const { result, rerender } = renderHook(({ club }) => useVerveGrid("football", "easy", "arsenal,lille", club), {
+    initialProps: { club: null as string | null },
+  });
+  await waitFor(() => expect(result.current.cols).toHaveLength(1));
+  // The tap that chooses deals at once, before the screen has drawn the choice.
+  await act(async () => result.current.newGrid("real-madrid"));
+  rerender({ club: "real-madrid" });
+  await act(async () => result.current.newGrid());
+  await act(async () => result.current.startGame());
+  await act(async () => result.current.newGrid(null));
+  expect(asked()).toEqual([["arsenal", "lille"], ["real-madrid"], ["real-madrid"], ["real-madrid"], undefined]);
+  expect(track).toHaveBeenCalledWith("grid_redealt", { difficulty: "easy", club: "real-madrid", chosen: true });
+});

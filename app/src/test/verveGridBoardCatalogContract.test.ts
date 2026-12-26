@@ -78,6 +78,16 @@ function makeDb(tables: Record<string, Row[]>) {
           filtered = rows().filter((r) => r[field] === value);
           return api;
         },
+        /** Only "desc" is asked for: the latest first. */
+        order() {
+          filtered = [...(filtered ?? rows())].reverse();
+          return api;
+        },
+        async take(n: number) {
+          const list = (filtered ?? rows()).slice(0, n);
+          reads.docs += list.length;
+          return list;
+        },
         async first() {
           const list = filtered ?? rows();
           if (list[0]) reads.docs += 1;
@@ -156,6 +166,23 @@ describe("Verve Grid board catalog", () => {
       expect(n % 2).toBe(1); // easy boards are the odd ones
       expect(n).not.toBe(100);
     }
+  });
+
+  it("New never brings back the grid on screen, nor one of the last six", async () => {
+    const tables = seed();
+    tables.verveGridBoards = tables.verveGridBoards.filter((b) => b.difficulty === "easy").slice(0, 8);
+    // Each its own grid, all with one club in it.
+    tables.verveGridBoards.forEach((b, i) => {
+      b.rows = [{ type: "team", key: "k", label: "Juventus" }, { type: "team", key: `x${i}`, label: `Town ${i}` }];
+      b.cols = [{ type: "nationality", key: "it", label: "Italy" }];
+      b.cells = (b.cells as object[]).map((c) => ({ ...c, rowIdx: 0, colIdx: 0 }));
+    });
+    const db = makeDb(tables);
+    const { ctx } = ctxOf(db);
+    for (let i = 0; i < 40; i += 1) await start(ctx, { sport: "football", difficulty: "easy", wanted: ["juventus"] });
+    const dealt = db.tables.verveGridSessions.map((s) => s.boardTemplateId);
+    // The first start wrote the catalog; from then on it knows what they had.
+    for (let i = 7; i < dealt.length; i += 1) expect(dealt.slice(i - 6, i)).not.toContain(dealt[i]);
   });
 
   it("falls back to the full read when the drawn board is gone, and asks for a rebuild", async () => {

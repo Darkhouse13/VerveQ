@@ -357,10 +357,17 @@
 .at-frame[data-side="true"] .at-find > .at-keysbox { grid-area: 1 / 2 / 4 / 2; align-self: end; margin: 0; }
 .at-frame[data-side="true"] .at-find:has(.at-keysbox) > .at-go { grid-area: 4 / 2; }
 .at-frame[data-side="true"] .at-find:has(.at-keysbox) > .at-fl { grid-row: 3 / 5; }
-.at-play .at-fw { text-align: center; font-size: var(--words); line-height: 1.3; text-shadow: var(--shade); }
+.at-play .at-fw { text-align: center; text-wrap: balance; font-size: var(--words); line-height: 1.3; text-shadow: var(--shade); }
 .at-play .at-fl { list-style: none; padding: 3px 0; display: grid; gap: var(--s2); overflow-y: auto; overscroll-behavior: contain; align-content: start; }
 .at-play .at-fl button { font: inherit; width: 100%; min-height: 48px; border: 0; border-radius: 9px; padding: var(--s2) var(--s3); color: hsl(var(--ink)); font-weight: 700; font-size: var(--words); line-height: 1.15; }
 .at-play .at-fl button small { display: block; font-size: 13px; font-weight: 600; opacity: 0.75; }
+/* a club to ask for */
+.at-play .at-pick { grid-template-rows: auto minmax(0, 1fr) auto; }
+.at-play .at-clubs { list-style: none; padding: 3px; margin: 0; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); grid-auto-rows: minmax(52px, auto); gap: var(--s2); overflow-y: auto; overscroll-behavior: contain; align-content: start; }
+.at-play .at-clubs button { font: inherit; width: 100%; height: 100%; border: 0; border-radius: 9px; padding: var(--s1); font-weight: 700; font-size: 14px; line-height: 1.1; background: hsl(var(--at-paper)); color: hsl(var(--ink)); }
+.at-play .at-clubs button[data-ink="light"] { color: hsl(var(--cream)); }
+.at-play .at-clubs button[aria-pressed="true"] { box-shadow: 0 0 0 3px hsl(var(--lime)); }
+.at-frame[data-side="true"] .at-pick { max-width: 860px; }
 .at-play .at-none { text-align: center; padding: var(--s2); font-size: 16px; text-shadow: var(--shade); }
 .at-play .at-lock { text-align: center; font-size: 14px; line-height: 1.35; text-wrap: balance; text-shadow: var(--shade); }
 .at-play.at-kb :is(.at-lock, .at-find > .at-go) { display: none; }

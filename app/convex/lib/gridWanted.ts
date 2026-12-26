@@ -61,6 +61,21 @@ export function familiar<T>(items: readonly T[], namesOf: (item: T) => Partial<A
   return known.length > 0 ? known : [...items];
 }
 
+/**
+ * Without the grids somebody just had (`had`: the latest first), whatever way
+ * round. With few to go round the older ones may come again, the latest last.
+ */
+export function unseen<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, had: readonly AxisNames[]): T[] {
+  const mark = ({ r, c }: Partial<AxisNames>) => [[...(r ?? [])].sort().join(), [...(c ?? [])].sort().join()].sort().join("|");
+  const marked = items.map((item) => ({ item, mark: mark(namesOf(item)) }));
+  for (let n = had.length; n > 0; n--) {
+    const seen = new Set(had.slice(0, n).map(mark));
+    const left = marked.filter((m) => !seen.has(m.mark)).map((m) => m.item);
+    if (left.length > 0) return left;
+  }
+  return [...items];
+}
+
 /** The items closest to what was asked for; empty when none has any of it. */
 export function closest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, wanted: readonly string[]): T[] {
   let best = 1;

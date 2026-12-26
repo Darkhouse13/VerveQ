@@ -5,14 +5,16 @@
  * `useVerveGrid`. Flag-gated by the shell (ShellGate) and additive — the live
  * `/verve-grid` route is unaffected.
  */
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { RefreshCw } from "lucide-react";
+import { ChevronDown, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PlayStage } from "@/components/shell/play/PlayStage";
 import { GridStage } from "@/components/shell/play/grid/GridStage";
+import { ClubPicker } from "@/components/shell/play/attic/ClubPicker";
+import { clubSlug, keepClub, keptClub } from "@/lib/gridClub";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useVerveGrid } from "@/hooks/useVerveGrid";
 import { parseDifficulty, type Difficulty } from "@/lib/difficulty";
@@ -39,7 +41,9 @@ export default function VerveGridPlayScreen() {
     [params, setParams],
   );
 
-  const vm = useVerveGrid(sport, difficulty, params.get("with"));
+  const [club, setClub] = useState(keptClub);
+  const [choosing, setChoosing] = useState(false);
+  const vm = useVerveGrid(sport, difficulty, params.get("with"), club && clubSlug(club));
   // Board untouched — no cell locked in yet, so re-tiering is still free.
   const preRun = !vm.gameOver && vm.emptyCount === vm.totalCells;
 
@@ -98,6 +102,21 @@ export default function VerveGridPlayScreen() {
     <GridStage
       vm={vm}
       onExit={goCompete}
+      over={
+        preRun && choosing ? (
+          <ClubPicker
+            club={club}
+            onClose={() => setChoosing(false)}
+            onPick={(next) => {
+              setChoosing(false);
+              if (next === club) return;
+              setClub(next);
+              keepClub(next);
+              vm.newGrid(next && clubSlug(next));
+            }}
+          />
+        ) : undefined
+      }
       /* Pre-run only: once a cell is locked in the tier is fixed for the run
          (the server already dealt this board at that ceiling). */
       header={
@@ -108,7 +127,18 @@ export default function VerveGridPlayScreen() {
               variant="secondary"
               size="md"
               className="mb-[3px] px-3"
-              onClick={vm.newGrid}
+              onClick={() => setChoosing(true)}
+              disabled={vm.dealing || vm.submitting}
+              data-testid="grid-club"
+            >
+              {club ?? t("grid.clubPick")}
+              <ChevronDown size={16} aria-hidden="true" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              className="mb-[3px] px-3"
+              onClick={() => vm.newGrid()}
               disabled={vm.dealing || vm.submitting}
               aria-label={t("grid.newGrid")}
               data-testid="grid-another"

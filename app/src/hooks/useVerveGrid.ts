@@ -163,7 +163,7 @@ export interface VerveGridViewModel {
   // Actions
   startGame: () => void;
   /** Another grid of the same level, dealt over an untouched one. */
-  newGrid: () => void;
+  newGrid: (club?: string | null) => void;
   dealing: boolean;
   openCell: (cellIndex: number) => void;
   closeSheet: () => void;
@@ -174,8 +174,11 @@ export interface VerveGridViewModel {
 const inLanguage = (axis: GridAxis[], language: string | undefined) =>
   axis.map((a) => (a.type === "team" || a.type === "club" ? a : { ...a, label: countryName(a.label, language) }));
 
-/** @param wanted clubs the first grid should have ("arsenal,lille", from a search page's button) */
-export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: string | null): VerveGridViewModel {
+/**
+ * @param wanted clubs the first grid should have ("arsenal,lille", from a search page's button)
+ * @param club   the club every other grid should have, if the player chose one
+ */
+export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: string | null, club?: string | null): VerveGridViewModel {
   const { t, i18n } = useTranslation("play");
   const { accountState } = useAuth();
   const isSupportedSport = SUPPORTED_VERVE_GRID_SPORTS.has(sport);
@@ -232,6 +235,9 @@ export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: str
 
   // For the first grid only: "New" must bring another one.
   const wantedRef = useRef(wanted);
+  // Through a ref as well: choosing one deals once, through `newGrid`.
+  const clubRef = useRef(club);
+  clubRef.current = club;
   // A grid already up stays on screen until the next one is dealt over it.
   const hasGrid = useRef(false);
   hasGrid.current = dealtRows.length > 0;
@@ -245,8 +251,9 @@ export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: str
     if (!hasGrid.current) setLoading(true);
     setStartupState(null);
     try {
+      const names = wantedRef.current ? wantedRef.current.split(",").slice(0, 2) : clubRef.current ? [clubRef.current] : null;
       const result = await withTimeout(
-        startSessionMut({ sport, difficulty, ...(wantedRef.current ? { wanted: wantedRef.current.split(",").slice(0, 2) } : {}) }),
+        startSessionMut({ sport, difficulty, ...(names ? { wanted: names } : {}) }),
         START_SESSION_TIMEOUT_MS,
       );
       wantedRef.current = null;
@@ -295,10 +302,12 @@ export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: str
   // Another grid before the first guess. Regulars flicked Easy/Medium to get
   // one (717 times in 881 grids for the keenest), so it has its own button.
   const [dealing, setDealing] = useState(false);
-  const newGrid = useCallback(async () => {
+  /** `asked`: the club just chosen (null: any). Without it, the one chosen before. */
+  const newGrid = useCallback(async (asked?: string | null) => {
     if (dealing || submitting) return;
     setDealing(true);
-    track("grid_redealt", { difficulty });
+    if (asked !== undefined) clubRef.current = asked;
+    track("grid_redealt", { difficulty, club: clubRef.current ?? null, chosen: asked !== undefined });
     await deal(() => notify.error(t("verveGrid.startFailedMessage")));
     setDealing(false);
   }, [dealing, submitting, difficulty, deal, t]);
@@ -533,7 +542,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: str
     lastVerdict,
     guessResults,
     startGame,
-    newGrid: () => void newGrid(),
+    newGrid: (club) => void newGrid(club),
     dealing,
     openCell,
     closeSheet,
