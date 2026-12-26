@@ -70,15 +70,17 @@ test("four skipped in a row: the list of clubs opens by itself, once, with the o
   for (let i = 0; i < 3; i++) await skip();
   await expect(clubs).toHaveCount(0);
   await expect(another).toBeEnabled();
+  const last = (await board.textContent()) ?? "";
+  // No grid twice.
+  expect(new Set([...seen, last]).size).toBe(4);
   await another.click();
   await expect(clubs).toBeVisible();
   await expect(clubs.getByRole("button").nth(1)).toHaveText("Flamengo");
   await clubs.getByRole("button", { name: "Barcelona" }).click();
   await expect(page.getByTestId("grid-club")).toHaveText("Barcelona");
+  // A new one, or the one seen longest ago: the test data has four with Barcelona, and all may have been skipped by now.
+  await expect(board).not.toHaveText(last);
   await expect(board).toContainText("Barcelona");
-  // No grid twice.
-  seen.push(await board.textContent());
-  expect(new Set(seen).size).toBe(seen.length);
 
   // Closed instead, on another device: the grid asked for comes, and the list stays away after that.
   await page.evaluate(() => ["vq.grid.club", "vq.grid.club.asked"].forEach((k) => localStorage.removeItem(k)));

@@ -24,6 +24,7 @@ import { firstRoundWait } from "./gameUp";
  *  - room_why — why it ended ("late", "crawled", "lost", "failed", "asked"), and
  *    flat_why — why a game began without waiting for it ("page", "line", "tap")
  *  - room_files_ms / _built_ms / _compiled_ms / _drawn_ms / _ready_ms — when each step of making it ready was done
+ *  - room_for — what it was made ready for first: a game, or "home"
  *  - room_level — the picture quality this phone was given, 0 (best) to 4
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
  *    the first round showed (null: none did, they left first or had played today)
@@ -44,6 +45,8 @@ const roomAt = (step: string): number | null => {
 /** How the 3D room went on this visit: "on", or "off" where every game is flat. Null when it was never asked for or is still on its way. */
 let room: "on" | "off" | "kept-off" | null = null;
 let level: number | null = null;
+let roomFor: string | null = null;
+export const noteRoomFor = (scene: string): void => void (roomFor = scene);
 export const noteRoom = (status: string, quality?: number): void => {
   level = quality ?? level;
   room = status === "on" || status === "off" || status === "kept-off" ? status : room;
@@ -132,6 +135,7 @@ export function armPerfVitals(): void {
       long_task_total_ms: Math.round(longTaskTotalMs),
       room,
       room_why: roomWhy,
+      room_for: roomFor,
       flat_why: flatWhy,
       room_files_ms: roomAt("files"),
       room_built_ms: roomAt("toys"),

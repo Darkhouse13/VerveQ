@@ -20,7 +20,7 @@ vi.mock("@/attic/world.js", () => ({
         progress(0.95);
         world.done.add(first);
       },
-      has: (n: string) => world.done.has("") || world.done.has(n),
+      has: (n: string) => world.done.has(n),
       ready: async (n: string) => void world.done.add(n),
       pause: () => undefined,
       tooSlow: () => world.slow,
@@ -144,10 +144,29 @@ describe("a machine too slow for the 3D", () => {
     vi.useRealTimers();
   });
 
-  it("is ready for every game once the home page has shown it", async () => {
+  it("gets a game ready when someone goes there from the home page, and keeps both", async () => {
     const attic = await fresh();
     await attic.load();
-    expect(attic.has("grid")).toBe(true);
+    expect([attic.has(""), attic.has("grid")]).toEqual([true, false]);
+    expect(await attic.load("grid")).toBe(true);
+    expect([attic.has(""), attic.has("grid")]).toEqual([true, true]);
+  });
+
+  it("does not charge a game for the time the phone was at work on the home page", async () => {
+    let come = () => {};
+    world.files = new Promise<void>((r) => (come = r));
+    const attic = await fresh();
+    void attic.load();
+    await vi.waitFor(() => expect(attic.progress()).toBe(0.5));
+    vi.useFakeTimers();
+    come();
+    await vi.advanceTimersByTimeAsync(9000);
+    void attic.load("forgotten");
+    await vi.advanceTimersByTimeAsync(9000);
+    expect(attic.status()).toBe("loading");
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(attic.status()).toBe("off");
+    vi.useRealTimers();
   });
 
   it("goes flat and tells us when the room breaks", async () => {

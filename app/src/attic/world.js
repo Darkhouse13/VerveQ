@@ -298,22 +298,25 @@ export async function createWorld(canvas,progress,opts={}){
  // the scenes that also photograph a toy, and how
  const PORTRAIT={[FC]:{},grid:{skin:0,hair:0,h:[],wood:1}};
  // the moments that show everything a game can show: [how to get there, the seconds to look at]
- function moments(n){const L=[],fc=!n||n===FC;
+ function moments(n){const L=[],fc=n===FC;
+  // the front page: the camera at each of its stops. The games behind it are got ready when someone goes there: a phone that has never been here
+  // needs seconds to make their effects, and most of those are seen by nobody
+  if(!n)return SPOTS.map((_,i)=>[()=>{vA=vB=i;vC=null;vT=-9;api.home(LINES,'1-0')},[2.1,4]]);
   if(fc){for(const[m,ts]of[['title',[1,4]],['ask',[1]],['cat',[1.5,3,4.5]]])L.push([()=>start(m,{no:9,i:0}),ts]);for(const k of[3,5])L.push([()=>api.shot(0,9,k,KIT1,'X'),[1,2.6,4.6,7,9.6,11,13,15]])}
   if(n!==FC)for(const[g,ev,at]of games.prepare(n))L.push([()=>{frozen=0;api.open(g);let u=.1;for(const[w,a]of ev){games.tell(g,w,a,u);u+=.05}},[at]]);
   if(fc)L.push([()=>start('team',{list:[1,1,1,1,1].map(()=>({kit:KIT1})),score:20,cats:1}),[1]]);return L}
  async function get(n=''){busy=warming=true;pads.warm(true);await have(n);if(gone)return;if(hero){keeper.setHair('hair_crop');keeper.paint(KEEP,{skin:3,hair:3,no:1});oldMen();dress(hero,0,KIT1,9)}club(KIT1);banner.set(BRAND,LINES);await breathe();
   const L=moments(n),w=W,h=H,look=async f=>{for(const[go,ts]of L){go();for(const t of ts){frozen=t;frame(0,true);if(f)f();else await G.paced();await breathe();if(gone)return}}};
-  // one game: only what can be seen in it
-  let need=null;if(n){need=new Set();dry=true;await look(()=>S.traverseVisible(o=>need.add(o)));dry=false;if(PORTRAIT[n]){dress(model,0,KIT1,9);if(PORTRAIT[n].wood)games.wooden(model,KIT1,9);model.root.traverse(o=>need.add(o))}}
+  // only what can be seen in it
+  let need=new Set();{dry=true;await look(()=>S.traverseVisible(o=>need.add(o)));dry=false;if(PORTRAIT[n]){dress(model,0,KIT1,9);if(PORTRAIT[n].wood)games.wooden(model,KIT1,9);model.root.traverse(o=>need.add(o))}}
   if(gone)return;await G.compile(S,cam,need);mark('compiled');progress(.95);if(gone)return;
   // draw every scene once at postage-stamp size so no shader or texture is prepared during play
-  W=64;H=128;G.size(64,128);await look();if(gone)return;await G.settled();if(!n||PORTRAIT[n]){icon(0,KIT1,9,PORTRAIT[n]);icons.clear()}await breathe(0);if(gone)return;
+  W=64;H=128;G.size(64,128);await look();if(gone)return;await G.settled();if(PORTRAIT[n]){icon(0,KIT1,9,PORTRAIT[n]);icons.clear()}await breathe(0);if(gone)return;
   progress(.98);warming=false;pads.warm(false);W=w;H=h;G.size(w,h);mark('drawn');
   // pick a starting quality by timing the heaviest view, so slow phones never see a slow first scene; one light game says little about the goals
-  if(tuned!==true){await tune(n);if(gone)return;tuned=!n||n===FC||'light'}frozen=null;done.add(n);busy=false}
+  if(!tuned||n===FC&&tuned!==true){await tune(n);if(gone)return;tuned=n===FC||'light'}frozen=null;done.add(n);busy=false}
  async function tune(n){await G.settled();const px=new Uint8Array(4),gl=G.R.getContext(),one=async gently=>{const a=performance.now();frame(0,true);if(gently)await G.settled();else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const ms=performance.now()-a;await breathe(40);return ms};
-  let T=11.2;if(!n||n===FC)api.shot(0,9,5,KIT1,'X');else{const[go,ts]=moments(n)[0];go();T=ts[0]}
+  let T=11.2;if(n===FC)api.shot(0,9,5,KIT1,'X');else{const[go,ts]=moments(n)[n?0:1];go();T=ts[0]}
   for(;;){frozen=T;let first=await one(true);if(first>150&&G.tier<4){first=await one(true);if(first>150){G.tier=want=4;fans();continue}}
    const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=T+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}}
  mark('toys');
@@ -322,9 +325,9 @@ const api={
   st,G,cam,U,get hero(){return hero},
   calm(v){calm=v},size(w,h){W=w;H=h;G.size(w,h);if(!loop&&frozen==null)return},
   side(v){sideTo=v},lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},score(n){goals=n},nope(){nopeAt=(performance.now()-t0)/1000},
-  // first: the one game that is wanted now; the others are got ready when someone goes there (ready). Without it: all of them.
+  // first: the one game that is wanted now; the others are got ready when someone goes there (ready). Without it: the front page.
   async warm(lines,first){LINES=lines;progress(.92);await get(first);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title';mark('ready');progress(1);loop=true;G.R.setAnimationLoop(tick);setTimeout(()=>gone||st.fetchLater(),4000)},
-  has:n=>!busy&&(done.has('')||done.has(n)),
+  has:n=>!busy&&done.has(n),
   // one after the other: two at once would draw over each other
   ready(n){return queued=queued.then(async()=>{if(gone||api.has(n))return;await get(n);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title'})},
   title(lines){club(BRAND);dress(hero,4,BRAND,9);banner.set({p:'plain',a:ORANGE,b:'#ffb25c'},lines);start('title');lift=liftTo},

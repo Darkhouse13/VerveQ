@@ -7,13 +7,13 @@ export type AtticCue = [number, string, number?, number?];
 /** Plain wood, for a player whose looks we do not know. */
 export type AtticToy = { skin: number; hair: number; h: string[]; wood: 1 };
 export type AtticGame = "older" | "letters" | "quiz" | "blitz" | "high" | "path" | "grid" | "survival" | "arena" | "draw";
-/** Something to get ready: a game, Forgotten Club, or "" for everything (the home page). */
+/** Something to get ready: a game, Forgotten Club, or "" for the front page. */
 export type AtticScene = AtticGame | "forgotten" | "";
 export type AtticMark = { x: number; y: number; w: number; h: number };
 export type AtticMarks = Record<string, AtticMark | undefined>;
 
 export interface AtticWorld {
-  /** Makes everything `first` shows (all scenes without it), then starts the frame loop. */
+  /** Makes everything `first` shows (the front page without it), then starts the frame loop. */
   warm(lines: string[], first?: AtticScene): Promise<void>;
   /** Whether a scene was got ready, and nothing else is being got ready. */
   has(scene: AtticScene): boolean;

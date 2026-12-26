@@ -4,8 +4,8 @@
  * from one game to the next never loads, compiles or allocates it again.
  *
  * It is one room for everything, but only what a visit needs is got ready: the
- * one game someone came for, or all of them behind the home page (`load`).
- * Another game is made ready on the way in, from what is there already.
+ * one game someone came for, or the front page (`load`). Another game is made
+ * ready on the way in, from what is there already.
  *
  * `status` says whether to play in it:
  *   idle     nobody has asked for it yet
@@ -17,7 +17,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticScene, AtticWorld } from "@/attic/world.js";
 import { phoneCrawled, phoneIsFlat, phoneKeptUp, phoneLevel, phoneWasLate } from "./atticPhone";
-import { noteFlat, noteRoom, noteRoomEnd } from "./perfVitals";
+import { noteFlat, noteRoom, noteRoomEnd, noteRoomFor } from "./perfVitals";
 import { captureError } from "./sentry";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
@@ -45,7 +45,7 @@ let worked: number | null = null;
 let hungAt = 0;
 let canvas: HTMLCanvasElement | null = null;
 let loading: Promise<boolean> | null = null;
-/** What the last one to ask came for; "" is everything. */
+/** What the last one to ask came for; "" is the front page. */
 let wanted: AtticScene = "";
 let askedAt: number | null = null;
 let sound: SoundModule | null = null;
@@ -119,9 +119,12 @@ function hold(v: boolean) {
   engine?.hold(v);
 }
 
-/** How long a phone may work on the files before it is plainly not up to it: one game, or the home page with all of them. */
+/**
+ * How long a phone may work on the files before it is plainly not up to it. Begun on the front page it may take longer: nobody
+ * waits there, and a game picked meanwhile is not to pay for it (an iPhone lost the 3D two seconds before it was done, December 2026).
+ */
 const WORK_MS = 10_000;
-const WORK_ALL_MS = 20_000;
+const WORK_FRONT_MS = 20_000;
 /** At work this long when a player's patience ends, it is the phone that is slow and not the line. */
 const WORK_SLOW_MS = 4500;
 /** The progress bar from here on: all effects are made, and only a last look is left. */
@@ -133,6 +136,7 @@ const REST_MS = 1500;
 function watchWork(mine: HTMLCanvasElement) {
   let last = performance.now();
   worked = 0;
+  const enough = wanted ? WORK_MS : WORK_FRONT_MS;
   // A phone that was locked or in another app has not been at work: count from when they are back.
   const back = () => (last = performance.now());
   document.addEventListener("visibilitychange", back);
@@ -145,7 +149,7 @@ function watchWork(mine: HTMLCanvasElement) {
     if (canvas !== mine || worked === null || world) return stop();
     if (!holding && !document.hidden) worked += now - last;
     last = now;
-    if (worked < (wanted ? WORK_MS : WORK_ALL_MS)) return;
+    if (worked < enough) return;
     stop();
     phoneWasLate();
     drop("late");
@@ -194,6 +198,7 @@ async function build(): Promise<boolean> {
     made.calm(reducedMotion());
     made.size(window.innerWidth, window.innerHeight);
     // Not what was wanted when the download began: a tap on the home page may have come since.
+    noteRoomFor(wanted || "home");
     await made.warm(["FORGOTTEN", "CLUB"], wanted || undefined);
     if (canvas !== c || made.tooSlow()) {
       if (canvas === c) crawled();
@@ -255,7 +260,7 @@ export const attic = {
   askedAt: () => askedAt,
   world: () => world,
 
-  /** Loads it once, and makes it ready for `scene` ("": all of them). False when this phone cannot show it. */
+  /** Loads it once, and makes it ready for `scene` ("": the front page). False when this phone cannot show it. */
   load(scene: AtticScene = ""): Promise<boolean> {
     if (status === "off") return Promise.resolve(false);
     if (askedAt === null || wanted !== scene) askedAt = performance.now();
@@ -370,7 +375,7 @@ export const attic = {
 export function useAtticStatus(): AtticStatus {
   return useSyncExternalStore(attic.subscribe, attic.status, attic.status);
 }
-/** Whether the room can show `scene` now ("": the home page, which shows them all). */
+/** Whether the room can show `scene` now ("": the front page). */
 export function useAtticHas(scene: AtticScene): boolean {
   return useSyncExternalStore(attic.subscribe, () => attic.has(scene), () => attic.has(scene));
 }
