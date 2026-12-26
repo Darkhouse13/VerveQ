@@ -78,3 +78,17 @@ it("sends the wait with the page's speed summary", async () => {
   vi.unstubAllGlobals();
   vi.doUnmock("@/lib/analytics");
 });
+it("says whether a phone had the 3D, though it measures nothing else", async () => {
+  const trackOnExit = vi.fn();
+  vi.doMock("@/lib/analytics", () => ({ trackOnExit }));
+  vi.stubGlobal("PerformanceObserver", class { static supportedEntryTypes = []; });
+  window.history.replaceState(null, "", "/home");
+  await load();
+  const { armPerfVitals, noteRoom } = await import("@/lib/perfVitals");
+  armPerfVitals();
+  noteRoom("on", 1);
+  window.dispatchEvent(new Event("pagehide"));
+  expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ room: "on", room_level: 1, interaction_count: 0 }));
+  vi.unstubAllGlobals();
+  vi.doUnmock("@/lib/analytics");
+});

@@ -138,6 +138,7 @@ export function startRun(
     ended: false,
   });
   evictOldest();
+  attic.between(false);
   track("game_started", {
     mode,
     entry_source: getEntrySource(),
@@ -145,7 +146,7 @@ export function startRun(
     account_state: opts.accountState,
     start_trigger: opts.startTrigger ?? "auto",
     // How many still play over the still picture (no 3D, or a slow connection).
-    look: attic.status() === "on" ? "3d" : "still",
+    look: attic.in3d() ? "3d" : "still",
   });
 }
 
@@ -181,6 +182,7 @@ export function completeRun(
   const run = sessionId ? runs.get(sessionId) : undefined;
   if (!run || run.ended) return;
   run.ended = true;
+  attic.between(true);
   track("game_completed", {
     mode: run.mode,
     score: opts.score,

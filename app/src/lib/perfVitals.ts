@@ -94,7 +94,8 @@ export function armPerfVitals(): void {
     reported = true;
     // Nothing measured and nothing to contextualize — skip the empty event.
     const wait = firstRoundWait();
-    if (interactionCount === 0 && longTaskCount === 0 && !wait) return;
+    // An iPhone counts no long tasks, and older ones no taps: whether it had the 3D is worth knowing by itself.
+    if (interactionCount === 0 && longTaskCount === 0 && !wait && !room) return;
     const nav = navigator as Navigator & {
       deviceMemory?: number;
       connection?: { effectiveType?: string };

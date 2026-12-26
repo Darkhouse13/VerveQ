@@ -37,6 +37,9 @@ let world: AtticWorld | null = null;
 let making: AtticWorld | null = null;
 let engine: typeof import("@/attic/world.js") | null = null;
 let holding = false;
+/** The game on screen is played flat, whatever has become ready since. */
+let flat = false;
+let rest: number | undefined;
 /** How long this phone has been at work on the files, in ms: only while someone looks and nothing holds it. Null before they are here and after. */
 let worked: number | null = null;
 let hungAt = 0;
@@ -119,16 +122,27 @@ const WORK_ALL_MS = 20_000;
 const WORK_SLOW_MS = 4500;
 /** The progress bar from here on: all effects are made, and only a last look is left. */
 const NEARLY = 0.95;
+/** The progress bar here: all files have come (0.9, give or take the rounding), and the phone makes the room of them. */
+const FILES_IN = 0.895;
+/** The result of a flat game comes up first; then the 3D is made while they read it. */
+const REST_MS = 1500;
 function watchWork(mine: HTMLCanvasElement) {
   let last = performance.now();
   worked = 0;
+  // A phone that was locked or in another app has not been at work: count from when they are back.
+  const back = () => (last = performance.now());
+  document.addEventListener("visibilitychange", back);
+  const stop = () => {
+    window.clearInterval(id);
+    document.removeEventListener("visibilitychange", back);
+  };
   const id = window.setInterval(() => {
     const now = performance.now();
-    if (canvas !== mine || worked === null || world) return window.clearInterval(id);
+    if (canvas !== mine || worked === null || world) return stop();
     if (!holding && !document.hidden) worked += now - last;
     last = now;
     if (worked < (wanted ? WORK_MS : WORK_ALL_MS)) return;
-    window.clearInterval(id);
+    stop();
     phoneWasLate();
     drop("off");
   }, 500);
@@ -162,7 +176,7 @@ async function build(): Promise<boolean> {
         if (!bytesSince) bytesSince = performance.now();
         progress = k;
         // Only until it is ready: what is fetched for later reports here too, while someone plays.
-        if (k >= 0.9 && worked === null && canvas === c && !world) watchWork(c);
+        if (k >= FILES_IN && worked === null && canvas === c && !world) watchWork(c);
         if (status !== "off") emit();
       },
       { base: ATTIC_BASE, first: wanted, fonts, level: phoneLevel() },
@@ -228,8 +242,8 @@ export const attic = {
   progress: () => progress,
   /** Roughly how many more ms it will take, at the speed so far. Null before there is a speed to judge by. */
   eta(): number | null {
-    // The room is here, and only the next game has to be got ready in it: that is not judged by the download's clock.
-    if (world) return 0;
+    // What is left is the phone's own work, which the download's clock says nothing about: it stood still while someone played flat.
+    if (world || progress >= FILES_IN) return 0;
     const ms = performance.now() - bytesSince;
     return bytesSince && ms > 600 && progress > 0 ? (ms / progress) * (1 - progress) : null;
   },
@@ -261,12 +275,27 @@ export const attic = {
    * screen, but nothing is made of it while they play. A slow phone is spared the rest.
    */
   playFlat() {
+    flat = true;
     if (status !== "loading" || worked === null || worked < WORK_SLOW_MS || progress >= NEARLY) return hold(true);
     phoneWasLate();
     drop("off");
   },
-  /** The flat game is over. */
-  goOn: () => hold(false),
+  /** They leave the flat screens. Who comes back to the same game waits anew. */
+  goOn() {
+    flat = false;
+    window.clearTimeout(rest);
+    askedAt = null;
+    hold(false);
+  },
+  /** A run begins or is over. Between two flat ones there is time to make the 3D, so that the next game has it. */
+  between(over: boolean) {
+    window.clearTimeout(rest);
+    if (!flat) return;
+    if (over) rest = window.setTimeout(() => hold(false), REST_MS);
+    else hold(true);
+  },
+  /** What the game on screen is played in. */
+  in3d: () => status === "on" && !flat,
 
   /** Puts the picture inside `host`, behind everything. The returned function takes it out again. */
   hang(host: HTMLElement, className: string): () => void {

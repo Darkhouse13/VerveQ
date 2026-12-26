@@ -35,12 +35,11 @@ export function AtticGate({ game, children }: { game: AtticGame; children: React
     };
   }, [waiting, game]);
   // Played flat while the 3D is still on its way: it must not take the phone's time from the game.
-  const meanwhile = flat && status !== "off" && !here;
   useEffect(() => {
-    if (!meanwhile) return;
+    if (!flat) return;
     attic.playFlat();
     return () => attic.goOn();
-  }, [meanwhile]);
+  }, [flat]);
   if (!waiting) return <AtticFlat.Provider value={flat}>{children}</AtticFlat.Provider>;
   return (
     <div className="at-load" data-testid="attic-loading">

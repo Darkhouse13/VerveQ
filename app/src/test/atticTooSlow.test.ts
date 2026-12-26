@@ -1,26 +1,34 @@
 /** A machine that cannot keep up plays the flat screens instead of crawling through the 3D ones. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const world = vi.hoisted(() => ({ slow: false, broken: false, dispose: vi.fn(), done: new Set<string>() }));
+const world = vi.hoisted(() => ({ hold: vi.fn(), files: null as Promise<void> | null, slow: false, broken: false, dispose: vi.fn(), done: new Set<string>() }));
 vi.mock("@/attic/world.js", () => ({
-  hold: () => undefined,
-  createWorld: async (_c: unknown, progress: (k: number) => void) => ({
-    calm: () => {
-      if (world.broken) throw new Error("no picture");
-    },
-    size: () => undefined,
-    warm: async (_l: string[], first = "") => {
-      progress(0.95);
-      world.done.add(first);
-    },
-    has: (n: string) => world.done.has("") || world.done.has(n),
-    ready: async (n: string) => void world.done.add(n),
-    pause: () => undefined,
-    tooSlow: () => world.slow,
-    info: () => ({ tier: 2 }),
-    dispose: world.dispose,
-    pads: { use: () => undefined },
-  }),
+  hold: world.hold,
+  createWorld: async (_c: unknown, progress: (k: number) => void) => {
+    if (world.files) {
+      progress(0.5);
+      await world.files;
+      progress(0.9 - 1e-9);
+      await new Promise(() => undefined);
+    }
+    return {
+      calm: () => {
+        if (world.broken) throw new Error("no picture");
+      },
+      size: () => undefined,
+      warm: async (_l: string[], first = "") => {
+        progress(0.95);
+        world.done.add(first);
+      },
+      has: (n: string) => world.done.has("") || world.done.has(n),
+      ready: async (n: string) => void world.done.add(n),
+      pause: () => undefined,
+      tooSlow: () => world.slow,
+      info: () => ({ tier: 2 }),
+      dispose: world.dispose,
+      pads: { use: () => undefined },
+    };
+  },
 }));
 
 const report = vi.hoisted(() => vi.fn());
@@ -36,6 +44,8 @@ describe("a machine too slow for the 3D", () => {
     world.slow = world.broken = false;
     report.mockReset();
     world.done.clear();
+    world.hold.mockReset();
+    world.files = null;
     localStorage.clear();
     world.dispose.mockReset();
     vi.stubGlobal("matchMedia", undefined);
@@ -65,6 +75,73 @@ describe("a machine too slow for the 3D", () => {
     later.mockRestore();
     expect(await attic.load("older")).toBe(true);
     expect(attic.has("older")).toBe(true);
+  });
+
+  it("a long flat game while the 3D stands still does not make the next one flat too", async () => {
+    let come = () => undefined as void;
+    world.files = new Promise<void>((r) => (come = r));
+    const attic = await fresh();
+    void attic.load("letters");
+    await vi.waitFor(() => expect(attic.progress()).toBe(0.5));
+    attic.playFlat();
+    const now = performance.now();
+    const clock = vi.spyOn(performance, "now").mockReturnValue(now + 130_000);
+    expect(attic.eta()).toBeGreaterThan(60_000); // half the files after two minutes: a line too slow to wait for
+    come();
+    await vi.waitFor(() => expect(attic.progress()).toBeGreaterThan(0.89));
+    expect(attic.eta()).toBe(0);
+    attic.goOn();
+    // The same game again: they wait from now, not from two minutes ago.
+    void attic.load("letters");
+    expect(attic.askedAt()).toBe(now + 130_000);
+    clock.mockRestore();
+  });
+
+  it("does not call a phone slow for the time it lay locked", async () => {
+    let come = () => undefined as void;
+    world.files = new Promise<void>((r) => (come = r));
+    const attic = await fresh();
+    void attic.load("letters");
+    await vi.waitFor(() => expect(attic.progress()).toBe(0.5));
+    vi.useFakeTimers();
+    come();
+    await vi.advanceTimersByTimeAsync(600);
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const clock = vi.spyOn(performance, "now").mockReturnValue(performance.now() + 60_000);
+    hidden.mockRestore();
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(600);
+    expect(attic.status()).toBe("loading");
+    clock.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it("makes the 3D between two flat games, never during one", async () => {
+    world.files = new Promise<void>(() => undefined);
+    const attic = await fresh();
+    void attic.load("letters");
+    await vi.waitFor(() => expect(attic.progress()).toBe(0.5));
+    vi.useFakeTimers();
+    const held = () => world.hold.mock.lastCall?.[0];
+    attic.between(true); // a game in 3D holds nothing
+    vi.advanceTimersByTime(5000);
+    expect(held()).toBe(false);
+    attic.playFlat();
+    expect([held(), attic.in3d()]).toEqual([true, false]);
+    attic.between(true);
+    vi.advanceTimersByTime(1000);
+    expect(held()).toBe(true); // the result comes up first
+    vi.advanceTimersByTime(1000);
+    expect(held()).toBe(false);
+    attic.between(false);
+    expect(held()).toBe(true);
+    attic.between(true);
+    attic.between(false); // the next player, at once
+    vi.advanceTimersByTime(5000);
+    expect(held()).toBe(true);
+    attic.goOn();
+    expect(held()).toBe(false);
+    vi.useRealTimers();
   });
 
   it("is ready for every game once the home page has shown it", async () => {

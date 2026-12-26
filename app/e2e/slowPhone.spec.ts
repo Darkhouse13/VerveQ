@@ -41,6 +41,10 @@ test("the level it settled on is where the next visit starts", async ({ page }) 
 
 test("a flat game begun on a slow line is left in peace; the 3D is finished once they leave it", async ({ page }) => {
   await start(page);
+  await page.addInitScript(() => {
+    const real = performance.now.bind(performance);
+    performance.now = () => real() + ((window as { ahead?: number }).ahead ?? 0);
+  });
   let come: () => void = () => undefined;
   const wait = new Promise<void>((r) => (come = r));
   await page.route(/\/attic\/v\d+\/env\.glb/, async (route) => {
@@ -51,6 +55,8 @@ test("a flat game begun on a slow line is left in peace; the 3D is finished once
   await page.getByTestId("attic-flat").click({ timeout: 20_000 });
   await still(page);
   come();
+  // They play for two minutes: that time says nothing about how far the 3D is.
+  await page.evaluate(() => void ((window as { ahead?: number }).ahead = 120_000));
   await page.waitForTimeout(6000);
   expect(await marks(page)).not.toContain("attic:compiled");
   await page.evaluate(() => {
@@ -62,6 +68,7 @@ test("a flat game begun on a slow line is left in peace; the 3D is finished once
   if (await leave.isVisible().catch(() => false)) await leave.click();
   else if (page.url().includes("verve-grid")) await page.locator(".at-frame button").first().click();
   await expect.poll(() => marks(page), { timeout: 30_000 }).toContain("attic:ready");
+  await expect(page.locator('.at-frame[data-attic="on"] canvas')).toBeVisible({ timeout: 10_000 });
 });
 
 test("a game in 3D stays in 3D while the rest is fetched for later", async ({ page }) => {
