@@ -23,19 +23,19 @@ on:
   # Daily rebuild of the static SEO layer (app/seo/build.mjs): each night the
   # just-closed daily quiz becomes a /football-quiz/<date>/ page and the
   # sitemap's lastmod moves. Same code as master's last green Check — only the
-  # archive data (read from prod Convex at build time) is new. 00:20 UTC gives
-  # the midnight-UTC reset a margin.
+  # archive data (read from prod Convex at build time) is new.
+  # GitHub starts these 5 to 7 hours late, every night (60 runs, Oct to Dec
+  # 2026), so one asked for at 00:20 UTC came at 06:00. Several are asked for
+  # in the evening: the first to arrive after midnight rebuilds (job `due`),
+  # the others find nothing to do. 00:20 stays for a night it is on time.
   schedule:
+    - cron: "20 17,18,19,20 * * *"
     - cron: "20 0 * * *"
 
-# One production deploy at a time; let an in-flight one finish rather than
-# cancelling it mid-build.
-concurrency:
-  group: verveq-deploy
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  # Is there anything to deploy? For the nightly rebuild: only once the quiz
+  # that closed at midnight UTC has no page yet.
+  due:
     runs-on: ubuntu-latest
     # workflow_run fires on completion regardless of outcome, so the guard is
     # what actually enforces the gate — without it this is the old behaviour
@@ -44,6 +44,32 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'schedule' ||
       github.event.workflow_run.conclusion == 'success'
+    outputs:
+      go: ${{ steps.ask.outputs.go }}
+    steps:
+      - id: ask
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          go=true
+          if [ "$EVENT" = schedule ]; then
+            day=$(date -u -d yesterday +%F)
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://verveq.com/football-quiz/$day/" || true)
+            echo "$day: $code"
+            [ "$code" = 200 ] && go=false
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    # One production deploy at a time; let an in-flight one finish rather than
+    # cancelling it mid-build. On this job, not the workflow: a rebuild that has
+    # nothing to do must not push a waiting release out of the queue.
+    concurrency:
+      group: verveq-deploy
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v5
