@@ -66,7 +66,8 @@ export type DealtDay = { dateKey: string; questionIds: string[] };
  * The five questions for a date, one per level, easiest first. A question
  * never dealt before comes first, in an order fixed by its own id, so adding
  * questions never reshuffles the others; once a level is used up, the one
- * dealt longest ago returns. `history` is every earlier day dealt.
+ * dealt longest ago returns. `history` is every earlier day dealt. Level 6,
+ * the players hardly anyone knows, stays out (scripts/level-forgotten-club.mjs).
  */
 export function pickDay(
   questions: ReadonlyArray<ForgottenQuestion>,
@@ -87,7 +88,7 @@ export function pickDay(
   };
   const picked: ForgottenQuestion[] = [];
   for (let level = 1; level <= FORGOTTEN_ROUNDS; level++) {
-    const free = questions.filter((q) => !picked.includes(q));
+    const free = questions.filter((q) => q.level <= FORGOTTEN_ROUNDS && !picked.includes(q));
     // An empty level borrows from the nearest one rather than dealing four.
     const gap = Math.min(...free.map((q) => Math.abs(q.level - level)));
     const next = free.filter((q) => Math.abs(q.level - level) === gap).sort(byTurn)[0];

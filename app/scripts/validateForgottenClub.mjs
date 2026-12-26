@@ -54,7 +54,7 @@ for (const table of ["ambiguous", "sameName"])
     for (const id of ids) check(all[id], `${table} "${name}" points at unknown club ${id}`);
   }
 
-const ids = new Set(), names = new Set(), used = new Set(), levels = [0, 0, 0, 0, 0, 0];
+const ids = new Set(), names = new Set(), used = new Set(), levels = [0, 0, 0, 0, 0, 0, 0];
 for (const q of data.questions) {
   const name = key(`${q.first}${q.last}`);
   check(ID.test(q.id) && !ids.has(q.id), `question ${q.id}: bad or repeated id`);
@@ -63,7 +63,7 @@ for (const q of data.questions) {
   names.add(name);
   check(q.last?.length > 0 && typeof q.first === "string", `${q.id}: no name`);
   check(Number.isInteger(q.no) && q.no > 0 && q.no < 100, `${q.id}: number ${q.no}`);
-  check(Number.isInteger(q.level) && q.level >= 1 && q.level <= 5, `${q.id}: level ${q.level}`);
+  check(Number.isInteger(q.level) && q.level >= 1 && q.level <= 6, `${q.id}: level ${q.level}`);
   levels[q.level]++;
   const { skin, hair, style } = q.look ?? {};
   check(skin >= 0 && skin <= 5 && hair >= 0 && hair <= 5 && STYLES.has(style), `${q.id}: look ${JSON.stringify(q.look)}`);

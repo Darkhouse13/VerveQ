@@ -1,4 +1,5 @@
 /** Forgotten Club's rules and server, on an in-memory database with the real matcher and data. */
+import { levels } from "../../scripts/level-forgotten-club.mjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ user: null as string | null }));
@@ -217,6 +218,16 @@ describe("the day's five", () => {
     expect(five).toHaveLength(5);
     expect(new Set(five.map((x) => x.id)).size).toBe(5);
     expect(five[4].level).toBe(4);
+  });
+  it("never deals level 6, the players hardly anyone knows", () => {
+    const days = run([q("a-nobody", 6), ...pool, q("nobody", 6)], 8);
+    expect(days.flatMap((d) => d.questionIds).filter((id) => id.includes("nobody"))).toEqual([]);
+  });
+  it("the real levels are the ones our players' answers give", () => {
+    const want = levels(DATA.questions);
+    for (const x of DATA.questions) expect(x.level, x.id).toBe(want.get(x.id));
+    const days = run(DATA.questions, 40);
+    expect(new Set(days.flatMap((d) => d.questionIds)).size).toBe(200);
   });
   it("the real data can deal a day", () => {
     expect(pickDay(DATA.questions, [])).toHaveLength(5);
