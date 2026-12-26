@@ -255,6 +255,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
       count: n,
       page: {
         path: p,
+        lastmod: items[0].date,
         lang,
         title: fit([`${h1} (${n}) | VerveQ`, `${h1} | VerveQ`, h1]),
         description: clip(loc.topicDesc(n, name)),
@@ -291,6 +292,7 @@ ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuent
       .filter(Boolean);
     pages.push({
       path: p,
+      lastmod: day.date,
       lang,
       title: fit(loc.dayTitle(label(day.date))),
       description: clip(loc.dayDesc(long, day.tq.length, day.tq[0].question)),
@@ -339,6 +341,7 @@ ${linkGrid([
   const faqs = loc.faqHub(total, days.length);
   pages.push({
     path: loc.base,
+    lastmod: days[0].date,
     lang,
     title: loc.hubTitle,
     description: clip(loc.hubDesc(total, first)),

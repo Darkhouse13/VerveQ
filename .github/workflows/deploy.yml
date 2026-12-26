@@ -88,10 +88,12 @@ jobs:
           # The server pins this key to a forced command (verveq-ci-deploy.sh),
           # so the literal "deploy" arg below is ignored — it just triggers the
           # pull + image build + container recreate, streaming logs back here.
+          # What every page said before this release, for the IndexNow step.
+          curl -fsS https://verveq.com/page-dates.json -o "$RUNNER_TEMP/before.json" || true
           ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes "root@${SSH_HOST}" deploy
 
       # Announce the static SEO layer's URLs to IndexNow (Bing, Yandex, Seznam,
-      # Naver) so new pages — e.g. each night's closed quiz — are crawled
+      # Naver) so new and changed pages — e.g. each night's closed quiz — are crawled
       # without waiting for discovery. The key is public by design (served at
       # /<key>.txt). Best-effort: a ping failure never fails the deploy.
       - name: Ping IndexNow
@@ -100,9 +102,20 @@ jobs:
           sleep 20
           curl -fsS https://verveq.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
           test "$(wc -l < urls.txt)" -gt 100
+          curl -fsS https://verveq.com/page-dates.json -o "$RUNNER_TEMP/after.json" || true
           python3 - <<'PY'
-          import json, urllib.request
+          import json, os, sys, urllib.request
           urls = [l.strip() for l in open("urls.txt") if l.strip()]
+          # Only the pages whose words changed: IndexNow asks not to be told
+          # about the others. Without both lists, all of them, as before.
+          try:
+              before, after = (json.load(open(os.path.join(os.environ["RUNNER_TEMP"], f))) for f in ("before.json", "after.json"))
+              said = lambda pages, u: (pages.get(u.replace("https://verveq.com", "")) or [None])[0]
+              urls = [u for u in urls if said(after, u) != said(before, u)]
+          except (OSError, ValueError) as err:
+              print("no page dates to compare:", err)
+          if not urls:
+              sys.exit(print("no page changed"))
           body = {"host": "verveq.com", "key": "14993c89de760998a4e887180efc0e53",
                   "keyLocation": "https://verveq.com/14993c89de760998a4e887180efc0e53.txt", "urlList": urls}
           req = urllib.request.Request("https://api.indexnow.org/indexnow", data=json.dumps(body).encode(),

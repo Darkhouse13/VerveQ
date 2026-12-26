@@ -166,7 +166,6 @@ export function buildPairPages() {
       // As many names as fit, never one cut short.
       description: [3, 2, 1].map((k) => t.desc(a, b, rows.length, names(k))).find((d) => d.length <= 158) ?? t.lede(A, B, rows.length, names(1)),
       ogType: "article",
-      lastmod: DATA.checked,
       breadcrumbs: crumbs,
       jsonLd: [
         breadcrumbLd(crumbs),
@@ -205,7 +204,6 @@ ${linkGrid([...near.map((m) => ({ href: m.path, label: m.label, note: t.count(m.
       lang,
       title: t.hubTitle,
       description: t.hubDesc,
-      lastmod: DATA.checked,
       breadcrumbs: crumbs,
       jsonLd: [breadcrumbLd(crumbs)],
       body: `<h1>${esc(t.hubH1)}</h1>

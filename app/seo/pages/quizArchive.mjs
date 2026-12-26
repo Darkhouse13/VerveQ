@@ -102,6 +102,7 @@ export function buildQuizArchive(archive) {
       count,
       page: {
         path,
+        lastmod: items[0].date,
         title,
         description: `Play ${count} ${noun} quiz questions with answers. Tap an answer to see if you are right and keep score. Free, no sign-up, from the VerveQ daily quiz.`.slice(0, 155),
         breadcrumbs: crumbs,
@@ -212,6 +213,7 @@ ${linkGrid([
   ];
   pages.push({
     path: "/football-quiz/",
+    lastmod: days[0].date,
     title: "Football Quiz Questions and Answers — Daily Archive | VerveQ",
     description: `${totalQuestions.toLocaleString("en")} football quiz questions with answers: every VerveQ daily quiz since ${dateLabel(days[days.length - 1].date)}, plus quizzes by league and topic.`,
     breadcrumbs: crumbs,

@@ -13,6 +13,7 @@
  *                              deploy/nginx.conf `$spa_shell`)
  *   games/**, football-quiz/**, who-played-for/**, career-path-quiz/**
  *   sitemap.xml                every generated page
+ *   page-dates.json            when each page's words last changed (pageDates.mjs)
  *
  * The daily quiz archive comes from prod Convex (seoArchive:dailyQuizArchive)
  * when VITE_CONVEX_URL is set, falling back to the committed snapshot in
@@ -34,6 +35,7 @@ import { buildHome } from "./pages/home.mjs";
 import { buildAbout } from "./pages/about.mjs";
 import { buildIntlGamePages, otherGames, LANG_GROUPS } from "./pages/gamesIntl.mjs";
 import { loadPlayers } from "./data.mjs";
+import { NIGHTLY, datePages, wordsHash } from "./pageDates.mjs";
 import { CARDS, cardFor, renderCards } from "./og.mjs";
 import { ENTRY_CARDS, HOME_CARD } from "./entries.mjs";
 
@@ -41,6 +43,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(HERE, "snapshots", "daily-quiz-archive.json");
 
 const EDITIONS_SNAPSHOT = path.join(HERE, "snapshots", "daily-editions.json");
+
+/** Every page's words and since when, as the build before left them on the live site. */
+const PAGE_DATES = "page-dates.json";
+const PAGE_DATES_SNAPSHOT = path.join(HERE, "snapshots", PAGE_DATES);
 
 const HEAD_RE = /<!--seo:head:start-->[\s\S]*?<!--seo:head:end-->\n?/;
 const BODY_MARK = "<!--seo:body-->";
@@ -117,6 +123,22 @@ async function loadEditions({ refreshSnapshot }) {
       : null;
   if (live && refreshSnapshot) writeFileSync(EDITIONS_SNAPSHOT, JSON.stringify(live));
   return live ?? JSON.parse(readFileSync(EDITIONS_SNAPSHOT, "utf8"));
+}
+
+/** Live when the build may use the network (as the archive), else the committed copy. */
+async function loadPageDates({ refreshSnapshot }) {
+  if (/different-lynx-153/.test(process.env.VITE_CONVEX_URL ?? "")) {
+    try {
+      const res = await fetch(`${ORIGIN}/${PAGE_DATES}`, { signal: AbortSignal.timeout(20000) });
+      const live = await res.json();
+      if (!Array.isArray(live["/games/"])) throw new Error("not the page dates");
+      if (refreshSnapshot) writeFileSync(PAGE_DATES_SNAPSHOT, JSON.stringify(live));
+      return { before: live, from: "live" };
+    } catch (err) {
+      console.warn(`[seo] page dates fetch failed: ${err.message}`);
+    }
+  }
+  return { before: JSON.parse(readFileSync(PAGE_DATES_SNAPSHOT, "utf8")), from: "snapshot" };
 }
 
 // ── Samples for the game pages ───────────────────────────────────────────────
@@ -296,7 +318,11 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const template = readFileSync(templatePath, "utf8").replace(/\n?    <!--seo:block-->[\s\S]*?<!--\/seo:block-->\n?/, "\n");
   if (!HEAD_RE.test(template)) throw new Error("app shell is missing the <!--seo:head:start/end--> markers");
 
-  const [{ archive, source }, editions] = await Promise.all([loadArchive({ refreshSnapshot }), loadEditions({ refreshSnapshot })]);
+  const [{ archive, source }, editions, { before, from }] = await Promise.all([
+    loadArchive({ refreshSnapshot }),
+    loadEditions({ refreshSnapshot }),
+    loadPageDates({ refreshSnapshot }),
+  ]);
   const { players, careerPaths } = loadPlayers();
   const quiz = buildQuizArchive(archive);
   const frQuiz = buildIntlQuizArchive(archive, "fr");
@@ -339,10 +365,13 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const broken = checkLinks([home, ...pages], ["/"]);
   if (broken.length) throw new Error(`[seo] ${broken.length} broken internal links, e.g.\n${broken.slice(0, 20).join("\n")}`);
 
+  const hashes = {};
   for (const page of pages) {
     const out = path.join(distDir, page.path, "index.html");
     mkdirSync(path.dirname(out), { recursive: true });
-    writeFileSync(out, toHtml(template, page, { deferAppCss: true }));
+    const html = toHtml(template, page, { deferAppCss: true });
+    writeFileSync(out, html);
+    hashes[page.path] = wordsHash(html);
   }
   const manifestPath = path.join(distDir, ".vite", "manifest.json");
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
@@ -352,19 +381,23 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
     checkFirstLoad(manifest, card.screens ?? []);
     writeFileSync(path.join(distDir, "entry", `${card.id}.html`), appShell(template, card));
   }
-  writeFileSync(templatePath, toHtml(template, home, { deferAppCss: false }));
+  const homeHtml = toHtml(template, home, { deferAppCss: false });
+  writeFileSync(templatePath, homeHtml);
+  hashes[home.path] = wordsHash(homeHtml);
+  const dates = datePages(hashes, before, new Date().toISOString().slice(0, 10));
+  writeFileSync(path.join(distDir, PAGE_DATES), JSON.stringify(dates));
 
   const entries = [home, ...pages].filter((p) => !p.noSitemap).map((p) => {
     const day = p.path.match(/^\/football-quiz\/(\d{4}-\d{2}-\d{2})\/$/);
     // Only a date we can stand behind: search engines stop trusting a sitemap
     // that says everything changed today.
-    return { path: p.path, lastmod: day ? day[1] : (p.lastmod ?? null) };
+    return { path: p.path, lastmod: day ? day[1] : (p.lastmod ?? (NIGHTLY.has(p.path) ? null : dates[p.path][1])) };
   });
   entries.push({ path: "/privacy", lastmod: null }, { path: "/terms", lastmod: null });
   writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml(entries));
 
   log(
-    `[seo] ${pages.length + 1} pages (archive: ${source}, ${quiz.recentDays.length} days, fr ${frQuiz.dayCount}, es ${esQuiz.dayCount}; pairs ${playerPages.counts.pairs}, club×nation ${playerPages.counts.nations}, club hubs ${playerPages.counts.hubs}, career sets ${playerPages.counts.careerSets})`,
+    `[seo] ${pages.length + 1} pages (archive: ${source}, ${quiz.recentDays.length} days, fr ${frQuiz.dayCount}, es ${esQuiz.dayCount}; pairs ${playerPages.counts.pairs}, club×nation ${playerPages.counts.nations}, club hubs ${playerPages.counts.hubs}, career sets ${playerPages.counts.careerSets}; page dates: ${from})`,
   );
   return { pages: [home, ...pages], source };
 }

@@ -10,6 +10,7 @@
  * missing from the sitemap, a canonical on the www host, a Play button pointing
  * at a route the app doesn't have, the app shell becoming indexable.
  */
+import { NIGHTLY, datePages, wordsHash } from "../../seo/pageDates.mjs";
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -272,7 +273,10 @@ describe("generated static surface", () => {
 
   it("dates only the pages whose content has a date", () => {
     const xml = read(path.join(dist, "sitemap.xml"));
-    expect(xml).not.toMatch(/who-played-for[^<]*<\/loc>\s*<lastmod>/);
+    const today = new Date().toISOString().slice(0, 10);
+    const dated = [...xml.matchAll(/<loc>https:\/\/verveq\.com([^<]*)<\/loc>\s*<lastmod>([^<]*)</g)].map((m) => [m[1], m[2]]);
+    expect(dated.filter(([, d]) => !/^\d{4}-\d\d-\d\d$/.test(d) || d > today)).toEqual([]);
+    expect(dated.filter(([p]) => NIGHTLY.has(p))).toEqual([]);
     expect(xml).toMatch(/games\/whos-older\/<\/loc>\s*<lastmod>/);
   });
 
@@ -288,6 +292,22 @@ describe("app shell", () => {
     expect(shell).toContain('<meta name="robots" content="noindex, follow" />');
     expect(canonical(shell)).toBeNull();
     expect(shell).not.toContain('id="seo"');
+  });
+});
+
+describe("when a page changed", () => {
+  const page = (text: string, look = "") => `<title>T</title><meta name="description" content="D" /><main class="${look}"><p>${text}</p></main>`;
+
+  it("the words count, the design does not", () => {
+    expect(wordsHash(page("Kane", "new-look"))).toBe(wordsHash(page("Kane")));
+    expect(wordsHash(page("Kane and Son"))).not.toBe(wordsHash(page("Kane")));
+  });
+
+  it("keeps the date of a page that says the same, dates a changed or new one today", () => {
+    const before = { "/a/": ["1", "2026-12-20"], "/b/": ["1", "2026-12-20"], "/c/": ["1", null] } as const;
+    expect(datePages({ "/a/": "1", "/b/": "2", "/c/": "1", "/d/": "1" }, before, "2026-12-26")).toEqual({
+      "/a/": ["1", "2026-12-20"], "/b/": ["2", "2026-12-26"], "/c/": ["1", null], "/d/": ["1", "2026-12-26"],
+    });
   });
 });
 
