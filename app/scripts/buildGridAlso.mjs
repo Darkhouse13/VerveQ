@@ -34,6 +34,15 @@ for (const p of loadPlayers().players) {
   byRow.set(id, { p, clubs });
 }
 
+// Too little known for our careers, read by hand in the career table of their own Wikipedia page (26 December 2026): players named them and were refused.
+const BY_HAND = [
+  ["fb_player_386276", "Paris Brunner", "Germany", ["Q180305"]], // Monaco
+  ["fb_player_162590", "Tyler Morton", "England", ["Q1130849", "Q704"]], // Liverpool, Lyon
+  ["fb_player_422780", "Aarón Anselmino", "Argentina", ["Q41420", "Q126334"]], // Dortmund, Strasbourg; no league game for Chelsea
+  ["fb_player_203762", "Emmanuel Emegha", "Netherlands", ["Q9616", "Q126334"]], // Chelsea, Strasbourg
+];
+for (const [id, name, nation, clubs] of BY_HAND) if (!byRow.has(id)) byRow.set(id, { p: { name, nation, fame: 0, clubs: [] }, clubs: new Set(clubs) });
+
 // ── which club a grid's team is: the one its answers have in common ──
 const cells = read("cells.json"); // [id, rowType, rowKey, colType, colKey, playerIds, rowLabel, colLabel]
 const members = new Map();

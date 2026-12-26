@@ -11,6 +11,8 @@
  * famous: [row, the name he is known by, fame]. Fame is the number of
  *         Wikimedia pages on him (seo/data.mjs); without it a search for
  *         "silva" listed Silvan Hefti first and Thiago Silva nowhere.
+ * namesakes: rows of different men that look the same in the search, name and
+ *         country: whoever names one of them has said the right name.
  * Whoever cannot be told apart is left out.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -104,8 +106,17 @@ for (const p of loadPlayers().players.filter((p) => p.fame >= MIN_FAME).sort((a,
   }
 }
 
+// ── two men, one line in the search ──
+/** As convex/lib/playerSearch.ts shows him: "J. Hart" is Joe Hart. */
+const shown = (r) => (/^\p{Lu}\.?\s+\S/u.test(r.name) && r.firstName.trim() && r.lastName.trim() ? `${r.firstName.trim().split(/\s+/)[0]} ${r.lastName.trim()}` : r.name);
+const knownAs = new Map(famous.map(([id, name]) => [id, name]));
+const namesakes = [...Map.groupBy(rows.filter((r) => !main.has(r.id) && r.nat), (r) => `${fold(knownAs.get(r.id) ?? shown(r))}|${r.nat}`).values()]
+  .filter((g) => g.length > 1)
+  .map((g) => g.map((r) => r.id));
+
 const list = (l) => l.map((x) => JSON.stringify(x)).join(",\n");
-writeFileSync(new URL("../convex/data/gridPeople.json", import.meta.url), `{"twins":[\n${list(twins)}\n],"famous":[\n${list(famous)}\n]}\n`);
+writeFileSync(new URL("../convex/data/gridPeople.json", import.meta.url), `{"twins":[\n${list(twins)}\n],"famous":[\n${list(famous)}\n],"namesakes":[\n${list(namesakes)}\n]}\n`);
 console.log(`${twins.length} men with two rows; ${famous.length} famous rows; ${missed.length} not found or not told apart:`);
+console.log(`${namesakes.length} names with several men of one country, ${Math.max(...namesakes.map((g) => g.length))} at most`);
 console.log(missed.slice(0, 60).join(", "));
 console.log("player to player:", twins.filter((t) => t.every((x) => x.startsWith("fb_player"))).map((t) => t.map((x) => `${byId.get(x).name}/${byId.get(x).firstName}`).join(" = ")).join("; "));

@@ -8,7 +8,7 @@ import { normalizeAnswer } from "./lib/scoring";
 import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { allAnswers } from "./lib/gridAnswers";
-import { countMen, famousNamed, fits, isAmong, known, plainWords, sameMan, typedWords, weight } from "./lib/gridPeople";
+import { countMen, famousNamed, fits, known, plainWords, rightMan, sameMan, typedWords, weight } from "./lib/gridPeople";
 import { axisNames, closest, familiar, unseen } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
@@ -459,13 +459,14 @@ export const submitGuess = mutation({
       return { correct: false, alreadyUsed: true, remainingGuesses: session.remainingGuesses };
     }
 
-    const correct = isAmong(cell.validPlayerIds, playerExternalId);
+    const man = rightMan(cell.validPlayerIds, playerExternalId);
+    const correct = man !== null;
     const newRemaining = session.remainingGuesses - 1;
     const newCorrectCount = correct ? session.correctCount + 1 : session.correctCount;
 
     cells[cellIndex] = {
       ...cell,
-      guessedPlayerId: playerExternalId,
+      guessedPlayerId: man ?? playerExternalId,
       guessedPlayerName: playerName,
       correct,
     };

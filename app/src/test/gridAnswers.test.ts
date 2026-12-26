@@ -1,7 +1,7 @@
 /** A right answer is never refused: the men the grids' own lists leave out, and men stored twice. */
 import { describe, expect, it } from "vitest";
 import { allAnswers } from "../../convex/lib/gridAnswers";
-import { isAmong, sameMan } from "../../convex/lib/gridPeople";
+import { isAmong, rightMan, sameMan } from "../../convex/lib/gridPeople";
 import also from "../../convex/data/gridAlso.json";
 
 const SHEARER = "fb_wd_Q483583";
@@ -32,5 +32,21 @@ describe("grid answers", () => {
   it("knows Kaká by either of his rows, and not the defender of the same name", () => {
     expect(isAmong(["fb_wd_Q531814"], "fb_player_105404")).toBe(true);
     expect(isAmong(["fb_wd_Q531814"], "fb_player_96501")).toBe(false);
+  });
+
+  it("counts a name for the man it fits, when two look the same in the search", () => {
+    const [ours, unknown] = ["fb_player_521", "fb_player_147229"]; // Robert Lewandowski, born 1988 and 1974
+    expect(rightMan(["x", ours], unknown)).toBe(ours);
+    expect(rightMan(["x", ours], ours)).toBe(ours);
+    expect(rightMan(["x"], unknown)).toBeNull();
+    expect(rightMan(["fb_player_128384"], "fb_player_281408")).toBe("fb_player_128384"); // Vitinha of Paris, Vítinha of Genoa
+    // Another country is another line in the search.
+    expect(rightMan(["fb_player_157"], "fb_player_47237")).toBeNull(); // Luis Suárez, Uruguay and Colombia
+  });
+
+  it("accepts the lesser known players that were refused", () => {
+    const box = (club: string, other: string) => (also as Record<string, string[]>)[`${club}|${other}`] ?? [];
+    expect(box("fb_team_91", "Germany")).toContain("fb_player_386276"); // Paris Brunner, Monaco
+    expect(box("fb_team_80", "fb_team_40")).toContain("fb_player_162590"); // Tyler Morton, Lyon and Liverpool
   });
 });
