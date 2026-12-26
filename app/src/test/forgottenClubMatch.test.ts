@@ -167,3 +167,16 @@ describe("inside a question", () => {
     expect((performance.now() - start) / 200).toBeLessThan(5);
   });
 });
+
+describe("initials and nicknames several clubs share", () => {
+  it.each([
+    ["FCB", "bayern-munich"], ["fcb", "barcelona"], ["fcb", "basel"], ["AFC", "ajax"], ["CFC", "celtic"], ["sfc", "sunderland"], ["the eagles", "crystal-palace"],
+    ["Eagles", "benfica"], ["the blues", "birmingham-city"], ["reds", "nottingham-forest"], ["canaries", "nantes"], ["rossoblu", "bologna"], ["Rangers", "queens-park-rangers"],
+  ])("%s counts for %s when he played there", (typed, id) => {
+    expect(reader.match(typed, { answerIds: [id] })).toMatchObject({ kind: "club", id });
+  });
+  it.each([["fcb", "barcelona"], ["afc", "arsenal"], ["blues", "chelsea"], ["eagles", "crystal-palace"], ["inter", "inter-milan"], ["rangers", "rangers"]])(
+    "%s is %s when none of them is right",
+    (typed, id) => expect(reader.match(typed, { answerIds: ["everton"] })).toMatchObject({ kind: "club", id }),
+  );
+});
