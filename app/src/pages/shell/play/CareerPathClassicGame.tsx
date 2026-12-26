@@ -120,7 +120,7 @@ export default function CareerPathClassicGame() {
   const [closeCallShake, setCloseCallShake] = useState(false);
   // The verdict slot's last line: a close call (fix the spelling) or a miss
   // with the guesses left. Wrong guesses land here, never in a toast.
-  const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" } | { kind: "miss"; left: number } | null>(null);
+  const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" | "first" } | { kind: "miss"; left: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -458,7 +458,7 @@ export default function CareerPathClassicGame() {
           note={
             notice?.kind === "close"
               ? t("careerPath.closeTryAgain")
-              : notice?.kind === "repeat" || notice?.kind === "unknown"
+              : notice?.kind === "repeat" || notice?.kind === "unknown" || notice?.kind === "first"
                 ? t(`careerPath.free.${notice.kind}`)
                 : notice?.kind === "miss"
                 ? t("careerPath.wrongGuessesLeft", { count: notice.left })

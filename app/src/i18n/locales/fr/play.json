@@ -237,7 +237,8 @@
     "title": "Parcours de carrière",
     "free": {
       "repeat": "Tu l’as déjà essayé. Celui-là ne compte pas.",
-      "unknown": "On ne connaît pas ce joueur. Vérifie le nom, aucun essai perdu."
+      "unknown": "On ne connaît pas ce joueur. Vérifie le nom, aucun essai perdu.",
+      "first": "C’est bien son prénom. Ajoute son nom, aucun essai perdu."
     }
   },
   "stage": {

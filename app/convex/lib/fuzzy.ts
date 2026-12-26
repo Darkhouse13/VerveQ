@@ -1,8 +1,8 @@
 import { normalizeAnswer } from "./scoring";
 
 /**
- * Compute Levenshtein edit distance between two strings.
- * Uses single-row DP for O(min(m,n)) space.
+ * Edit distance between two strings, two swapped neighbours being one slip of
+ * the finger ("marhez" is one away from Mahrez, not two). O(min(m,n)) space.
  */
 export function levenshteinDistance(a: string, b: string): number {
   if (a === b) return 0;
@@ -14,6 +14,7 @@ export function levenshteinDistance(a: string, b: string): number {
 
   const aLen = a.length;
   const bLen = b.length;
+  let before = new Array<number>(aLen + 1);
   let prev = Array.from({ length: aLen + 1 }, (_, i) => i);
   let curr = new Array<number>(aLen + 1);
 
@@ -26,8 +27,9 @@ export function levenshteinDistance(a: string, b: string): number {
         curr[i - 1] + 1, // insertion
         prev[i - 1] + cost, // substitution
       );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) curr[i] = Math.min(curr[i], before[i - 2] + 1);
     }
-    [prev, curr] = [curr, prev];
+    [before, prev, curr] = [prev, curr, before];
   }
   return prev[aLen];
 }

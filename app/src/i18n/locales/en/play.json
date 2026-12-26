@@ -237,7 +237,8 @@
     "title": "Career Path",
     "free": {
       "repeat": "You tried him already. That one is free.",
-      "unknown": "We don't know that player. Check the name, no guess lost."
+      "unknown": "We don't know that player. Check the name, no guess lost.",
+      "first": "Right first name. Now add his last name, no guess lost."
     }
   },
   "stage": {

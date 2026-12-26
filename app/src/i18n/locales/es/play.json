@@ -237,7 +237,8 @@
     "title": "Trayectoria",
     "free": {
       "repeat": "Ya lo has probado. Este no cuenta.",
-      "unknown": "No conocemos a ese jugador. Revisa el nombre, no pierdes intento."
+      "unknown": "No conocemos a ese jugador. Revisa el nombre, no pierdes intento.",
+      "first": "Ese es su nombre. Añade el apellido, no pierdes intento."
     }
   },
   "stage": {

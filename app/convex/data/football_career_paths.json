@@ -67,7 +67,7 @@
   { "id": "cp-gabriel-jesus", "answerName": "Gabriel Jesus", "clubs": ["Palmeiras", "Manchester City", "Arsenal", "Barcelona"], "difficulty": "easy" },
   { "id": "cp-rodri", "answerName": "Rodri", "clubs": ["Villarreal", "Atlético Madrid", "Manchester City", "Barcelona"], "difficulty": "easy" },
   { "id": "cp-rice", "answerName": "Declan Rice", "clubs": ["West Ham United", "Arsenal"], "difficulty": "easy" },
-  { "id": "cp-alexander-arnold", "answerName": "Trent Alexander-Arnold", "clubs": ["Liverpool", "Real Madrid"], "difficulty": "easy" },
+  { "id": "cp-alexander-arnold", "answerName": "Trent Alexander-Arnold", "acceptedAnswers": ["Trent"], "clubs": ["Liverpool", "Real Madrid"], "difficulty": "easy" },
   { "id": "cp-rashford", "answerName": "Marcus Rashford", "acceptedAnswers": ["Rashford"], "clubs": ["Manchester United", { "name": "Aston Villa", "loan": true }, { "name": "Barcelona", "loan": true }, "Manchester United", { "name": "Barcelona", "loan": true }], "difficulty": "easy" },
   { "id": "cp-grealish", "answerName": "Jack Grealish", "acceptedAnswers": ["Grealish"], "clubs": ["Aston Villa", { "name": "Notts County", "loan": true }, "Aston Villa", "Manchester City", { "name": "Everton", "loan": true }, "Manchester City", { "name": "Everton", "loan": true }], "difficulty": "easy" },
   { "id": "cp-bruno-fernandes", "answerName": "Bruno Fernandes", "clubs": ["Novara", "Udinese", "Sampdoria", "Sporting CP", "Manchester United"], "difficulty": "easy" },

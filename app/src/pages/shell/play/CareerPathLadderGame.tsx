@@ -107,7 +107,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [closeCallShake, setCloseCallShake] = useState(false);
   // The verdict slot's last line: a close call or a miss with guesses left.
-  const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" } | { kind: "miss"; left: number } | null>(null);
+  const [notice, setNotice] = useState<{ kind: "close" | "repeat" | "unknown" | "first" } | { kind: "miss"; left: number } | null>(null);
   const [totalScore, setTotalScore] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
   const [finished, setFinished] = useState(false);
@@ -458,7 +458,7 @@ export default function CareerPathLadderGame({ onChooseMode }: { onChooseMode: (
           note={
             notice?.kind === "close"
               ? t("careerPath.closeTryAgain")
-              : notice?.kind === "repeat" || notice?.kind === "unknown"
+              : notice?.kind === "repeat" || notice?.kind === "unknown" || notice?.kind === "first"
                 ? t(`careerPath.free.${notice.kind}`)
                 : notice?.kind === "miss"
                 ? t("careerPath.wrongGuessesLeft", { count: notice.left })

@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx, MutationCtx } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { findBestMatch } from "./lib/fuzzy";
+import { namesHim } from "./lib/careerName";
 import { incrementTotalGames } from "./lib/playCount";
 import type { CareerPathClub } from "./lib/careerPathClubs";
 import careerPathEntries from "./data/football_career_paths.json";
@@ -355,8 +356,8 @@ type SubmitGuessResult = {
   guesses?: CareerPathGuess[];
   resolution?: "guessed" | "timed_out";
   nextRound?: PreparedLadderRound;
-  /** A guess that cost nothing: already tried on this path, or no footballer we know. */
-  free?: "repeat" | "unknown";
+  /** A guess that cost nothing: already tried on this path, no footballer we know, or his first name when others share it. */
+  free?: "repeat" | "unknown" | "first";
 };
 
 /** Is this the name of a footballer, on this game's lists or in the player table? */
@@ -500,19 +501,16 @@ export const submitGuess = mutation({
     }
 
     const entry = ENTRIES.find((candidate) => candidate.id === session.entryId);
-    const result = findBestMatch(
-      guess,
-      buildCareerPathAnswerAliases(session.answerName, entry?.acceptedAnswers),
-    );
+    const result = namesHim(guess, session.answerName, buildCareerPathAnswerAliases(session.answerName, entry?.acceptedAnswers));
 
-    if (result.matched) {
+    if (result.verdict === "right") {
       await incrementCompletedCareerGame(ctx, session);
       await ctx.db.patch(sessionId, { status: "correct", resolution: "guessed" });
       const nextRound = await prepareNextLadderRound(ctx, session);
       return {
         correct: true,
         closeCall: false,
-        typoAccepted: result.typoAccepted,
+        typoAccepted: result.typo,
         answerName: session.answerName,
         score: session.score,
         gameOver: true,
@@ -521,7 +519,7 @@ export const submitGuess = mutation({
       };
     }
 
-    if (result.closeCall) {
+    if (result.verdict === "close") {
       // A near-miss (1-2 edits past the typo budget) costs a little score but
       // NOT a guess — the player is probably fighting spelling, not knowledge.
       const newScore = Math.floor(session.score * CLOSE_CALL_SCORE_MULTIPLIER);
@@ -552,7 +550,9 @@ export const submitGuess = mutation({
 
     // Only a footballer he could have been costs a guess.
     const typed = normalizeAnswer(guess);
-    const free = session.guesses.some((g) => !g.closeCall && normalizeAnswer(g.guessName) === typed)
+    const free = result.verdict === "first"
+      ? ("first" as const)
+      : session.guesses.some((g) => !g.closeCall && normalizeAnswer(g.guessName) === typed)
       ? ("repeat" as const)
       : (await isKnownFootballer(ctx, guess))
         ? null
