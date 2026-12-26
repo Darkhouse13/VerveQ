@@ -9,7 +9,7 @@ import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { allAnswers } from "./lib/gridAnswers";
 import { countMen, famousNamed, fits, known, plainWords, rightMan, sameMan, typedWords, weight } from "./lib/gridPeople";
-import { axisNames, closest, enough, familiar, unseen } from "./lib/gridWanted";
+import { against, axisNames, closest, enough, familiar, freshest, mostlyCountries, unseen } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -55,7 +55,7 @@ async function writeBoardCatalog(
 ): Promise<void> {
   const entries = boards
     .filter(isPlayableBoard)
-    .map((board) => ({ id: board._id, d: boardTier(board), ...axisNames(board) }));
+    .map((board) => ({ id: board._id, d: boardTier(board), s: against(board), ...axisNames(board) }));
   // Too many to hold in one doc: no catalog, starts keep the full read.
   const existing = await ctx.db
     .query("verveGridBoardCatalogs")
@@ -92,6 +92,11 @@ function pickFromPool<T>(
     }
   }
   return null;
+}
+/** The ones of the level asked for; all when it has none, for pickFromPool to widen. */
+function ofTier<T>(items: T[], tierOf: (item: T) => DifficultyLevel, requested: DifficultyLevel): T[] {
+  const own = items.filter((item) => acceptedTiersFor(requested).has(tierOf(item)));
+  return own.length > 0 ? own : items;
 }
 const MIN_QUERY_LENGTH = 2;
 
@@ -244,7 +249,12 @@ export const startSession = mutation({
       const known = club && requested === "easy" ? familiar(asked, (e) => e) : asked;
       const pool = asked.length > 0 ? (known.length >= ENOUGH_GRIDS ? known : asked) : open.length > 0 ? open : catalog.entries;
       const had = await ctx.db.query("verveGridSessions").withIndex("by_user", (q) => q.eq("userId", userId)).order("desc").take(LAST_GRIDS);
-      const fresh = unseen(pool, (e) => e, had.map(axisNames));
+      const left = unseen(pool, (e) => e, had.map(axisNames));
+      // Two clubs somebody looked up are given as asked; any other grid is of the sort people play.
+      const played = had.filter((g) => g.remainingGuesses === 0);
+      const fresh = asked.length > 0 && !club
+        ? left
+        : freshest(mostlyCountries(ofTier(left, tierOf, requested), (e) => e.s, played.map(against), Math.random), (e) => e, played.map(axisNames));
       const lent = club && asked.length > 0 ? fresh[Math.floor(Math.random() * fresh.length)] : null;
       const picked = lent ? { item: lent, served: tierOf(lent) } : pickFromPool(fresh, tierOf, requested);
       const board = picked ? await ctx.db.get(picked.item.id) : null;

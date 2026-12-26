@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { GRID_CLUBS, askForClub, clubSlug, clubsFor } from "@/lib/gridClub";
 import { clubKit } from "@/components/shell/play/attic/clubKit";
-import { axisNames, closest, familiar, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
+import { against, axisNames, closest, familiar, freshest, mostlyCountries, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
 import { tiersUpFrom } from "../../convex/lib/gameDifficulty";
 
 const team = (label: string) => ({ type: "team", label });
@@ -72,6 +72,47 @@ describe("another grid", () => {
 
   it("may come again when there is no other", () => {
     expect(unseen([a], names, [a])).toEqual([a]);
+  });
+});
+
+describe("the boxes somebody has filled already", () => {
+  const names = (b: { r: string[]; c: string[] }) => b;
+  const grid = (r: string, c: string) => ({ r: r.split(" "), c: c.split(" ") });
+  const same = grid("roma chelsea", "brazil spain");
+  const half = grid("roma lyon", "brazil spain");
+  const other = grid("lyon ajax", "france italy");
+
+  it("come back last, whichever way round they were", () => {
+    expect(freshest([same, half, other], names, [grid("brazil spain", "roma chelsea")])).toEqual([other]);
+    expect(freshest([same, half], names, [same])).toEqual([half]);
+  });
+
+  it("leave every grid in play for somebody new, and always one", () => {
+    expect(freshest([same, half, other], names, [])).toHaveLength(3);
+    expect(freshest([same], names, [same])).toEqual([same]);
+  });
+});
+
+describe("the sort of grid that is dealt", () => {
+  const grids = [...Array(50).fill("nationality"), ...Array(50).fill("team")] as (string | undefined)[];
+  const own = (s: string | undefined) => s;
+  /** How many of 800 draws set clubs against clubs. */
+  const clubs = (played: string[]) =>
+    Array.from({ length: 800 }, (_, i) => mostlyCountries(grids, own, played, () => i / 800)[0]).filter((s) => s === "team").length;
+
+  it("is clubs against countries seven times in eight", () => {
+    expect(clubs([])).toBe(100);
+    expect(against({ cols: [country("France")] })).toBe("nationality");
+  });
+
+  it("follows what somebody plays to the end", () => {
+    expect(clubs(Array(12).fill("team"))).toBeGreaterThan(500);
+    expect(clubs(Array(12).fill("nationality"))).toBe(40);
+  });
+
+  it("is whatever is left when one sort runs out, or was never kept", () => {
+    expect(mostlyCountries(["team"], own, [], () => 0.9)).toEqual(["team"]);
+    expect(mostlyCountries([undefined, undefined], own, [], () => 0.9)).toHaveLength(2);
   });
 });
 

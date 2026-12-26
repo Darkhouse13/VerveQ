@@ -1139,7 +1139,8 @@ export default defineSchema({
     sport: v.string(),
     // d = the board's difficulty tier ("hard" when untagged).
     // r, c = the clubs and countries on its two sides (lib/gridWanted.ts).
-    entries: v.array(v.object({ id: v.id("verveGridBoards"), d: v.string(), r: v.optional(v.array(v.string())), c: v.optional(v.array(v.string())) })),
+    // s = what the clubs are set against: "nationality", "team" or "position".
+    entries: v.array(v.object({ id: v.id("verveGridBoards"), d: v.string(), r: v.optional(v.array(v.string())), c: v.optional(v.array(v.string())), s: v.optional(v.string()) })),
     builtAt: v.number(),
   }).index("by_sport", ["sport"]),
 

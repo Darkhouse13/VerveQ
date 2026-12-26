@@ -76,6 +76,38 @@ export function unseen<T>(items: readonly T[], namesOf: (item: T) => Partial<Axi
   return [...items];
 }
 
+/** What a grid sets its clubs against: "nationality", "team" or "position". */
+export const against = (board: { cols: Axis[] }): string | undefined => board.cols[0]?.type;
+
+/**
+ * Clubs against countries, most of the time. In December 2026 those were played
+ * to the end two to four times as often as clubs against clubs, at every level and
+ * by regulars and newcomers alike, while a third of the grids dealt were the
+ * others. One in eight still is, and more for somebody who plays them out
+ * (`played`: what their latest finished grids were against). All of `items` when
+ * there is only one sort left, or a catalog from before the sort was kept.
+ */
+export function mostlyCountries<T>(items: readonly T[], sortOf: (item: T) => string | undefined, played: readonly (string | undefined)[], rand: () => number): T[] {
+  const others = played.filter((s) => s !== "nationality").length;
+  const country = rand() >= (others + 1) / (played.length + 8);
+  const some = items.filter((item) => (sortOf(item) === "nationality") === country);
+  return some.length > 0 ? some : [...items];
+}
+
+/**
+ * The fifth of `items` with the fewest boxes in common with the grids somebody
+ * played out: a few famous clubs against a few countries make the same box again
+ * and again on different grids.
+ */
+export function freshest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, played: readonly AxisNames[]): T[] {
+  const boxes = ({ r, c }: Partial<AxisNames>) => (r ?? []).flatMap((a) => (c ?? []).map((b) => [a, b].sort().join("|")));
+  const filled = new Set(played.flatMap(boxes));
+  if (filled.size === 0) return [...items];
+  const again = items.map((item) => boxes(namesOf(item)).filter((b) => filled.has(b)).length);
+  const most = [...again].sort((a, b) => a - b)[Math.ceil(items.length / 5) - 1];
+  return items.filter((_, i) => again[i] <= most);
+}
+
 /** The items closest to what was asked for; empty when none has any of it. */
 export function closest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, wanted: readonly string[]): T[] {
   let best = 1;
