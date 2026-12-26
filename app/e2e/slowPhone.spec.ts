@@ -27,7 +27,7 @@ test("it crawled the last time: every game opens flat at once and asks for none 
   await page.goto("/");
   await expect(page.locator(".hf")).toBeVisible();
   await page.waitForTimeout(1500);
-  expect(asked.filter((u) => /\.(glb|json)$/.test(u))).toEqual([]);
+  expect(asked.filter((u) => /\.(glb|json)\.bin$/.test(u))).toEqual([]);
 });
 
 test("the level it settled on is where the next visit starts", async ({ page }) => {

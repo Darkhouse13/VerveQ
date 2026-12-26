@@ -2,26 +2,27 @@
 import {T,V,U,mat,ADD,COMMON,SHADOW,createGPU,breathe,mark,clamp,mix,seg,ss} from './gpu.js';
 import * as P from './parts.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {crowd,plainFan,PLAINVS,FANVS} from './crowd.js';
 import {digits,LIVE} from './actors.js';
 const lin=P.lin;
 import SIZES from './sizes.js';
 // What only some games show. The room comes first; these come with it, or later.
-export const LATER={toys:['player.json','player.glb','player_detail.webp','player_normal.webp'],show:['ball.glb','ball_color.webp','ball_normal.webp','fan.glb','fan_albedo.webp','fan_detail.webp','fan_eye.webp','fan_scarf.webp']};
+export const LATER={toys:['player.json.bin','player.glb.bin','player_detail.webp','player_normal.webp'],show:['ball.glb.bin','ball_color.webp','ball_normal.webp','fan.glb.bin','fan_albedo.webp','fan_detail.webp','fan_eye.webp','fan_scarf.webp']};
 export async function loadStage(canvas,progress,want=['toys','show'],fonts=null){
  const G=createGPU(canvas),S=new T.Scene();S.matrixWorldAutoUpdate=true;
  // progress counts bytes as they arrive (sizes.js), so it can say how long is left; low priority: the page's own files go first
  let done=0;const skip=Object.keys(LATER).filter(g=>!want.includes(g)).flatMap(g=>LATER[g]),total=Object.entries(SIZES).reduce((a,[u,x])=>a+(skip.includes(u)?0:x[1]),0),add=n=>{if(done<total)progress(Math.min(1,(done+=n)/total)*.9)},kept={};
  const get=u=>kept[u]||(kept[u]=load(u)),load=async u=>{const[raw,wire]=SIZES[u]||[1,0];let got=0;const r=await fetch('/attic/v1/'+u,{priority:'low'});if(!r.ok)throw Error(u);if(!r.body?.getReader||!wire){const b=await r.blob();add(wire);return b}
   const d=r.body.getReader(),parts=[];for(;;){const{done:end,value}=await d.read();if(end)break;parts.push(value);const n=Math.min(raw-got,value.length);got+=n;add(n/raw*wire)}add((raw-got)/raw*wire);return new Blob(parts,{type:r.headers.get('content-type')||''})};
- const J=u=>get(u).then(b=>b.text()).then(JSON.parse).catch(()=>null),gl=new GLTFLoader(),M=u=>get(u).then(b=>b.arrayBuffer()).then(b=>b.byteLength>99?gl.parseAsync(b,''):null).catch(e=>(console.warn(u,e.message),null));
+ const J=u=>get(u).then(b=>b.text()).then(JSON.parse).catch(()=>null),gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),M=u=>get(u).then(b=>b.arrayBuffer()).then(b=>b.byteLength>99?gl.parseAsync(b,''):null).catch(e=>(console.warn(u,e.message),null));
  const Tx=(u,o={})=>get(u).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})})).then(im=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null));
  const tex={};for(const n of['cat_albedo','cat_detail','cat_eye','cat_fur','cat_trim','crowd_albedo','crowd_mask'])tex[n]=Tx(n+'.webp');
- const late={tex},more=async g=>{if(g==='toys')[late.player,late.pg,tex.detail,tex.normal]=await Promise.all([J('player.json'),M('player.glb'),Tx('player_detail.webp'),Tx('player_normal.webp')]);
-  else{const n=['fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'],[a,b,...t]=await Promise.all([M('ball.glb'),M('fan.glb'),...n.map(x=>Tx(x+'.webp'))]);late.ballg=a;late.fg=b;n.forEach((x,i)=>tex[x]=t[i])}for(const u of LATER[g])delete kept[u]},
+ const late={tex},more=async g=>{if(g==='toys')[late.player,late.pg,tex.detail,tex.normal]=await Promise.all([J('player.json.bin'),M('player.glb.bin'),Tx('player_detail.webp'),Tx('player_normal.webp')]);
+  else{const n=['fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'],[a,b,...t]=await Promise.all([M('ball.glb.bin'),M('fan.glb.bin'),...n.map(x=>Tx(x+'.webp'))]);late.ballg=a;late.fg=b;n.forEach((x,i)=>tex[x]=t[i])}for(const u of LATER[g])delete kept[u]},
   // only fetched, so that it is at hand; nothing is unpacked while someone plays
   fetchLater=()=>{for(const g in LATER)if(!late[g==='toys'?'pg':'ballg'])for(const u of LATER[g])get(u).catch(()=>delete kept[u])};
- const [env,catj,eg,cg,crg,aA,lA,aB,lB,aC,lC,lP,probe,pd,pn]=await Promise.all([J('env.json'),J('cat.json'),M('env.glb'),M('cat.glb'),M('crowd.glb'),Tx('envA_albedo.webp'),Tx('envA_light.webp'),Tx('envB_albedo.webp',{an:2}),Tx('envB_light.webp',{an:1}),Tx('envC_albedo.webp',{an:2}),Tx('envC_light.webp',{an:1}),Tx('envP_light.webp',{an:1}),Tx('probe.webp',{flip:true}),...want.map(more)]);
+ const [env,catj,eg,cg,crg,aA,lA,aB,lB,aC,lC,lP,probe,pd,pn]=await Promise.all([J('env.json.bin'),J('cat.json.bin'),M('env.glb.bin'),M('cat.glb.bin'),M('crowd.glb.bin'),Tx('envA_albedo.webp'),Tx('envA_light.webp'),Tx('envB_albedo.webp',{an:2}),Tx('envB_light.webp',{an:1}),Tx('envC_albedo.webp',{an:2}),Tx('envC_light.webp',{an:1}),Tx('envP_light.webp',{an:1}),Tx('probe.webp',{flip:true}),...want.map(more)]);
  for(const n of catj?.textures||[])if(!tex[n])tex[n]=Tx(n+'.webp');for(const k in tex)tex[k]=await tex[k];
  await fonts;mark('files');await breathe();
  // ---------- light from the baked probe ----------

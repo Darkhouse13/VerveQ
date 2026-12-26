@@ -96,7 +96,7 @@ export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; tomor
       {run.winBack ? (
         <WinBackLink run={run.winBack} from={game} />
       ) : (
-        <p className="text-body-sm text-muted-foreground">
+        <p className="text-balance text-body-sm text-muted-foreground">
           {run.wonBack && `${t("run.back")} `}
           {run.playedToday ? t("run.next", { next: run.current + 1 }) : t("run.today", { next: run.current + 1 })}{" "}
           {run.wonBack
@@ -109,7 +109,7 @@ export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; tomor
         </p>
       )}
       {run.playedToday && tomorrow != null && (
-        <p className="text-body-sm font-bold" data-testid={`${tid}-tomorrow`}>
+        <p className="text-balance text-body-sm font-bold" data-testid={`${tid}-tomorrow`}>
           {t(`run.tomorrow.${game}`, { count: tomorrow })} {t("run.in", { time })}
         </p>
       )}
