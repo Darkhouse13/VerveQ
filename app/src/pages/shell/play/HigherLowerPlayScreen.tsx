@@ -26,6 +26,7 @@ import { StageScore } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
+import { NextTodayFor } from "@/components/shell/play/result/NextTodayFor";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
 import { firstThing } from "@/components/shell/play/result/firstThing";
 import { MetricsPanel } from "@/components/shell/play/ambient";
@@ -682,6 +683,7 @@ export function HigherLowerResult({
               testId: "higher-lower-play-again",
             },
           )}
+          note={<NextTodayFor from={null} mode="higher-lower" gamesOnly />}
         />
       }
     />

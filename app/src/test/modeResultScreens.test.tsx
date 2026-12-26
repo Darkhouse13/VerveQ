@@ -17,6 +17,9 @@ vi.mock("convex/react", () => ({
   useMutation: () => async () => ({}),
 }));
 
+const today = vi.hoisted(() => ({ next: { kind: "game", game: "older", route: "/whos-older" } as { kind: string; game?: string; route: string } }));
+vi.mock("@/components/shell/play/result/useNextToday", () => ({ useNextToday: () => today.next }));
+
 import { CareerPathClassicResult, CareerPathLadderResult } from "@/components/shell/play/careerPath/CareerPathParts";
 import { GridResult } from "@/components/shell/play/grid/GridResult";
 import { HigherLowerResult } from "@/pages/shell/play/HigherLowerPlayScreen";
@@ -79,6 +82,29 @@ describe("Career Path result screens", () => {
     expectSinglePrimaryShare(root, "career-path-share");
     expect(screen.getByTestId("career-path-play-again")).toBeInTheDocument();
     expect(screen.getByTestId("career-path-ladder-answers").tagName).toBe("DETAILS");
+  });
+});
+
+describe("the way to today's games, from the games without a day", () => {
+  const ends: [string, ReactNode, string][] = [
+    ["Career Path", <CareerPathClassicResult correct={false} answerName="Geremi" score={0} onShare={noop} onNext={noop} onAccount={noop} />, "career-path-share"],
+    ["Higher or Lower", <HigherLowerResult score={0} poolExhausted={false} onShare={noop} onPlayAgain={noop} />, "higher-lower-share"],
+  ];
+  afterEach(() => {
+    today.next = { kind: "game", game: "older", route: "/whos-older" };
+  });
+
+  it.each(ends)("%s: the next one, under the game's own buttons", (_, end, lastButton) => {
+    renderIn(end);
+    const card = screen.getByTestId("result-next-today");
+    expect(card).toHaveAttribute("href", "/whos-older");
+    expect(screen.getByTestId(lastButton).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it.each(ends)("%s: nothing once today's are all played", (_, end) => {
+    today.next = { kind: "home", route: "/home" };
+    renderIn(end);
+    expect(screen.queryByTestId("result-next-today")).toBeNull();
   });
 });
 

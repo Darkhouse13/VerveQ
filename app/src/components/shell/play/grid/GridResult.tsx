@@ -12,6 +12,7 @@ import { Grid3x3, RotateCcw, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
+import { NextTodayFor } from "@/components/shell/play/result/NextTodayFor";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
 
 export interface GridResultProps {
@@ -76,6 +77,7 @@ export function GridResult({
               testId: "grid-review",
             },
           ]}
+          note={<NextTodayFor from={null} mode="verve-grid" gamesOnly />}
         />
       }
       footer={<p className="text-meta text-muted-foreground text-center">{t("grid.noAnswersRevealed")}</p>}

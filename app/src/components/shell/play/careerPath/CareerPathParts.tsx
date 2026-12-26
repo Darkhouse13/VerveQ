@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
+import { NextTodayFor } from "@/components/shell/play/result/NextTodayFor";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
 import { firstThing } from "@/components/shell/play/result/firstThing";
 import { RevealedAnswer, VerdictBadge } from "@/components/shell/play/StageSignals";
@@ -120,6 +121,7 @@ export function CareerPathClassicResult({
               testId: "career-path-next",
             },
           )}
+          note={<NextTodayFor from={null} mode="career-path" gamesOnly />}
         />
       }
       footer={onAccount ? <GuestFooter onAccount={onAccount} /> : undefined}
@@ -192,6 +194,7 @@ export function CareerPathLadderResult({
               testId: "career-path-change-mode",
             },
           ]}
+          note={<NextTodayFor from={null} mode="career-path-ladder" gamesOnly />}
         />
       }
       details={

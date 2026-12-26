@@ -17,17 +17,15 @@ import { Check, Minus, RotateCcw, Share2, TrendingDown, TrendingUp, X } from "lu
 import { StageFrame, type StageMode } from "@/components/shell/play/PlayStage";
 import { ClaimNamePrompt } from "@/components/shell/onboarding/ClaimNamePrompt";
 import { useUtcMidnightCountdown } from "@/hooks/useUtcMidnightCountdown";
-import { track } from "@/lib/analytics";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { getTodayUTC, isWorldCupEditionActive } from "../../../../../convex/lib/daily";
 import { api } from "../../../../../convex/_generated/api";
 import { ResultDetails, ResultScreen } from "./ResultScreen";
 import { HeroPill, ResultHero } from "./ResultHero";
-import { NextTodayCard, ResultActions, type ResultAction } from "./ResultActions";
+import { NextTodayFor } from "./NextTodayFor";
+import { ResultActions, type ResultAction } from "./ResultActions";
 import { firstThing } from "./firstThing";
-import { useNextToday } from "./useNextToday";
-import type { TodayGame } from "./nextToday";
 import { answerGrid, resultShareUrl, useResultShare, type ShareMode } from "./shareResult";
 
 // ── Result shapes (what each play loop hands its screen) ──────────────────
@@ -159,20 +157,6 @@ export function NextDailyCountdown({ className }: { className?: string }) {
     <p className={cn("text-center text-body-sm text-muted-foreground tabular-nums", className)} data-testid="next-daily-countdown">
       {t("result.nextDailyIn", { time })}
     </p>
-  );
-}
-
-/** "Next today" — the next unfinished daily, then Home. */
-export function NextTodayFor({ from, mode }: { from: TodayGame | null; mode: ShareMode }) {
-  const target = useNextToday(from);
-  return (
-    <NextTodayCard
-      target={target}
-      testId="result-next-today"
-      onFollow={() =>
-        track("daily_next_today_clicked", { from: mode, to: target.kind === "game" ? target.game : "home" })
-      }
-    />
   );
 }
 
