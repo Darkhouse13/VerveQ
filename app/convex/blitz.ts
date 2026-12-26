@@ -1,6 +1,6 @@
 import { clampBoardLimit } from "./lib/boardLimit";
 import { mutation, query, type MutationCtx } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import {
@@ -8,6 +8,8 @@ import {
   isBoardEligibleUserDoc,
 } from "./lib/authz";
 import { assertClientSport } from "./lib/sports";
+import quizEase from "./data/quizEase.json";
+import { BLITZ_LOOK_BACK_RUNS, planBlitz } from "./lib/quizPick";
 import { pickQuestionPool, planQuestionSequence } from "./lib/imageQuestions";
 import { internal } from "./_generated/api";
 import {
@@ -34,6 +36,8 @@ import {
   isStandardMcqQuestion,
 } from "./lib/mcqEligibility";
 
+type BlitzDifficulty = "easy" | "intermediate";
+
 const BLITZ_DURATION_MS = 60_000; // 60 seconds
 const WRONG_PENALTY_MS = 3_000;   // -3s on wrong
 const CORRECT_POINTS = 100;
@@ -51,15 +55,56 @@ const FINALIZE_GRACE_MS = 3_000;
 // getQuestion falls back to the collect path if a run somehow outlives its plan.
 const BLITZ_PLANNED_QUESTIONS = 60;
 
-/** The playable blitz pool for a sport (full intermediate slice, MCQs only). */
-async function collectBlitzCandidates(ctx: MutationCtx, sport: string) {
+/** One label's playable questions (MCQs only), read in full. */
+async function collectBlitzCandidates(ctx: MutationCtx, sport: string, difficulty: BlitzDifficulty = "intermediate") {
   const allQuestions = await ctx.db
     .query("quizQuestions")
     .withIndex("by_sport_difficulty", (q) =>
-      q.eq("sport", sport).eq("difficulty", "intermediate"),
+      q.eq("sport", sport).eq("difficulty", difficulty),
     )
     .collect();
   return allQuestions.filter(isStandardMcqQuestion);
+}
+
+/**
+ * The same questions from the label's catalog: one small doc instead of every
+ * question. No catalog yet → full collect, which also writes it; a stale one is
+ * refreshed in the background. Serving re-checks every question, so one removed
+ * since the catalog was built is skipped, never served.
+ */
+async function blitzSlice(ctx: MutationCtx, sport: string, difficulty: BlitzDifficulty) {
+  const catalog = await readCatalog(ctx, sport, "quiz", difficulty);
+  if (catalog && catalog.entries.length > 0) {
+    if (Date.now() - catalog.builtAt > CATALOG_MAX_AGE_MS) {
+      await claimCatalogRefresh(ctx, catalog._id);
+      await ctx.scheduler.runAfter(0, internal.questionCatalog.rebuildSlice, { sport, mode: "quiz", difficulty });
+    }
+    return catalogAsCandidates(catalog.entries);
+  }
+  const entries = toCatalogEntries(await collectBlitzCandidates(ctx, sport, difficulty));
+  if (!catalog) await writeCatalog(ctx, sport, "quiz", difficulty, entries);
+  return catalogAsCandidates(entries);
+}
+
+/** Football climbs from easy to hard (lib/quizPick.ts); the rest is a plain draw. */
+async function planBlitzRun(ctx: MutationCtx, sport: string, userId: Id<"users">): Promise<string[]> {
+  const middle = await blitzSlice(ctx, sport, "intermediate");
+  if (sport === "football") {
+    const easy = await blitzSlice(ctx, sport, "easy");
+    const lastRuns = await ctx.db
+      .query("blitzSessions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(BLITZ_LOOK_BACK_RUNS);
+    const plan = planBlitz(
+      [...easy, ...middle].map((q) => ({ checksum: q.checksum, image: Boolean(q.imageUrl) })),
+      quizEase as Record<string, number>,
+      lastRuns.flatMap((run) => run.usedChecksums),
+      BLITZ_PLANNED_QUESTIONS,
+    );
+    if (plan) return plan;
+  }
+  return planQuestionSequence(middle, BLITZ_PLANNED_QUESTIONS);
 }
 
 /** The client-facing question payload (correctAnswer/explanation withheld). */
@@ -110,58 +155,21 @@ export const start = mutation({
     await assertSessionUser(ctx, userId);
     assertClientSport(sport);
 
-    // Blitz plays the ranked quiz's "intermediate" slice (standard MCQs), so
-    // it plans from that slice's catalog: one small doc instead of every
-    // question. Same eligible set, same draw. No catalog yet → full collect,
-    // which also writes it; a stale one is refreshed in the background.
-    // Serving re-checks every question (getQuestion / below), so a question
-    // removed since the catalog was built is skipped, never served.
-    const catalog = await readCatalog(ctx, sport, "quiz", "intermediate");
-    let candidates: Doc<"quizQuestions">[] | null = null;
-    let plannedChecksums: string[];
-    if (catalog && catalog.entries.length > 0) {
-      plannedChecksums = planQuestionSequence(
-        catalogAsCandidates(catalog.entries),
-        BLITZ_PLANNED_QUESTIONS,
-      );
-      if (Date.now() - catalog.builtAt > CATALOG_MAX_AGE_MS) {
-        await claimCatalogRefresh(ctx, catalog._id);
-        await ctx.scheduler.runAfter(0, internal.questionCatalog.rebuildSlice, {
-          sport,
-          mode: "quiz",
-          difficulty: "intermediate",
-        });
-      }
-    } else {
-      candidates = await collectBlitzCandidates(ctx, sport);
-      plannedChecksums = planQuestionSequence(candidates, BLITZ_PLANNED_QUESTIONS);
-      if (!catalog) {
-        await writeCatalog(ctx, sport, "quiz", "intermediate", toCatalogEntries(candidates));
-      }
-    }
+    const plannedChecksums = await planBlitzRun(ctx, sport, userId);
 
     let firstQuestion = null;
     let usedChecksums: string[] = [];
     let currentChecksum: string | undefined;
     if (withFirstQuestion && plannedChecksums.length > 0) {
       let firstPick: Doc<"quizQuestions"> | null = null;
-      if (candidates) {
-        firstPick = candidates.find((c) => c.checksum === plannedChecksums[0]) ?? null;
-      } else {
-        for (const checksum of plannedChecksums.slice(0, 5)) {
-          const doc = await ctx.db
-            .query("quizQuestions")
-            .withIndex("by_checksum", (q) => q.eq("checksum", checksum))
-            .first();
-          if (
-            doc &&
-            doc.sport === sport &&
-            doc.difficulty === "intermediate" &&
-            isStandardMcqQuestion(doc)
-          ) {
-            firstPick = doc;
-            break;
-          }
+      for (const checksum of plannedChecksums.slice(0, 5)) {
+        const doc = await ctx.db
+          .query("quizQuestions")
+          .withIndex("by_checksum", (q) => q.eq("checksum", checksum))
+          .first();
+        if (doc && doc.sport === sport && isStandardMcqQuestion(doc)) {
+          firstPick = doc;
+          break;
         }
       }
       if (firstPick) {
@@ -356,6 +364,14 @@ export const submitAnswer = mutation({
   },
 });
 
+/** The player's best score in the runs saved before `before`; null when there is none. */
+async function bestBefore(ctx: MutationCtx, userId: Id<"users">, sport: string, before: number) {
+  // The keenest player has some 370 runs, a few numbers each.
+  const runs = await ctx.db.query("blitzScores").withIndex("by_user", (q) => q.eq("userId", userId)).order("desc").take(1000);
+  const scores = runs.filter((r) => r.sport === sport && r.playedAt < before).map((r) => r.score);
+  return scores.length ? Math.max(...scores) : null;
+}
+
 export const endGame = mutation({
   args: { sessionId: v.id("blitzSessions") },
   handler: async (ctx, { sessionId }) => {
@@ -372,6 +388,7 @@ export const endGame = mutation({
         score: session.score,
         correctCount: session.correctCount,
         wrongCount: session.wrongCount,
+        best: await bestBefore(ctx, session.userId, session.sport, session.scoreSavedAt),
       };
     }
 
@@ -381,6 +398,8 @@ export const endGame = mutation({
     if (!session.gameOver && !timeExpired) {
       throw new Error("Cannot save an unfinished Blitz session");
     }
+
+    const best = await bestBefore(ctx, session.userId, session.sport, now);
 
     // Record the run unconditionally. Persistence and PUBLICATION are separate
     // questions (FR-1B Part 4): the row is keyed on userId and belongs to the
@@ -423,6 +442,7 @@ export const endGame = mutation({
       score: session.score,
       correctCount: session.correctCount,
       wrongCount: session.wrongCount,
+      best,
     };
   },
 });

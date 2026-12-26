@@ -63,3 +63,61 @@ export function climb<T extends Candidate>(
   }
   return ten;
 }
+
+/**
+ * A Blitz run, the same climb against the clock. All 60 used to be drawn at
+ * random from one label: in a first run 42% of answers were right, and 104 of
+ * 154 people ended with three or fewer. The last step repeats until the plan is
+ * full; most people answer six, so the first eight are what they meet.
+ */
+export const BLITZ_STEPS: ReadonlyArray<{ image: boolean; from: number; to: number }> = [
+  { image: false, from: 74, to: 100 },
+  { image: false, from: 70, to: 100 },
+  { image: false, from: 70, to: 100 },
+  { image: true, from: 70, to: 100 },
+  { image: false, from: 65, to: 80 },
+  { image: false, from: 62, to: 75 },
+  { image: false, from: 60, to: 70 },
+  { image: false, from: 55, to: 68 },
+  { image: true, from: 70, to: 100 },
+  { image: false, from: 50, to: 62 },
+  { image: false, from: 50, to: 62 },
+  { image: false, from: 45, to: 58 },
+  { image: false, from: 45, to: 58 },
+  { image: false, from: 30, to: 55 },
+];
+
+/** What a player's last runs showed them is not asked again while there is anything else. */
+export const BLITZ_LOOK_BACK_RUNS = 12;
+
+/**
+ * `seen` is what the player met in their last runs, newest first. Null when a
+ * step has no question at all (another sport, a small bank): the caller then
+ * draws the old way.
+ */
+export function planBlitz(
+  pool: ReadonlyArray<{ checksum: string; image: boolean }>,
+  ease: Readonly<Record<string, number>>,
+  seen: readonly string[],
+  count: number,
+  random: () => number = Math.random,
+): string[] | null {
+  const metAt = new Map<string, number>();
+  seen.forEach((c, i) => metAt.has(c) || metAt.set(c, i));
+  const plan = new Set<string>();
+  while (plan.size < count) {
+    const step = BLITZ_STEPS[Math.min(plan.size, BLITZ_STEPS.length - 1)];
+    const fits = pool.filter((q) => {
+      const e = ease[q.checksum];
+      return e !== undefined && e >= step.from && e <= step.to && q.image === step.image && !plan.has(q.checksum);
+    });
+    if (!fits.length) return plan.size < BLITZ_STEPS.length ? null : [...plan];
+    const fresh = fits.filter((q) => !metAt.has(q.checksum));
+    plan.add(
+      fresh.length
+        ? fresh[Math.floor(random() * fresh.length)].checksum
+        : fits.reduce((a, b) => (metAt.get(b.checksum)! > metAt.get(a.checksum)! ? b : a)).checksum,
+    );
+  }
+  return [...plan];
+}

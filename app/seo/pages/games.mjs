@@ -338,7 +338,7 @@ ${moreGames("60-second-football-quiz")}`,
       faqs: [
         { q: "How long is the quiz?", a: "Exactly 60 seconds. Answer as many questions as you can before time runs out." },
         { q: "What happens if I get one wrong?", a: "A wrong answer takes 3 seconds off the clock, so blind guessing hurts your score." },
-        { q: "What kind of questions are there?", a: "Multiple-choice football trivia at intermediate difficulty: leagues, players, clubs, records and tournaments." },
+        { q: "What kind of questions are there?", a: "Multiple-choice football trivia: leagues, players, clubs, records and tournaments. The first questions are ones most fans know, then they get harder." },
       ],
     }),
   );

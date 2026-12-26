@@ -398,9 +398,7 @@
     "footer": "Guests can play every game. Create an account any time to keep your name and progress safe."
   },
   "claimName": {
-    "titleBoard": "You're not on the board yet",
     "title": "This run isn't saved to a name",
-    "bodyBoard": "Claim a name and this score goes on the board.",
     "body": "Claim a name and your streak and history stick with you.",
     "cta": "Claim my name",
     "dismiss": "Keep playing",
@@ -409,7 +407,6 @@
     "rule": "3–24 characters: lowercase letters, numbers, underscores.",
     "invalid": "Username must be 3-24 lowercase letters, numbers, or underscores.",
     "genericError": "Could not claim that name. Try another one.",
-    "doneOnBoard": "You're on the board as @{{handle}}.",
     "done": "Your name is @{{handle}}."
   },
   "authError": {

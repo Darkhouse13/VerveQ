@@ -398,9 +398,7 @@
     "footer": "Los invitados pueden jugar a todos los juegos. Crea una cuenta cuando quieras para mantener a salvo tu nombre y tu progreso."
   },
   "claimName": {
-    "titleBoard": "Aún no estás en la tabla",
     "title": "Esta partida no está guardada con un nombre",
-    "bodyBoard": "Reclama un nombre y esta puntuación entra en la tabla.",
     "body": "Reclama un nombre y tu racha y tu historial te acompañan.",
     "cta": "Reclamar mi nombre",
     "dismiss": "Seguir jugando",
@@ -409,7 +407,6 @@
     "rule": "3–24 caracteres: minúsculas, números y guiones bajos.",
     "invalid": "El nombre debe tener 3-24 minúsculas, números o guiones bajos.",
     "genericError": "No se pudo reclamar ese nombre. Prueba con otro.",
-    "doneOnBoard": "Estás en la tabla como @{{handle}}.",
     "done": "Tu nombre es @{{handle}}."
   },
   "authError": {

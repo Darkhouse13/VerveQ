@@ -93,10 +93,14 @@ describe("mode access gates", () => {
       db: {
         get: vi.fn(async () => usernameOnlyUser()),
         // blitz.start plans the run's question sequence up front: it reads
-        // the slice catalog (none here), then the pool; an empty pool still
-        // creates the session.
+        // the slice catalogs (none here), then the pool and the player's last
+        // runs; an empty pool still creates the session.
         query: vi.fn(() => ({
-          withIndex: () => ({ collect: async () => [], first: async () => null }),
+          withIndex: () => ({
+            collect: async () => [],
+            first: async () => null,
+            order: () => ({ take: async () => [] }),
+          }),
         })),
         insert,
       },

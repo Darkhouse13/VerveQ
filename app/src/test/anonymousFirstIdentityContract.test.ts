@@ -223,15 +223,13 @@ describe("FR-1B claim prompt", () => {
     expect(prompt).toMatch(/if \(!ANONYMOUS_FIRST_ENABLED\) return null;/);
   });
 
-  it("promises a board only where one exists", () => {
+  it("promises no board: no screen shows one", () => {
     // The solo modes' results live in one module (VerveQ ONE P3.1). The two
     // dailies ask for a name with their one card (`nameAsk`), not a second
-    // time at the foot; Blitz has a board, and its score row is on file.
+    // time at the foot.
     const results = read("../components/shell/play/result/ModeResults.tsx");
     const prompts = results.match(/<ClaimNamePrompt[^>]*\/>/g) ?? [];
-    expect(prompts).toEqual([
-      '<ClaimNamePrompt board="blitz" source="blitz" />',
-    ]);
+    expect(prompts).toEqual(['<ClaimNamePrompt source="blitz" />']);
   });
 
   /**
@@ -253,7 +251,7 @@ describe("FR-1B claim prompt", () => {
       const screens = JSON.parse(
         read(`../i18n/locales/${locale}/screens.json`),
       ) as { claimName: Record<string, string> };
-      const { title, body, titleBoard, bodyBoard } = screens.claimName;
+      const { title, body } = screens.claimName;
 
       expect(title, `${locale}.claimName.title names a board`).not.toMatch(
         BOARD_WORDS,
@@ -261,11 +259,6 @@ describe("FR-1B claim prompt", () => {
       expect(body, `${locale}.claimName.body names a board`).not.toMatch(
         BOARD_WORDS,
       );
-      // The Blitz variant is the one place a board may be named — if these
-      // stopped naming one, the board-eligible prompt would have gone vague
-      // instead of the Daily one going honest.
-      expect(titleBoard, `${locale}.claimName.titleBoard`).toMatch(BOARD_WORDS);
-      expect(bodyBoard, `${locale}.claimName.bodyBoard`).toMatch(BOARD_WORDS);
     }
   });
 

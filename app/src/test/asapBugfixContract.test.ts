@@ -292,9 +292,11 @@ describe("ASAP bugfix contracts", () => {
     const user = { _id: "stub_user", isAnonymous: true };
     const patch = vi.fn();
     const insert = vi.fn();
+    const earlier = [300, 900, 500].map((score) => ({ sport: "football", score, playedAt: now - 1e6 }));
     const ctx = {
       db: {
         get: async (id: string) => (id === "stub_user" ? user : session),
+        query: () => ({ withIndex: () => ({ order: () => ({ take: async () => earlier }) }) }),
         patch,
         insert,
       },
@@ -304,7 +306,7 @@ describe("ASAP bugfix contracts", () => {
       sessionId: "blitz_1",
     })) as Record<string, unknown>;
 
-    expect(res).toMatchObject({ score: 700, correctCount: 7, wrongCount: 1 });
+    expect(res).toMatchObject({ score: 700, correctCount: 7, wrongCount: 1, best: 900 });
     // FR-1B: the run is recorded for an anonymous player too. Persistence and
     // publication are separate — `getHighScores` decides who is LISTED, and
     // gating the insert here would have thrown the score away, leaving a later

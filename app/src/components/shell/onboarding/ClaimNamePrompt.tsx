@@ -16,17 +16,10 @@
  *    (`users.claimUsernameOnly`), so the score recorded seconds ago is the
  *    score that appears — there is no copy, migration, or backfill.
  *
- * Truthfulness: `board` names the public board the claim actually puts this
- * result on, and drives the copy. Passing it for a mode with no public board
- * would promise a listing that does not exist, so it is optional.
- *
- * The no-board copy must name NO board, and that is stricter than it sounds.
- * Its first version said results would "carry your name — on leaderboards, in
- * duels and arenas", which reads as generic but is the same false promise in
- * looser words: the Daily has no board of its own, so blind verification
- * O-FR1B refuted it. Per the owner ruling the no-board strings now speak only
- * to what a claim actually changes for a Daily player — the run becoming
- * attached to a name — and mention no board, leaderboard, duel or arena.
+ * Truthfulness: the copy names no board, leaderboard, duel or arena, because no
+ * game that shows this line has one a player can open. It speaks only of what a
+ * name changes: the run becomes attached to it. (Blitz used to promise "this
+ * score goes on the board" with no screen showing that board.)
  */
 import { useCallback, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,16 +37,11 @@ import { getEntrySource } from "@/lib/entrySource";
 const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
 
 interface ClaimNamePromptProps {
-  /**
-   * The public board this result lands on once a name exists. Omit for modes
-   * that have no public board — the copy then makes no board promise.
-   */
-  board?: "blitz";
   /** Mode slug, for the claim-conversion funnel. */
   source: string;
 }
 
-export function ClaimNamePrompt({ board, source }: ClaimNamePromptProps) {
+export function ClaimNamePrompt({ source }: ClaimNamePromptProps) {
   const { t } = useTranslation("screens");
   const { accountState, hasUsername, claimUsername } = useAuth();
   const [username, setUsername] = useState("");
@@ -112,12 +100,7 @@ export function ClaimNamePrompt({ board, source }: ClaimNamePromptProps) {
     return (
       <p className="flex items-center justify-center gap-1.5 text-center text-meta font-bold" role="status">
         <Check size={16} strokeWidth={3} aria-hidden="true" />
-        {board
-          ? t("claimName.doneOnBoard", {
-              defaultValue: "You're on the board as @{{handle}}.",
-              handle: claimed,
-            })
-          : t("claimName.done", {
+        {t("claimName.done", {
               defaultValue: "Your name is @{{handle}}.",
               handle: claimed,
             })}
@@ -130,11 +113,7 @@ export function ClaimNamePrompt({ board, source }: ClaimNamePromptProps) {
   // must not flash the ask at a returning user mid-settle.
   if (accountState !== "needsUsername" || hasUsername) return null;
 
-  const title = board
-    ? t("claimName.titleBoard", {
-        defaultValue: "You're not on the board yet",
-      })
-    : t("claimName.title", {
+  const title = t("claimName.title", {
         defaultValue: "This run isn't saved to a name",
       });
   const cta = t("claimName.cta", { defaultValue: "Claim my name" });
@@ -163,11 +142,7 @@ export function ClaimNamePrompt({ board, source }: ClaimNamePromptProps) {
     <Card padding="md" className="w-full" data-testid="claim-name-form">
       <p className="font-heading font-bold text-body text-center">{title}</p>
       <p className="text-body-sm text-muted-foreground text-center mt-1 mb-3">
-        {board
-          ? t("claimName.bodyBoard", {
-              defaultValue: "Claim a name and this score goes on the board.",
-            })
-          : t("claimName.body", {
+        {t("claimName.body", {
               defaultValue:
                 "Claim a name and your streak and history stick with you.",
             })}

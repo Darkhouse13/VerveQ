@@ -123,6 +123,7 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
       score: number;
       correctCount: number;
       wrongCount: number;
+      best: number | null;
     }) => {
       // Both finalize paths — the first attempt and the delayed retry below —
       // converge here with a server-confirmed score, and completeRun is
@@ -133,6 +134,7 @@ export function useSoloBlitz(onFinish: (result: BlitzResultData) => void): SoloB
         score: res.score,
         correctCount: res.correctCount,
         wrongCount: res.wrongCount,
+        best: res.best,
         answers: answered.current,
         sport,
       });

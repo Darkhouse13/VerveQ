@@ -10,6 +10,7 @@
  *   the run's details folded away → one quiet claim-name line.
  */
 import { useEffect, type ReactNode } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -81,6 +82,8 @@ export interface DailySurvivalResultData {
 
 export interface BlitzResultData {
   score: number;
+  /** The player's best before this run; null on a first one. */
+  best?: number | null;
   correctCount: number;
   wrongCount: number;
   answers?: ReadonlyArray<ReviewItem>;
@@ -533,6 +536,12 @@ export function DailySurvivalResult({ result, review, onExit }: DailyResultProps
 
 // ── Blitz ──────────────────────────────────────────────────────────────────
 
+/** What there is to beat, on the line that was already there. */
+function blitzCaption(t: TFunction<"play">, { score, best }: BlitzResultData) {
+  if (best == null) return t("result.pointsCaption");
+  return score > best ? t("result.pointsNewBest") : t("result.pointsToBeat", { best });
+}
+
 export function BlitzResult({
   result,
   onPlayAgain,
@@ -557,7 +566,7 @@ export function BlitzResult({
       <ResultScreen
         testId="blitz-result"
         hero={
-          <ResultHero eyebrow={t("result.eyebrow.blitz")} score={result.score} caption={t("result.pointsCaption")}>
+          <ResultHero eyebrow={t("result.eyebrow.blitz")} score={result.score} caption={blitzCaption(t, result)}>
             <HeroPill>{t("result.line.blitz", { correct: result.correctCount, wrong: result.wrongCount })}</HeroPill>
           </ResultHero>
         }
@@ -579,10 +588,7 @@ export function BlitzResult({
             />
           </ResultDetails>
         }
-        // Blitz HAS a public board, and this run's score row is already
-        // written — claiming a name is what makes it visible, at the score
-        // just set. So the board promise here is literally true.
-        footer={<ClaimNamePrompt board="blitz" source="blitz" />}
+        footer={<ClaimNamePrompt source="blitz" />}
       />
     </ResultFrame>
   );

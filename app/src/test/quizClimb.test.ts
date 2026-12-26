@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { QUIZ_STEPS, climb } from "../../convex/lib/quizPick";
+import { BLITZ_STEPS, QUIZ_STEPS, climb, planBlitz } from "../../convex/lib/quizPick";
 import { seededShuffle } from "../../convex/lib/daily";
 
 const ease = JSON.parse(readFileSync("convex/data/quizEase.json", "utf8")) as Record<string, number>;
@@ -62,5 +62,35 @@ describe("the Daily Quiz climbs from easy to hard", () => {
     expect(src).toContain("if (ten) return ten;");
     expect(src.match(/await pickDailyQuiz\(/g)).toHaveLength(1);
     expect(src.match(/MAX_IMAGE_QUESTIONS = 2/g)).toHaveLength(1);
+  });
+});
+
+describe("a Blitz run climbs too", () => {
+  const cards = pool.map((q) => ({ checksum: q.checksum, image: Boolean(q.imageId) }));
+
+  it("starts with questions most people get, sixty different ones", () => {
+    for (let i = 0; i < 40; i++) {
+      const plan = planBlitz(cards, known, [], 60)!;
+      expect(new Set(plan).size).toBe(60);
+      plan.forEach((c, k) => {
+        const step = BLITZ_STEPS[Math.min(k, BLITZ_STEPS.length - 1)];
+        expect(known[c]).toBeGreaterThanOrEqual(step.from);
+        expect(known[c]).toBeLessThanOrEqual(step.to);
+      });
+    }
+    expect(BLITZ_STEPS.slice(0, 3).every((s) => s.from >= 70 && !s.image)).toBe(true);
+  });
+
+  it("does not ask again what the last runs asked, and then the longest ago first", () => {
+    const first = planBlitz(cards, known, [], 14)!;
+    expect(planBlitz(cards, known, first, 14)!.some((c) => first.includes(c))).toBe(false);
+    // Everything met before: the opening question is the one met longest ago.
+    const easiest = cards.filter((q) => !q.image && known[q.checksum] >= BLITZ_STEPS[0].from).map((q) => q.checksum);
+    expect(planBlitz(cards, known, easiest, 14)![0]).toBe(easiest.at(-1));
+  });
+
+  it("leaves a bank it knows too little about to the plain draw", () => {
+    expect(planBlitz(cards, {}, [], 60)).toBeNull();
+    expect(planBlitz([], known, [], 60)).toBeNull();
   });
 });

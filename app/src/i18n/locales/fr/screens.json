@@ -398,9 +398,7 @@
     "footer": "Les invités peuvent jouer à tous les jeux. Crée un compte quand tu veux pour garder ton pseudo et ta progression en sécurité."
   },
   "claimName": {
-    "titleBoard": "Tu n'es pas encore au classement",
     "title": "Cette partie n'est associée à aucun nom",
-    "bodyBoard": "Choisis un nom et ce score entre au classement.",
     "body": "Choisis un nom et ta série et ton historique te suivent.",
     "cta": "Choisir mon nom",
     "dismiss": "Continuer à jouer",
@@ -409,7 +407,6 @@
     "rule": "3–24 caractères : minuscules, chiffres, tirets bas.",
     "invalid": "Le pseudo doit faire 3-24 minuscules, chiffres ou tirets bas.",
     "genericError": "Impossible de réserver ce nom. Essaie-en un autre.",
-    "doneOnBoard": "Tu es au classement sous @{{handle}}.",
     "done": "Ton nom est @{{handle}}."
   },
   "authError": {

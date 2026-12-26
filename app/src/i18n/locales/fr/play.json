@@ -757,6 +757,8 @@
     "seconds": "{{value}} s",
     "pts": "{{score}} pts",
     "pointsCaption": "Points",
+    "pointsToBeat": "Points · ton record : {{best}}",
+    "pointsNewBest": "Points · nouveau record",
     "nextDailyIn": "Prochain défi dans {{time}}",
     "rating": {
       "up": "Classement +{{change}}",

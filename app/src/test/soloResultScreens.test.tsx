@@ -302,6 +302,22 @@ describe("what a run leaves behind", () => {
     expect(list.textContent).toContain("You said Germany");
   });
 
+  it("60 Seconds says what there is to beat, and when it was beaten", () => {
+    const end = (score: number, best: number | null) => {
+      const { container, unmount } = render(
+        <MemoryRouter>
+          <BlitzResult result={{ score, best, correctCount: 1, wrongCount: 1, sport: "football" }} onPlayAgain={() => {}} onExit={() => {}} />
+        </MemoryRouter>,
+      );
+      const said = container.textContent!;
+      unmount();
+      return said;
+    };
+    expect(end(700, 900)).toContain("your best: 900");
+    expect(end(1000, 900)).toContain("new best");
+    expect(end(700, null)).not.toMatch(/best/);
+  });
+
   it("after a zero, another go is the first button", () => {
     render(
       <MemoryRouter>

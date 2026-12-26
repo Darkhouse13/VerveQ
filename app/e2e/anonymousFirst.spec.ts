@@ -142,7 +142,7 @@ test.describe("FR-1B anonymous-first", () => {
     // The score is readable BEFORE anything is asked — the prompt never blocks it.
     await page.screenshot({ path: `${SHOTS}/g1-blitz-result.png`, fullPage: true });
     await expect(
-      page.getByText(/you're not on the board yet/i).first(),
+      page.getByText(/this run isn't saved to a name/i).first(),
     ).toBeVisible();
 
     // One quiet line until asked (VerveQ ONE P3.1); the form opens in place.
@@ -152,7 +152,7 @@ test.describe("FR-1B anonymous-first", () => {
     await page.getByTestId("claim-name-form").getByRole("button", { name: /claim my name/i }).click();
 
     await expect(
-      page.getByText(new RegExp(`on the board as @${name}`, "i")),
+      page.getByText(new RegExp(`your name is @${name}`, "i")),
     ).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: `${SHOTS}/g2-claimed.png`, fullPage: true });
 
