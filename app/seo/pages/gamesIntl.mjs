@@ -280,7 +280,8 @@ ${cta("/blitz?ref=seo_blitz_fr", "Lancer le chrono")}
 ${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
 <h2>Comment ça marche</h2>
 <ul>
-<li><strong>Un code, autant de joueurs que tu veux.</strong> En 1 contre 1 ou toute l'équipe.</li>
+<li><strong>Un code, jusqu'à cinq joueurs.</strong> En 1 contre 1, en 2 contre 2 ou chacun pour soi.</li>
+<li><strong>Trois manches de dix questions.</strong> Que du foot, les plus faciles d'abord. Tu peux changer le nombre de manches ou ajouter d'autres sujets.</li>
 <li><strong>Mêmes questions.</strong> Personne n'a la série facile.</li>
 <li><strong>Tableau des scores en direct.</strong></li>
 <li><strong>Un pseudo suffit.</strong> Pas d'e-mail ni de mot de passe.</li>
@@ -288,6 +289,7 @@ ${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
     faqs: [
       { q: "Comment jouer à un quiz foot avec des amis en ligne ?", a: "Ouvre une salle sur VerveQ et partage le code. Vous répondez aux mêmes questions en direct et le tableau des scores désigne le vainqueur." },
       { q: "Mon ami doit-il créer un compte ?", a: "Non, il choisit un pseudo et rejoint avec le code." },
+      { q: "Combien de temps dure une partie ?", a: "Trois manches de dix questions, avec 10 secondes pour chacune. En ouvrant la salle, tu peux choisir de une à huit manches et de 5 à 15 questions par manche." },
     ],
   });
   out.push(
@@ -451,7 +453,8 @@ ${cta("/blitz?ref=seo_blitz_es", "Empezar el reto")}
 ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
 <h2>Cómo funciona</h2>
 <ul>
-<li><strong>Un código, cualquier tamaño de grupo.</strong> 1 contra 1 o todo el equipo.</li>
+<li><strong>Un código, hasta cinco jugadores.</strong> 1 contra 1, 2 contra 2 o todos contra todos.</li>
+<li><strong>Tres rondas de diez preguntas.</strong> Todo fútbol, las más fáciles primero. Puedes cambiar las rondas o añadir otros temas.</li>
 <li><strong>Las mismas preguntas.</strong> Nadie tiene la tanda fácil.</li>
 <li><strong>Marcador en directo.</strong></li>
 <li><strong>Solo un nombre.</strong> Sin correo ni contraseña.</li>
@@ -459,6 +462,7 @@ ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
     faqs: [
       { q: "¿Cómo jugar un quiz de fútbol con amigos online?", a: "Abre una sala en VerveQ y comparte el código. Respondéis las mismas preguntas en directo y el marcador muestra quién ganó." },
       { q: "¿Mi amigo necesita una cuenta?", a: "No, elige un nombre y se une con el código." },
+      { q: "¿Cuánto dura una partida?", a: "Tres rondas de diez preguntas, con 10 segundos para cada una. Al abrir la sala puedes elegir de una a ocho rondas y de 5 a 15 preguntas por ronda." },
     ],
   });
   out.push(

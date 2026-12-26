@@ -9,12 +9,8 @@
  *    visitor gets one minted silently — no account screen before play. These
  *    surfaces key every write on `userId` and read no username, so this guard
  *    is exactly as strict as their handlers (`lib/authz.assertSessionUser`).
- *  - {@link UsernameOnlyRoute}: the SOCIAL set — surfaces where other humans
- *    see a name (Profile, Duels, Arena, Rivals, Crews). Anyone with a
- *    username — anonymous OR full — may pass. Visitors without one land on the
- *    ACCOUNT CHOOSER (sign in / create account / play as guest), preserving
- *    where they were headed via `?next=`. The bare username ask is reserved
- *    for the guest choice and invite flows (Arena codes, duel links).
+ *  - The SOCIAL set (rooms) has no guard: the screens are open, and the name the
+ *    others read is asked for at the moment a room is opened or entered.
  *  - {@link FullAccountRoute}: the ranked / full-account set (ranked Quiz &
  *    Survival, official Daily, live-ranked). Only non-anonymous accounts with a
  *    username pass. Anonymous + username users get a clean "create a full
@@ -57,10 +53,10 @@ function currentTarget(pathname: string, search: string): string {
  *
  * Failure is never a dead end: if minting is refused (the IP permit gate) the
  * visitor falls through to the ACCOUNT CHOOSER with `?next=` intact, which is
- * exactly where {@link UsernameOnlyRoute} would have sent them anyway.
+ * the one place with every way in.
  *
- * Behind {@link ANONYMOUS_FIRST_ENABLED}. With the flag OFF this guard IS
- * `UsernameOnlyRoute` — same gate, same redirect — so the routes below can be
+ * Behind {@link ANONYMOUS_FIRST_ENABLED}. With the flag OFF this guard asks
+ * for a username instead, so the routes below can be
  * switched over in one commit and shipped to a backend that has not been
  * deployed yet (see flags.ts for why that window exists).
  *
@@ -126,20 +122,6 @@ export function EarlyGuest() {
     void ensureSession();
   }, [ensureSession]);
   return null;
-}
-
-/** Casual/social modes: any user WITH a username (anonymous or full). */
-export function UsernameOnlyRoute({ children }: { children: ReactNode }) {
-  const { accountState, hasUsername } = useAuth();
-  const location = useLocation();
-
-  if (accountState === "loading") return <ShellLoader />;
-  if (hasUsername) return <>{children}</>;
-
-  const next = currentTarget(location.pathname, location.search);
-  // A room needs one thing: a name the others can read. Straight to it.
-  const to = location.pathname.startsWith(SHELL_ROUTES.arena) ? `${SHELL_ROUTES.welcome}?next=${encodeURIComponent(next)}` : accountChoiceUrl(next);
-  return <Navigate to={to} replace />;
 }
 
 /** Ranked/full-account modes: only non-anonymous accounts with a username. */

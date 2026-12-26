@@ -8,7 +8,7 @@
  *    accounts, and Sign Out (with a confirm dialog) — all relocated from Profile
  *    so account management lives in one place.
  *
- * The route guard (UsernameOnlyRoute) guarantees a server identity here, same as
+ * The route guard guarantees a server identity here, same as
  * Profile, so the account section always has a handle to show.
  */
 import { useState } from "react";

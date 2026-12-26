@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation } from "convex/react";
 import { Check, Minus, Plus } from "lucide-react";
 import { notify } from "@/lib/notify";
@@ -7,10 +7,11 @@ import { friendlyError } from "@/lib/errors";
 
 import { NeoCard } from "@/components/neo/NeoCard";
 import { NeoButton } from "@/components/neo/NeoButton";
-import { NeoBadge } from "@/components/neo/NeoBadge";
 import { FullscreenFlow } from "@/components/ui/fullscreen-flow";
 import { Card } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
+import { UsernameOnlyOnboarding } from "@/components/shell/onboarding/UsernameOnlyOnboarding";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { api } from "../../../convex/_generated/api";
 import {
@@ -88,6 +89,9 @@ export default function CreateArenaModal({
   const [perRound, setPerRound] = useState(ARENA_DEFAULT_PER_ROUND);
   const [subjects, setSubjects] = useState<string[]>([...ARENA_DEFAULT_CATEGORIES]);
   const [submitting, setSubmitting] = useState(false);
+  const { hasUsername } = useAuth();
+  // The others in the room read a name: asked for here, once the room is chosen.
+  const [naming, setNaming] = useState(false);
   const create = useMutation(api.challengeArenas.create);
 
   // You can't pick more subjects than there are rounds (extra subjects would
@@ -138,18 +142,44 @@ export default function CreateArenaModal({
     });
   };
 
-  const handleCreate = async () => {
-    if (submitting || configError) return;
+  const makeRoom = useCallback(async () => {
     setSubmitting(true);
     try {
       const result = await create({ mode, rounds, perRound, categories });
       onCreated(result.code);
     } catch (e) {
       notify.error(friendlyError(e, t("createArena.createError")));
+      setNaming(false);
     } finally {
       setSubmitting(false);
     }
+  }, [categories, create, mode, onCreated, perRound, rounds, t]);
+
+  const handleCreate = () => {
+    if (submitting || configError) return;
+    if (hasUsername) void makeRoom();
+    else setNaming(true);
   };
+
+  if (naming) {
+    return (
+      <FullscreenFlow
+        onClose={onClose}
+        onBack={() => setNaming(false)}
+        backLabel={t("createArena.backAria")}
+        title={t("createArena.title")}
+        closeLabel={t("createArena.closeAria")}
+        bodyClassName="flex flex-col justify-center px-5 py-2"
+      >
+        <UsernameOnlyOnboarding
+          heading={t("arenaHub.nameTitle", { ns: "shell" })}
+          subheading={t("arenaHub.nameBody", { ns: "shell" })}
+          submitLabel={t("createArena.createButton")}
+          onComplete={makeRoom}
+        />
+      </FullscreenFlow>
+    );
+  }
 
   return (
     <FullscreenFlow
@@ -184,16 +214,10 @@ export default function CreateArenaModal({
               <p className="font-heading font-bold text-body-sm leading-tight">
                 {t(`createArena.mode_${opt.key}_label`, { defaultValue: opt.label })}
               </p>
-              <p className="text-meta text-muted-foreground truncate leading-tight mt-0.5">
+              <p className="text-meta text-muted-foreground leading-tight mt-0.5">
                 {t(`createArena.mode_${opt.key}_desc`, { defaultValue: opt.description })}
               </p>
             </div>
-            <NeoBadge
-              color="muted"
-              size="sm"
-            >
-              {t("createArena.capacityMax", { count: opt.capacity })}
-            </NeoBadge>
           </NeoCard>
         ))}
       </div>

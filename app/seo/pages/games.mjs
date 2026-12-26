@@ -361,7 +361,8 @@ ${moreGames("60-second-football-quiz")}`,
 ${cta("/arena?ref=seo_duels", "Open a room — free")}</div>
 <h2>How it works</h2>
 <ul>
-<li><strong>One code, any group size.</strong> 1v1 or the whole five-a-side team.</li>
+<li><strong>One code, up to five players.</strong> One against one, two against two, or everyone for themselves.</li>
+<li><strong>Three rounds of ten questions.</strong> All football, easy ones first. You can change the rounds, or add other subjects.</li>
 <li><strong>Same questions for everyone.</strong> Nobody gets the easy set.</li>
 <li><strong>Live scoreboard.</strong> Points update as each round closes.</li>
 <li><strong>Just pick a name.</strong> No email or password needed to join.</li>
@@ -371,7 +372,8 @@ ${moreGames("football-duels")}`,
       faqs: [
         { q: "How can I play a football quiz with friends online?", a: "Open a room on VerveQ and share the code. Everyone answers the same football questions live, and the scoreboard shows who won." },
         { q: "Does my friend need an account?", a: "No. They pick a name and join with the room code." },
-        { q: "How many people can play?", a: "From two players to a whole group, in the same room." },
+        { q: "How many people can play?", a: "Two to five in the same room, or two teams of two." },
+        { q: "How long is a game?", a: "Three rounds of ten questions, with 10 seconds for each. When you open the room you can pick one to eight rounds, and 5 to 15 questions a round." },
         { q: "Is it free?", a: "Yes." },
       ],
     }),

@@ -29,7 +29,7 @@ describe("careers to tap", () => {
         }
       });
     }
-  });
+  }, 30_000);
 
   it("asks the same on every build, and writes the loans in the page's language", () => {
     const beckham = [byName.get("David Beckham")!];

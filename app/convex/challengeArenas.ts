@@ -6,6 +6,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
+import { drawRound } from "./lib/arenaDraw";
 import type { Doc, Id } from "./_generated/dataModel";
 import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
@@ -55,10 +56,11 @@ const ARENA_TTL_MS = 3 * 60 * 60 * 1000;
 const EXPIRE_BATCH_SIZE = 50;
 const RANK_BONUS = [50, 30, 20, 10, 10] as const;
 export const FOOTBALL_IMAGE_QUESTION_CAP = 2;
-// Base anti-repeat window (the default 5×10 arena = 2 full arenas). Custom
-// arenas grow the window to 2× their own question count so a single large
+// Base anti-repeat window: ten rooms of the default 3×10 (friends have played
+// nine in a row, 2026-12-26). Custom arenas grow the window to 2× their own
+// question count so a single large
 // arena can never overflow it (which would let just-seen questions repeat).
-export const RECENTLY_SEEN_WINDOW_COUNT = ARENA_ROUNDS * QUESTIONS_PER_ROUND * 2;
+export const RECENTLY_SEEN_WINDOW_COUNT = 300;
 export const RECENTLY_SEEN_WINDOW_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 function recentlySeenWindowForConfig(config: {
@@ -71,6 +73,8 @@ const INDEXED_POOL_PAGE_SIZE = 64;
 const INDEXED_POOL_MAX_READS = 192;
 const FOOTBALL_IMAGE_CANDIDATE_MAX_READS = 16;
 const SEED_BACKED_MAX_READS = 96;
+/** Questions read for one place of a round before a repeated answer is let through. */
+const POOL_TRIES = 6;
 const CHECKSUM_CURSOR_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789_";
 const NUMERIC_CURSOR_ALPHABET = "0123456789";
 // Tennis/basketball quiz checksums are 16-char hex hashes (no semantic prefix),
@@ -1152,6 +1156,55 @@ export const ARENA_SELECTABLE_CATEGORIES = Object.keys(
   ROUND_SPEC_REGISTRY,
 ) as Array<keyof typeof ROUND_SPEC_REGISTRY>;
 
+/** Where a subject's questions are, and which of them a room may ask (arenaPools.ts). */
+export function poolSourceOf(category: string): {
+  scopes: Array<{ sport: string; category?: string }>;
+  keep: (question: Question) => boolean;
+  mixesPictures: boolean;
+} {
+  const spec = ROUND_SPEC_REGISTRY[category];
+  if (!spec) throw new Error(`Unknown arena category: ${category}`);
+  return spec.kind === "football"
+    ? { scopes: [{ sport: "football" }], keep: isFootballQuizQuestion, mixesPictures: true }
+    : { scopes: spec.scopes, keep: spec.predicate, mixesPictures: !spec.noImageCap };
+}
+
+/** A round from the subject's daily list, or null where there is none to fill it. */
+async function pickFromPool(
+  ctx: Pick<MutationCtx, "db">,
+  category: string,
+  used: Set<string>,
+  recentlySeen: RecentlySeenMap,
+  seed: string,
+  perRound: number,
+): Promise<string[] | null> {
+  const pool = await ctx.db
+    .query("arenaPools")
+    .withIndex("by_category", (q) => q.eq("category", category))
+    .first();
+  if (!pool) return null;
+  const { keep } = poolSourceOf(category);
+  const picked: Question[] = [];
+  for (const place of drawRound(pool, perRound, seededRandom(`${seed}:pool`), used, recentlySeen)) {
+    let spare: Question | null = null;
+    let taken: Question | null = null;
+    // Not the same answer twice in a round: one would give the other away.
+    for (const checksum of place.slice(0, POOL_TRIES)) {
+      const question = await readQuestionByChecksum(ctx, checksum);
+      if (!question || !keep(question)) continue;
+      spare ??= question;
+      if (picked.some((other) => other.correctAnswer === question.correctAnswer)) continue;
+      taken = question;
+      break;
+    }
+    const question = taken ?? spare;
+    if (!question) return null;
+    picked.push(question);
+  }
+  for (const question of picked) used.add(question.checksum);
+  return picked.map((question) => question.checksum);
+}
+
 // Static guaranteed floor of questions a category can supply for one round —
 // the bundled fallback count (football is effectively unbounded). Used by config
 // validation so a config can never be accepted that the shipped content can't
@@ -1259,7 +1312,10 @@ export async function lockRoundQuestionSetsWith(
     // than one round yields a distinct, non-overlapping set each round (rather
     // than re-shuffling the identical pool against the same `used` set).
     const roundSeed = `${seed}:r${roundIndex}:${category}`;
-    if (spec.kind === "football") {
+    const fromPool = await pickFromPool(ctx, category, used, recentlySeen, roundSeed, perRound);
+    if (fromPool) {
+      rounds.push(fromPool);
+    } else if (spec.kind === "football") {
       rounds.push(
         await pickFootballChecksums(
           ctx,

@@ -11,6 +11,8 @@ crons.interval("expired-session-cleanup", { hours: 1 }, internal.maintenance.cle
 // Quiz slice catalogs (lib/questionCatalog) refresh on demand from
 // createSession — no cron; questionCatalog.rebuildAll stays for manual runs.
 crons.interval("async-duel-expiry", { hours: 1 }, internal.duels.expireStaleDuels, {});
+// The question lists the rooms draw from.
+crons.daily("arena-question-pools", { hourUTC: 0, minuteUTC: 10 }, internal.arenaPools.refreshAll, {});
 crons.interval("challenge-arena-expiry", { hours: 1 }, internal.challengeArenas.expireStaleArenas);
 // Founder ops: emails the prior UTC day's unique-player count (incl. guests).
 crons.daily("daily-active-users-email", { hourUTC: 0, minuteUTC: 30 }, internal.opsActiveUsers.emailDailyReport, {});

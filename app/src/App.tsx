@@ -33,7 +33,6 @@ import { isOnStaticPage } from "./lib/seoPages";
 import {
   EarlyGuest,
   SessionRoute,
-  UsernameOnlyRoute,
 } from "./components/shell/ShellRouteGuards";
 
 // The unified shell. Lazy so each screen stays out of the main bundle.
@@ -244,20 +243,10 @@ const AppRoutes = () => {
                 until they expire (72 h); delete them with the duels code. */}
             <Route path="/duels" element={<ModeEndedScreen mode="duels" />} />
             <Route path="/duels/history" element={<ModeEndedScreen mode="duels" />} />
-            {/* Arena entry hub — group challenge rooms (create / join by code),
-                distinct from Duels. Same server gate as the rooms themselves:
-                any user WITH a username (assertUsernameRequiredUser); logged-out
-                visitors onboard with ?next= back here instead of bouncing home. */}
-            <Route
-              path="/arena"
-              element={
-                <ShellGate>
-                  <UsernameOnlyRoute>
-                    <ArenaHubScreen />
-                  </UsernameOnlyRoute>
-                </ShellGate>
-              }
-            />
+            {/* Play with friends: open a room, or join by code. Open to anyone;
+                the name the others read is asked for when a room is opened
+                (CreateArenaModal) or entered (ArenaPlayScreen). */}
+            <Route path="/arena" element={<ShellGate><ArenaHubScreen /></ShellGate>} />
             {/* Forge, Rivals and Learn were retired 2026-11-27 (lighter plan;
                 ~0 use). Old links land on Play. */}
             <Route path="/forge" element={<LegacyRedirect to="/home" />} />

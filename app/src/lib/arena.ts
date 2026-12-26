@@ -27,7 +27,7 @@ export const ARENA_MAX_ROUNDS = 8;
 export const ARENA_MIN_PER_ROUND = 5;
 export const ARENA_MAX_PER_ROUND = 15;
 export const ARENA_MAX_TOTAL_QUESTIONS = 80;
-export const ARENA_DEFAULT_ROUNDS = 5;
+export const ARENA_DEFAULT_ROUNDS = 3;
 export const ARENA_DEFAULT_PER_ROUND = 10;
 
 // Selectable subjects, in canonical (default rotation) order. The backend
@@ -53,17 +53,9 @@ export const ARENA_CATEGORY_OPTIONS: Array<{
   { key: "video_games", label: "Video Games", emoji: "🎮", blurb: "Franchises, studios & icons" },
 ];
 
-// The subjects pre-selected for the default 5-round arena (matches the server's
-// DEFAULT_ROUND_CATEGORIES). Tennis/basketball are selectable but not on by
-// default. NOTE: must stay ≤ ARENA_DEFAULT_ROUNDS so the default config already
-// satisfies the "subjects ≤ rounds" rule.
-export const ARENA_DEFAULT_CATEGORIES = [
-  "football_quiz",
-  "general_knowledge",
-  "which_came_first",
-  "enterprise_logos",
-  "capital_cities",
-];
+// A room is about football unless its host says otherwise: with one football round
+// in five, the hosts who changed anything mostly took the other subjects out.
+export const ARENA_DEFAULT_CATEGORIES = ["football_quiz"];
 
 export type ArenaConfig = {
   rounds: number;

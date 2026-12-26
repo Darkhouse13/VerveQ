@@ -3,8 +3,9 @@
  * a friend sent. The room itself is `/arena/:code` (ArenaPlayScreen), which
  * keeps the code through picking a name.
  *
- * Behind UsernameOnlyRoute: the others in the room need a name to read, so a
- * visitor without one picks it first (`/welcome?next=/arena`).
+ * Open to anyone. The others in the room need a name to read: a visitor without
+ * one is asked when the room is made (CreateArenaModal) or entered. Asked for at
+ * the door, 19 of 64 people left without having seen what it was for.
  */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";

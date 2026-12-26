@@ -1,0 +1,54 @@
+/**
+ * Play with friends, as a stranger meets it (2026-12-26): the page shows at once,
+ * the name is asked for once a room is wanted, and a friend with the link needs
+ * nothing but a name of their own.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+const phone = { hasTouch: true, isMobile: true, locale: "en-GB" };
+const nameFor = (who: string) => `${who}_${Date.now().toString(36).slice(-6)}${Math.floor(Math.random() * 1000)}`;
+
+async function english(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem("verveq_lang_chosen", "1");
+    localStorage.setItem("i18nextLng", "en");
+  });
+}
+
+test.use({ actionTimeout: 20_000 });
+
+test("a stranger opens a room, a friend joins by its link, and they play", async ({ browser }) => {
+  test.setTimeout(75_000);
+  const host = await (await browser.newContext({ ...phone, viewport: { width: 320, height: 568 } })).newPage();
+  const friend = await (await browser.newContext({ ...phone, viewport: { width: 360, height: 640 } })).newPage();
+  await english(host);
+  await english(friend);
+
+  await host.goto("/arena");
+  const open = host.getByRole("button", { name: "Open a room" });
+  await expect(open).toBeInViewport({ ratio: 1, timeout: 45_000 });
+  await expect(host).toHaveURL(/\/arena$/);
+  await expect(host.locator("form")).toHaveCount(0);
+  await open.click();
+
+  const sheet = host.getByRole("dialog");
+  await sheet.getByRole("button", { name: "Open the room" }).click();
+  // Back keeps what was chosen; the way on is in view.
+  await expect(sheet.getByText("Pick a name for the room")).toBeVisible();
+  await sheet.getByRole("button", { name: "Back" }).click();
+  await sheet.getByRole("button", { name: "Open the room" }).click();
+  await sheet.getByRole("textbox").fill(nameFor("host"));
+  const create = sheet.getByRole("button", { name: "Open the room" });
+  await expect(create).toBeInViewport({ ratio: 1 });
+  await create.click();
+  await expect(host).toHaveURL(/\/arena\/[A-Z0-9]+$/, { timeout: 20_000 });
+
+  await friend.goto(new URL(host.url()).pathname);
+  await friend.getByRole("textbox").fill(nameFor("friend"), { timeout: 45_000 });
+  await friend.locator("form button[type=submit]").click();
+  await friend.getByRole("button", { name: "I'm ready" }).click();
+  await host.getByRole("button", { name: "Start the game" }).click();
+  for (const page of [host, friend]) {
+    await expect(page.locator(".at-opt").first()).toBeVisible({ timeout: 30_000 });
+  }
+});

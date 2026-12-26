@@ -267,10 +267,9 @@
   "createArena": {
     "createError": "No se pudo abrir la sala. Inténtalo de nuevo.",
     "closeAria": "Cerrar",
+    "backAria": "Atrás",
     "title": "Abrir una sala",
     "pickModeHint": "Elige un modo. Obtendrás un código para compartir con tus amigos.",
-    "capacityMax_one": "máx. {{count}}",
-    "capacityMax_other": "máx. {{count}}",
     "creating": "Creando…",
     "createButton": "Abrir la sala",
     "mode_1v1_label": "1v1",

@@ -377,6 +377,7 @@ class FakeDb {
       "arenas",
       "arenaAnswers",
       "arenaRecentlySeenQuestions",
+      "arenaPools",
       "quizQuestions",
     ]) {
       this.tables.set(table, new Map());

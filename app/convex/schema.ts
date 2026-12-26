@@ -876,6 +876,14 @@ export default defineSchema({
     "questionIndex",
   ]),
 
+  // The questions a room can ask, per subject: ids, easiest first (arenaPools.ts). Rebuilt daily.
+  arenaPools: defineTable({
+    category: v.string(),
+    words: v.array(v.string()),
+    pictures: v.array(v.string()),
+    builtAt: v.number(),
+  }).index("by_category", ["category"]),
+
   arenaRecentlySeenQuestions: defineTable({
     userId: v.id("users"),
     checksum: v.string(),

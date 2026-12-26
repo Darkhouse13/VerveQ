@@ -267,10 +267,9 @@
   "createArena": {
     "createError": "Impossible d'ouvrir le salon. Réessaie.",
     "closeAria": "Fermer",
+    "backAria": "Retour",
     "title": "Ouvrir un salon",
     "pickModeHint": "Choisis un mode. Tu recevras un code à partager avec tes amis.",
-    "capacityMax_one": "{{count}} max",
-    "capacityMax_other": "{{count}} max",
     "creating": "Création…",
     "createButton": "Ouvrir le salon",
     "mode_1v1_label": "1v1",

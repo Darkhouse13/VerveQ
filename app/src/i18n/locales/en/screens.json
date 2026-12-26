@@ -267,10 +267,9 @@
   "createArena": {
     "createError": "Couldn't open the room. Try again.",
     "closeAria": "Close",
+    "backAria": "Back",
     "title": "Open a room",
     "pickModeHint": "Pick a mode. You'll get a code to share with friends.",
-    "capacityMax_one": "{{count}} max",
-    "capacityMax_other": "{{count}} max",
     "creating": "Creating…",
     "createButton": "Open the room",
     "mode_1v1_label": "1v1",

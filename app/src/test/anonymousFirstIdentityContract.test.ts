@@ -50,14 +50,6 @@ const SESSION_ROUTES = [
 /** The retired v1 result pages: redirects now, gated by nothing. */
 const RETIRED_RESULT_ROUTES = ["/results", "/daily-results", "/blitz-results"];
 
-/** Routes whose tier FR-1B deliberately did NOT move. */
-const UNCHANGED_TIERS: Array<[string, string]> = [
-  // Ranked Quiz/Survival, Forge and Duels left 2026-11-27 (lighter plan).
-  ["/arena", "UsernameOnlyRoute"],
-  // Profile left 2026-12-25: a nameless guest has a streak to see there too.
-  // The page itself sends a visitor without any session to the chooser.
-];
-
 /**
  * The JSX for one route. Routes are written both inline (one line) and
  * expanded over several lines, so match from the `path=` line up to the start
@@ -96,9 +88,10 @@ describe("FR-1B route tiers (source contract)", () => {
     }
   });
 
-  it("leaves ranked, Forge and the social surfaces at their existing tiers", () => {
-    for (const [path, guard] of UNCHANGED_TIERS) {
-      expect(routeBlock(path), `${path} should stay ${guard}`).toContain(guard);
+  it("shows the friends page to anyone, and asks for the name when a room is made or entered", () => {
+    expect(routeBlock("/arena")).not.toMatch(/(Session|UsernameOnly|FullAccount)Route/);
+    for (const file of ["src/pages/arena/CreateArenaModal.tsx", "src/pages/shell/play/ArenaPlayScreen.tsx"]) {
+      expect(readFileSync(file, "utf8")).toContain("<UsernameOnlyOnboarding");
     }
   });
 

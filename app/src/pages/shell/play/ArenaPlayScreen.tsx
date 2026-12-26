@@ -34,6 +34,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { QuestionImage } from "@/components/QuestionImage";
 import { useAuth } from "@/contexts/AuthContext";
+import { abandonRun, completeRun, noteQuestionAnswered, startRun } from "@/lib/gameAnalytics";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import type { FunctionReturnType } from "convex/server";
@@ -213,6 +214,18 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
       document.removeEventListener("visibilitychange", beat);
     };
   }, [arenaId, roomOpen, heartbeatMut]);
+
+  // Counted like any other game, from the first countdown to the last round.
+  const { accountState } = useAuth();
+  const phaseNow = room?.phase;
+  const mine = room?.players.find((p) => p.userId === userId && !p.left);
+  const myScore = mine?.totalScore;
+  useEffect(() => {
+    if (!arenaId || myScore === undefined) return;
+    if (phaseNow === "final") completeRun(arenaId, { score: myScore });
+    else if (phaseNow !== "lobby" && phaseNow !== "abandoned") startRun(arenaId, "arena", { accountState, startTrigger: "user_action" });
+  }, [arenaId, phaseNow, myScore, accountState]);
+  useEffect(() => () => abandonRun(arenaId), [arenaId]);
 
   useEffect(() => {
     if (room !== null) return;
@@ -515,6 +528,9 @@ function useArenaAnswer(room: Room) {
     question?.kind === "which_came_first" || question?.category === "which_came_first";
   const isLogo = !!question?.imageUrl;
   const locked = myAnswered !== null;
+  useEffect(() => {
+    if (locked) noteQuestionAnswered(room.arenaId);
+  }, [locked, qKey, room.arenaId]);
   const selected = pending ?? myAnswered;
   const options =
     question && "options" in question && Array.isArray(question.options) ? question.options : [];

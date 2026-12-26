@@ -248,10 +248,8 @@ describe("gating routes through the chooser (source contract)", () => {
   const guards = read("../components/shell/ShellRouteGuards.tsx");
   const app = read("../App.tsx");
 
-  it("UsernameOnlyRoute sends logged-out visitors to the account chooser, not the username ask", () => {
-    expect(guards).toMatch(
-      /UsernameOnlyRoute[\s\S]{0,700}accountChoiceUrl\(next\)/,
-    );
+  it("a guest who cannot be signed in lands on the account chooser, not the username ask", () => {
+    expect(guards).toMatch(/mintFailed\) return <Navigate to=\{accountChoiceUrl\(next\)/);
     expect(guards).not.toContain("welcomeUrl");
   });
 
