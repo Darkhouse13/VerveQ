@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { visitContext } from "@/lib/visitContext";
 import { endAsk, noteHandoffTap } from "@/lib/endAsk";
 
@@ -7,16 +7,22 @@ const setUa = (ua: string) => Object.defineProperty(navigator, "userAgent", { co
 
 describe("visitContext", () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("says which release is running, as git shortens it", () => {
+    vi.stubEnv("VITE_RELEASE_SHA", "3235fc72f3e4ac817517c04ac38e043156873e0c");
+    expect(visitContext(IG, "2026-12-24").release).toBe("3235fc7");
+  });
 
   it("counts different days, not page loads", () => {
-    expect(visitContext(IG, "2026-12-24")).toEqual({ platform: "android", in_app: true, visit_day_number: 1 });
+    expect(visitContext(IG, "2026-12-24")).toEqual({ platform: "android", in_app: true, visit_day_number: 1, release: null });
     expect(visitContext(IG, "2026-12-24").visit_day_number).toBe(1);
     expect(visitContext(IG, "2026-12-26").visit_day_number).toBe(2);
   });
 
   it("says unknown rather than one when what is stored cannot be read", () => {
     localStorage.setItem("vq.visitDays", "{broken");
-    expect(visitContext("Mozilla/5.0 (X11; Linux x86_64)", "2026-12-24")).toEqual({ platform: "desktop", in_app: false, visit_day_number: null });
+    expect(visitContext("Mozilla/5.0 (X11; Linux x86_64)", "2026-12-24")).toEqual({ platform: "desktop", in_app: false, visit_day_number: null, release: null });
   });
 });
 
