@@ -9,7 +9,7 @@ import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { allAnswers } from "./lib/gridAnswers";
 import { countMen, famousNamed, fits, known, plainWords, rightMan, sameMan, typedWords, weight } from "./lib/gridPeople";
-import { axisNames, closest, familiar, unseen } from "./lib/gridWanted";
+import { axisNames, closest, enough, familiar, unseen } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -19,6 +19,7 @@ import {
   DEFAULT_DIFFICULTY,
   difficultyArg,
   difficultyFallbackChain,
+  tiersUpFrom,
   type DifficultyLevel,
 } from "./lib/gameDifficulty";
 
@@ -32,7 +33,7 @@ const BOARD_CATALOG_MAX_ENTRIES = 8000;
 /** A club chosen for every grid needs this many well-known ones before the others are left out. */
 const ENOUGH_GRIDS = 10;
 /** None of these comes again at once. */
-const LAST_GRIDS = 6;
+const LAST_GRIDS = 40;
 
 type BoardDoc = Doc<"verveGridBoards">;
 
@@ -232,15 +233,20 @@ export const startSession = mutation({
       .first();
     if (catalog) {
       const tierOf = (e: (typeof catalog.entries)[number]) => e.d as DifficultyLevel;
+      // A chosen club with few grids of this level lends from the next ones up: Flamengo has 5 easy ones and 23 in all.
+      const club = wanted?.length === 1;
       const asked = wanted?.length
-        ? closest(catalog.entries.filter((e) => acceptedTiersFor(requested).has(tierOf(e))), (e) => e, wanted.slice(0, 2))
+        ? enough(club ? tiersUpFrom(requested) : [acceptedTiersFor(requested)], ENOUGH_GRIDS, (tiers) =>
+            closest(catalog.entries.filter((e) => tiers.has(tierOf(e))), (e) => e, wanted.slice(0, 2)))
         : [];
       const open = requested === "easy" ? familiar(catalog.entries.filter((e) => tierOf(e) === "easy"), (e) => e) : catalog.entries;
       // With the chosen club, the grids whose other names are known too, if there are enough to play on with.
-      const known = wanted?.length === 1 && requested === "easy" ? familiar(asked, (e) => e) : asked;
+      const known = club && requested === "easy" ? familiar(asked, (e) => e) : asked;
       const pool = asked.length > 0 ? (known.length >= ENOUGH_GRIDS ? known : asked) : open.length > 0 ? open : catalog.entries;
       const had = await ctx.db.query("verveGridSessions").withIndex("by_user", (q) => q.eq("userId", userId)).order("desc").take(LAST_GRIDS);
-      const picked = pickFromPool(unseen(pool, (e) => e, had.map(axisNames)), tierOf, requested);
+      const fresh = unseen(pool, (e) => e, had.map(axisNames));
+      const lent = club && asked.length > 0 ? fresh[Math.floor(Math.random() * fresh.length)] : null;
+      const picked = lent ? { item: lent, served: tierOf(lent) } : pickFromPool(fresh, tierOf, requested);
       const board = picked ? await ctx.db.get(picked.item.id) : null;
       if (picked && board && board.sport === sport && isPlayableBoard(board)) {
         chosenBoard = board;

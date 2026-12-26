@@ -22,7 +22,7 @@ for (const [name, viewport] of [
     await button.click();
     await expect(page.getByTestId("grid-clubs-close")).toBeInViewport({ ratio: 1 });
     // The last one can be reached.
-    const last = page.getByRole("button", { name: "West Ham United" });
+    const last = page.getByRole("button", { name: "Beşiktaş" });
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 0.95 });
     await page.getByTestId("grid-clubs-close").click();
@@ -48,3 +48,48 @@ for (const [name, viewport] of [
     await expect(button).toHaveText("Pick a club");
     await context.close();
   });
+
+test("four skipped in a row: the list of clubs opens by itself, once, with the ones at home first", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, locale: "pt-BR" });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    localStorage.setItem("verveq_lang_chosen", "1");
+    localStorage.setItem("i18nextLng", "en");
+  });
+  await page.goto("/verve-grid");
+  const board = page.getByTestId("grid-board");
+  const another = page.getByTestId("grid-another");
+  const clubs = page.getByTestId("grid-clubs");
+  const seen: (string | null)[] = [];
+  const skip = async () => {
+    await expect(another).toBeEnabled({ timeout: 45_000 });
+    seen.push(await board.textContent());
+    await another.click();
+    await expect(board).not.toHaveText(seen[seen.length - 1] ?? "");
+  };
+  for (let i = 0; i < 3; i++) await skip();
+  await expect(clubs).toHaveCount(0);
+  await expect(another).toBeEnabled();
+  await another.click();
+  await expect(clubs).toBeVisible();
+  await expect(clubs.getByRole("button").nth(1)).toHaveText("Flamengo");
+  await clubs.getByRole("button", { name: "Barcelona" }).click();
+  await expect(page.getByTestId("grid-club")).toHaveText("Barcelona");
+  await expect(board).toContainText("Barcelona");
+  // No grid twice.
+  seen.push(await board.textContent());
+  expect(new Set(seen).size).toBe(seen.length);
+
+  // Closed instead, on another device: the grid asked for comes, and the list stays away after that.
+  await page.evaluate(() => ["vq.grid.club", "vq.grid.club.asked"].forEach((k) => localStorage.removeItem(k)));
+  await page.reload();
+  await expect(page.getByTestId("grid-club")).toHaveText("Pick a club", { timeout: 45_000 });
+  for (let i = 0; i < 3; i++) await skip();
+  const before = (await board.textContent()) ?? "";
+  await another.click();
+  await page.getByTestId("grid-clubs-close").click();
+  await expect(board).not.toHaveText(before);
+  for (let i = 0; i < 2; i++) await skip();
+  await expect(clubs).toHaveCount(0);
+  await context.close();
+});

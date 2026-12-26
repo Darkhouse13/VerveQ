@@ -5,7 +5,7 @@
  * `useVerveGrid`. Flag-gated by the shell (ShellGate) and additive — the live
  * `/verve-grid` route is unaffected.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, RefreshCw } from "lucide-react";
@@ -14,7 +14,8 @@ import { Card } from "@/components/ui/card";
 import { PlayStage } from "@/components/shell/play/PlayStage";
 import { GridStage } from "@/components/shell/play/grid/GridStage";
 import { ClubPicker } from "@/components/shell/play/attic/ClubPicker";
-import { clubSlug, keepClub, keptClub } from "@/lib/gridClub";
+import { track } from "@/lib/analytics";
+import { askForClub, clubSlug, keepClub, keptClub, SKIPS_BEFORE_ASKING } from "@/lib/gridClub";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useVerveGrid } from "@/hooks/useVerveGrid";
 import { parseDifficulty, type Difficulty } from "@/lib/difficulty";
@@ -43,6 +44,9 @@ export default function VerveGridPlayScreen() {
 
   const [club, setClub] = useState(keptClub);
   const [choosing, setChoosing] = useState(false);
+  const skips = useRef(0);
+  // The list opened by itself in place of a new grid: that grid comes when it closes.
+  const owed = useRef(false);
   const vm = useVerveGrid(sport, difficulty, params.get("with"), club && clubSlug(club));
   // Board untouched — no cell locked in yet, so re-tiering is still free.
   const preRun = !vm.gameOver && vm.emptyCount === vm.totalCells;
@@ -106,10 +110,16 @@ export default function VerveGridPlayScreen() {
         preRun && choosing ? (
           <ClubPicker
             club={club}
-            onClose={() => setChoosing(false)}
+            onClose={() => {
+              setChoosing(false);
+              if (owed.current) vm.newGrid();
+              owed.current = false;
+            }}
             onPick={(next) => {
               setChoosing(false);
-              if (next === club) return;
+              const due = owed.current;
+              owed.current = false;
+              if (next === club) return void (due && vm.newGrid());
               setClub(next);
               keepClub(next);
               vm.newGrid(next && clubSlug(next));
@@ -138,7 +148,15 @@ export default function VerveGridPlayScreen() {
               variant="secondary"
               size="md"
               className="mb-[3px] px-3"
-              onClick={() => vm.newGrid()}
+              onClick={() => {
+                skips.current += 1;
+                if (!club && skips.current === SKIPS_BEFORE_ASKING && askForClub()) {
+                  track("grid_club_offered", { difficulty });
+                  owed.current = true;
+                  return setChoosing(true);
+                }
+                vm.newGrid();
+              }}
               disabled={vm.dealing || vm.submitting}
               aria-label={t("grid.newGrid")}
               data-testid="grid-another"

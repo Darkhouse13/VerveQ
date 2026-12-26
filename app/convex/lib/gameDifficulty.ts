@@ -53,3 +53,9 @@ export function acceptedTiersFor(level: DifficultyLevel): Set<DifficultyLevel> {
       return new Set<DifficultyLevel>(["easy", "intermediate", "hard"]);
   }
 }
+
+/** This level alone, then with the next one up, and so on: for something the level itself has little of. */
+export function tiersUpFrom(level: DifficultyLevel): Set<DifficultyLevel>[] {
+  const own = acceptedTiersFor(level);
+  return difficultyFallbackChain(level).map((top) => new Set([...own, ...acceptedTiersFor(top)]));
+}

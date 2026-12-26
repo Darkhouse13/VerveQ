@@ -1,7 +1,7 @@
 /** Over the grid, like the search: the clubs a player can ask for, on plates in their colours. */
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { GRID_CLUBS, type GridClub } from "@/lib/gridClub";
+import { clubsFor, type GridClub } from "@/lib/gridClub";
 import { clubKit } from "./clubKit";
 import { inkOn } from "./stage";
 
@@ -16,7 +16,7 @@ export function ClubPicker({ club, onPick, onClose }: { club: GridClub | null; o
     <div className="at-find at-pick" role="dialog" aria-modal="true" aria-labelledby="grid-club-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <h2 id="grid-club-title" className="at-fw">{t("grid.clubTitle")}</h2>
       <ul className="at-clubs" data-testid="grid-clubs">
-        {[null, ...GRID_CLUBS].map((c) => {
+        {[null, ...clubsFor(navigator.language)].map((c) => {
           const colour = c ? (clubKit(c)?.a ?? null) : null;
           return (
             <li key={c ?? ""}>

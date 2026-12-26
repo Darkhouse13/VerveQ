@@ -1,8 +1,9 @@
 /** The grid a reader gets after "Who played for Bayern Munich and Barcelona?" has those clubs on it. */
 import { describe, expect, it } from "vitest";
-import { GRID_CLUBS, clubSlug } from "@/lib/gridClub";
+import { GRID_CLUBS, askForClub, clubSlug, clubsFor } from "@/lib/gridClub";
 import { clubKit } from "@/components/shell/play/attic/clubKit";
-import { axisNames, closest, familiar, unseen, wantedScore } from "../../convex/lib/gridWanted";
+import { axisNames, closest, familiar, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
+import { tiersUpFrom } from "../../convex/lib/gameDifficulty";
 
 const team = (label: string) => ({ type: "team", label });
 const country = (label: string) => ({ type: "nationality", label });
@@ -79,7 +80,36 @@ describe("the clubs a player can ask for", () => {
     for (const club of GRID_CLUBS) expect(wantedScore(axisNames({ rows: [team(club)], cols: [] }), [clubSlug(club)])).toBe(1);
   });
 
+  it("start with the ones at home where the phone's language is spoken, and none is lost", () => {
+    expect(clubsFor("pt-BR").slice(0, 3)).toEqual(["Flamengo", "Corinthians", "São Paulo"]);
+    expect(clubsFor("es-AR")[0]).toBe("River Plate");
+    expect(clubsFor("es-ES")[0]).toBe("Real Madrid");
+    expect(clubsFor("tr")[0]).toBe("Galatasaray");
+    for (const l of ["pt-BR", "pt-PT", "es-MX", "tr-TR", "fr-FR", "de", "it-IT", "nl-NL", "en-GB", ""]) expect([...clubsFor(l)].sort()).toEqual([...GRID_CLUBS].sort());
+  });
+
+  it("are asked for by themselves once on a device", () => {
+    localStorage.clear();
+    expect([askForClub(), askForClub()]).toEqual([true, false]);
+  });
+
   it("all have colours for their plate", () => {
     expect(GRID_CLUBS.filter((c) => !clubKit(c))).toEqual([]);
+  });
+});
+
+describe("a club with few grids of the level asked for", () => {
+  const grids = [...Array(5).fill("easy"), ...Array(11).fill("intermediate"), ...Array(7).fill("hard")] as ("easy" | "intermediate" | "hard")[];
+  const find = (tiers: Set<string>) => grids.filter((d) => tiers.has(d));
+
+  it("borrows from the next level, and no further than it has to", () => {
+    expect(enough(tiersUpFrom("easy"), 10, find)).toHaveLength(16);
+    expect(enough(tiersUpFrom("easy"), 4, find)).toHaveLength(5);
+    expect(enough(tiersUpFrom("easy"), 20, find)).toHaveLength(23);
+  });
+
+  it("gives what there is when that is never enough", () => {
+    expect(enough(tiersUpFrom("easy"), 99, find)).toHaveLength(23);
+    expect(enough(tiersUpFrom("easy"), 10, () => [])).toEqual([]);
   });
 });

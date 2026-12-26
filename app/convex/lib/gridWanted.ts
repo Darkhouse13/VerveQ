@@ -89,3 +89,14 @@ export function closest<T>(items: readonly T[], namesOf: (item: T) => Partial<Ax
   }
   return out;
 }
+
+/** What the first of `steps` with enough to go round finds; else the most any found. */
+export function enough<S, T>(steps: readonly S[], many: number, find: (step: S) => T[]): T[] {
+  let out: T[] = [];
+  for (const step of steps) {
+    const found = find(step);
+    if (found.length > out.length) out = found;
+    if (out.length >= many) break;
+  }
+  return out;
+}
