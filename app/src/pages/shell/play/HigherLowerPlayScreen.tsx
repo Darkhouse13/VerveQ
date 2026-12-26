@@ -26,6 +26,7 @@ import { StageScore } from "@/components/shell/play/StageParts";
 import { RevealedAnswer, VerdictBadge, VerdictSlot } from "@/components/shell/play/StageSignals";
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
+import { withBest } from "@/components/shell/play/result/withBest";
 import { NextTodayFor } from "@/components/shell/play/result/NextTodayFor";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
 import { firstThing } from "@/components/shell/play/result/firstThing";
@@ -138,6 +139,8 @@ export default function HigherLowerPlayScreen() {
   const [playerBPhoto, setPlayerBPhoto] = useState<string | undefined>();
 
   const [score, setScore] = useState(0);
+  /** The best before this run, once it is over. */
+  const [best, setBest] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [feedback, setFeedback] = useState<{ correct: boolean; value: number } | null>(null);
@@ -280,6 +283,7 @@ export default function HigherLowerPlayScreen() {
       // resolved call is an answered question, right or wrong.
       noteQuestionAnswered(sessionId);
       setFeedback({ correct: result.correct, value: result.playerBValue });
+      if (result.gameOver) setBest(result.best ?? null);
 
       if (result.correct) {
         setScore(result.score);
@@ -435,6 +439,7 @@ export default function HigherLowerPlayScreen() {
       >
         <HigherLowerResult
           score={score}
+          best={best}
           poolExhausted={endReason === "pool_exhausted"}
           last={
             feedback && playerAName && playerBName
@@ -632,12 +637,15 @@ export default function HigherLowerPlayScreen() {
 /** The Higher or Lower end screen on the shared ResultScreen. */
 export function HigherLowerResult({
   score,
+  best,
   poolExhausted,
   last,
   onShare,
   onPlayAgain,
 }: {
   score: number;
+  /** The player's best before this run; null on a first one. */
+  best?: number | null;
   poolExhausted: boolean;
   /** The two that ended the run, with both numbers. */
   last?: { what: string; pair: ReadonlyArray<readonly [string, number]> };
@@ -649,7 +657,7 @@ export function HigherLowerResult({
     <ResultScreen
       testId="higher-lower-result"
       hero={
-        <ResultHero eyebrow={t("higherLower.gameOver")} score={score} caption={t("higherLower.finalScore")}>
+        <ResultHero eyebrow={t("higherLower.gameOver")} score={score} caption={withBest(t, t("higherLower.finalScore"), score, best)}>
           {poolExhausted && <HeroPill>{t("higherLower.poolExhausted")}</HeroPill>}
         </ResultHero>
       }

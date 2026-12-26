@@ -250,6 +250,37 @@ describe("Higher or Lower deck", () => {
     expect(last.endReason).toBe("pool_exhausted");
   });
 
+  it("says the best before this run, and keeps the longest", async () => {
+    const db = makeDb(seed(60));
+    // Two runs from before the best was kept.
+    db.tables.higherLowerSessions = [2, 5].map((score, i) => ({ _id: `old_${i}`, userId: "user_1", score, status: "game_over" }));
+    const play = async (right: number) => {
+      await start({ db }, { sport: "football" });
+      const s = db.tables.higherLowerSessions.at(-1)!;
+      for (let i = 0; ; i += 1) {
+        const up = (s.playerBValue as number) > (s.playerAValue as number);
+        const res = (await guess({ db }, { sessionId: s._id, guess: up === i < right ? "higher" : "lower" })) as { gameOver: boolean; best?: number };
+        if (res.gameOver) return res.best;
+      }
+    };
+    expect(await play(3)).toBe(5);
+    expect(await play(7)).toBe(5);
+    expect(await play(0)).toBe(7);
+    expect(db.tables.users[0].higherLowerBest).toBe(7);
+    // Left halfway, by starting another: it counts too.
+    await start({ db }, { sport: "football" });
+    Object.assign(db.tables.higherLowerSessions.at(-1)!, { score: 11 });
+    expect(await play(1)).toBe(11);
+  });
+
+  it("a first run has nothing to beat", async () => {
+    const db = makeDb(seed(60));
+    await start({ db }, { sport: "football" });
+    const s = db.tables.higherLowerSessions[0];
+    const wrong = (s.playerBValue as number) > (s.playerAValue as number) ? "lower" : "higher";
+    expect(await guess({ db }, { sessionId: s._id, guess: wrong })).toMatchObject({ gameOver: true, best: null });
+  });
+
   it("a new start closes the player's open run and drops its deck", async () => {
     const db = makeDb(seed(20));
     await start({ db }, { sport: "football" });

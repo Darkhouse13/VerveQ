@@ -165,6 +165,15 @@ describe("Higher or Lower result screen", () => {
   });
 });
 
+describe("what there is to beat", () => {
+  it.each([[7, 12, "your best: 12"], [13, 12, "new best"], [7, null, null]])("Higher or Lower: %s after %s", (score, best, said) => {
+    renderIn(<HigherLowerResult score={score} best={best} poolExhausted={false} onShare={noop} onPlayAgain={noop} />);
+    const text = screen.getByTestId("higher-lower-result").textContent!;
+    if (said) expect(text).toContain(said);
+    else expect(text).not.toMatch(/best/i);
+  });
+});
+
 describe("Arena final", () => {
   const room = {
     arenaId: "a1",

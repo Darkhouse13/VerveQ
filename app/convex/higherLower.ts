@@ -1,6 +1,6 @@
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { dealRun, isFollowed, setsToTry, shownName } from "./lib/higherLowerDeal";
 import { v } from "convex/values";
 import { incrementTotalGames } from "./lib/playCount";
@@ -200,6 +200,35 @@ async function drawFromDeck(
   return { fact: null, nextPos: pos };
 }
 
+/** Runs looked through, once, for a player from before the best was kept. */
+const BEST_LOOK_BACK = 700;
+
+/**
+ * Keeps the player's longest run and gives the one to beat: the best before
+ * `ended`, null when there was no other run.
+ */
+async function keepBest(
+  ctx: MutationCtx,
+  userId: Id<"users">,
+  ended: { _id: Id<"higherLowerSessions">; score: number },
+): Promise<number | null> {
+  const user = await ctx.db.get(userId);
+  if (!user) return null;
+  let best = user.higherLowerBest ?? null;
+  if (best === null) {
+    const runs = await ctx.db
+      .query("higherLowerSessions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(BEST_LOOK_BACK);
+    for (const run of runs) if (run._id !== ended._id) best = Math.max(best ?? 0, run.score);
+  }
+  if (user.higherLowerBest === undefined || ended.score > user.higherLowerBest) {
+    await ctx.db.patch(userId, { higherLowerBest: Math.max(best ?? 0, ended.score) });
+  }
+  return best;
+}
+
 async function dropDeck(
   ctx: MutationCtx,
   session: Pick<Doc<"higherLowerSessions">, "deckId">,
@@ -283,6 +312,7 @@ export const startSession = mutation({
       .take(3);
     for (const prev of recent) {
       if (prev.status !== "active") continue;
+      if (prev.score > 0) await keepBest(ctx, userId, prev);
       await ctx.db.patch(prev._id, { status: "game_over" });
       await dropDeck(ctx, prev);
     }
@@ -456,6 +486,7 @@ export const makeGuess = mutation({
 
     if (!correct) {
       await incrementTotalGames(ctx, userId);
+      const best = await keepBest(ctx, userId, session);
       await ctx.db.patch(sessionId, { status: "game_over" });
       await dropDeck(ctx, session);
       return {
@@ -464,6 +495,7 @@ export const makeGuess = mutation({
         score: session.score,
         streak: session.streak,
         gameOver: true,
+        best,
       };
     }
 
@@ -525,6 +557,7 @@ export const makeGuess = mutation({
     if (!newFactB) {
       // Pool exhausted without a valid unseen non-tie candidate.
       await incrementTotalGames(ctx, userId);
+      const best = await keepBest(ctx, userId, { _id: sessionId, score: newScore });
       await ctx.db.patch(sessionId, {
         score: newScore,
         streak: newStreak,
@@ -538,6 +571,7 @@ export const makeGuess = mutation({
         streak: newStreak,
         gameOver: true,
         endReason: "pool_exhausted",
+        best,
       };
     }
 

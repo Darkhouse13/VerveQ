@@ -10,7 +10,6 @@
  *   the run's details folded away → one quiet claim-name line.
  */
 import { useEffect, type ReactNode } from "react";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -25,6 +24,7 @@ import { api } from "../../../../../convex/_generated/api";
 import { ResultDetails, ResultScreen } from "./ResultScreen";
 import { HeroPill, ResultHero } from "./ResultHero";
 import { NextTodayFor } from "./NextTodayFor";
+import { withBest } from "./withBest";
 import { ResultActions, type ResultAction } from "./ResultActions";
 import { firstThing } from "./firstThing";
 import { answerGrid, resultShareUrl, useResultShare, type ShareMode } from "./shareResult";
@@ -536,12 +536,6 @@ export function DailySurvivalResult({ result, review, onExit }: DailyResultProps
 
 // ── Blitz ──────────────────────────────────────────────────────────────────
 
-/** What there is to beat, on the line that was already there. */
-function blitzCaption(t: TFunction<"play">, { score, best }: BlitzResultData) {
-  if (best == null) return t("result.pointsCaption");
-  return score > best ? t("result.pointsNewBest") : t("result.pointsToBeat", { best });
-}
-
 export function BlitzResult({
   result,
   onPlayAgain,
@@ -566,7 +560,7 @@ export function BlitzResult({
       <ResultScreen
         testId="blitz-result"
         hero={
-          <ResultHero eyebrow={t("result.eyebrow.blitz")} score={result.score} caption={blitzCaption(t, result)}>
+          <ResultHero eyebrow={t("result.eyebrow.blitz")} score={result.score} caption={withBest(t, t("result.pointsCaption"), result.score, result.best)}>
             <HeroPill>{t("result.line.blitz", { correct: result.correctCount, wrong: result.wrongCount })}</HeroPill>
           </ResultHero>
         }

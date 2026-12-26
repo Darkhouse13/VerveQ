@@ -98,6 +98,8 @@ export default defineSchema({
     lastPlayedDay: v.optional(v.number()),
     currentStreak: v.optional(v.number()),
     bestStreak: v.optional(v.number()),
+    // Longest Higher or Lower run, kept as runs end (higherLower.keepBest).
+    higherLowerBest: v.optional(v.number()),
     approvedQuestionsCount: v.optional(v.number()),
     // Set once the one-time Quiz Master backfill scan of gameSessions has run
     // for this user; afterwards only the just-completed quiz is checked
