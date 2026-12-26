@@ -16,7 +16,7 @@ const read = (f) => JSON.parse(readFileSync(path.join(data, f), "utf8"));
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 const shape = (s) => fold(s).replace(/[A-Z]/g, "x");
 
-const pool = read("missing_letters_players.json");
+const pool = [...read("missing_letters_players.json"), ...read("missing_letters_more.json")];
 const names = new Set([...pool.map((p) => p.name), ...read("football_career_paths.json").flatMap((c) => [c.answerName, ...(c.acceptedAnswers ?? [])])].map(fold));
 const byShape = Map.groupBy(names, shape);
 const out = {};

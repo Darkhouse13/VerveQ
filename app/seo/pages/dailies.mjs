@@ -123,7 +123,7 @@ const COPY = {
       tipsHead: "How to solve the hard ones", tips: "Start from the country and the length of the surname, then look at the endings. An -SKI, an -INHO or an -IĆ narrows it to a handful of names. On the impossible board, count the letters of the first name before anything else.",
       faqs: [
         ["How does Missing Letters work?", "You see a footballer's name with some letters blank and the country he played for. Fill the gaps to score. There are ten names a day."],
-        ["Is there an unlimited version?", "Yes. After the daily ten, unlimited mode deals new names until you miss. You can also play the past editions on this page."],
+        ["Is there an unlimited version?", "Yes. After the daily ten, unlimited mode deals new names until you miss. It has over 900 footballers, and the ones you have seen wait until the others have had their turn. You can also play the past editions on this page."],
         ["Do I need the accents?", "No. Plain letters are accepted."],
         ["Is it free?", "Yes, with no account needed."],
       ],
@@ -174,7 +174,7 @@ const COPY = {
       tipsHead: "Comment trouver les plus durs", tips: "Pars du pays et de la longueur du nom, puis regarde les terminaisons. Un -SKI, un -INHO ou un -IĆ réduit la liste à quelques joueurs. Sur l'impossible, compte d'abord les lettres du prénom.",
       faqs: [
         ["Comment marche Lettres manquantes ?", "Tu vois le nom d'un footballeur avec des lettres en moins et le pays pour lequel il a joué. Remplis les trous pour marquer. Il y a dix noms par jour."],
-        ["Y a-t-il une version illimitée ?", "Oui. Après les dix du jour, le mode illimité donne de nouveaux noms jusqu'à ta première erreur. Tu peux aussi jouer les éditions passées de cette page."],
+        ["Y a-t-il une version illimitée ?", "Oui. Après les dix du jour, le mode illimité donne de nouveaux noms jusqu'à ta première erreur. Il compte plus de 900 joueurs, et ceux que tu as déjà vus attendent que les autres soient passés. Tu peux aussi jouer les éditions passées de cette page."],
         ["Faut-il mettre les accents ?", "Non, les lettres simples suffisent."],
         ["C'est gratuit ?", "Oui, et sans créer de compte."],
       ],
@@ -225,7 +225,7 @@ const COPY = {
       tipsHead: "Cómo resolver los difíciles", tips: "Empieza por el país y la longitud del apellido, y mira las terminaciones. Un -SKI, un -INHO o un -IĆ lo reduce a unos pocos nombres. En el imposible, cuenta primero las letras del nombre de pila.",
       faqs: [
         ["¿Cómo funciona Letras perdidas?", "Ves el nombre de un futbolista con letras en blanco y el país con el que jugó. Rellena los huecos para puntuar. Hay diez nombres al día."],
-        ["¿Hay una versión sin límite?", "Sí. Después de los diez del día, el modo sin límite da nombres nuevos hasta tu primer fallo. También puedes jugar las ediciones pasadas de esta página."],
+        ["¿Hay una versión sin límite?", "Sí. Después de los diez del día, el modo sin límite da nombres nuevos hasta tu primer fallo. Tiene más de 900 futbolistas, y los que ya has visto esperan a que salgan los demás. También puedes jugar las ediciones pasadas de esta página."],
         ["¿Hay que poner las tildes?", "No, bastan las letras sin tilde."],
         ["¿Es gratis?", "Sí, y sin crear una cuenta."],
       ],

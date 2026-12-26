@@ -1400,6 +1400,8 @@ export default defineSchema({
         correct: v.optional(v.boolean()),
       }),
     ),
+    // Endless only: names met in earlier runs, most recent first, looked up once at the start.
+    met: v.optional(v.array(v.string())),
     current: v.number(),
     score: v.number(),
     status: v.union(v.literal("active"), v.literal("completed")),

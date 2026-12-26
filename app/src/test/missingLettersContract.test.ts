@@ -4,12 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import players from "../../convex/data/missing_letters_players.json";
+import more from "../../convex/data/missing_letters_more.json";
 import {
   DAILY_TIERS,
   MISSING_LETTERS_DAILY_ROUNDS,
   TIER_RULES,
   bandOf,
   boardText,
+  hideableIndices,
   buildDailyBoards,
   endlessTierFor,
   isCorrectGuess,
@@ -26,6 +28,7 @@ import {
 } from "../../convex/lib/missingLetters";
 import { guess } from "../../convex/missingLetters";
 import { seededRandom } from "../../convex/lib/whosOlder";
+import { countryName } from "@/lib/countryName";
 import { missingLettersShortLinkTarget } from "@/lib/playShortLink";
 
 vi.mock("@convex-dev/auth/server", () => ({ getAuthUserId: async () => "u1" }));
@@ -45,6 +48,20 @@ describe("Missing Letters pool", () => {
       expect(p.nation.length).toBeGreaterThan(1);
       expect(p.fame).toBeGreaterThanOrEqual(1);
       expect(p.fame).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it("has more names for endless, each written and placed like the daily's own", () => {
+    expect(new Set([...players, ...more].map((p) => p.id)).size).toBe(players.length + more.length);
+    expect(new Set([...players, ...more].map((p) => p.name)).size).toBe(players.length + more.length);
+    for (const band of ["famous", "known", "deep"] as const) {
+      expect([...players, ...more].filter((p) => bandOf(p.fame) === band).length).toBeGreaterThanOrEqual(200);
+    }
+    for (const p of more) {
+      expect(p.id).toMatch(/^Q\d+$/);
+      expect(countryName(p.nation, "fr"), p.nation).not.toBe("");
+      expect(p.nation).not.toMatch(/Soviet|Yugoslavia|Czechoslovakia|Montenegro and|United Kingdom|People's/);
+      expect(hideableIndices(p.name).length).toBeGreaterThanOrEqual(5);
     }
   });
 
@@ -240,6 +257,24 @@ describe("Missing Letters endless", () => {
     const board = pickEndlessBoard(tiny, "hard", new Set(["Q2"]), seededRandom("x"));
     expect(board?.id).toBe("Q1");
     expect(pickEndlessBoard(tiny, "easy", new Set(["Q1", "Q2"]), seededRandom("x"))).toBeNull();
+  });
+});
+
+describe("Missing Letters endless for someone who keeps coming back", () => {
+  const pool = [...players, ...more];
+
+  it("deals a whole band before any name comes back", () => {
+    const rand = seededRandom("regular");
+    const band = pool.filter((p) => bandOf(p.fame) === "famous").length;
+    const met: string[] = [];
+    for (let i = 0; i < band; i++) met.unshift(pickEndlessBoard(pool, "easy", new Set(), rand, met)!.id);
+    expect(new Set(met).size).toBe(band);
+  });
+
+  it("then starts again with the names met longest ago", () => {
+    const met = pool.filter((p) => bandOf(p.fame) === "famous").map((p) => p.id);
+    const oldest = met.slice(-Math.ceil(met.length / 10));
+    for (let i = 0; i < 30; i++) expect(oldest).toContain(pickEndlessBoard(pool, "easy", new Set(), seededRandom(`${i}`), met)!.id);
   });
 });
 

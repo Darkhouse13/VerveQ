@@ -243,20 +243,34 @@ export function endlessTierFor(streak: number, rand: () => number): LettersTier 
   return mix[Math.floor(rand() * mix.length)];
 }
 
+/** How many of a player's last runs, and dailies, an endless run looks back on. */
+export const ENDLESS_LOOK_BACK = { runs: 150, dailies: 30 };
+
 /**
- * One endless board at `tier`, from a player not yet `used` in this run. An
- * exhausted band falls back to any unused player; null when none are left.
+ * One endless board at `tier`, from a player not yet `used` in this run. Names
+ * the person `met` lately (most recent first) wait until the rest of the band has
+ * had its turn, then the one met longest ago comes: in December 2026 regulars got
+ * the same names again in 69% of their boards. An exhausted band falls back to any
+ * unused player; null when none are left.
  */
 export function pickEndlessBoard(
   pool: ReadonlyArray<MissingLettersPlayer>,
   tier: LettersTier,
   used: ReadonlySet<string>,
   rand: () => number,
+  met: ReadonlyArray<string> = [],
 ): LettersBoard | null {
   const free = pool.filter((p) => !used.has(p.id));
   if (free.length === 0) return null;
   const inBand = free.filter((p) => bandOf(p.fame) === TIER_RULES[tier].band);
-  const from = inBand.length > 0 ? inBand : free;
+  const band = inBand.length > 0 ? inBand : free;
+  const since = new Map(met.map((id, i) => [id, i]));
+  const unmet = band.filter((p) => !since.has(p.id));
+  // All met: any of the tenth of the band that was met longest ago.
+  const from =
+    unmet.length > 0
+      ? unmet
+      : [...band].sort((a, b) => since.get(b.id)! - since.get(a.id)!).slice(0, Math.ceil(band.length / 10));
   return boardFor(from[Math.floor(rand() * from.length)], tier, rand);
 }
 

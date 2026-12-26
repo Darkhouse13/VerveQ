@@ -15,6 +15,7 @@ import {
   isCorrectGuess,
   lettersEditionForDate,
   normalizeGuess,
+  ENDLESS_LOOK_BACK,
   pickEndlessBoard,
   publicTiles,
   secondGuess,
@@ -31,6 +32,7 @@ import {
   streakUserIds,
 } from "./lib/dailyGames";
 import players from "./data/missing_letters_players.json";
+import morePlayers from "./data/missing_letters_more.json";
 import type { Doc, Id } from "./_generated/dataModel";
 import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram";
 
@@ -47,6 +49,8 @@ import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram"
  */
 
 const POOL: MissingLettersPlayer[] = players;
+/** Endless has more names; the daily keeps to its own list, which its calendar is made of. */
+const ENDLESS_POOL: MissingLettersPlayer[] = [...players, ...morePlayers];
 
 type SessionDoc = Doc<"missingLettersSessions">;
 type Round = SessionDoc["rounds"][number];
@@ -131,6 +135,22 @@ async function findPlayerDaily(ctx: Pick<QueryCtx, "db">, userId: Id<"users">, d
     if (linked?.status === "completed") return linked;
   }
   return null;
+}
+
+/**
+ * Ids of the names this person met in their last runs and dailies, most recent first.
+ * A daily counts whole, played to the end or not: endless must not give its names away.
+ */
+async function metLately(ctx: Pick<QueryCtx, "db">, userId: Id<"users">): Promise<string[]> {
+  const last = (kind: "endless" | "daily", n: number) =>
+    ctx.db
+      .query("missingLettersSessions")
+      .withIndex("by_user_kind_date", (q) => q.eq("userId", userId).eq("kind", kind))
+      .order("desc")
+      .take(n);
+  const sessions = [...(await last("endless", ENDLESS_LOOK_BACK.runs)), ...(await last("daily", ENDLESS_LOOK_BACK.dailies))];
+  sessions.sort((a, b) => b.startedAt - a.startedAt);
+  return [...new Set(sessions.flatMap((s) => s.rounds.map((r) => r.id).reverse()))];
 }
 
 const CHALLENGE_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -275,13 +295,15 @@ export const startEndless = mutation({
 
     const dateKey = getTodayUTC();
 
-    const board = pickEndlessBoard(POOL, endlessTierFor(0, Math.random), new Set(), Math.random);
+    const met = await metLately(ctx, userId);
+    const board = pickEndlessBoard(ENDLESS_POOL, endlessTierFor(0, Math.random), new Set(), Math.random, met);
     if (!board) throw new Error("Missing Letters pool is empty");
     const sessionId = await ctx.db.insert("missingLettersSessions", {
       userId,
       kind: "endless",
       dateKey,
       rounds: [toRound(board)],
+      met,
       current: 0,
       score: 0,
       status: "active",
@@ -351,7 +373,7 @@ export const guess = mutation({
       finished = true;
     } else {
       const used = new Set(rounds.map((r) => r.id));
-      const next = pickEndlessBoard(POOL, endlessTierFor(score, Math.random), used, Math.random);
+      const next = pickEndlessBoard(ENDLESS_POOL, endlessTierFor(score, Math.random), used, Math.random, session.met);
       // Pool exhausted: the run ends on a correct answer — the only way to
       // "win" endless.
       if (next) rounds.push(toRound(next));
