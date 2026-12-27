@@ -28,3 +28,14 @@ it("leaves at once when there is nothing to lose", () => {
   fireEvent.click(screen.getByRole("button", { name: "Exit" }));
   expect(onExit).toHaveBeenCalledTimes(1);
 });
+
+it("starts over without leaving, where the game offers it", async () => {
+  const onExit = vi.fn();
+  const onAgain = vi.fn();
+  render(<ExitButton onExit={onExit} confirm={{ title: "Quit this run?", again: { label: "Start over", onAgain } }} />);
+  fireEvent.click(screen.getByRole("button", { name: "Exit" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Start over" }));
+  expect(onAgain).toHaveBeenCalledTimes(1);
+  expect(onExit).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});

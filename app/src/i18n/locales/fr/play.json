@@ -249,7 +249,8 @@
       "body_one": "Ta série infinie de {{count}} s'arrête ici.",
       "body_other": "Ta série infinie de {{count}} s'arrête ici.",
       "confirm": "Quitter la partie",
-      "cancel": "Continuer"
+      "cancel": "Continuer",
+      "again": "Recommencer"
     },
     "scoreLabel": "Score : {{value}}",
     "streakLabel": "Série : {{value}}",

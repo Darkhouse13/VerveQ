@@ -88,6 +88,8 @@ export interface ExitConfirm {
   /** Defaults to the button's own label. */
   confirmLabel?: string;
   cancelLabel?: string;
+  /** A third way, between staying and leaving: the same game again from the start. */
+  again?: { label: string; onAgain: () => void };
 }
 
 export interface ExitButtonProps
@@ -146,6 +148,7 @@ function ExitButton({ onExit, label, icon, confirm, className, ...props }: ExitB
             confirmLabel={confirm.confirmLabel ?? text}
             cancelLabel={confirm.cancelLabel ?? t("common.cancel", { defaultValue: "Cancel" })}
             onConfirm={onExit}
+            again={confirm.again}
           />
         </Suspense>
       )}

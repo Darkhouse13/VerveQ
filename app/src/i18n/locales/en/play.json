@@ -249,7 +249,8 @@
       "body_one": "Your endless streak of {{count}} ends here.",
       "body_other": "Your endless streak of {{count}} ends here.",
       "confirm": "Quit run",
-      "cancel": "Keep playing"
+      "cancel": "Keep playing",
+      "again": "Start over"
     },
     "scoreLabel": "Score: {{value}}",
     "streakLabel": "Streak: {{value}}",

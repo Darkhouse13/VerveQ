@@ -249,7 +249,8 @@
       "body_one": "Tu racha infinita de {{count}} termina aquí.",
       "body_other": "Tu racha infinita de {{count}} termina aquí.",
       "confirm": "Dejar partida",
-      "cancel": "Seguir jugando"
+      "cancel": "Seguir jugando",
+      "again": "Empezar de nuevo"
     },
     "scoreLabel": "Puntos: {{value}}",
     "streakLabel": "Racha: {{value}}",

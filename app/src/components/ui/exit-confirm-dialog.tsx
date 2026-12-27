@@ -10,6 +10,7 @@ export default function ExitConfirmDialog({
   confirmLabel,
   cancelLabel,
   onConfirm,
+  again,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -18,6 +19,7 @@ export default function ExitConfirmDialog({
   confirmLabel: string;
   cancelLabel: string;
   onConfirm: () => void;
+  again?: { label: string; onAgain: () => void };
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -31,6 +33,18 @@ export default function ExitConfirmDialog({
           <Button size="lg" onClick={() => onOpenChange(false)}>
             {cancelLabel}
           </Button>
+          {again && (
+            <Button
+              variant="secondary"
+              data-testid="exit-again"
+              onClick={() => {
+                onOpenChange(false);
+                again.onAgain();
+              }}
+            >
+              {again.label}
+            </Button>
+          )}
           <Button
             variant="secondary"
             onClick={() => {

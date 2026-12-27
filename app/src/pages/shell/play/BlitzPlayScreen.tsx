@@ -23,13 +23,22 @@ import { AnswerOption } from "@/components/shell/play/AnswerOption";
 import { answerState } from "@/components/shell/play/answerState";
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import { BlitzResult, type BlitzResultData } from "@/components/shell/play/result/ModeResults";
+import { track } from "@/lib/analytics";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { useSoloBlitz } from "@/hooks/useSoloBlitz";
 import { BlitzView } from "@/components/shell/play/attic/BlitzView";
 
 const LETTERS = ["A", "B", "C", "D"];
 
-function BlitzRun({ onFinish, onExit }: { onFinish: (result: BlitzResultData) => void; onExit: () => void }) {
+function BlitzRun({
+  onFinish,
+  onExit,
+  onAgain,
+}: {
+  onFinish: (result: BlitzResultData) => void;
+  onExit: () => void;
+  onAgain: () => void;
+}) {
   const { t } = useTranslation("play");
   const b = useSoloBlitz(onFinish);
 
@@ -88,6 +97,9 @@ function BlitzRun({ onFinish, onExit }: { onFinish: (result: BlitzResultData) =>
               description: t("blitz.leaveBody"),
               confirmLabel: t("stage.quitRun.confirm"),
               cancelLabel: t("stage.quitRun.cancel"),
+              // Whoever is after a run without a miss starts over at the first
+              // one: 279 times in a month for the keenest, by way of the home page.
+              again: { label: t("stage.quitRun.again"), onAgain },
             }
           : undefined
       }
@@ -166,5 +178,15 @@ export default function BlitzPlayScreen() {
       />
     );
   }
-  return <BlitzRun key={run} onFinish={setResult} onExit={exit} />;
+  return (
+    <BlitzRun
+      key={run}
+      onFinish={setResult}
+      onExit={exit}
+      onAgain={() => {
+        track("run_restarted", { mode: "blitz" });
+        setRun((n) => n + 1);
+      }}
+    />
+  );
 }

@@ -28,6 +28,13 @@ test("Back asks before a run is thrown away", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Quit this run?");
   await page.getByRole("button", { name: "Keep playing" }).click();
   await expect(page).toHaveURL(/\/blitz/);
+  // Start over: a new clock and no points, still in the game, and Back asks again.
+  await page.goBack();
+  await page.getByRole("dialog").getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/blitz/);
+  await page.locator(".at-opt:not(:disabled)").first().click({ timeout: 45_000 });
+  await page.waitForTimeout(1_500);
   await page.goBack();
   await page.getByRole("dialog").getByRole("button", { name: "Quit run" }).click();
   await expect(page).toHaveURL(/\/home|\/$/);
