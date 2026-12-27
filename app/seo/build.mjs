@@ -239,6 +239,28 @@ function toHtml(template, page, { deferAppCss }) {
 }
 
 /**
+ * No two files of the build may need each other to start: the one that runs
+ * first finds the other empty, and the whole site stays blank ("o is not a
+ * function", 27 December 2026, caught before release). Unit tests and the dev
+ * server cannot see it; it only exists once the code is cut into files.
+ */
+export function checkNoCircles(manifest) {
+  if (!manifest) return;
+  const state = new Map();
+  const visit = (key, way) => {
+    if (state.get(key) === "done") return;
+    if (state.get(key) === "open") {
+      const circle = [...way.slice(way.indexOf(key)), key].map((k) => manifest[k].file);
+      throw new Error(`[seo] these files need each other to start: ${circle.join(" -> ")}`);
+    }
+    state.set(key, "open");
+    for (const k of manifest[key]?.imports ?? []) visit(k, [...way, key]);
+    state.set(key, "done");
+  };
+  for (const key of Object.keys(manifest)) visit(key, []);
+}
+
+/**
  * Stops the build when a daily's first load would fetch the 3D engine: the
  * screens ask for it themselves, once something is on the page. One stray
  * import cost Career Path 257 KB and two seconds on a slow phone. No manifest,
@@ -379,6 +401,7 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   }
   const manifestPath = path.join(distDir, ".vite", "manifest.json");
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
+  checkNoCircles(manifest);
   writeFileSync(path.join(distDir, "app-shell.html"), appShell(template));
   mkdirSync(path.join(distDir, "entry"), { recursive: true });
   for (const card of ENTRY_CARDS) {

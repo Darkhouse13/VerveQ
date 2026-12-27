@@ -11,7 +11,7 @@
  *    modes pass `null` and get the first unfinished daily.
  */
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
-import { DAILY_GAMES, type DailyGame } from "../../../../../convex/lib/dailyGames";
+import { DAILY_GAMES, type DailyGame } from "../../../../../convex/lib/dailyGameNames";
 
 /** Every daily on Home's Today row: the reel games plus the Daily Quiz, The Draw and Daily Survival. */
 export type TodayGame = DailyGame | "quiz" | "survival" | "draw";

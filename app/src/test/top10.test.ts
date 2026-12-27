@@ -207,7 +207,7 @@ describe("Top 10 is wired in", () => {
 
   it("deletes with the account and carries the streak like the other dailies", () => {
     expect(read("convex/accountDeletion.ts")).toContain('["top10Sessions", "by_user_kind_date", "userId"]');
-    expect(read("convex/lib/dailyGames.ts")).toMatch(/DAILY_GAMES[^;]*"top10"/);
+    expect(read("convex/lib/dailyGameNames.ts")).toMatch(/DAILY_GAMES[^;]*"top10"/);
   });
 
   it("calls itself Top 10, never by the TV show's name", () => {

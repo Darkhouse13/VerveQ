@@ -19,6 +19,7 @@ import { reducedMotion, toggleAtticSound, useAtticSound } from "@/lib/attic";
 import { INSTAGRAM_URL } from "@/lib/dailyShare";
 import { chooseLanguage } from "@/lib/languagePref";
 import { notify } from "@/lib/notify";
+import { usePrefetchGame } from "@/hooks/usePrefetchGame";
 import { prefetchShellTabs } from "@/lib/shellPrefetch";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { FOR_ANSWERS } from "@/lib/cameForAnswers";
@@ -200,6 +201,7 @@ export function HomeFront({ account, today = {}, names = {}, dailySport = "footb
   const state = game ? today[game.key] : undefined;
   const won = winner(state);
   const goal = game ?? (played ? next : SHELF[0]);
+  usePrefetchGame(target(goal.key, goal.to));
   // A run lost by one day: yesterday's Who's Older, the quickest game, brings it back.
   const back = !game && !played ? run?.winBack : null;
   const title = game

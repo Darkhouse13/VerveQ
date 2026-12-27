@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync } from "node:fs";
-import { checkFirstLoad } from "../../seo/build.mjs";
+import { checkFirstLoad, checkNoCircles } from "../../seo/build.mjs";
 import { ENTRY_CARDS } from "../../seo/entries.mjs";
 
 vi.mock("@/lib/flags", () => ({ ANONYMOUS_FIRST_ENABLED: true }));
@@ -101,5 +101,13 @@ describe("the guest permit", () => {
     prefetchGuestPermit("/daily");
     vi.setSystemTime(Date.now() + 5 * 60 * 1000);
     expect(await guestPermit()).toBe("p3");
+  });
+});
+
+describe("checkNoCircles", () => {
+  it("lets two files share a third, and stops two that need each other to start", () => {
+    const fine = { a: { file: "a.js", imports: ["c"] }, b: { file: "b.js", imports: ["a", "c"] }, c: { file: "c.js" } };
+    expect(() => checkNoCircles(fine)).not.toThrow();
+    expect(() => checkNoCircles({ ...fine, c: { file: "c.js", imports: ["b"] } })).toThrow(/a\.js -> c\.js -> b\.js -> a\.js/);
   });
 });

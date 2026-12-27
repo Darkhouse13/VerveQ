@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { CalendarHeart, ChevronRight, House, Layers, ListOrdered, Shirt, Star, Type, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { usePrefetchGame } from "@/hooks/usePrefetchGame";
 import { cn } from "@/lib/utils";
 import type { NextToday } from "./nextToday";
 
@@ -102,6 +103,7 @@ export function NextTodayCard({
   const { t } = useTranslation("play");
   const key = target.kind === "game" ? target.game : "home";
   const { cls, Icon } = TILE[key];
+  usePrefetchGame(target.kind === "game" ? target.route : null);
   return (
     <Link
       to={target.route}

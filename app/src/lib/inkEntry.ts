@@ -1,5 +1,6 @@
 import type { AtticScene } from "@/attic/world.js";
 import { mayHaveSession } from "@/lib/guestPermit";
+import { prefetchGame } from "@/lib/prefetchGame";
 
 /**
  * Reel entry routes — where reel traffic lands. Every route runs on the ink
@@ -30,33 +31,16 @@ export const ROOMS: [RegExp, AtticScene][] = [
 ];
 
 /**
- * Start downloading the landing screen's code at boot. The daily games sit
+ * Start downloading the landing screen's code at boot. The games sit
  * behind SessionRoute, which renders nothing until the guest sign-in lands
  * (two round trips), so their chunk used to start only after sign-in; the home
- * page used to start its own only once the texts were in. Same
- * specifiers as App.tsx's lazy() calls, so Vite serves one module either way.
+ * page used to start its own only once the texts were in.
  */
 export function prefetchEntryRoute(pathname: string): void {
-  const load =
-    /^\/(older|whos-older)(\/|$)/.test(pathname)
-      ? () => import("@/pages/shell/play/WhosOlderPlayScreen")
-      : /^\/(letters|missing-letters)(\/|$)/.test(pathname)
-        ? () => import("@/pages/shell/play/MissingLettersPlayScreen")
-        : /^\/(forgotten|forgotten-club)(\/|$)/.test(pathname)
-        ? () => import("@/pages/shell/play/ForgottenClubPlayScreen")
-        : /^\/(top10|top-10)(\/|$)/.test(pathname)
-        ? () => import("@/pages/shell/play/Top10PlayScreen")
-        : /^\/draw(\/|$)/.test(pathname)
-          ? () => import("@/pages/draw/DrawScreen")
-          : pathname === "/home" || (pathname === "/" && mayHaveSession())
-            ? () => import("@/pages/shell/ShellHomeScreen")
-            : pathname === "/"
-              ? () => import("@/pages/shell/ColdEntryScreen")
-              : null;
-  // Failures are harmless: the real navigation retries through lazyWithRetry.
-  if (load) void load().catch(() => {});
-  // What stands in front of every daily (App.tsx), or it would be asked for last.
-  if (/^\/(older|whos-older|letters|missing-letters|top10|top-10)(\/|$)/.test(pathname)) void import("@/components/shell/play/attic/AtticGate").catch(() => {});
+  if (!prefetchGame(pathname)) {
+    if (pathname === "/home" || (pathname === "/" && mayHaveSession())) void import("@/pages/shell/ShellHomeScreen").catch(() => {});
+    else if (pathname === "/") void import("@/pages/shell/ColdEntryScreen").catch(() => {});
+  }
   // The room those games are played in is the longest wait of all: it is on its way while the guest signs in.
   const scene = ROOMS.find(([path]) => path.test(pathname))?.[1];
   if (scene && typeof WebGL2RenderingContext !== "undefined") {

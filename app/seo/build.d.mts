@@ -6,6 +6,7 @@ export function generate(options: {
 }): Promise<{ pages: Array<{ path: string }>; source: string }>;
 
 /** Throws when one of these lazy modules would load the 3D engine with it. */
+export function checkNoCircles(manifest: Record<string, { file: string; imports?: string[] }> | null): void;
 export function checkFirstLoad(
   manifest: Record<string, { file: string; isEntry?: boolean; imports?: string[]; dynamicImports?: string[] }> | null,
   screens: string[],

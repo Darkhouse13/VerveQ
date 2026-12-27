@@ -17,10 +17,9 @@ import { editionNumberForDate } from "./whosOlder";
 import { lettersEditionForDate } from "./missingLetters";
 import { forgottenEditionForDate } from "./forgottenClub";
 import { top10EditionForDate } from "./top10";
+import { DAILY_GAMES, type DailyGame } from "./dailyGameNames";
 
-/** Every daily game on this loop. A new game is one entry here plus its tables below. */
-export const DAILY_GAMES = ["older", "letters", "forgotten", "top10"] as const;
-export type DailyGame = (typeof DAILY_GAMES)[number];
+export { DAILY_GAMES, type DailyGame };
 /** What reminder rows store: every game but Who's Older, whose rows predate the field. */
 export type StoredGame = Exclude<DailyGame, "older">;
 
