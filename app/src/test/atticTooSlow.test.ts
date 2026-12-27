@@ -178,6 +178,8 @@ describe("a machine too slow for the 3D", () => {
     void attic.load("letters");
     await vi.waitFor(() => expect(attic.progress()).toBe(0.95));
     vi.useFakeTimers();
+    // The clock starts again here: they came for the game now.
+    vi.spyOn(attic, "askedAt").mockReturnValue(performance.now());
     const go = vi.fn();
     whenTooLong(go);
     // Too early to tell, then well on time: they wait.
