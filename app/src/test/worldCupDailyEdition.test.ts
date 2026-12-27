@@ -7,6 +7,7 @@ import {
 } from "../../convex/lib/daily";
 import enScreens from "../i18n/locales/en/screens.json";
 import esScreens from "../i18n/locales/es/screens.json";
+import ptScreens from "../i18n/locales/pt/screens.json";
 import frScreens from "../i18n/locales/fr/screens.json";
 
 // The World Cup edition swaps the football daily's question pool while the
@@ -114,7 +115,7 @@ describe("world cup daily edition", () => {
   // into WhatsApp) and must carry the {{url}} placeholder — a share without a
   // link back to the app is a dead end for the recipient.
   describe("daily result share strings", () => {
-    const locales = { en: enScreens, fr: frScreens, es: esScreens } as const;
+    const locales = { en: enScreens, fr: frScreens, es: esScreens, pt: ptScreens } as const;
 
     it.each(Object.entries(locales))(
       "%s share strings include the return link",

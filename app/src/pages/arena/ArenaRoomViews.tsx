@@ -161,12 +161,12 @@ export function LobbyView({
             {t("arenaRoom.joined", { count: active.length, capacity })} · {arenaModeLabel(room.mode)}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <NeoButton variant="secondary" size="md" onClick={handleShare}>
-              <Share2 size={14} strokeWidth={3} />
+            <NeoButton variant="secondary" size="md" className="gap-1.5 px-2" onClick={handleShare}>
+              <Share2 size={14} strokeWidth={3} className="shrink-0" />
               {t("arenaRoom.share")}
             </NeoButton>
-            <NeoButton variant="secondary" size="md" onClick={handleCopy}>
-              <Copy size={14} strokeWidth={3} />
+            <NeoButton variant="secondary" size="md" className="gap-1.5 px-2" onClick={handleCopy}>
+              <Copy size={14} strokeWidth={3} className="shrink-0" />
               {t("arenaRoom.copyLink")}
             </NeoButton>
           </div>

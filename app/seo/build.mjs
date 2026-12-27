@@ -23,7 +23,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORIGIN, esc, renderBody, renderHead } from "./lib.mjs";
+import { ORIGIN, esc, langTag, renderBody, renderHead } from "./lib.mjs";
 import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
 import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
 import { careerQuestions } from "./pages/careerPick.mjs";
@@ -72,10 +72,10 @@ async function fetchQuery(convexUrl, name, ok, args = {}) {
   return null;
 }
 
-/** The game's French and Spanish of every question, on `q.tr`; the committed snapshot's if the game cannot be read. */
+/** The game's own translations of every question, on `q.tr`; the committed snapshot's if the game cannot be read. */
 async function addTranslations(convexUrl, live) {
   const questions = live.days.flatMap((d) => d.questions);
-  await Promise.all(["fr", "es"].map(async (lang) => {
+  await Promise.all(["fr", "es", "pt"].map(async (lang) => {
     const ids = [...new Set(questions.map((q) => q.checksum).filter(Boolean))];
     const parts = [];
     for (let i = 0; i < ids.length; i += 400) parts.push(fetchQuery(convexUrl, "quizTranslations", Array.isArray, { locale: lang, checksums: ids.slice(i, i + 400) }));
@@ -104,7 +104,10 @@ async function loadArchive({ refreshSnapshot }) {
       mkdirSync(path.dirname(SNAPSHOT), { recursive: true });
       // What the hand-made files say already is not kept twice.
       const byHand = { fr: loadTranslations("fr"), es: loadTranslations("es") };
-      const slim = (q) => ({ ...q, tr: byHand.fr[questionKey(q)] && byHand.es[questionKey(q)] ? undefined : q.tr });
+      const slim = (q) => {
+        const tr = Object.fromEntries(Object.entries(q.tr ?? {}).filter(([lang]) => !byHand[lang]?.[questionKey(q)]));
+        return { ...q, tr: Object.keys(tr).length ? tr : undefined };
+      };
       writeFileSync(SNAPSHOT, JSON.stringify({ ...live, days: live.days.map((d) => ({ ...d, questions: d.questions.map(slim) })) }));
       console.log(`[seo] snapshot refreshed (${live.days.length} days)`);
     }
@@ -148,7 +151,7 @@ const CAREER_SAMPLES = ["cp-beckham", "cp-rooney", "cp-lewandowski", "cp-kante",
 
 function careerSamples(careerPaths) {
   const list = CAREER_SAMPLES.map((id) => careerPaths.find((c) => c.id === id)).filter(Boolean);
-  return Object.fromEntries(["en", "fr", "es"].map((lang) => [lang, careerQuestions(list, careerPaths, { lang })]));
+  return Object.fromEntries(["en", "fr", "es", "pt"].map((lang) => [lang, careerQuestions(list, careerPaths, { lang })]));
 }
 
 function sampleGrid(players) {
@@ -230,7 +233,7 @@ function toHtml(template, page, { deferAppCss }) {
   let html = template.replace(HEAD_RE, `<!--seo:head:start-->\n${renderHead(page)}${page.extraHead ? `    ${page.extraHead}\n` : ""}    <!--seo:head:end-->\n`);
   if (!html.includes(BODY_MARK)) throw new Error("app shell is missing the <!--seo:body--> marker");
   html = html.replace(BODY_MARK, `${BODY_MARK}\n${renderBody(page)}`);
-  if (page.lang && page.lang !== "en") html = html.replace(/<html lang="en">/, `<html lang="${page.lang}">`);
+  if (page.lang && page.lang !== "en") html = html.replace(/<html lang="en">/, `<html lang="${langTag(page.lang)}">`);
   if (deferAppCss) html = deferApp(html);
   return html;
 }
@@ -327,11 +330,12 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const quiz = buildQuizArchive(archive);
   const frQuiz = buildIntlQuizArchive(archive, "fr");
   const esQuiz = buildIntlQuizArchive(archive, "es");
+  const ptQuiz = buildIntlQuizArchive(archive, "pt");
   const uniqueQuestions = [...new Map(archive.days.flatMap((d) => d.questions).filter((q) => !q.imageUrl).map((q) => [q.question, q])).values()];
   const playerPages = buildPlayerPages({ quizQuestions: uniqueQuestions });
   const ctx = {
     recentQuizDays: quiz.recentDays,
-    ofTheDay: { en: quiz.ofTheDay, fr: frQuiz.ofTheDay, es: esQuiz.ofTheDay },
+    ofTheDay: { en: quiz.ofTheDay, fr: frQuiz.ofTheDay, es: esQuiz.ofTheDay, pt: ptQuiz.ofTheDay },
     topicPages: quiz.topicPages,
     topPairPages: playerPages.topPairPages,
     careerSets: playerPages.careerSets,
@@ -342,15 +346,15 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   const home = buildHome(ctx);
   const gamePages = buildGamePages(ctx);
   const intlPages = buildIntlGamePages(ctx);
-  const dailyPages = buildDailyPages(editions, { en: otherGamesEn, fr: (key) => otherGames("fr", key), es: (key) => otherGames("es", key) });
-  const pages = [...gamePages, ...dailyPages, ...buildPairPages(), ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
-  attachAlternates([home, ...pages], [...frQuiz.groups, ...esQuiz.groups]);
+  const dailyPages = buildDailyPages(editions, { en: otherGamesEn, fr: (key) => otherGames("fr", key), es: (key) => otherGames("es", key), pt: (key) => otherGames("pt", key) });
+  const pages = [...gamePages, ...dailyPages, ...buildPairPages(), ...intlPages, ...quiz.pages, ...frQuiz.pages, ...esQuiz.pages, ...ptQuiz.pages, ...playerPages.pages, buildAbout(ctx)];
+  attachAlternates([home, ...pages], [...frQuiz.groups, ...esQuiz.groups, ...ptQuiz.groups]);
 
-  // Preview cards: one per game (EN/FR/ES) and one per content section.
+  // Preview cards: one per game and language and one per content section.
   const cardUrls = await renderCards(distDir, CARDS);
   const intlCard = new Map();
   for (const [key, group] of Object.entries(LANG_GROUPS)) {
-    for (const lang of ["fr", "es"]) intlCard.set(group[lang], `${lang}-${key}`);
+    for (const lang of ["fr", "es", "pt"]) intlCard.set(group[lang], `${lang}-${key}`);
   }
   for (const p of pages) {
     const id = dailyCard(p.path) ?? intlCard.get(p.path) ?? cardFor(p.path);
@@ -397,7 +401,7 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
   writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml(entries));
 
   log(
-    `[seo] ${pages.length + 1} pages (archive: ${source}, ${quiz.recentDays.length} days, fr ${frQuiz.dayCount}, es ${esQuiz.dayCount}; pairs ${playerPages.counts.pairs}, club×nation ${playerPages.counts.nations}, club hubs ${playerPages.counts.hubs}, career sets ${playerPages.counts.careerSets}; page dates: ${from})`,
+    `[seo] ${pages.length + 1} pages (archive: ${source}, ${quiz.recentDays.length} days, fr ${frQuiz.dayCount}, es ${esQuiz.dayCount}, pt ${ptQuiz.dayCount}; pairs ${playerPages.counts.pairs}, club×nation ${playerPages.counts.nations}, club hubs ${playerPages.counts.hubs}, career sets ${playerPages.counts.careerSets}; page dates: ${from})`,
   );
   return { pages: [home, ...pages], source };
 }

@@ -137,12 +137,12 @@ export const previewLocalized = internalQuery({
  *   - `nonMcqTargets`: rows whose checksum exists but is not a standard MCQ
  *     (translation can never be served → likely mis-targeted).
  * Drives a CI/ops health check; complements `listUntranslatedMcq` (the backfill
- * driver). Default locales fr+es.
+ * driver). Default: every language but English.
  */
 export const translationCoverageReport = internalQuery({
   args: { locales: v.optional(v.array(v.string())) },
   handler: async (ctx, { locales }) => {
-    const targetLocales = locales ?? ["fr", "es"];
+    const targetLocales = locales ?? ["fr", "es", "pt"];
     const allQuestions = await ctx.db.query("quizQuestions").collect();
     const mcqChecksums = new Set(
       allQuestions.filter(isStandardMcqQuestion).map((q) => q.checksum),

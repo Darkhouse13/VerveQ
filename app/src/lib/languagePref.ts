@@ -5,8 +5,8 @@
  * localStorage (`i18nextLng`), but that is set even by silent browser detection,
  * so it can't tell an explicit choice from a default. This separate flag
  * (mirroring the `verveq_` key convention used elsewhere, e.g. lib/duel.ts)
- * records that the language is settled: by the Settings switcher, a French or
- * Spanish SEO page, or — on a first visit — the browser's own language.
+ * records that the language is settled: by the Settings switcher, an SEO page
+ * in another language, or — on a first visit — the browser's own language.
  *
  * There is no language prompt (it covered the landing on phones): a first
  * visit is settled silently by `settleFirstVisitLanguage`, and the switch
@@ -16,6 +16,9 @@ import i18n, { SUPPORTED_LANGUAGES, type SupportedLanguage } from "@/i18n";
 import { staticPageLanguage } from "@/lib/seoPages";
 
 const LANG_CHOSEN_KEY = "verveq_lang_chosen";
+/** The languages there were when this one was settled; players from before the key had three. */
+const LANGS_KNOWN_KEY = "verveq_langs_known";
+const FIRST_LANGUAGES = "en,fr,es";
 
 export function hasChosenLanguage(): boolean {
   try {
@@ -28,6 +31,7 @@ export function hasChosenLanguage(): boolean {
 export function markLanguageChosen(): void {
   try {
     localStorage.setItem(LANG_CHOSEN_KEY, "1");
+    localStorage.setItem(LANGS_KNOWN_KEY, SUPPORTED_LANGUAGES.join());
   } catch {
     // Private mode / storage disabled — the prompt may show again, which is
     // acceptable; it must never throw.
@@ -36,7 +40,7 @@ export function markLanguageChosen(): void {
 
 /**
  * Switch the UI language AND record that the choice was explicit. The single
- * funnel for every language decision (Settings switcher, FR/ES SEO pages, the
+ * funnel for every language decision (Settings switcher, translated SEO pages, the
  * first-visit default).
  */
 export async function chooseLanguage(lng: string): Promise<void> {
@@ -54,7 +58,7 @@ function supported(tag: string | null | undefined): SupportedLanguage | null {
 
 /**
  * The language a first visit should get: an explicit `?lng=` in the URL, then
- * the page's own language (a French or Spanish SEO page), then the first of the
+ * the page's own language (an SEO page in another language), then the first of the
  * browser's languages we support, else English.
  */
 export function firstVisitLanguage(
@@ -72,15 +76,36 @@ export function firstVisitLanguage(
   return "en";
 }
 
+/**
+ * A returning player whose own language did not exist here when theirs was
+ * settled (a Brazilian got English): theirs now, once. Whoever picked French
+ * or Spanish keeps it.
+ */
+function newOwnLanguage(browserLanguages: readonly string[]): SupportedLanguage | null {
+  try {
+    const known = localStorage.getItem(LANGS_KNOWN_KEY) ?? FIRST_LANGUAGES;
+    if (known === SUPPORTED_LANGUAGES.join() || new URLSearchParams(window.location.search).has("lng")) return null;
+    const own = supported(browserLanguages[0]);
+    const now = supported(localStorage.getItem("i18nextLng"));
+    return own && now === "en" && !known.split(",").includes(own) ? own : null;
+  } catch {
+    return null;
+  }
+}
+
 /** On a visit with no settled language, settle it now — no prompt. */
 export function settleFirstVisitLanguage(): void {
-  if (hasChosenLanguage()) return;
   const browser =
     typeof navigator === "undefined"
       ? []
       : navigator.languages?.length
         ? navigator.languages
         : [navigator.language];
+  if (hasChosenLanguage()) {
+    const own = newOwnLanguage(browser);
+    if (own) void chooseLanguage(own);
+    return;
+  }
   const lang = firstVisitLanguage(window.location.search, browser, staticPageLanguage());
   void chooseLanguage(lang);
 }

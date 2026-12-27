@@ -236,15 +236,26 @@ describe("generated static surface", () => {
     expect(noindexed.length).toBeLessThan(days.length);
   });
 
+  it("says Portuguese is Brazil's, for every country that speaks it, and leaves no other language in it", () => {
+    const pt = pages.filter((p) => p.startsWith("/pt/"));
+    expect(pt.length).toBeGreaterThan(200);
+    for (const p of pt) {
+      const h = html(p);
+      expect(h, p).toContain('<html lang="pt-BR">');
+      expect(h, p).toContain(`hreflang="pt" href="https://verveq.com${p}"`);
+      expect(h, p).not.toMatch(/undefined|NaN|Questions fréquentes|Preguntas frecuentes|>FAQ<|Show answer/);
+    }
+  });
+
   it("registers every generated page with the SPA (else the app renders its 404 over it)", () => {
     for (const p of pages.filter((x) => x !== "/")) expect(isSeoPath(p), p).toBe(true);
   });
 
   it("gives each daily reel game a page per language, linked by hreflang, with last week's answers", () => {
     const groups = [
-      ["/games/forgotten-club/", "/fr/jeux/club-oublie/", "/es/juegos/club-olvidado/"],
-      ["/games/whos-older/", "/fr/jeux/qui-est-le-plus-age/", "/es/juegos/quien-es-mayor/"],
-      ["/games/missing-letters/", "/fr/jeux/lettres-manquantes/", "/es/juegos/letras-perdidas/"],
+      ["/games/forgotten-club/", "/fr/jeux/club-oublie/", "/es/juegos/club-olvidado/", "/pt/jogos/clube-esquecido/"],
+      ["/games/whos-older/", "/fr/jeux/qui-est-le-plus-age/", "/es/juegos/quien-es-mayor/", "/pt/jogos/quem-e-mais-velho/"],
+      ["/games/missing-letters/", "/fr/jeux/lettres-manquantes/", "/es/juegos/letras-perdidas/", "/pt/jogos/letras-perdidas/"],
     ];
     for (const group of groups) {
       for (const p of group) {

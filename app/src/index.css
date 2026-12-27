@@ -219,6 +219,13 @@
     text-wrap: balance;
   }
 
+  /* A one-line title cuts what sticks out, and the marks on Õ, É and Ç do: give
+     them room without moving anything around the title. */
+  :is(h1, h2, h3).truncate {
+    padding-block: 0.32em 0.2em;
+    margin-block: -0.32em -0.2em;
+  }
+
   /*
    * One visible focus ring for every keyboard-focused control (only 6 files
    * styled focus before). Uses the theme ring: lime on ink, orange on paper.

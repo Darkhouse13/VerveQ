@@ -77,7 +77,7 @@ describe("the letters", () => {
     expect(layoutFor("en", true)[0]).toBe("QWERTYUIOP");
     expect(layoutFor("es", true).join("")).toContain("Ñ");
     expect(layoutFor("es", false).join("")).not.toContain("Ñ");
-    for (const lang of ["en", "fr", "es", undefined]) {
+    for (const lang of ["en", "fr", "es", "pt", undefined]) {
       const all = layoutFor(lang, false).join("");
       for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") expect(all).toContain(c);
     }

@@ -143,7 +143,7 @@
 @keyframes hf-side { from { transform: translateX(60%); opacity: 0; } }
 .hf-menu::backdrop { background: hsl(var(--hf-night) / 0.72); }
 .hf-menu > div { min-height: 100%; padding: calc(14px + env(safe-area-inset-top)) 16px 24px; display: grid; gap: 12px; align-content: start; }
-.hf-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: hsl(var(--hf-slab)); border-radius: 14px; padding: 4px; }
+.hf-seg { display: grid; grid-template-columns: repeat(2, 1fr); background: hsl(var(--hf-slab)); border-radius: 14px; padding: 4px; }
 .hf .hf-seg button { min-height: 46px; border: 0; border-radius: 11px; background: none; font-size: 15px; font-weight: 700; }
 .hf .hf-seg [aria-pressed="true"] { background: hsl(var(--cream)); color: hsl(var(--ink)); }
 

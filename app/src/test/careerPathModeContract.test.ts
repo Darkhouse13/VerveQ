@@ -40,7 +40,7 @@ describe("career path registration", () => {
   });
 
   it("declares tile copy in every locale", () => {
-    for (const locale of ["en", "fr", "es"]) {
+    for (const locale of ["en", "fr", "es", "pt"]) {
       const shell = JSON.parse(read(`src/i18n/locales/${locale}/shell.json`));
       expect(shell.modes.careerPath.name.length).toBeGreaterThan(0);
       expect(shell.modes.careerPath.desc.length).toBeGreaterThan(0);

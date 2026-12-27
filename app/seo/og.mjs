@@ -134,6 +134,7 @@ export async function renderCards(distDir, cards) {
 const EN = "Play free · no sign-up";
 const FR = "Gratuit · sans inscription";
 const ES = "Gratis · sin registro";
+const PT = "Grátis · sem cadastro";
 
 export const CARDS = {
   "game-daily": { tag: "Daily quiz", headline: "Daily Football Quiz", subline: "10 questions. Same for everyone. One shot.", bar: EN },
@@ -175,6 +176,18 @@ export const CARDS = {
   "es-forgotten": { tag: "Respuesta rara", headline: "Club olvidado", subline: "El club que nadie recuerda.", bar: ES },
   "es-older": { tag: "Quiz de edad", headline: "¿Quién es mayor?", subline: "Dos futbolistas. Toca al mayor.", bar: ES },
   "es-letters": { tag: "Nombre incompleto", headline: "Letras perdidas", subline: "Rellena los huecos, di quién es.", bar: ES },
+  "pt-daily": { tag: "Quiz diário", headline: "Quiz de Futebol Diário", subline: "10 perguntas. As mesmas para todos.", bar: PT },
+  "pt-grid": { tag: "Jogo da velha", headline: "9 casas. 9 tentativas.", subline: "O jogador que combina com clube e país.", bar: PT },
+  "pt-career": { tag: "Trajetória", headline: "Adivinhe o jogador", subline: "Os clubes na ordem. Quem é ele?", bar: PT },
+  "pt-hol": { tag: "Maior ou menor", headline: "Maior ou menor?", subline: "Estatísticas reais. Um erro e acabou.", bar: PT },
+  "pt-survival": { tag: "Iniciais", headline: "Duas iniciais.", subline: "Diga um jogador que combine. Três vidas.", bar: PT },
+  "pt-blitz": { tag: "60 segundos", headline: "Contra o relógio.", subline: "Todas as perguntas que você puder.", bar: PT },
+  "pt-duels": { tag: "Com amigos", headline: "Uma sala.", subline: "As mesmas perguntas, ao vivo.", bar: PT },
+  "pt-hub": { tag: "Todos os jogos", headline: "Jogos de futebol grátis", subline: "Clubes esquecidos, idades, quiz e mais.", bar: PT },
+  "pt-top10": { tag: "Uma lista por dia", headline: "Top 10 de futebol", subline: "Diga os dez. Com três erros, acabou.", bar: PT },
+  "pt-forgotten": { tag: "Resposta rara", headline: "Clube esquecido", subline: "O clube que ninguém lembra.", bar: PT },
+  "pt-older": { tag: "Quiz de idade", headline: "Quem é mais velho?", subline: "Dois jogadores. Toque no mais velho.", bar: PT },
+  "pt-letters": { tag: "Nome incompleto", headline: "Letras perdidas", subline: "Complete o nome, diga quem é.", bar: PT },
 };
 
 /** Card id for a page path. */

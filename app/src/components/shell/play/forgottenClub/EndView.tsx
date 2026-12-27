@@ -36,6 +36,7 @@ const ANSWERS_PAGE: Record<string, string> = {
   en: "/games/forgotten-club/",
   fr: "/fr/jeux/club-oublie/",
   es: "/es/juegos/club-olvidado/",
+  pt: "/pt/jogos/clube-esquecido/",
 };
 
 export function EndView({

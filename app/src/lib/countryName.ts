@@ -38,6 +38,7 @@ const SAID: Record<string, Record<string, string>> = {
   en: { "Korea, South": "South Korea", "Korea, North": "North Korea", "Cote d'Ivoire": "Ivory Coast", Curacao: "Curaçao", Neukaledonien: "New Caledonia", Türkiye: "Turkey" },
   fr: { England: "Angleterre", Scotland: "Écosse", Wales: "Pays de Galles", "Northern Ireland": "Irlande du Nord", "DR Congo": "RD Congo", Congo: "Congo", Palestine: "Palestine", Tahiti: "Tahiti", Macao: "Macao" },
   es: { England: "Inglaterra", Scotland: "Escocia", Wales: "Gales", "Northern Ireland": "Irlanda del Norte", "DR Congo": "RD Congo", "Ivory Coast": "Costa de Marfil", "Cote d'Ivoire": "Costa de Marfil", Palestine: "Palestina", Tahiti: "Tahití", Macao: "Macao" },
+  pt: { England: "Inglaterra", Scotland: "Escócia", Wales: "País de Gales", "Northern Ireland": "Irlanda do Norte", Netherlands: "Holanda", "DR Congo": "RD Congo", Congo: "Congo", "Czech Republic": "República Tcheca", Palestine: "Palestina", Tahiti: "Taiti", Macao: "Macau" },
 };
 
 let codes: Record<string, string> | null = null;

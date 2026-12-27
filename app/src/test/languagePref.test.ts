@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 // the language and records the explicit-choice flag.
 vi.mock("@/i18n", () => ({
   default: { changeLanguage: vi.fn().mockResolvedValue(undefined) },
-  SUPPORTED_LANGUAGES: ["en", "fr", "es"],
+  SUPPORTED_LANGUAGES: ["en", "fr", "es", "pt"],
 }));
 
 import i18n from "@/i18n";
@@ -46,6 +46,7 @@ describe("languagePref", () => {
     ["", ["fr-FR", "en"], null, "fr"],
     ["", ["es-419"], null, "es"],
     ["", ["de-DE", "es-ES", "fr"], null, "es"],
+    ["", ["pt-BR", "en"], null, "pt"],
     ["", ["de-DE", "ja"], null, "en"],
     ["", [], null, "en"],
     ["?lng=es", ["fr-FR"], null, "es"],
@@ -62,5 +63,27 @@ describe("languagePref", () => {
     expect(hasChosenLanguage()).toBe(true);
     settleFirstVisitLanguage();
     expect(i18n.changeLanguage).toHaveBeenCalledTimes(1);
+  });
+
+  // Settled before 27 December 2026, when there was no Portuguese.
+  it.each([
+    ["en", ["pt-BR", "en"], "pt"],
+    ["en", ["en-US", "pt-BR"], null],
+    ["es", ["pt-BR"], null],
+    ["en", ["fr-FR"], null],
+  ])("a returning player on %s with browser %j is moved to %s", (now, browser, want) => {
+    localStorage.setItem("verveq_lang_chosen", "1");
+    localStorage.setItem("i18nextLng", now);
+    const languages = vi.spyOn(navigator, "languages", "get").mockReturnValue(browser);
+    settleFirstVisitLanguage();
+    if (want) expect(i18n.changeLanguage).toHaveBeenCalledWith(want);
+    else expect(i18n.changeLanguage).not.toHaveBeenCalled();
+    // Back to English by hand: it stays.
+    markLanguageChosen();
+    localStorage.setItem("i18nextLng", "en");
+    vi.clearAllMocks();
+    settleFirstVisitLanguage();
+    expect(i18n.changeLanguage).not.toHaveBeenCalled();
+    languages.mockRestore();
   });
 });

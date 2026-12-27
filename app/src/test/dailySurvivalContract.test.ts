@@ -109,7 +109,7 @@ describe("Daily Survival contract", () => {
       expect(screen).toContain(emoji);
     }
     expect(screen).toContain("shareString: dailyOutcomesRef.current.join(");
-    for (const locale of ["en", "es", "fr"]) {
+    for (const locale of ["en", "es", "fr", "pt"]) {
       const screens = JSON.parse(
         readFileSync(`src/i18n/locales/${locale}/screens.json`, "utf8"),
       );

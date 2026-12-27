@@ -200,7 +200,7 @@ describe("FullAccountRoute gate", () => {
 
 /** One name per account state, one label for the action (walkthrough top-10 #4). */
 describe("account wording", () => {
-  const locales = ["en", "fr", "es"].map((lang) => ({
+  const locales = ["en", "fr", "es", "pt"].map((lang) => ({
     lang,
     text: ["shell", "screens", "play"].map((ns) => read(`../i18n/locales/${lang}/${ns}.json`)).join("\n"),
   }));
@@ -210,6 +210,7 @@ describe("account wording", () => {
       en: /username[- ]only|full account|go ranked/i,
       fr: /pseudo uniquement|compte complet/i,
       es: /solo (con )?nombre de usuario|cuenta completa/i,
+      pt: /só (com )?nome de usuário|conta completa/i,
     };
     for (const { lang, text } of locales) expect(text, lang).not.toMatch(banned[lang]);
   });

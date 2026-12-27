@@ -1,0 +1,124 @@
+{
+  "common": {
+    "back": "Voltar"
+  },
+  "type": {
+    "mcq": "Múltipla escolha",
+    "text": "Texto livre",
+    "numeric": "Número",
+    "order": "Colocar em ordem"
+  },
+  "state": {
+    "learning": "Aprendendo",
+    "learningUpper": "Aprendendo",
+    "lockedIn": "Aprendido"
+  },
+  "subjects": {
+    "geography": "Geografia",
+    "history": "História",
+    "science": "Ciência"
+  },
+  "entry": {
+    "title": "Aprender",
+    "mastery": "Domínio",
+    "review": "Revisão",
+    "subjectsLabel": "Temas",
+    "todaysSession": "Sessão de hoje",
+    "heroLine1": "Aprenda de verdade,",
+    "heroLine2": "sem decoreba.",
+    "heroBody": "Uma série curta que se adapta a você — múltipla escolha, texto livre, números e ordem. Se errar, a gente ensina, não só corrige.",
+    "metaLine": "Série adaptada · ≈5 min",
+    "start": "Começar →",
+    "resumeTitle": "Continue de onde parou",
+    "allSubjects": "Todos os temas →",
+    "dueNote": "{{count}} itens para hoje · não deixe esfriar.",
+    "dueTitle": "Para revisar",
+    "dueItems": "itens prontos hoje",
+    "rotationNote": "{{count}} temas em rodízio.",
+    "dueNoteEmpty": "Nada para revisar — a sessão de hoje traz coisas novas.",
+    "resumeEmpty": "Nada em andamento ainda — comece a sessão de hoje."
+  },
+  "run": {
+    "loading": "Carregando a sessão…",
+    "progress": "Progresso",
+    "questionOf": "Pergunta {{current}} de {{total}}",
+    "promiseTitle": "A promessa do Aprender",
+    "promiseBody": "Cada erro ganha uma explicação, não um ✕ vermelho. A gente traz a pergunta de volta para ela ficar na memória.",
+    "quit": "Sair",
+    "check": "Conferir resposta",
+    "checking": "Conferindo…",
+    "textPlaceholder": "Digite sua resposta…",
+    "rightAnswer": "A resposta certa:",
+    "correctOrder": "Ordem certa:",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "errorTitle": "Não deu para começar sua sessão",
+    "errorBody": "Algo deu errado ao carregar as perguntas de hoje. Confira sua conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "backToLearn": "← Voltar para Aprender"
+  },
+  "branch": {
+    "title": "Calma — é uma pegadinha comum",
+    "tryAgain": "Tentar de novo",
+    "showWhy": "Quero saber por quê →"
+  },
+  "reveal": {
+    "gotIt": "Acertou",
+    "notYet": "Ainda não",
+    "pending": "Correção em andamento",
+    "whyEyebrow": "O porquê — não só o quê",
+    "ideaTitle": "A ideia para guardar",
+    "stickQuestion": "Quanto disso ficou na memória?",
+    "rating": {
+      "again": "De novo",
+      "hard": "Difícil",
+      "good": "Bom",
+      "easy": "Fácil"
+    },
+    "feltQuestion": "Pareceu aprendizado ou prova?",
+    "feltLearn": "Aprendizado",
+    "feltTest": "Prova",
+    "feltLearnNote": "Ótimo — é essa a ideia. Vamos manter este ritmo.",
+    "feltTestNote": "Anotado — vamos explicar mais antes da próxima parecida.",
+    "next": "Próxima pergunta →",
+    "finish": "Terminar a sessão →",
+    "scheduleNote": "A pergunta volta depois para ficar na memória."
+  },
+  "summary": {
+    "title": "Sessão terminada",
+    "body": "Você passou por {{count}} perguntas. O que importa não é a pontuação — é o que ficou na sua memória.",
+    "firstTry": "De primeira",
+    "lockedIn": "Aprendido",
+    "scheduled": "Agendado",
+    "seeMastery": "Ver domínio",
+    "reviewPlan": "Plano de revisão →"
+  },
+  "review": {
+    "eyebrow": "Aprender · revisão espaçada",
+    "title": "A agenda da sua memória",
+    "reviewDue": "Revisar o de hoje →",
+    "resting": "Em descanso",
+    "active": "Ativo",
+    "lockedIn": "Aprendido",
+    "stillLearning": "Ainda aprendendo",
+    "lockedBlurb": "Bem espaçado — você lembra destes com segurança. O próximo lembrete é daqui a dias, não agora.",
+    "learningBlurb": "Volta logo, enquanto a memória se forma. Os intervalos são curtos de propósito.",
+    "reviewIn": "Revisar em {{days}} d",
+    "dueNow": "Para agora",
+    "dueIn": "Em {{hours}} h",
+    "masteryPct": "{{pct}}% de domínio",
+    "inQueue": "{{count}} itens na fila",
+    "notScheduled": "Ainda sem data"
+  },
+  "mastery": {
+    "eyebrow": "Aprender · domínio",
+    "title": "Como você está",
+    "reviewSchedule": "Agenda de revisão →",
+    "overall": "Domínio geral",
+    "lockedIn": "Aprendido",
+    "learning": "Aprendendo",
+    "due": "Para revisar",
+    "startSession": "Começar a sessão →",
+    "dueLine": "{{count}} itens para revisar"
+  }
+}

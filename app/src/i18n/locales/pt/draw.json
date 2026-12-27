@@ -1,0 +1,138 @@
+{
+  "title": "The Draw",
+  "board": "Dia {{n}}",
+  "loading": "Carregando…",
+  "quit": "Sair",
+  "home": "Início",
+  "streakLabel": "Dias seguidos: {{count}}",
+  "bankedLabel": "Pontos até agora: {{value}}",
+  "error": {
+    "title": "Não deu para carregar os jogadores de hoje",
+    "guest": "Não deu para começar seu jogo. Confira sua conexão e tente de novo.",
+    "disabled": "The Draw não está aberto agora.",
+    "other": "Algo deu errado. Seu jogo está salvo: tente de novo.",
+    "retry": "Tentar de novo",
+    "leave": "Início"
+  },
+  "entry": {
+    "howTitle": "Como funciona",
+    "howDraft": "Escolha seis jogadores, um de cada três.",
+    "howBench": "Cinco adversários esperam em fila. Contra cada um, um jogador fica fora e os outros cinco marcam pontos.",
+    "howClear": "Supere os pontos do adversário e escolha: guardar seus pontos ou continuar para ganhar mais.",
+    "howBust": "Se perder, você fica só com {{pct}}% dos seus pontos.",
+    "opponents": "Os cinco adversários de hoje",
+    "play": "Escolher seu time"
+  },
+  "team": {
+    "ask": "Escolha o jogador {{n}} de {{total}}",
+    "strong": "Forte contra {{names}}",
+    "weak": "Fraco contra {{names}}",
+    "even": "Igual contra todos os adversários",
+    "yours": "Seu time: {{names}}",
+    "none": "Toque em um jogador para ver contra quem ele vai bem",
+    "pick": "Escolher {{name}}",
+    "choose": "Escolha um jogador"
+  },
+  "bonus": {
+    "line": "{{n}} em comum ({{what}}): todos os pontos {{mult}}",
+    "short": "{{n}} · {{what}} {{mult}}",
+    "almost": "{{n}} em comum ({{what}}). Mais um: todos os pontos {{mult}}"
+  },
+  "opponents": {
+    "title": "Adversários",
+    "beat": "para vencer",
+    "worth": "Seu time vale cerca de {{n}}",
+    "help": "Três ou mais jogadores do mesmo clube, país ou época aumentam os pontos do time inteiro.",
+    "close": "Voltar ao jogo"
+  },
+  "round": {
+    "opponent": "Adversário {{n}} de {{total}}: {{name}}",
+    "who": "Quem fica fora?",
+    "hot": "em boa fase",
+    "cold": "em má fase",
+    "out": "fica fora",
+    "need": "{{n}} para vencer: {{chance}}",
+    "signs": "Chama: boa fase. Floco de neve: má fase. Acerta {{n}} em cada 10",
+    "play": "Jogar",
+    "won": "Você venceu {{name}}",
+    "lost": "{{name}} venceu você",
+    "score": "{{score}} pontos, {{need}} para vencer",
+    "next": "Próximo: {{name}}, {{n}} para vencer",
+    "best": "Seus melhores cinco: {{chance}}",
+    "risk": "Se perder, você fica com {{n}}",
+    "keep": "Guardar {{n}} pontos",
+    "on": "Continuar",
+    "result": "Ver seu resultado"
+  },
+  "chance": {
+    "n": "{{n}} chances em 10",
+    "sure": "quase certo",
+    "none": "quase sem chance"
+  },
+  "age": {
+    "0": "antes de 1980",
+    "1": "anos 80 e 90",
+    "2": "anos 2000",
+    "3": "de 2010 em diante"
+  },
+  "ageUntil": {
+    "0": "Jogadores de antes de 1980",
+    "1": "Jogadores dos anos 90 para trás",
+    "2": "Jogadores dos anos 2000 para trás"
+  },
+  "ageFrom": {
+    "1": "Jogadores dos anos 80 em diante",
+    "2": "Jogadores dos anos 2000 em diante",
+    "3": "Jogadores de 2010 em diante"
+  },
+  "position": {
+    "GK": "Goleiro",
+    "DEF": "Defensor",
+    "MID": "Meio-campista",
+    "ATT": "Atacante"
+  },
+  "positionPlural": {
+    "GK": "Goleiros",
+    "DEF": "Defensores",
+    "MID": "Meio-campistas",
+    "ATT": "Atacantes"
+  },
+  "outcome": {
+    "banked": "Pontos guardados",
+    "busted": "Derrotado",
+    "fullclear": "Os cinco vencidos"
+  },
+  "result": {
+    "points": "pontos",
+    "squares": "{{cleared}} de 5 adversários vencidos",
+    "streak_one": "{{count}} dia seguido",
+    "streak_other": "{{count}} dias seguidos",
+    "nextBoard": "Novos jogadores em {{time}}",
+    "share": "Mandar para um amigo",
+    "copy": "Copiar resultado",
+    "copied": "Resultado copiado",
+    "copyFailed": "Não deu para copiar seu resultado",
+    "fullBoard": "Os 18 jogadores de hoje",
+    "fullBoardHelp": "Os seus são os claros.",
+    "leaderboard": "Os melhores de hoje",
+    "rarity": "Só {{pct}}% escolheram este time"
+  },
+  "landing": {
+    "friend": "O resultado do seu amigo",
+    "yours": "Seu resultado",
+    "beat": "Supere {{n}} pontos",
+    "same": "Você recebe os mesmos jogadores e os mesmos adversários.",
+    "old": "Isso foi em outro dia. Os jogadores de hoje são novos.",
+    "play": "Jogar o jogo de hoje",
+    "missing": "Este link não funciona",
+    "missingBody": "O resultado não foi encontrado. Você ainda pode jogar o jogo de hoje."
+  },
+  "archetype": {
+    "ARCH_WALL": "A Muralha",
+    "ARCH_BLITZ": "A Blitz",
+    "ARCH_ENGINE": "O Motor",
+    "ARCH_THROWBACK": "Os Clássicos",
+    "ARCH_NEWWAVE": "A Nova Geração",
+    "ARCH_FORTRESS_KEEPER": "A Fortaleza"
+  }
+}

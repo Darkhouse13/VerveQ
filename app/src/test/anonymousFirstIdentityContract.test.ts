@@ -240,7 +240,7 @@ describe("FR-1B claim prompt", () => {
     const BOARD_WORDS =
       /board|leaderboard|duel|arena|tabla|clasific|classement|duelo|arène/i;
 
-    for (const locale of ["en", "es", "fr"]) {
+    for (const locale of ["en", "es", "fr", "pt"]) {
       const screens = JSON.parse(
         read(`../i18n/locales/${locale}/screens.json`),
       ) as { claimName: Record<string, string> };

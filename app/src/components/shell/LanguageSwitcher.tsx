@@ -24,7 +24,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         <Globe size={13} strokeWidth={2.5} />
         {label}
       </span>
-      <div className="flex gap-2" role="group" aria-label={label}>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={label}>
         {SUPPORTED_LANGUAGES.map((lng) => {
           const selected = active === lng;
           return (
@@ -34,7 +34,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
               size="sm"
               aria-pressed={selected}
               onClick={() => void chooseLanguage(lng)}
-              className="flex-1 px-2"
+              className="px-2"
             >
               {LANGUAGE_AUTONYMS[lng]}
             </Button>

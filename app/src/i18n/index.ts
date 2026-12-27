@@ -8,13 +8,13 @@
  * Lazy namespaces: locale JSON is loaded on demand through a tiny custom
  * i18next backend backed by Vite's `import.meta.glob`. Each `locales/<lng>/<ns>.json`
  * becomes its own async chunk, fetched only when that language+namespace is first
- * needed. `en` is the fallback; `fr`/`es` are stubs that fall back to English.
+ * needed. `en` is the fallback.
  */
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
-export const SUPPORTED_LANGUAGES = ["en", "fr", "es"] as const;
+export const SUPPORTED_LANGUAGES = ["en", "fr", "es", "pt"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 /**
@@ -26,6 +26,7 @@ export const LANGUAGE_AUTONYMS: Record<SupportedLanguage, string> = {
   en: "English",
   fr: "Français",
   es: "Español",
+  pt: "Português",
 };
 
 export const SHELL_NS = "shell";
@@ -89,16 +90,20 @@ void i18n
       : undefined,
   });
 
+/** Our Portuguese is Brazil's: the page says so to screen readers and translators. */
+export const HTML_LANG: Partial<Record<string, string>> = { pt: "pt-BR" };
+
 /**
  * Keep `<html lang>` in step with the UI language, so screen readers, browser
- * translation and hyphenation treat French and Spanish players as such (it
- * was hardcoded "en"). Static SEO pages carry their own server-set lang next
+ * translation and hyphenation know what they are reading (it was hardcoded
+ * "en"). Static SEO pages carry their own server-set lang next
  * to the #seo block, so they are left alone.
  */
 function syncHtmlLang(lng?: string) {
   if (typeof document === "undefined" || !lng) return;
   if (document.getElementById("seo")) return;
-  document.documentElement.lang = lng.split("-")[0];
+  const lang = lng.split("-")[0];
+  document.documentElement.lang = HTML_LANG[lang] ?? lang;
 }
 i18n.on("languageChanged", syncHtmlLang);
 i18n.on("initialized", () => syncHtmlLang(i18n.resolvedLanguage ?? i18n.language));

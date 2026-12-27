@@ -13,6 +13,7 @@ const T = {
   en: { show: "Show answer", score: "Your score", of: "out of", alt: (n) => `Question ${n} image` },
   fr: { show: "Voir la réponse", score: "Ton score", of: "sur", alt: (n) => `Image de la question ${n}` },
   es: { show: "Ver la respuesta", score: "Aciertos", of: "de", alt: (n) => `Imagen de la pregunta ${n}` },
+  pt: { show: "Ver a resposta", score: "Acertos", of: "de", alt: (n) => `Imagem da pergunta ${n}` },
 };
 
 /**

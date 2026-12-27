@@ -1,6 +1,6 @@
 /**
  * Search pages for the four daily games: Forgotten Club, Who's Older, Missing
- * Letters and Top 10, in English, French and Spanish.
+ * Letters and Top 10, in English, French, Spanish and Portuguese.
  *
  * One strong page per game and language: what it is in one sentence, a Play
  * button, a worked example, the rules, last week's answers and an FAQ. The
@@ -10,13 +10,13 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
+import { breadcrumbLd, cta, esc, faqLd, faqSection, langTag, linkGrid, ORIGIN } from "../lib.mjs";
 
 export const DAILY_GROUPS = {
-  forgotten: { en: "/games/forgotten-club/", fr: "/fr/jeux/club-oublie/", es: "/es/juegos/club-olvidado/" },
-  older: { en: "/games/whos-older/", fr: "/fr/jeux/qui-est-le-plus-age/", es: "/es/juegos/quien-es-mayor/" },
-  letters: { en: "/games/missing-letters/", fr: "/fr/jeux/lettres-manquantes/", es: "/es/juegos/letras-perdidas/" },
-  top10: { en: "/games/football-top-10/", fr: "/fr/jeux/top-10-foot/", es: "/es/juegos/top-10-futbol/" },
+  forgotten: { en: "/games/forgotten-club/", fr: "/fr/jeux/club-oublie/", es: "/es/juegos/club-olvidado/", pt: "/pt/jogos/clube-esquecido/" },
+  older: { en: "/games/whos-older/", fr: "/fr/jeux/qui-est-le-plus-age/", es: "/es/juegos/quien-es-mayor/", pt: "/pt/jogos/quem-e-mais-velho/" },
+  letters: { en: "/games/missing-letters/", fr: "/fr/jeux/lettres-manquantes/", es: "/es/juegos/letras-perdidas/", pt: "/pt/jogos/letras-perdidas/" },
+  top10: { en: "/games/football-top-10/", fr: "/fr/jeux/top-10-foot/", es: "/es/juegos/top-10-futbol/", pt: "/pt/jogos/top-10-futebol/" },
 };
 
 const ROUTE = { forgotten: "/forgotten-club", older: "/whos-older", letters: "/missing-letters", top10: "/top-10" };
@@ -41,6 +41,12 @@ export const DAILY_LINKS = {
     { key: "letters", label: "Letras perdidas", note: "Completa el nombre del futbolista" },
     { key: "top10", label: "Top 10 de fútbol", note: "Una lista al día, di los diez nombres" },
   ],
+  pt: [
+    { key: "forgotten", label: "Clube esquecido", note: "Diga um clube, o mais raro vale mais" },
+    { key: "older", label: "Quem é mais velho?", note: "Dois jogadores, toque no mais velho" },
+    { key: "letters", label: "Letras perdidas", note: "Complete o nome do jogador" },
+    { key: "top10", label: "Top 10 de futebol", note: "Uma lista por dia, diga os dez nomes" },
+  ],
 };
 
 // The example is a player the game does not hold, so it gives no round away.
@@ -48,6 +54,7 @@ const SAMPLE = {
   en: { name: "Damien Duff", clubs: [["Chelsea", 1], ["Blackburn Rovers", 2], ["Newcastle United", 2], ["Fulham", 2], ["Shamrock Rovers", 4], ["Melbourne City", 5]] },
   fr: { name: "Djibril Cissé", clubs: [["Liverpool", 1], ["Marseille", 1], ["Auxerre", 2], ["Sunderland", 3], ["Panathinaïkos", 3], ["Lazio", 3], ["Bastia", 3], ["Kouban Krasnodar", 5], ["Yverdon-Sport", 5]] },
   es: { name: "Fernando Llorente", clubs: [["Athletic Club", 1], ["Juventus", 1], ["Tottenham", 2], ["Sevilla", 2], ["Nápoles", 2], ["Swansea City", 3], ["Udinese", 4], ["Eibar", 4], ["River Ebro", 5]] },
+  pt: { name: "Júlio Baptista", clubs: [["Real Madrid", 1], ["São Paulo", 1], ["Arsenal", 2], ["Sevilla", 2], ["Roma", 2], ["Cruzeiro", 2], ["Málaga", 3], ["Orlando City", 4], ["CFR Cluj", 5]] },
 };
 
 /** A table the game does not hold either: the first Premier League season. */
@@ -56,7 +63,7 @@ const SAMPLE_TABLE = [["Manchester United", 84], ["Aston Villa", 74], ["Norwich 
 /** The game's own words for its lists: one wording, in the game and here. */
 const LOCALES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/i18n/locales");
 const WORDS = Object.fromEntries(
-  ["en", "fr", "es"].map((l) => [l, JSON.parse(readFileSync(path.join(LOCALES, l, "play.json"), "utf8")).top10]),
+  ["en", "fr", "es", "pt"].map((l) => [l, JSON.parse(readFileSync(path.join(LOCALES, l, "play.json"), "utf8")).top10]),
 );
 const listName = (d, lang) => {
   const w = WORDS[lang];
@@ -96,6 +103,16 @@ const T = {
     olderHead: ["Mayor", "Menor"], isOlder: "Diferencia",
     pt: (n) => `${n} ${n === 1 ? "punto" : "puntos"}`,
     gap: (d) => (d < 60 ? `${d} ${d === 1 ? "día" : "días"}` : d < 365 ? `${Math.floor(d / 30.44)} meses` : `${Math.floor(d / 365.25)} ${Math.floor(d / 365.25) === 1 ? "año" : "años"}`),
+  },
+  pt: {
+    hub: { name: "Jogos", path: "/pt/jogos/" },
+    free: "Grátis, sem cadastro, direto no navegador.",
+    more: "Mais jogos de futebol grátis", faq: "Perguntas frequentes", recent: "Últimas respostas", again: "Jogar esta",
+    recentNote: "Cada edição fecha à meia-noite UTC, 21h em Brasília. As respostas aparecem aqui na mesma noite.",
+    club: "Clube", points: "Pontos", said: "Lembrado por", player: "Jogador", tiles: "O enigma", place: "Dica", answer: "Resposta",
+    olderHead: ["Mais velho", "Mais novo"], isOlder: "Diferença",
+    pt: (n) => `${n} ${n === 1 ? "ponto" : "pontos"}`,
+    gap: (d) => (d < 60 ? `${d} ${d === 1 ? "dia" : "dias"}` : d < 365 ? `${Math.floor(d / 30.44)} meses` : `${Math.floor(d / 365.25)} ${Math.floor(d / 365.25) === 1 ? "ano" : "anos"}`),
   },
 };
 
@@ -309,6 +326,75 @@ const COPY = {
       ],
     },
   },
+  pt: {
+    forgotten: {
+      name: "Clube esquecido", tag: "Cinco jogadores por dia",
+      title: "Clube esquecido: vale mais a resposta mais rara | VerveQ",
+      description: "Diga um clube em que cada jogador atuou. O que ninguém lembra vale mais pontos. Cinco jogadores por dia, 30 segundos cada. Grátis, sem cadastro.",
+      h1: "Clube esquecido: a resposta mais rara vale mais",
+      lede: "<strong>Clube esquecido é um jogo de futebol diário e grátis em que a resposta certa mais rara vale mais pontos.</strong> Um jogador, 30 segundos e uma pergunta: diga um clube em que ele atuou. O clube óbvio vale 1 ponto. O que ninguém lembra vale 5.",
+      play: "Jogar os cinco de hoje", example: "Um exemplo", exampleText: (n) => `O jogador é ${n}. Todos estes clubes são respostas certas, mas não valem o mesmo:`,
+      how: "Como jogar",
+      rules: ["<strong>Cinco jogadores por dia,</strong> os mesmos para todo mundo, do craque ao nome para especialistas.", "<strong>30 segundos cada um.</strong> Um clube errado só custa tempo: tente outro.", "<strong>Base e empréstimos valem.</strong> É aí que se escondem as respostas de 5 pontos.", "<strong>Erro de digitação não conta.</strong> Quase certo está certo, e apelidos como Barça ou Spurs valem.", "<strong>25 pontos é um dia perfeito.</strong> Se o tempo acabar, o gato no gol defende seu chute."],
+      tipsHead: "Como fazer mais pontos", tips: "Esqueça o clube em que você imagina o jogador. Pense em onde ele começou, para onde foi emprestado aos dezenove anos e onde encerrou a carreira. Quem terminou nos Estados Unidos, no Golfo ou no clube da infância rende as melhores respostas de 5 pontos. Com menos de dez segundos, vá no clube seguro: 1 ponto é melhor que nenhum.",
+      faqs: [
+        ["O que é o Clube esquecido?", "Um jogo de futebol diário e grátis. Você vê cinco jogadores e diz um clube em que cada um atuou. Quanto mais raro o clube, mais pontos, de 1 a 5."],
+        ["Empréstimos e times de base valem?", "Sim. Vale qualquer clube em que ele esteve, incluindo base e empréstimos. Os clubes foram conferidos na Wikipédia e na Wikidata."],
+        ["Tem jogo novo todo dia?", "Sim, à meia-noite UTC, 21h no horário de Brasília. Todos recebem os mesmos cinco jogadores, então dá para comparar a pontuação."],
+        ["É grátis?", "Sim, e sem criar conta."],
+      ],
+    },
+    top10: {
+      name: "Top 10", tag: "Uma lista por dia",
+      title: "Top 10 de futebol: o quiz dos dez nomes | VerveQ",
+      description: "Uma lista de futebol por dia: artilheiros, classificações finais, campeões. Diga os dez antes do terceiro erro. Grátis e sem cadastro.",
+      h1: "Top 10 de futebol: diga os dez nomes",
+      lede: "<strong>Top 10 é um quiz de futebol diário e grátis: diga as dez respostas de uma lista escondida.</strong> Um dia são os artilheiros de uma temporada, no outro uma classificação final ou os dez últimos campeões diferentes de uma copa. A ordem não importa. Com três erros, acabou.",
+      play: "Jogar a lista de hoje", endless: "Jogar mais listas", example: "Um exemplo", exampleText: "A lista é a classificação final da primeira temporada da Premier League, 1992/93. Você vê os pontos e diz os clubes:",
+      how: "Como jogar",
+      rules: ["<strong>Uma lista por dia,</strong> as mesmas dez respostas para todo mundo.", "<strong>Em qualquer ordem.</strong> Comece pelo oitavo se é ele que você sabe.", "<strong>Cada linha tem uma dica:</strong> os gols e o clube, os pontos ou o ano.", "<strong>Com três erros, acabou.</strong> Só conta como erro um jogador ou clube real que não está na lista.", "<strong>Erro de digitação não custa nada.</strong> Basta o sobrenome, e apelidos como Barça ou Spurs valem.", "<strong>Sem relógio.</strong> Travou? Veja as respostas e o que faltou."],
+      tipsHead: "Como acertar os dez", tips: "Comece pelos nomes certos e deixe os palpites para o fim. Em uma lista de artilheiros, passe um a um pelos clubes das linhas vazias e pense em quem jogava na frente naquele ano. Em uma classificação, os quatro primeiros saem rápido: o difícil vai do sétimo ao décimo. Pense em quem tinha acabado de subir e em quem jogou as copas europeias na temporada anterior.",
+      faqs: [
+        ["O que é o Top 10 de futebol?", "Um jogo diário e grátis com uma lista escondida de dez respostas: os artilheiros de uma temporada, uma classificação final ou os dez últimos campeões diferentes de uma copa. Diga todos os que puder antes do terceiro erro."],
+        ["Que listas tem?", "Mais de 300. Artilheiros, assistências e jogos sem sofrer gol, classificações finais de nove ligas, entre elas o Brasileirão, campeões de copas, ganhadores de prêmios e os recordes da Premier League."],
+        ["Dá para jogar mais de uma vez por dia?", "Sim. Depois da lista do dia, você joga quantas quiser."],
+        ["As listas foram conferidas?", "Sim. Cada lista foi conferida em uma segunda fonte, e só entram temporadas encerradas e finais já disputadas."],
+        ["É grátis?", "Sim, e sem criar conta."],
+      ],
+    },
+    older: {
+      name: "Quem é mais velho?", tag: "Dez duplas por dia",
+      title: "Quem é mais velho? Quiz de idade de jogadores | VerveQ",
+      description: "Dois jogadores, toque no mais velho. Dez duplas por dia, de dez anos de diferença a poucos dias, e depois jogue sem limite. Grátis, sem cadastro.",
+      h1: "Quem é mais velho? O quiz da idade dos jogadores",
+      lede: "<strong>Quem é mais velho? é um quiz diário e grátis sobre a idade dos jogadores de futebol.</strong> Você vê dois jogadores e toca no que nasceu primeiro. A primeira dupla tem mais de dez anos de diferença. A décima, poucos dias.",
+      play: "Jogar as dez de hoje", endless: "Jogar sem limite", how: "Como jogar",
+      rules: ["<strong>Dez duplas por dia,</strong> as mesmas para todo mundo.", "<strong>A diferença vai diminuindo.</strong> Dez anos, depois cinco, depois um, depois algumas semanas.", "<strong>Sem relógio.</strong> Pense com calma, mas fique na página: quem sai perde a rodada.", "<strong>Modo sem limite.</strong> Duplas novas até o seu primeiro erro."],
+      tipsHead: "Como acertar as mais difíceis", tips: "Esqueça a aparência e pense na primeira grande temporada ou no torneio de base de cada um. Dois jogadores da mesma seleção sub-21 raramente têm mais de dois anos de diferença. Quem começou cedo engana todo mundo: um jogador que surgiu aos dezessete parece mais velho do que é.",
+      faqs: [
+        ["Como se joga “Quem é mais velho?”?", "Você vê dois jogadores e toca no que nasceu primeiro. São dez duplas por dia, e a diferença de idade diminui a cada rodada."],
+        ["Dá para jogar mais de uma vez por dia?", "Sim. As dez do dia são jogadas uma vez, e depois o modo sem limite traz duplas novas até o seu primeiro erro. Você também pode jogar as edições passadas desta página."],
+        ["De onde vêm as datas de nascimento?", "Da Wikidata, conferidas na Wikipédia até o dia exato."],
+        ["É grátis?", "Sim, e sem criar conta."],
+      ],
+    },
+    letters: {
+      name: "Letras perdidas", tag: "Dez nomes por dia",
+      title: "Letras perdidas: adivinhe o jogador, tipo forca | VerveQ",
+      description: "Adivinhe o jogador pelas letras que sobraram. Dez nomes por dia, do fácil ao impossível, com o país como dica, e depois jogue sem limite. Grátis.",
+      h1: "Letras perdidas: adivinhe o jogador pelas letras",
+      lede: "<strong>Letras perdidas é um jogo diário e grátis: adivinhe um jogador de futebol com metade das letras faltando.</strong> O país dele é a dica, e você completa o nome, como em um jogo da forca de futebol. Dez nomes por dia, do fácil ao impossível.",
+      play: "Jogar os dez de hoje", endless: "Jogar sem limite", how: "Como jogar",
+      rules: ["<strong>Dez nomes por dia,</strong> os mesmos para todo mundo.", "<strong>Três fáceis, três médios, três difíceis e um impossível.</strong> O último esconde até as iniciais.", "<strong>O país sempre aparece.</strong>", "<strong>Duas tentativas por nome.</strong> As letras certas ficam no quadro para a segunda.", "<strong>Acento não importa.</strong> Escreva Ozil para Özil.", "<strong>Modo sem limite.</strong> Nomes novos até o seu primeiro erro."],
+      tipsHead: "Como resolver os difíceis", tips: "Comece pelo país e pelo tamanho do sobrenome e depois olhe o final. Um -SKI, um -INHO ou um -IĆ reduz a poucos nomes. No impossível, conte primeiro as letras do primeiro nome.",
+      faqs: [
+        ["Como funciona o Letras perdidas?", "Você vê o nome de um jogador com letras faltando e o país que ele defendeu. Complete o nome para pontuar. São dez nomes por dia."],
+        ["Tem uma versão sem limite?", "Sim. Depois dos dez do dia, o modo sem limite traz nomes novos até o seu primeiro erro. São mais de 900 jogadores, e os que você já viu esperam até os outros aparecerem. Você também pode jogar as edições passadas desta página."],
+        ["Preciso colocar os acentos?", "Não, bastam as letras sem acento."],
+        ["É grátis?", "Sim, e sem criar conta."],
+      ],
+    },
+  },
 };
 
 const dayLabel = (date, lang) =>
@@ -344,8 +430,9 @@ function dayTable(key, day, lang) {
   }
   if (key === "letters") {
     const country = (nation) => {
+      if (UK[lang]?.[nation]) return UK[lang][nation];
       const code = lang === "en" ? null : ISO[nation];
-      return code ? new Intl.DisplayNames([lang], { type: "region" }).of(code) : (lang !== "en" && UK[lang][nation]) || nation;
+      return code ? new Intl.DisplayNames([lang], { type: "region" }).of(code) : nation;
     };
     return table([t.tiles, t.player], day.boards.map((b) => [
       `<code>${esc(b.tiles)}</code>`,
@@ -363,9 +450,11 @@ function dayTable(key, day, lang) {
     .join("");
 }
 
+/** What football says, where the region list has no name or another one. */
 const UK = {
   fr: { England: "Angleterre", Scotland: "Écosse", Wales: "Pays de Galles", "Northern Ireland": "Irlande du Nord" },
   es: { England: "Inglaterra", Scotland: "Escocia", Wales: "Gales", "Northern Ireland": "Irlanda del Norte" },
+  pt: { England: "Inglaterra", Scotland: "Escócia", Wales: "País de Gales", "Northern Ireland": "Irlanda do Norte", Netherlands: "Holanda" },
 };
 
 /** English country name -> region code, from the runtime's own list. */
@@ -428,9 +517,9 @@ function buildPage(key, lang, editions, others) {
         gamePlatform: ["Web browser", "Mobile web"],
         applicationCategory: "GameApplication",
         operatingSystem: "Any",
-        inLanguage: lang,
+        inLanguage: langTag(lang),
         isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: lang === "en" ? "USD" : "EUR" },
+        offers: { "@type": "Offer", price: "0", priceCurrency: { en: "USD", pt: "BRL" }[lang] ?? "EUR" },
         publisher: { "@type": "Organization", name: "VerveQ", url: ORIGIN },
       },
       breadcrumbLd(crumbs),
@@ -459,7 +548,7 @@ ${faqSection(faqs, t.faq)}`,
  */
 export function buildDailyPages(editions, others) {
   const pages = [];
-  for (const lang of ["en", "fr", "es"]) for (const key of Object.keys(DAILY_GROUPS)) pages.push(buildPage(key, lang, editions, others[lang]));
+  for (const lang of ["en", "fr", "es", "pt"]) for (const key of Object.keys(DAILY_GROUPS)) pages.push(buildPage(key, lang, editions, others[lang]));
   return pages;
 }
 

@@ -19,6 +19,7 @@ export const SEO_PATH_PREFIXES = [
   "/career-path-quiz/",
   "/fr/",
   "/es/",
+  "/pt/",
   "/about/",
 ] as const;
 
@@ -62,7 +63,7 @@ const MODE_BY_GAME_SLUG: Record<string, string> = {
   "60-second-football-quiz": "blitz",
 };
 
-/** Mode from the page's own Play button — used for the FR/ES pages. */
+/** Mode from the page's own Play button — used for the French, Spanish and Portuguese pages. */
 const MODE_BY_ROUTE: Record<string, string> = {
   "/daily": "daily",
   "/career-path": "career-path",
@@ -81,7 +82,7 @@ const MODE_BY_ROUTE: Record<string, string> = {
 export function seoModeFor(pathname: string): string | null {
   const game = pathname.match(/^\/games\/([^/]+)\/?$/);
   if (game) return MODE_BY_GAME_SLUG[game[1]] ?? null;
-  if (/^\/(fr|es)\//.test(pathname) && typeof document !== "undefined") {
+  if (/^\/(fr|es|pt)\//.test(pathname) && typeof document !== "undefined") {
     const href = document.querySelector("#seo a.seo-cta")?.getAttribute("href") ?? "";
     return MODE_BY_ROUTE[href.split("?")[0]] ?? null;
   }
@@ -98,8 +99,8 @@ export function seoPageType(pathname: string): string {
   if (pathname.startsWith("/football-quiz/")) return "quiz_archive";
   if (pathname.startsWith("/who-played-for/")) return "grid_answers";
   if (pathname.startsWith("/career-path-quiz/")) return "career_path_quiz";
-  if (/^\/(fr\/jeux|es\/juegos)\/?$/.test(pathname)) return "games_hub";
-  if (/^\/(fr|es)\//.test(pathname)) return "game";
+  if (/^\/(fr\/jeux|es\/juegos|pt\/jogos)\/?$/.test(pathname)) return "games_hub";
+  if (/^\/(fr|es|pt)\//.test(pathname)) return "game";
   return "other";
 }
 
@@ -112,8 +113,8 @@ export function isLikelyBot(): boolean {
 }
 
 /** Language of a static page (its <html lang>), when it isn't English. */
-export function staticPageLanguage(): "fr" | "es" | null {
+export function staticPageLanguage(): "fr" | "es" | "pt" | null {
   if (typeof document === "undefined" || !staticSeoPath()) return null;
-  const lang = document.documentElement.lang;
-  return lang === "fr" || lang === "es" ? lang : null;
+  const lang = document.documentElement.lang.split("-")[0];
+  return lang === "fr" || lang === "es" || lang === "pt" ? lang : null;
 }

@@ -334,8 +334,10 @@ const AppRoutes = () => {
             {/* No page at the bare language address: its games page is the way in (nginx says the same). */}
             <Route path="/fr" element={<Navigate to="/fr/jeux/" replace />} />
             <Route path="/es" element={<Navigate to="/es/juegos/" replace />} />
+            <Route path="/pt" element={<Navigate to="/pt/jogos/" replace />} />
             <Route path="/fr/*" element={<SeoRouteOutlet />} />
             <Route path="/es/*" element={<SeoRouteOutlet />} />
+            <Route path="/pt/*" element={<SeoRouteOutlet />} />
             <Route path="/about/*" element={<SeoRouteOutlet />} />
             {/* The shell used to live under /v2 (until 2026-10). nginx 301s those
                 URLs; this catches the ones that never reach nginx (an installed

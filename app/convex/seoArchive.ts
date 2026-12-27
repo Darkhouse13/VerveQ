@@ -74,12 +74,12 @@ export const dailyQuizArchive = query({
 const MAX_TRANSLATIONS = 400;
 
 /**
- * The game's own French or Spanish of archived questions, for the pages in
+ * The game's own French, Spanish or Portuguese of archived questions, for the pages in
  * those languages. `values` are the bank's options, in the same order as the
  * translated `options`: pair by value, a day shows them in another order.
  */
 export const quizTranslations = query({
-  args: { locale: v.union(v.literal("fr"), v.literal("es")), checksums: v.array(v.string()) },
+  args: { locale: v.union(v.literal("fr"), v.literal("es"), v.literal("pt")), checksums: v.array(v.string()) },
   handler: async (ctx, { locale, checksums }) => {
     const out = [];
     for (const checksum of checksums.slice(0, MAX_TRANSLATIONS)) {

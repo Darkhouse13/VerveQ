@@ -8,6 +8,8 @@ it("says countries in the player's language", () => {
   expect(countryName("England", "fr-FR")).toBe("Angleterre");
   expect(countryName("Korea, South", "es")).toBe("Corea del Sur");
   expect(countryName("Ivory Coast", "es")).toBe("Costa de Marfil");
+  expect(countryName("Netherlands", "pt")).toBe("Holanda");
+  expect(countryName("Ivory Coast", "pt-BR")).toBe("Costa do Marfim");
   expect(countryName("Netherlands", "en")).toBe("Netherlands");
   expect(countryName("Korea, South", "en")).toBe("South Korea");
 });
@@ -18,10 +20,10 @@ it("leaves what it doesn't know alone", () => {
 });
 
 it("knows every country Missing Letters shows", () => {
-  // Same word in both languages.
-  const same = { fr: ["Portugal", "France", "Costa Rica", "Ghana", "Gabon", "Ukraine", "Uruguay"], es: ["Portugal", "Argentina", "Australia", "Austria", "Bulgaria", "Chile", "Colombia", "Costa Rica", "Ecuador", "Ghana", "Senegal", "Serbia", "Uruguay"] };
+  // Same word as in English.
+  const same = { fr: ["Portugal", "France", "Costa Rica", "Ghana", "Gabon", "Ukraine", "Uruguay"], es: ["Portugal", "Argentina", "Australia", "Austria", "Bulgaria", "Chile", "Colombia", "Costa Rica", "Ecuador", "Ghana", "Senegal", "Serbia", "Uruguay"], pt: ["Portugal", "Argentina", "Chile", "Costa Rica", "Montenegro", "Peru", "Senegal"] };
   const nations = [...new Set((letters as Array<{ nation: string }>).map((p) => p.nation))];
-  for (const lang of ["fr", "es"] as const) {
+  for (const lang of ["fr", "es", "pt"] as const) {
     expect(nations.filter((n) => countryName(n, lang) === n && !same[lang].includes(n))).toEqual([]);
   }
 });

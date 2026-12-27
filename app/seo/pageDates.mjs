@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
  * Pages that say something of the day every day (a question, the newest quiz):
  * a date would say "changed" every night, so they carry none.
  */
-export const NIGHTLY = new Set(["/", "/games/daily-football-quiz/", "/fr/jeux/quiz-foot-du-jour/", "/es/juegos/quiz-de-futbol-diario/"]);
+export const NIGHTLY = new Set(["/", "/games/daily-football-quiz/", "/fr/jeux/quiz-foot-du-jour/", "/es/juegos/quiz-de-futbol-diario/", "/pt/jogos/quiz-de-futebol-diario/"]);
 
 /** What a reader reads: title, description and the text of <main>. */
 export function pageWords(html) {

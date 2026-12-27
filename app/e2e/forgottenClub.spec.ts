@@ -1,5 +1,5 @@
 /**
- * FORGOTTEN CLUB — a whole day, end to end, in three languages, on a phone and a
+ * FORGOTTEN CLUB — a whole day, end to end, in every language, on a phone and a
  * desktop. Not part of `npm run check` (same rule as the other e2e specs).
  *
  * Runs against a LOCAL Convex backend, never DEV or PROD. In one terminal:
@@ -120,7 +120,7 @@ async function expectFits(page: Page) {
 }
 
 for (const [size, options] of [["phone", PHONE], ["desktop", WIDE]] as const) {
-  for (const lang of ["en", "fr", "es"]) {
+  for (const lang of ["en", "fr", "es", "pt-BR"]) {
     test(`a whole day, ${size}, ${lang}`, async ({ browser }) => {
       const { page, errors } = await visitor(browser, options, lang);
       await open(page);

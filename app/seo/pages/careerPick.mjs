@@ -11,6 +11,7 @@ const T = {
   en: { player: "Player", loan: "loan" },
   fr: { player: "Joueur", loan: "prêt" },
   es: { player: "Jugador", loan: "cedido" },
+  pt: { player: "Jogador", loan: "empréstimo" },
 };
 
 const nameOf = (c) => (typeof c === "string" ? c : c.name);

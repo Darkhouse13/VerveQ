@@ -392,6 +392,11 @@ lives in the v1 `ChallengeArenaScreen`, shared with the v1 surface.
 `/games/index.html` carries the same CTA and its own sitemap entry but is not
 instrumented.
 
+**Portuguese (from 2026-12-27).** The site is in Brazilian Portuguese too:
+language code `pt`, search pages under `/pt/jogos/` and `/pt/quiz-futebol/`, and
+their links carry the same `ref`s as the French and Spanish ones, ending in
+`_pt` (`seo_daily_pt`, `seo_grid_pt`, …).
+
 ## Identity model
 
 **Anonymous persistence is first-party `localStorage`, not cookies.** It

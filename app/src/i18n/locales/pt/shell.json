@@ -1,0 +1,410 @@
+{
+  "common": {
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "exit": "Sair",
+    "copied": "Copiado",
+    "loading": "Carregando…",
+    "noConnection": "Ainda sem conexão. O jogo começa sozinho quando ela voltar."
+  },
+  "nav": {
+    "play": "Jogar",
+    "games": "Mais jogos",
+    "profile": "Perfil"
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "haveAccount": "Já tem uma conta?"
+  },
+  "account": {
+    "title": "Como você quer jogar?",
+    "body": "Uma conta guarda seu nome e seu progresso em qualquer celular ou computador. Ou só escolha um nome e jogue.",
+    "create": "Criar conta",
+    "signIn": "Entrar",
+    "guest": "Jogar como convidado",
+    "pickName": "Continuar jogando — só escolher um nome",
+    "guestNote": "Convidados só escolhem um nome — sem e-mail, sem senha. Você pode criar uma conta quando quiser."
+  },
+  "front": {
+    "title": "Você consegue vencer o gato?",
+    "line": "Novos jogos de futebol todo dia. Cada resposta que você erra fica com ele.",
+    "play": "Jogar",
+    "playNamed": "Jogar: {{name}}",
+    "resume": "Terminar seu jogo",
+    "answers": "Ver suas respostas",
+    "tally": "Você {{you}}, gato {{cat}}",
+    "left_one": "Falta {{count}} jogo hoje. Amanhã tem mais.",
+    "left_other": "Faltam {{count}} jogos hoje. Amanhã tem mais.",
+    "allDone": "Você já jogou todos os de hoje. Amanhã tem mais.",
+    "result": {
+      "you": "{{score}}/{{total}}. Você venceu o gato.",
+      "cat": "{{score}}/{{total}}. Esta o gato ganhou.",
+      "draw": "{{score}}/{{total}}. Empate com o gato.",
+      "played": "Você já jogou o de hoje. Amanhã tem outro."
+    },
+    "today": "Jogos de hoje",
+    "reset": "Novos em {{h}} h {{m}}",
+    "games": {
+      "forgottenClub": {
+        "line": "Diga um clube em que ele jogou. Quanto mais raro o clube, melhor o gol.",
+        "go": "Jogar os cinco de hoje"
+      },
+      "missingLetters": {
+        "line": "Caíram letras do placar. De quem é o nome?",
+        "go": "Jogar dez nomes"
+      },
+      "whosOlder": {
+        "line": "Dois jogadores lado a lado. Toque em quem nasceu primeiro.",
+        "go": "Jogar dez duplas"
+      },
+      "daily": {
+        "line": "Dez perguntas, as mesmas para todo mundo.",
+        "go": "Jogar o quiz"
+      },
+      "draw": {
+        "line": "Escolha seis jogadores e vença cinco adversários seguidos.",
+        "go": "Escolher meu time"
+      },
+      "top10": {
+        "line": "Dez nomes em uma lista. Com três erros, acabou.",
+        "go": "Jogar a lista de hoje"
+      }
+    },
+    "friends": "Jogue com amigos",
+    "friendsLine": "Abra uma sala ao vivo e mande o código para eles.",
+    "openRoom": "Abrir uma sala",
+    "code": "Código da sala",
+    "join": "Entrar",
+    "how": {
+      "title": "Como vencer o gato",
+      "0": {
+        "bold": "Digite um clube",
+        "rest": "em que ele jogou"
+      },
+      "1": {
+        "bold": "Clube raro,",
+        "rest": "gol melhor"
+      },
+      "2": {
+        "bold": "Não sabe?",
+        "rest": "O gato fica com ele"
+      }
+    },
+    "save": "Leve sua sequência para qualquer celular",
+    "saveLine": "Crie uma conta grátis",
+    "coffee": "Pague um café pra gente",
+    "coffeeWhy": "O VerveQ é grátis. Isso ajuda a continuar assim.",
+    "menu": "Menu",
+    "close": "Fechar",
+    "sound": "Som",
+    "nav": "Principal",
+    "signInOrMake": "Entrar ou criar uma conta",
+    "freeNote": "É grátis, e dá para jogar sem conta",
+    "yourProfile": "Seu perfil",
+    "settings": "Configurações",
+    "contact": "Contato",
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "run": "Um jogo hoje e você chega ao dia {{next}}.",
+    "winBack": "Sua sequência de {{days}} dias está a um jogo de voltar.",
+    "winBackGo": "Jogar o de ontem",
+    "about": "Sobre o VerveQ",
+    "codeFirst": "Digite o código da sala que seu amigo mandou."
+  },
+  "home": {
+    "more": {
+      "eyebrow": "Mais jogos"
+    },
+    "guestChip": "Convidado",
+    "stats": {
+      "streak": "Sequência"
+    }
+  },
+  "compete": {
+    "title": "Competir"
+  },
+  "modes": {
+    "quiz": {
+      "name": "Quiz",
+      "desc": "10 perguntas — quanto mais rápido, mais pontos"
+    },
+    "survival": {
+      "name": "Sobrevivência",
+      "desc": "Descubra jogadores pelas iniciais"
+    },
+    "blitz": {
+      "name": "Blitz",
+      "desc": "Rodada rápida de 60 segundos"
+    },
+    "higherLower": {
+      "name": "Maior ou menor",
+      "desc": "Qual número é maior?"
+    },
+    "verveGrid": {
+      "name": "VerveGrid",
+      "desc": "Complete a grade 3x3"
+    },
+    "careerPath": {
+      "name": "Trajetória",
+      "desc": "Descubra o jogador pelos clubes"
+    },
+    "daily": {
+      "name": "Quiz do dia",
+      "desc": "10 perguntas, iguais para todos",
+      "worldCupName": "Quiz da Copa"
+    },
+    "dailySurvival": {
+      "name": "Sobrevivência do dia",
+      "desc": "O jogo de hoje, igual para todos — uma tentativa"
+    },
+    "whosOlder": {
+      "name": "Quem é mais velho?",
+      "desc": "Toque no jogador mais velho — 10 por dia"
+    },
+    "missingLetters": {
+      "name": "Letras perdidas",
+      "desc": "Descubra o jogador — 10 por dia"
+    },
+    "arena": {
+      "name": "Jogar com amigos",
+      "desc": "Salas de quiz ao vivo com amigos"
+    },
+    "duel": {
+      "name": "Duelos",
+      "desc": "Mano a mano, mande um link"
+    },
+    "knowledgeQuiz": {
+      "name": "Quiz de conhecimentos",
+      "desc": "Ciência, história e descobertas"
+    },
+    "cameFirst": {
+      "name": "O que veio primeiro?",
+      "desc": "Coloque os fatos na linha do tempo"
+    },
+    "forgottenClub": {
+      "name": "Clube esquecido",
+      "desc": "Diga o clube que ninguém lembra — 5 por dia"
+    },
+    "draw": {
+      "name": "The Draw",
+      "desc": "Escolha seis, vença cinco adversários"
+    },
+    "top10": {
+      "name": "Top 10",
+      "desc": "Diga os dez da lista — uma por dia"
+    }
+  },
+  "drawer": {
+    "title": "Escolha uma categoria"
+  },
+  "ranks": {
+    "title": "Ranking",
+    "progressTo": "{{elo}} / {{next}} para chegar a {{tier}}",
+    "locked": {
+      "title": "O ranking está esperando"
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "language": "Idioma",
+    "upgradeTitle": "Leve sua sequência para qualquer aparelho",
+    "upgradeBody": "Como convidado, seu nome e suas sequências ficam só neste navegador. Com uma conta, você não perde nada ao trocar de celular ou navegador.",
+    "upgradeCta": "Criar conta",
+    "signOut": "Sair",
+    "signOutWarning": "⚠ Convidado: sair apaga seu nome e seu progresso neste aparelho.",
+    "signOutConfirmTitle": "Sair da conta?",
+    "signOutConfirmBody": "Sua conta está salva. Entre de novo quando quiser e sua sequência estará lá.",
+    "signOutConfirmBodyGuest": "Como convidado, você não tem e-mail nem senha. Sair apaga para sempre este nome e o progresso dele — não há como entrar de novo.",
+    "signOutConfirmCta": "Sair",
+    "signOutConfirmCtaGuest": "Apagar e sair",
+    "cancel": "Cancelar",
+    "thisPhone": "Salvo só neste celular",
+    "streak_one": "{{count}} dia seguido",
+    "streak_other": "{{count}} dias seguidos",
+    "safeToday": "Hoje já conta. Volte amanhã.",
+    "playToKeep": "Jogue um jogo hoje para manter a sequência.",
+    "playToStart": "Termine um dos jogos de hoje para começar uma sequência.",
+    "week": "Os últimos sete dias",
+    "played": "Jogou",
+    "best_one": "Melhor sequência: {{count}} dia",
+    "best_other": "Melhor sequência: {{count}} dias",
+    "days_one": "{{count}} dia jogado",
+    "days_other": "{{count}} dias jogados",
+    "pickName": "Escolher um nome",
+    "scored": "{{score}}/{{total}} hoje",
+    "open": "Ainda não jogou hoje"
+  },
+  "forge": {
+    "title": "The Forge",
+    "subtitle": "Crie e avalie perguntas"
+  },
+  "settings": {
+    "title": "Configurações",
+    "eyebrow": "Preferências e conta",
+    "openLabel": "Abrir configurações",
+    "accountHeading": "Conta",
+    "accountFull": "Conta",
+    "accountGuest": "Convidado",
+    "accountNoHandle": "Conectado",
+    "notSignedIn": "Você não entrou na conta.",
+    "signInCta": "Entrar ou criar conta",
+    "dailyHeading": "Quiz do dia",
+    "dailyDescription": "Escolha o tema do seu quiz do dia.",
+    "dailySaved": "Tema do quiz do dia atualizado",
+    "dailySubjects": {
+      "football": "Futebol",
+      "basketball": "Basquete",
+      "tennis": "Tênis",
+      "knowledge": "Conhecimentos gerais"
+    },
+    "supportHeading": "Ajuda e comunidade",
+    "supportDescription": "Fale com a gente se precisar de ajuda ou siga para saber das novidades.",
+    "supportFollowX": "Seguir no X",
+    "supportContact": "Falar com o suporte",
+    "supportCoffee": "Pague um café pra gente",
+    "dailySaveFailed": "Não deu para salvar o tema do quiz do dia."
+  },
+  "arenaHub": {
+    "cardTitle": "As mesmas perguntas, ao mesmo tempo",
+    "cardBody": "Abra uma sala, mande o código e veja quem acerta mais. De dois a cinco jogadores, ou dois contra dois.",
+    "create": "Abrir uma sala",
+    "join": "Entrar com um código",
+    "nameTitle": "Escolha um nome para a sala",
+    "nameBody": "É como seus amigos vão ver você. Não precisa de e-mail."
+  },
+  "leaderboard": {
+    "title": "Ranking",
+    "you": "Você"
+  },
+  "gate": {
+    "title": "O ranking exige uma conta",
+    "titleOther": "Isto exige uma conta",
+    "bodyUpgrade": "Você está jogando como convidado. Criar uma conta guarda seu nome e tudo o que você já jogou, e libera os jogos de ranking.",
+    "bodyCreate": "Os jogos de ranking exigem uma conta. É grátis e guarda seu nome e seu progresso.",
+    "cta": "Criar conta",
+    "altDaily": "Jogar o quiz do dia",
+    "altSurvival": "Jogar a sobrevivência do dia",
+    "later": "Voltar aos jogos",
+    "usernameTitle": "Isto exige uma conta",
+    "usernameBody": "É grátis e guarda seus duelos e pontos.",
+    "usernameCta": "Criar conta"
+  },
+  "weekend": {
+    "you": "você"
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente de novo.",
+    "connection": "Problema de conexão. Confira sua internet e tente de novo.",
+    "signIn": "Entre na sua conta para continuar.",
+    "noAccess": "Você não tem acesso a isto.",
+    "usernameFirst": "Escolha um nome de usuário primeiro.",
+    "usernameTaken": "Esse nome de usuário já está em uso.",
+    "alreadyPlayed": "Você já jogou o jogo de hoje.",
+    "alreadyClaimed": "Alguém já ficou com este.",
+    "duelYourself": "Você não pode duelar com você mesmo.",
+    "notFound": "Isto não está mais disponível — pode ter expirado.",
+    "expired": "O tempo acabou — esta rodada terminou.",
+    "declined": "Este duelo foi recusado.",
+    "roomFull": "Esta sala já está cheia.",
+    "rateLimited": "Muitas tentativas na sua rede. Tente de novo daqui a pouco.",
+    "outOfSync": "O jogo saiu de sincronia — atualize a página e tente de novo."
+  },
+  "meta": {
+    "default": {
+      "title": "Jogos de futebol e quiz grátis | VerveQ",
+      "description": "Jogos de futebol grátis todo dia: Clube esquecido, Quem é mais velho?, Letras perdidas, Top 10 e um quiz diário. Jogue no navegador, sem cadastro."
+    },
+    "compete": {
+      "title": "Jogos de quiz de futebol | VerveQ",
+      "description": "Todos os jogos de futebol do VerveQ em um só lugar: quiz, sobrevivência, jogos diários e salas ao vivo com amigos. Grátis, sem baixar nada."
+    },
+    "daily": {
+      "title": "Quiz do dia — 10 perguntas de futebol | VerveQ",
+      "description": "As dez perguntas de futebol de hoje, iguais para todo mundo. Uma tentativa, mais pontos para quem é rápido e uma sequência para manter."
+    },
+    "dailySurvival": {
+      "title": "Sobrevivência do dia — o mesmo jogo para todos | VerveQ",
+      "description": "Um jogo por dia, igual para todos: descubra os jogadores pelas iniciais até acabarem suas vidas. Uma tentativa."
+    },
+    "whosOlder": {
+      "title": "Quem é mais velho? — jogo diário de futebol | VerveQ",
+      "description": "Dois jogadores, toque no mais velho. Dez rodadas por dia, com a diferença caindo de anos para dias. As mesmas duplas para todos."
+    },
+    "missingLetters": {
+      "title": "Letras perdidas — adivinhe o jogador de futebol | VerveQ",
+      "description": "Descubra o jogador pelas letras que faltam. Dez nomes por dia, do fácil ao impossível, com a seleção como dica. Grátis."
+    },
+    "blitz": {
+      "title": "Blitz — quiz de futebol de 60 segundos | VerveQ",
+      "description": "Sessenta segundos e o máximo de perguntas de futebol que você conseguir responder. Grátis, sem cadastro."
+    },
+    "higherLower": {
+      "title": "Maior ou menor — estatísticas do futebol | VerveQ",
+      "description": "O número do próximo é maior ou menor? Gols, jogos e pontos, um palpite de cada vez. Um erro acaba com a sequência."
+    },
+    "careerPath": {
+      "title": "Trajetória — descubra o jogador pelos clubes | VerveQ",
+      "description": "Leia os clubes de um jogador em ordem e descubra quem é antes de acabarem os palpites. Aceita erros de digitação, sem cadastro."
+    },
+    "verveGrid": {
+      "title": "VerveGrid — grade de futebol | VerveQ",
+      "description": "Nove casas, nove palpites. Diga um jogador que combine com a linha e a coluna: clube, país ou posição. Sem repetir jogador."
+    },
+    "arena": {
+      "title": "Salas de quiz de futebol ao vivo com amigos | VerveQ",
+      "description": "Abra uma sala, mande o código e todos respondem às mesmas perguntas de futebol ao mesmo tempo. Placar ao vivo."
+    },
+    "duels": {
+      "title": "Duelos — quiz de futebol mano a mano | VerveQ",
+      "description": "Mande um link, vocês dois respondem às mesmas perguntas de futebol e pronto. Seu adversário não precisa de conta para jogar."
+    },
+    "ranks": {
+      "title": "Ranking — pontuação e melhores jogadores | VerveQ",
+      "description": "Sua posição no quiz de futebol do VerveQ: pontuação geral, os melhores de cada modo e quem está logo à sua frente."
+    },
+    "forgottenClub": {
+      "title": "Clube esquecido — jogo diário de clubes de futebol | VerveQ",
+      "description": "Cinco jogadores por dia, trinta segundos cada. Diga um clube em que cada um jogou: o que ninguém lembra vale mais. Grátis."
+    },
+    "top10": {
+      "title": "Top 10 — jogo diário de listas de futebol | VerveQ",
+      "description": "Uma lista de futebol por dia: diga os dez. Artilheiros, tabelas finais e campeões. Com três erros acaba. A mesma lista para todos."
+    }
+  },
+  "app": {
+    "notFound": {
+      "title": "Esta página está fora de campo",
+      "body": "O link pode ser antigo ou a página mudou de lugar. Volte e escolha um jogo.",
+      "cta": "Voltar ao início"
+    },
+    "install": {
+      "title": "Instalar o VerveQ",
+      "iosTitle": "Coloque o VerveQ na sua tela de início",
+      "iosShare": "Compartilhar",
+      "iosAdd": "→ Adicionar à Tela de Início",
+      "cta": "Instalar",
+      "dismiss": "Fechar a sugestão de instalação",
+      "androidMenu": "Depois abra o menu ⋮ → Adicionar à tela inicial"
+    },
+    "offline": "Sem internet. A gente continua quando ela voltar.",
+    "question": {
+      "ask": "Você usaria uma versão em app deste jogo?",
+      "yes": "Sim, usaria",
+      "no": "Não, assim está bom",
+      "thanks": "Obrigado. Isso ajuda a gente a decidir."
+    }
+  },
+  "ended": {
+    "weekend": {
+      "title": "The Weekend acabou",
+      "body": "Obrigado a todo mundo que montou um time. Os jogos diários continuam aqui."
+    },
+    "duels": {
+      "title": "Os duelos por link acabaram",
+      "body": "Jogue ao vivo com um amigo em uma sala: as mesmas perguntas, todo mundo ao mesmo tempo.",
+      "cta": "Abrir uma sala ao vivo"
+    },
+    "home": "Jogar os jogos de hoje"
+  }
+}

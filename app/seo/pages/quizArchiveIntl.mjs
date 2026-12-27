@@ -1,5 +1,5 @@
 /**
- * French and Spanish quiz archives (/fr/quiz-foot/…, /es/quiz-futbol/…): the
+ * French, Spanish and Portuguese quiz archives (/fr/quiz-foot/…, /es/quiz-futbol/…, /pt/quiz-futebol/…): the
  * same closed daily quizzes as /football-quiz/, translated. Translations live
  * in the game itself (`tr` on the question, build.mjs); seo/translations/<lang>.json,
  * keyed by questionKey(), only helps when it cannot be read. A day is published in
@@ -7,13 +7,13 @@
  * half-translated ships. Same indexing rule as English: a day is indexable only
  * if most of its questions are appearing for the first time.
  *
- * Returns the pages plus hreflang groups (day/topic/hub → {en, fr, es}).
+ * Returns the pages plus hreflang groups (day/topic/hub → {en, fr, es, pt}).
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
+import { breadcrumbLd, cta, esc, faqLd, faqSection, langTag, linkGrid, ORIGIN } from "../lib.mjs";
 import { countDifferent, questionOfTheDay, TOPICS } from "./quizArchive.mjs";
 import { pickQuestion, pickQuiz } from "./quizPick.mjs";
 
@@ -36,6 +36,7 @@ const L = {
     dateLabel: (d, m, y) => `${d === 1 ? "1er" : d} ${m} ${y}`,
     home: "VerveQ",
     hubName: "Quiz foot",
+    faq: "Questions fréquentes",
     play: "Jouer au quiz du jour",
     from: (href, label) => `(tirée du <a href="${href}">quiz du ${esc(label)}</a>)`,
     topicTag: (n) => `${n} questions · réponses incluses`,
@@ -110,6 +111,7 @@ const L = {
     dateLabel: (d, m, y) => `${d} de ${m} de ${y}`,
     home: "VerveQ",
     hubName: "Quiz de fútbol",
+    faq: "Preguntas frecuentes",
     play: "Jugar el quiz de hoy",
     from: (href, label) => `(del <a href="${href}">quiz del ${esc(label)}</a>)`,
     topicTag: (n) => `${n} preguntas · con respuestas`,
@@ -177,6 +179,81 @@ const L = {
       "goalkeeper-quiz-questions": ["quiz-porteros-de-futbol", "los porteros", "Quiz de porteros: preguntas y respuestas"],
     },
   },
+  pt: {
+    base: "/pt/quiz-futebol/",
+    months: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+    days: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+    dateLabel: (d, m, y) => `${d} de ${m} de ${y}`,
+    home: "VerveQ",
+    hubName: "Quiz de futebol",
+    faq: "Perguntas frequentes",
+    play: "Jogar o quiz de hoje",
+    from: (href, label) => `(do <a href="${href}">quiz de ${esc(label)}</a>)`,
+    topicTag: (n) => `${n} perguntas · com respostas`,
+    topicLede: (n, name) => `${n} perguntas sobre ${name}, todas do quiz de futebol diário do VerveQ. Toque na sua resposta: você vê na hora se acertou, e sua pontuação vai subindo.`,
+    topicDesc: (n, name) => `${n} perguntas de futebol sobre ${name} com respostas, do quiz de futebol diário do VerveQ. Teste o que você sabe e jogue o quiz de hoje.`,
+    topicLink: (name) => `Quiz: ${name.replace(/^(o|a|os|as) /, "")}`.replace(/: ./, (s) => s.toUpperCase()),
+    nq: (n) => `${n} perguntas`,
+    moreTopics: "Mais temas",
+    dayTitle: (label) => [`Quiz de futebol de ${label} — com respostas | VerveQ`, `Quiz de futebol de ${label} — com respostas`, `Quiz de futebol de ${label}`],
+    dayH1: (label) => `Quiz de futebol de ${label}`,
+    dayLede: (n, long) => `Estas são as ${n} perguntas do quiz de futebol diário do VerveQ de ${long}, as mesmas para todos os jogadores. Toque na sua resposta para ver se acertou. O quiz ao vivo dura só um dia: o de amanhã é sempre novo.`,
+    oneTitle: "A pergunta de futebol do dia",
+    oneLede: (d) => `Uma pergunta do quiz de ${d}. Toque na sua resposta.`,
+    oneAll: "Todas as perguntas desse dia, com respostas",
+    changed: "Desde então, pelo menos uma resposta mudou: aqui ela está corrigida, ou a pergunta foi retirada.",
+    dayDesc: (long, n, first) => `O quiz de futebol do VerveQ de ${long}: ${n} perguntas com respostas e explicações. ${first}`,
+    similar: "Mais perguntas como estas",
+    otherDays: "Outros dias",
+    next: (l) => `Próximo: ${l}`,
+    prev: (l) => `Anterior: ${l}`,
+    all: "Todos os quizzes de futebol",
+    allNote: (n) => `${n} dias de perguntas`,
+    hubTitle: "Perguntas de futebol com respostas — arquivo | VerveQ",
+    hubH1: "Perguntas de futebol com respostas",
+    hubTag: (n) => `${n} perguntas · atualizado todo dia`,
+    hubLede: (first) => `Todos os quizzes de futebol diários do VerveQ, com as respostas, desde ${first}. Copa do Mundo, Champions League, Premier League, transferências, lendas… Bom para um quiz com os amigos ou para aquecer antes do quiz de hoje.`,
+    hubDesc: (n, first) => `${n} perguntas de futebol com respostas: todos os quizzes diários do VerveQ desde ${first}, mais quizzes por campeonato e por tema.`,
+    byTopic: "Quiz por tema",
+    latest: (l) => `Último quiz: ${l}`,
+    openDay: (l) => `Abrir o quiz de ${l} →`,
+    everyDay: "Todos os quizzes diários",
+    faqTopic: (n, name) => [
+      { q: `Quantas perguntas há sobre ${name}?`, a: `Esta página tem ${n} perguntas sobre ${name}, todas do quiz de futebol diário do VerveQ, cada uma com a resposta.` },
+      { q: "De onde vêm as perguntas?", a: 'Cada pergunta apareceu no <a href="/pt/jogos/quiz-de-futebol-diario/">quiz de futebol diário</a> do VerveQ. O arquivo cresce todo dia.' },
+    ],
+    faqHub: (total, days) => [
+      { q: "De onde vêm estas perguntas de futebol?", a: "Cada pergunta apareceu no quiz de futebol diário do VerveQ. O quiz de cada dia é publicado com as respostas depois da meia-noite UTC (21h em Brasília)." },
+      { q: "Quantas perguntas há?", a: `${total} perguntas diferentes em ${days} quizzes diários. Algumas voltam depois de um tempo, e perguntas novas entram sempre.` },
+      { q: "Posso jogar o quiz de hoje?", a: 'Sim: o <a href="/pt/jogos/quiz-de-futebol-diario/">quiz de futebol diário</a> é grátis, leva uns dois minutos e não pede cadastro.' },
+    ],
+    topics: {
+      "premier-league-quiz-questions": ["perguntas-premier-league", "a Premier League", "Quiz da Premier League: perguntas e respostas"],
+      "world-cup-quiz-questions": ["perguntas-copa-do-mundo", "a Copa do Mundo", "Quiz da Copa do Mundo: perguntas e respostas"],
+      "champions-league-quiz-questions": ["perguntas-champions-league", "a Champions League", "Quiz da Champions: perguntas e respostas"],
+      "la-liga-quiz-questions": ["perguntas-la-liga", "La Liga", "Quiz de La Liga: perguntas e respostas"],
+      "serie-a-quiz-questions": ["perguntas-campeonato-italiano", "o Campeonato Italiano", "Quiz do Campeonato Italiano: perguntas e respostas"],
+      "bundesliga-quiz-questions": ["perguntas-bundesliga", "a Bundesliga", "Quiz da Bundesliga: perguntas e respostas"],
+      "ligue-1-quiz-questions": ["perguntas-ligue-1", "a Ligue 1", "Quiz da Ligue 1: perguntas e respostas"],
+      "eredivisie-quiz-questions": ["perguntas-eredivisie", "a Eredivisie", "Quiz da Eredivisie: perguntas e respostas"],
+      "transfer-quiz-questions": ["perguntas-transferencias", "as transferências", "Quiz de transferências: perguntas e respostas"],
+      "international-football-quiz-questions": ["perguntas-selecoes", "as seleções", "Quiz de seleções: perguntas e respostas"],
+      "euros-quiz-questions": ["perguntas-eurocopa", "a Eurocopa", "Quiz da Eurocopa: perguntas e respostas"],
+      "ballon-dor-quiz-questions": ["perguntas-bola-de-ouro", "a Bola de Ouro", "Quiz da Bola de Ouro: perguntas e respostas"],
+      "football-legends-quiz-questions": ["perguntas-lendas-do-futebol", "as lendas do futebol", "Quiz de lendas do futebol"],
+      "womens-football-quiz-questions": ["perguntas-futebol-feminino", "o futebol feminino", "Quiz de futebol feminino: perguntas e respostas"],
+      "football-stadium-quiz": ["quiz-estadios-de-futebol", "os estádios", "Quiz de estádios de futebol: adivinhe o estádio"],
+      "guess-the-footballer-picture-quiz": ["quiz-adivinhe-o-jogador-foto", "os jogadores na foto", "Quiz: adivinhe o jogador pela foto"],
+      "football-badge-quiz": ["quiz-escudos-de-futebol", "os escudos", "Quiz de escudos de futebol"],
+      "football-managers-quiz": ["quiz-tecnicos-de-futebol", "os técnicos", "Quiz de técnicos: perguntas e respostas"],
+      "copa-libertadores-quiz-questions": ["perguntas-libertadores", "a Libertadores e a Copa América", "Perguntas da Libertadores e da Copa América"],
+      "famous-football-matches-quiz": ["quiz-jogos-historicos", "os jogos históricos", "Quiz de jogos históricos: perguntas e respostas"],
+      "football-clubs-quiz": ["quiz-clubes-de-futebol", "os clubes", "Quiz de clubes: apelidos, clássicos e história"],
+      "african-asian-football-quiz": ["quiz-futebol-africano-asiatico", "o futebol africano e asiático", "Quiz de futebol africano e asiático"],
+      "football-rules-quiz": ["quiz-regras-do-futebol", "as regras do futebol", "Quiz de regras do futebol: perguntas e respostas"],
+      "goalkeeper-quiz-questions": ["quiz-goleiros", "os goleiros", "Quiz de goleiros: perguntas e respostas"],
+    },
+  },
 };
 
 function fit(cands) {
@@ -195,7 +272,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
   const label = (iso, weekday = false) => {
     const d = new Date(`${iso}T12:00:00Z`);
     const s = loc.dateLabel(d.getUTCDate(), loc.months[d.getUTCMonth()], d.getUTCFullYear());
-    return weekday ? `${loc.days[d.getUTCDay()]} ${s}` : s;
+    return weekday ? `${loc.days[d.getUTCDay()]}${lang === "pt" ? "," : ""} ${s}` : s;
   };
   const translate = (q) => {
     const t = q.tr?.[lang] ?? tr[questionKey(q)];
@@ -266,7 +343,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
 <p class="seo-lede">${esc(loc.topicLede(n, name))}</p>
 ${cta(`/daily?ref=seo_quiz_topic_${lang}`, loc.play)}</div>
 ${quizOf(items.map((it) => it.q), (i) => loc.from(`${loc.base}${items[i].date}/`, label(items[i].date)))}
-${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuentes")}
+${faqSection(faqs, loc.faq)}
 <h2>${esc(loc.moreTopics)}</h2>
 <div id="seo-topic-links"></div>`,
       },
@@ -301,7 +378,7 @@ ${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuent
       ...(indexable ? {} : { robots: "noindex, follow", noSitemap: true }),
       jsonLd: [
         breadcrumbLd(crumbs),
-        { "@context": "https://schema.org", "@type": "Quiz", name: loc.dayH1(label(day.date)), url: `${ORIGIN}${p}`, inLanguage: lang, datePublished: day.date, numberOfQuestions: day.tq.length },
+        { "@context": "https://schema.org", "@type": "Quiz", name: loc.dayH1(label(day.date)), url: `${ORIGIN}${p}`, inLanguage: langTag(lang), datePublished: day.date, numberOfQuestions: day.tq.length },
       ],
       body: `<div class="seo-hero"><span class="seo-tag">${esc(long)}</span>
 <h1>${esc(loc.dayH1(label(day.date)))}</h1>
@@ -358,7 +435,7 @@ ${quizOf(latest.tq)}
 <p><a href="${loc.base}${latest.date}/">${esc(loc.openDay(label(latest.date)))}</a></p>
 <h2>${esc(loc.everyDay)}</h2>
 ${monthsHtml}
-${faqSection(faqs, lang === "fr" ? "Questions fréquentes" : "Preguntas frecuentes")}`,
+${faqSection(faqs, loc.faq)}`,
   });
   groups.push({ key: "hub", lang, path: loc.base, en: "/football-quiz/" });
 

@@ -11,7 +11,7 @@ const at = (rel) => fileURLToPath(new URL(rel, import.meta.url));
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const data = read(process.argv[2] ?? at("../convex/data/top10.json"));
 const clubs = read(at("../convex/data/forgottenClub.json"));
-const words = Object.fromEntries(["en", "fr", "es"].map((l) => [l, read(at(`../src/i18n/locales/${l}/play.json`)).top10]));
+const words = Object.fromEntries(["en", "fr", "es", "pt"].map((l) => [l, read(at(`../src/i18n/locales/${l}/play.json`)).top10]));
 
 const bad = [];
 const check = (ok, message) => ok || bad.push(message);

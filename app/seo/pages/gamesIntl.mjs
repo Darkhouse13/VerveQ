@@ -1,27 +1,28 @@
 /**
- * French and Spanish game pages (/fr/jeux/…, /es/juegos/…). The app itself is
- * already translated (src/i18n/locales/{fr,es}); these pages give those
+ * French, Spanish and Portuguese game pages (/fr/jeux/…, /es/juegos/…,
+ * /pt/jogos/…). The app itself is already translated
+ * (src/i18n/locales/{fr,es,pt}); these pages give those
  * markets an indexable front door in their own words, tied to the English
  * pages with hreflang (see LANG_GROUPS, consumed by build.mjs).
  *
  * Copy is written for each language's search phrasing ("quiz foot", "grille
  * foot", "adivina el futbolista"), not translated word for word.
  */
-import { cta, esc, faqLd, faqSection, breadcrumbLd, linkGrid, ORIGIN } from "../lib.mjs";
+import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 
 /** key -> path per language. x-default is the English page. */
 export const LANG_GROUPS = {
   ...DAILY_GROUPS,
-  hub: { en: "/games/", fr: "/fr/jeux/", es: "/es/juegos/" },
-  daily: { en: "/games/daily-football-quiz/", fr: "/fr/jeux/quiz-foot-du-jour/", es: "/es/juegos/quiz-de-futbol-diario/" },
-  grid: { en: "/games/football-grid/", fr: "/fr/jeux/grille-foot/", es: "/es/juegos/grid-de-futbol/" },
-  career: { en: "/games/career-path/", fr: "/fr/jeux/deviner-joueur-foot-carriere/", es: "/es/juegos/adivina-el-futbolista-por-su-trayectoria/" },
-  hol: { en: "/games/higher-or-lower/", fr: "/fr/jeux/plus-ou-moins-foot/", es: "/es/juegos/mayor-o-menor-futbol/" },
-  survival: { en: "/games/football-survival/", fr: "/fr/jeux/quiz-initiales-joueurs-foot/", es: "/es/juegos/quiz-iniciales-futbolistas/" },
-  blitz: { en: "/games/60-second-football-quiz/", fr: "/fr/jeux/quiz-foot-60-secondes/", es: "/es/juegos/quiz-de-futbol-60-segundos/" },
-  duels: { en: "/games/football-duels/", fr: "/fr/jeux/quiz-foot-entre-amis/", es: "/es/juegos/quiz-de-futbol-con-amigos/" },
+  hub: { en: "/games/", fr: "/fr/jeux/", es: "/es/juegos/" , pt: "/pt/jogos/" },
+  daily: { en: "/games/daily-football-quiz/", fr: "/fr/jeux/quiz-foot-du-jour/", es: "/es/juegos/quiz-de-futbol-diario/" , pt: "/pt/jogos/quiz-de-futebol-diario/" },
+  grid: { en: "/games/football-grid/", fr: "/fr/jeux/grille-foot/", es: "/es/juegos/grid-de-futbol/" , pt: "/pt/jogos/jogo-da-velha-de-futebol/" },
+  career: { en: "/games/career-path/", fr: "/fr/jeux/deviner-joueur-foot-carriere/", es: "/es/juegos/adivina-el-futbolista-por-su-trayectoria/" , pt: "/pt/jogos/adivinhe-o-jogador-pela-trajetoria/" },
+  hol: { en: "/games/higher-or-lower/", fr: "/fr/jeux/plus-ou-moins-foot/", es: "/es/juegos/mayor-o-menor-futbol/" , pt: "/pt/jogos/maior-ou-menor-futebol/" },
+  survival: { en: "/games/football-survival/", fr: "/fr/jeux/quiz-initiales-joueurs-foot/", es: "/es/juegos/quiz-iniciales-futbolistas/" , pt: "/pt/jogos/quiz-iniciais-jogadores/" },
+  blitz: { en: "/games/60-second-football-quiz/", fr: "/fr/jeux/quiz-foot-60-secondes/", es: "/es/juegos/quiz-de-futbol-60-segundos/" , pt: "/pt/jogos/quiz-de-futebol-60-segundos/" },
+  duels: { en: "/games/football-duels/", fr: "/fr/jeux/quiz-foot-entre-amis/", es: "/es/juegos/quiz-de-futbol-con-amigos/" , pt: "/pt/jogos/quiz-de-futebol-com-amigos/" },
 };
 
 const UI = {
@@ -36,6 +37,7 @@ const UI = {
       { href: "/fr/quiz-foot/", label: "Quiz foot" },
       { href: "/games/", label: "English" },
       { href: "/es/juegos/", label: "Español" },
+      { href: "/pt/jogos/", label: "Português" },
     ],
     footerIntro: "VerveQ : des jeux de quiz foot gratuits dans ton navigateur.",
   },
@@ -50,8 +52,23 @@ const UI = {
       { href: "/es/quiz-futbol/", label: "Preguntas" },
       { href: "/games/", label: "English" },
       { href: "/fr/jeux/", label: "Français" },
+      { href: "/pt/jogos/", label: "Português" },
     ],
     footerIntro: "VerveQ: juegos de trivia de fútbol gratis en tu navegador.",
+  },
+  pt: {
+    home: "VerveQ",
+    hub: "Jogos",
+    faq: "Perguntas frequentes",
+    more: "Mais jogos de futebol grátis",
+    free: "Grátis, sem cadastro, direto no navegador.",
+    nav: [
+      { href: "/pt/jogos/", label: "Jogos de futebol" },
+      { href: "/pt/quiz-futebol/", label: "Perguntas" },
+      { href: "/games/", label: "English" },
+      { href: "/es/juegos/", label: "Español" },
+    ],
+    footerIntro: "VerveQ: jogos de quiz de futebol grátis no seu navegador.",
   },
 };
 
@@ -85,6 +102,16 @@ const GAMES = {
     { key: "blitz", label: "Quiz de 60 segundos", note: "Contra el reloj" },
     { key: "duels", label: "Quiz con amigos", note: "Salas en directo, mismas preguntas" },
   ],
+  pt: [
+    ...DAILY_LINKS.pt,
+    { key: "daily", label: "Quiz de futebol diário", note: "10 perguntas, as mesmas para todo mundo" },
+    { key: "career", label: "Adivinhe o jogador", note: "Pela trajetória de clubes" },
+    { key: "grid", label: "Jogo da velha de futebol", note: "O 3×3 de clube × país" },
+    { key: "hol", label: "Maior ou menor", note: "Estatísticas reais dos campeonatos" },
+    { key: "survival", label: "Quiz das iniciais", note: "Duas iniciais, um jogador" },
+    { key: "blitz", label: "Quiz de 60 segundos", note: "Contra o relógio" },
+    { key: "duels", label: "Quiz com amigos", note: "Salas ao vivo, mesmas perguntas" },
+  ],
 };
 
 function appLd(lang, name, path, description) {
@@ -98,7 +125,7 @@ function appLd(lang, name, path, description) {
     gamePlatform: ["Web browser", "Mobile web"],
     applicationCategory: "GameApplication",
     operatingSystem: "Any",
-    inLanguage: lang,
+    inLanguage: langTag(lang),
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     publisher: { "@type": "Organization", name: "VerveQ", url: ORIGIN },
@@ -118,7 +145,7 @@ function page(lang, key, { name, title, description, body, faqs }) {
     description,
     breadcrumbs: crumbs,
     jsonLd: [...(key === "hub" ? [] : [appLd(lang, name, path, description)]), breadcrumbLd(crumbs), faqLd(faqs)],
-    body: `${body}\n${key === "hub" ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
+    body: `${body}\n${key === "hub" ? (PAIR_HUBS[lang] ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : "") : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
   };
 }
 
@@ -156,7 +183,7 @@ ${ctx.ofTheDay.fr?.html ?? ""}
       { q: "À quelle heure change le quiz foot du jour ?", a: "Un nouveau quiz est publié chaque jour à minuit UTC, soit 2 h du matin en France l'été et 1 h l'hiver." },
       ...(ctx.ofTheDay.fr ? [{ q: "Quelle est la question foot du jour ?", a: `Une question du dernier quiz terminé, et une nouvelle chaque jour. La dernière : « ${esc(ctx.ofTheDay.fr.question)} » La réponse est sur cette page. Pour dix nouvelles questions, joue au quiz du jour.` }] : []),
       { q: "Le quiz est-il gratuit ?", a: "Oui, entièrement gratuit, et tu peux jouer sans créer de compte." },
-      { q: "Le jeu est-il en français ?", a: "Oui, VerveQ est disponible en français, en anglais et en espagnol." },
+      { q: "Le jeu est-il en français ?", a: "Oui, VerveQ est disponible en français, en anglais, en espagnol et en portugais." },
     ],
   });
   fr("career", {
@@ -337,7 +364,7 @@ ${ctx.ofTheDay.es?.html ?? ""}
       { q: "¿A qué hora cambia el quiz de fútbol diario?", a: "Cada día a medianoche UTC se publica un quiz nuevo." },
       ...(ctx.ofTheDay.es ? [{ q: "¿Cuál es la pregunta de fútbol del día?", a: `Una pregunta del último quiz terminado, y una nueva cada día. La última: «${esc(ctx.ofTheDay.es.question)}» La respuesta está en esta página. Para diez preguntas nuevas, juega el quiz de hoy.` }] : []),
       { q: "¿Es gratis?", a: "Sí, totalmente gratis y puedes jugar sin crear una cuenta." },
-      { q: "¿Está en español?", a: "Sí, VerveQ está disponible en español, inglés y francés." },
+      { q: "¿Está en español?", a: "Sí, VerveQ está disponible en español, inglés, francés y portugués." },
     ],
   });
   es("career", {
@@ -479,6 +506,177 @@ ${linkGrid(GAMES.es.map((g) => ({ href: LANG_GROUPS[g.key].es, label: g.label, n
       faqs: [
         { q: "¿Los juegos de VerveQ son gratis?", a: "Sí, todos los juegos son gratis y se juegan en el navegador." },
         { q: "¿Están en español?", a: "Sí, la aplicación está disponible en español." },
+      ],
+    }),
+  );
+
+  // ── Português do Brasil ───────────────────────────────────────────────────
+  const pt = (key, def) => out.push(page("pt", key, def));
+  pt("daily", {
+    name: "Quiz de futebol diário",
+    title: "Quiz de futebol diário: 10 perguntas e respostas | VerveQ",
+    description: "Um quiz de futebol grátis por dia: 10 perguntas, as mesmas para todos os jogadores do mundo, uma única tentativa. Novo quiz às 21h de Brasília.",
+    body: `<div class="seo-hero"><span class="seo-tag">Novo quiz às 21h (Brasília)</span>
+<h1>Quiz de futebol diário</h1>
+<p class="seo-lede">Todo dia o VerveQ publica <strong>dez perguntas de futebol, as mesmas para todo mundo</strong>. Uma única tentativa. Responda rápido para somar mais pontos e compartilhe o resultado com os amigos.</p>
+${cta("/daily?ref=seo_daily_pt", "Jogar o quiz de hoje")}
+<p class="seo-note">${UI.pt.free}</p></div>
+${ctx.ofTheDay.pt?.html ?? ""}
+<h2>Como funciona</h2>
+<ul>
+<li><strong>Começa fácil e vai apertando.</strong> Quase todo mundo acerta a primeira. A última, mais ou menos uma pessoa em cada três.</li>
+<li><strong>10 perguntas, uma tentativa por dia.</strong> Sem repetição.</li>
+<li><strong>As mesmas perguntas para todos.</strong> Dá para comparar seu 8/10 com o 6/10 do seu amigo.</li>
+<li><strong>A velocidade conta.</strong> Até 100 pontos por pergunta, que diminuem com o tempo.</li>
+<li><strong>Sequência.</strong> Jogue todos os dias para manter a sua.</li>
+</ul>
+<h2>Temas</h2>
+<p>Copa do Mundo, Champions League, Libertadores, Copa América, Premier League, La Liga, Campeonato Italiano, transferências e recordes: o quiz sai de um banco de perguntas conferidas, das fáceis às que só quem vive futebol acerta.</p>
+<p>Perdeu um dia? Todos os quizzes anteriores estão publicados com as respostas no <a href="/pt/quiz-futebol/">arquivo de perguntas de futebol</a>.</p>`,
+    faqs: [
+      { q: "A que horas muda o quiz de futebol diário?", a: "Todo dia à meia-noite UTC, 21h no horário de Brasília, sai um quiz novo." },
+      ...(ctx.ofTheDay.pt ? [{ q: "Qual é a pergunta de futebol do dia?", a: `Uma pergunta do último quiz encerrado, e uma nova a cada dia. A última: “${esc(ctx.ofTheDay.pt.question)}” A resposta está nesta página. Para dez perguntas novas, jogue o quiz de hoje.` }] : []),
+      { q: "É grátis?", a: "Sim, totalmente grátis, e dá para jogar sem criar conta." },
+      { q: "Está em português?", a: "Sim, o VerveQ está disponível em português do Brasil, inglês, francês e espanhol." },
+    ],
+  });
+  pt("career", {
+    name: "Adivinhe o jogador pela trajetória",
+    title: "Adivinhe o jogador pela trajetória de clubes | VerveQ",
+    description: "Jogo de futebol grátis: você vê os clubes de um jogador na ordem e precisa adivinhar quem é. Três tentativas e mais de 1.300 trajetórias.",
+    body: `<div class="seo-hero"><span class="seo-tag">Grátis · sem limite</span>
+<h1>Adivinhe o jogador pela trajetória</h1>
+<p class="seo-lede">Você vê os clubes de um jogador, na ordem. Quem é ele? Tente dez aqui ou jogue o jogo completo, com mais de 1.300 trajetórias.</p>
+${cta("/career-path?ref=seo_career_pt", "Jogar adivinhe o jogador")}
+<p class="seo-note">${UI.pt.free}</p></div>
+<h2>Teste agora</h2>
+<p>Toque no nome certo. No jogo não há opções: é você quem escreve o nome.</p>
+${pickQuiz(ctx.careerSamples.pt, { lang: "pt", href: "/career-path?ref=seo_career_score_pt", label: "Jogar" })}
+<h2>Regras</h2>
+<ul>
+<li><strong>Toda a trajetória desde o começo.</strong> Leia, pense e escreva.</li>
+<li><strong>Três tentativas por jogador.</strong> Cada erro diminui os pontos.</li>
+<li><strong>Erro de digitação é perdoado.</strong> Sem preenchimento automático.</li>
+<li><strong>Travou? Veja 4 nomes.</strong> Ele é um dos quatro. Uma única tentativa, por 30% dos pontos que restam.</li>
+<li><strong>Dois modos.</strong> Um por um, sem relógio, ou o desafio de 10 trajetórias com 30 segundos cada.</li>
+</ul>`,
+    faqs: [
+      { q: "Como se joga adivinhe o jogador pela trajetória?", a: "Você vê os clubes de um jogador de futebol na ordem e tem três tentativas para dizer o nome dele." },
+      { q: "Quantos jogadores tem?", a: "Mais de 1.300 trajetórias, com as transferências recentes incluídas." },
+    ],
+  });
+  pt("grid", {
+    name: "Jogo da velha de futebol",
+    title: "Jogo da velha de futebol: grid 3×3 grátis | VerveQ",
+    description: "Jogo da velha de futebol grátis: diga um jogador que combine com a linha e a coluna (clube, país ou posição). 9 casas, 9 tentativas, sem limite.",
+    body: `<div class="seo-hero"><span class="seo-tag">Desafio 3×3</span>
+<h1>Jogo da velha de futebol: o grid 3×3</h1>
+<p class="seo-lede">Três linhas, três colunas, nove cruzamentos. <strong>Cada casa pede um jogador que cumpra os dois títulos</strong>: jogou naquele clube E tem aquela nacionalidade, ou joga naquela posição. Nove tentativas para nove casas, sem repetir jogador.</p>
+${cta("/verve-grid?ref=seo_grid_pt", "Jogar o grid")}
+<p class="seo-note">Grids fáceis, médios e difíceis. Um novo a cada partida.</p></div>
+<h2>Como jogar</h2>
+<ol>
+<li><strong>Leia os títulos:</strong> clubes, países ou posições.</li>
+<li><strong>Escolha uma casa e escreva um jogador</strong> que combine com os dois, por exemplo um brasileiro que jogou no Barcelona.</li>
+<li><strong>Nove tentativas no total.</strong> Um erro gasta uma tentativa.</li>
+<li><strong>Sem repetir.</strong> Guarde quem rodou muitos clubes para as casas difíceis.</li>
+</ol>`,
+    faqs: [
+      { q: "O que é o jogo da velha de futebol?", a: "Um grid 3×3 em que cada linha e cada coluna é um clube, um país ou uma posição, e você preenche cada casa com um jogador que combine com os dois. Também é chamado de grid de futebol." },
+      { q: "Posso jogar mais de um grid por dia?", a: "Sim, cada partida traz um grid novo." },
+    ],
+  });
+  pt("hol", {
+    name: "Maior ou menor futebol",
+    title: "Maior ou menor: jogo de estatísticas de futebol | VerveQ",
+    description: "Jogo de maior ou menor de futebol grátis: a próxima estatística é maior ou menor? Dados reais dos campeonatos por temporada. Um erro e acabou.",
+    body: `<div class="seo-hero"><span class="seo-tag">Jogo de sequência</span>
+<h1>Maior ou menor: futebol</h1>
+<p class="seo-lede">Uma estatística aparece e a próxima fica escondida. Maior ou menor? Se acertar, sua sequência continua. Se errar, acabou.</p>
+${cta("/higher-lower?ref=seo_hol_pt", "Jogar maior ou menor")}
+<p class="seo-note">${UI.pt.free}</p></div>
+<h2>Como funciona</h2>
+<ul>
+<li><strong>Estatísticas reais por temporada:</strong> gols marcados, gols sofridos, pontos.</li>
+<li><strong>Emende acertos.</strong> Cada acerto vira sua nova referência.</li>
+<li><strong>Um erro encerra a partida.</strong> Sua sequência é sua pontuação.</li>
+</ul>`,
+    faqs: [
+      { q: "Como se joga maior ou menor de futebol?", a: "Você vê uma estatística e adivinha se a próxima é maior ou menor. Um único erro encerra a partida." },
+    ],
+  });
+  pt("survival", {
+    name: "Quiz das iniciais de jogadores",
+    title: "Quiz das iniciais de jogadores: sobrevivência | VerveQ",
+    description: "Quiz de futebol grátis: você recebe duas iniciais e diz qualquer jogador que combine. Mais de 30.000 jogadores válidos e três vidas.",
+    body: `<div class="seo-hero"><span class="seo-tag">Sobrevivência</span>
+<h1>Quiz das iniciais de jogadores</h1>
+<p class="seo-lede">A regra cabe em uma frase: <strong>duas iniciais, e você diz um jogador que tenha essas letras</strong>. “LM”? Lionel Messi vale, e qualquer outro profissional com essas iniciais também.</p>
+${cta("/daily-survival?ref=seo_survival_pt", "Jogar o desafio de hoje")}
+<p class="seo-note">O desafio diário é o mesmo para todo mundo. Uma tentativa.</p></div>
+<h2>Regras</h2>
+<ul>
+<li><strong>Duas iniciais por rodada.</strong> Mais de 30.000 jogadores valem.</li>
+<li><strong>Três vidas.</strong> Um erro custa uma. Erro de digitação não custa nada.</li>
+<li><strong>Cada vez mais difícil.</strong> Primeiro os craques, depois os que só os fanáticos conhecem.</li>
+</ul>`,
+    faqs: [
+      { q: "Como funciona o quiz das iniciais?", a: "Cada rodada mostra duas iniciais, e você diz um jogador profissional cujo nome e sobrenome comecem com elas." },
+    ],
+  });
+  pt("blitz", {
+    name: "Quiz de futebol de 60 segundos",
+    title: "Quiz de futebol de 60 segundos, contra o relógio | VerveQ",
+    description: "Quiz de futebol cronometrado e grátis: responda o máximo de perguntas que puder em 60 segundos. Cada resposta errada tira 3 segundos.",
+    body: `<div class="seo-hero"><span class="seo-tag">Contra o relógio</span>
+<h1>Quiz de futebol em 60 segundos</h1>
+<p class="seo-lede">Um minuto no relógio. <strong>Responda o máximo de perguntas que puder antes de chegar a zero.</strong> Cada erro tira três segundos.</p>
+${cta("/blitz?ref=seo_blitz_pt", "Começar o desafio")}
+<p class="seo-note">${UI.pt.free}</p></div>
+<h2>Regras</h2>
+<ul>
+<li><strong>60 segundos</strong> desde a primeira pergunta.</li>
+<li><strong>Múltipla escolha</strong> com quatro respostas.</li>
+<li><strong>−3 segundos</strong> por resposta errada.</li>
+</ul>`,
+    faqs: [{ q: "Quanto tempo dura o quiz?", a: "Exatamente 60 segundos." }],
+  });
+  pt("duels", {
+    name: "Quiz de futebol com amigos",
+    title: "Quiz de futebol 1x1 online: jogue com amigos | VerveQ",
+    description: "Jogue um quiz de futebol online com os amigos: abra uma sala, compartilhe o código e todos respondem as mesmas perguntas ao vivo. Grátis.",
+    body: `<div class="seo-hero"><span class="seo-tag">Multijogador</span>
+<h1>Quiz de futebol 1x1 ou em grupo, com amigos</h1>
+<p class="seo-lede">Em todo grupo tem alguém que jura saber mais de futebol que você. Abra uma sala, compartilhe o código e respondam <strong>as mesmas perguntas ao mesmo tempo</strong>.</p>
+${cta("/arena?ref=seo_duels_pt", "Abrir uma sala")}</div>
+<h2>Como funciona</h2>
+<ul>
+<li><strong>Um código, até cinco jogadores.</strong> 1 contra 1, 2 contra 2 ou todos contra todos.</li>
+<li><strong>Três rodadas de dez perguntas.</strong> Tudo futebol, as mais fáceis primeiro. Dá para mudar as rodadas ou incluir outros temas.</li>
+<li><strong>As mesmas perguntas.</strong> Ninguém fica com a parte fácil.</li>
+<li><strong>Placar ao vivo.</strong></li>
+<li><strong>Só um nome.</strong> Sem e-mail nem senha.</li>
+</ul>`,
+    faqs: [
+      { q: "Como jogar um quiz de futebol com amigos online?", a: "Abra uma sala no VerveQ e compartilhe o código. Vocês respondem as mesmas perguntas ao vivo, e o placar mostra quem ganhou." },
+      { q: "Meu amigo precisa de uma conta?", a: "Não, ele escolhe um nome e entra com o código." },
+      { q: "Quanto dura uma partida?", a: "Três rodadas de dez perguntas, com 10 segundos para cada uma. Ao abrir a sala, você pode escolher de uma a oito rodadas e de 5 a 15 perguntas por rodada." },
+    ],
+  });
+  out.push(
+    page("pt", "hub", {
+      name: "Jogos",
+      title: "Jogos de futebol grátis online: quiz e desafios | VerveQ",
+      description: "Onze jogos de futebol grátis no navegador: Clube esquecido, Quem é mais velho?, Letras perdidas, trajetórias, grid, quiz diário e salas com amigos.",
+      body: `<div class="seo-hero"><span class="seo-tag">Grátis · sem download</span>
+<h1>Jogos de futebol grátis</h1>
+<p class="seo-lede">Onze jogos de futebol para jogar agora no navegador, feitos para quem assiste aos jogos de verdade. Sem download e, na maioria, sem conta.</p>
+${cta("/missing-letters?ref=seo_games_pt", "Jogar o mais popular")}</div>
+<h2>Todos os jogos</h2>
+${linkGrid(GAMES.pt.map((g) => ({ href: LANG_GROUPS[g.key].pt, label: g.label, note: g.note })))}`,
+      faqs: [
+        { q: "Os jogos do VerveQ são grátis?", a: "Sim, todos os jogos são grátis e rodam no navegador." },
+        { q: "Estão em português?", a: "Sim, os jogos e as perguntas de futebol estão em português do Brasil." },
       ],
     }),
   );

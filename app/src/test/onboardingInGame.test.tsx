@@ -137,9 +137,9 @@ describe("Missing Letters first-timer clarity", () => {
     const hint = src.slice(src.indexOf("const hint = reveal"), src.indexOf("const board = reveal"));
     expect(hint).toMatch(/view\.history\.length === 0\s*\? t\("missingLetters\.oneTry"\)/);
     expect(hint).toContain('t("missingLetters.secondTry", { count: blanks.length })');
-    for (const lng of ["en", "fr", "es"]) {
+    for (const lng of ["en", "fr", "es", "pt"]) {
       const { missingLetters } = JSON.parse(readFileSync(`src/i18n/locales/${lng}/play.json`, "utf8"));
-      expect(missingLetters.oneTry).toMatch(/^(Two tries|Deux essais|Dos intentos) /);
+      expect(missingLetters.oneTry).toMatch(/^(Two tries|Deux essais|Dos intentos|Duas tentativas) /);
     }
   });
 

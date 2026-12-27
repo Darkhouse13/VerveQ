@@ -106,6 +106,9 @@ export function stripTags(html) {
   return String(html).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 }
 
+/** What a page says it is written in: our Portuguese is Brazil's. (hreflang stays "pt", for every country that speaks it.) */
+export const langTag = (lang) => (lang === "pt" ? "pt-BR" : lang);
+
 /** The site-wide <head> block for one page. */
 export function renderHead(page) {
   const url = abs(page.path);
@@ -136,7 +139,7 @@ export function renderHead(page) {
     `<meta name="twitter:description" content="${esc(ogDescription)}" />`,
     `<meta name="twitter:image" content="${esc(ogImage)}" />`,
   );
-  if (page.lang && page.lang !== "en") lines.push(`<meta http-equiv="content-language" content="${esc(page.lang)}" />`);
+  if (page.lang && page.lang !== "en") lines.push(`<meta http-equiv="content-language" content="${esc(langTag(page.lang))}" />`);
   for (const data of page.jsonLd ?? []) lines.push(jsonLd(data));
   lines.push(`<style>${SEO_CSS}</style>`);
   return lines.map((l) => `    ${l}`).join("\n") + "\n";
@@ -151,6 +154,7 @@ const NAV = {
     { href: "/who-played-for/", label: "Grid answers" },
     { href: "/fr/jeux/", label: "FR" },
     { href: "/es/juegos/", label: "ES" },
+    { href: "/pt/jogos/", label: "PT" },
   ],
 };
 

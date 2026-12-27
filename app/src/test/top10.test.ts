@@ -174,7 +174,7 @@ describe("Top 10 on the server", () => {
 
 describe("Top 10 words", () => {
   it("has a name, a task and a unit in every language for every list", () => {
-    for (const lang of ["en", "fr", "es"]) {
+    for (const lang of ["en", "fr", "es", "pt"]) {
       const w = JSON.parse(read(`src/i18n/locales/${lang}/play.json`)).top10;
       for (const l of DATA.lists) {
         expect(w.comp[l.comp], `${lang} ${l.comp}`).toBeTruthy();
@@ -211,7 +211,7 @@ describe("Top 10 is wired in", () => {
   });
 
   it("calls itself Top 10, never by the TV show's name", () => {
-    for (const lang of ["en", "fr", "es"]) {
+    for (const lang of ["en", "fr", "es", "pt"]) {
       for (const ns of ["play", "shell"]) expect(read(`src/i18n/locales/${lang}/${ns}.json`).toLowerCase()).not.toContain("tenable");
     }
     const seo = read("seo/pages/dailies.mjs");
