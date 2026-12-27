@@ -78,6 +78,26 @@ describe("Top 10 lists", () => {
 describe("Top 10 reads a name", () => {
   const goals = "alltime-goals-eng";
 
+  it("takes a player's surname in every list, and the same names for him in each", () => {
+    const names = new Map<string, string>();
+    const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const refused: string[] = [];
+    for (const l of DATA.lists)
+      l.rows.forEach((r, i) => {
+        if (!r.p) return;
+        const his = [...(r.a ?? [])].sort().join("|");
+        // "Andrew Cole" was right in one list and cost a life in the first day's.
+        expect(names.get(r.p) ?? his, `${l.id}: ${r.p}`).toBe(his);
+        names.set(r.p, his);
+        for (const text of [r.p, plain(r.p), r.p.split(" ").at(-1)!]) {
+          const v = say(l.id, text);
+          if (v.kind !== "right" || v.row !== i) refused.push(`${l.id}: ${text}`);
+        }
+      });
+    expect(refused).toEqual([]);
+    expect(say("alltime-goals-eng", "andrew cole").kind).toBe("right");
+  });
+
   it("takes a last name, a nickname and a slip of the finger", () => {
     for (const typed of ["shearer", "Alan Shearer", "Sheare", "SHEARER "]) {
       expect(say(goals, typed), typed).toEqual({ kind: "right", row: row(goals, "Alan Shearer") });
