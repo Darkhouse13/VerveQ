@@ -25,7 +25,7 @@ export function Choices({
   const box = useRef<HTMLDivElement>(null);
   const keepPlace = useKeepPlace(box, disabled);
   return (
-    <div ref={box} className="at-opts" aria-live="polite" onClickCapture={keepPlace}>
+    <div ref={box} className="at-opts" data-two={options.length === 2 || undefined} aria-live="polite" onClickCapture={keepPlace}>
       {options.map((label, idx) => (
         <button
           key={idx}

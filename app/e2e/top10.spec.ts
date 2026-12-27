@@ -55,7 +55,11 @@ async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(rows(page)).toHaveCount(10, { timeout: 45_000 });
   await expect(page.getByTestId("top-10-give-up")).toBeVisible();
+  await settled(page);
 }
+
+/** The board is drawn some 50 ms before the page listens to keys: nobody types that soon, this test did. */
+const settled = (page: Page) => page.waitForTimeout(300);
 
 /** Typed on a real keyboard: ours on the page and this one write the same line. */
 async function say(page: Page, name: string) {
@@ -93,6 +97,7 @@ test("the daily, a challenge, and another list", async ({ browser }) => {
   // Back after closing the page: the same game, nothing lost.
   await a.reload();
   await expect(up(a)).toHaveCount(2, { timeout: 45_000 });
+  await settled(a);
 
   await say(a, wrong[0]);
   await expect(livesLeft(a)).toHaveAccessibleName(/2 wrong names left/);

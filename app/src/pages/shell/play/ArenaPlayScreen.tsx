@@ -635,7 +635,7 @@ function ArenaRound({
       total={room.config.perRound}
       players={seen}
       question={a.isLogoText ? null : (text ?? t("arena.loadingQuestion"))}
-      eyebrow={a.isCameFirst ? t("arena.whichCameFirst") : undefined}
+      eyebrow={a.isCameFirst && text !== t("arena.whichCameFirst") ? t("arena.whichCameFirst") : undefined}
       image={
         q?.imageUrl
           ? { url: q.imageUrl, alt: a.isLogoText ? t("arena.logoImageAlt") : t("arena.questionImageAlt", { question: text ?? "" }) }
@@ -753,9 +753,11 @@ function ArenaQuestionColumn({
         </Card>
       ) : isCameFirst ? (
         <Card elevation="lifted" className="text-center">
-          <p className="font-mono text-eyebrow uppercase text-muted-foreground mb-1">
-            {t("arena.whichCameFirst")}
-          </p>
+          {question.question !== t("arena.whichCameFirst") && (
+            <p className="font-mono text-eyebrow uppercase text-muted-foreground mb-1">
+              {t("arena.whichCameFirst")}
+            </p>
+          )}
           <p className="font-heading font-bold text-title-sm leading-tight">{question.question}</p>
         </Card>
       ) : (
