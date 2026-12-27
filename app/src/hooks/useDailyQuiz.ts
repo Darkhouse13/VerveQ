@@ -152,6 +152,13 @@ export function useDailyQuiz(
         // Resume where the server says the run stands (a mid-run attempt, or
         // an expired one whose question 1 was recorded as a timeout).
         const resumeAt = started.resumeAt ?? 0;
+        // All ten answered but never closed (left during the last reveal): there
+        // is no question left to show, so close it and show its result.
+        if (resumeAt >= MAX_QUESTIONS) {
+          await completeAttemptMut({ attemptId: aid });
+          onSpentRef.current();
+          return;
+        }
         if (resumeAt > 0) {
           const prior = Array.isArray(started.results)
             ? (started.results as Array<{ correct: boolean; timeTaken: number; score: number }>)
@@ -179,7 +186,7 @@ export function useDailyQuiz(
         startAttemptInFlight.current = false;
       }
     })();
-  }, [attemptId, attemptStatus, getOrCreateChallengeMut, navigate, sport, startAttemptMut, t]);
+  }, [attemptId, attemptStatus, completeAttemptMut, getOrCreateChallengeMut, navigate, sport, startAttemptMut, t]);
 
   // Every way out of a live attempt (the back button, browser back, a shell route
   // change). Reads the attempt through a ref so the cleanup sees the one live
@@ -188,7 +195,15 @@ export function useDailyQuiz(
   // below can be reported twice.
   const liveAttemptRef = useRef<Id<"dailyAttempts"> | null>(null);
   liveAttemptRef.current = attemptId;
-  useEffect(() => () => abandonRun(liveAttemptRef.current), []);
+  // The last answer ends the quiz on the server: leaving during its reveal is a finish.
+  const finalScoreRef = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (finalScoreRef.current !== null) completeRun(liveAttemptRef.current, { score: finalScoreRef.current });
+      else abandonRun(liveAttemptRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (dailyQuestion) {
@@ -236,6 +251,7 @@ export function useDailyQuiz(
           questionIndex: questionNum,
         });
         noteQuestionAnswered(attemptId);
+        if (questionNum + 1 >= MAX_QUESTIONS) finalScoreRef.current = res.totalScore;
         setRevealedAnswer(res.correctAnswer);
         setRevealed(true);
         setCheckResult({

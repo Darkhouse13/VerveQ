@@ -57,6 +57,24 @@ test("Daily Quiz: leave, come back, go home, finish, read the answers", async ({
   await expect(rows.nth(1)).toContainText("No answer");
 });
 
+test("Daily Quiz: leaving right after the last answer is a finish", async ({ page }) => {
+  await page.goto("/daily");
+  const option = page.locator(".at-opt:not([disabled])");
+  for (let i = 0; i < 10; i++) {
+    await option.nth(i % 4).click({ timeout: 20_000 });
+    if (i < 9) await page.waitForTimeout(2600);
+  }
+  // The tenth answer is on the screen, its result is not.
+  await expect(page.locator(".at-opt[data-state=right], .at-opt[data-right], .at-opt[disabled]").first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId("daily-quiz-result")).toHaveCount(0);
+  await page.getByTestId("stage-exit").click();
+  await page.getByTestId("home-daily-card").click();
+  await expect(page.getByTestId("home-play")).toHaveText("See your answers");
+  await page.getByTestId("home-play").click();
+  await expect(page.locator("[data-testid=result-answers] li")).toHaveCount(10);
+});
+
 test("Daily Survival: leaving costs the round's points, never the run", async ({ page }) => {
   await page.goto("/daily-survival");
   const pot = page.locator(".at-ask em").first();

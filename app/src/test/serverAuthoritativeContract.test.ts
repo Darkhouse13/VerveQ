@@ -593,6 +593,72 @@ describe("BLOCKER-5: daily attempts enforce ownership and server time", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
+  it("closes the daily quiz on its tenth answer, and reads it back when asked again", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-29T12:00:04.000Z"));
+    const now = Date.now();
+    const checksums = Array.from({ length: 10 }, (_, i) => `checksum_${i}`);
+    const rows: Record<string, Record<string, unknown>> = {
+      stub_user: { _id: "stub_user", username: "stub_user", isAnonymous: false },
+      attempt_1: {
+        _id: "attempt_1",
+        userId: "stub_user",
+        date: "2026-05-29",
+        sport: "football",
+        mode: "quiz",
+        score: 800,
+        completed: false,
+        forfeited: false,
+        results: Array.from({ length: 8 }, () => ({ correct: true, timeTaken: 0, score: 100 })),
+        startedAt: now - 60_000,
+        expiresAt: now + 60_000,
+        currentQuestionStartedAt: now - 1_000,
+      },
+    };
+    const patch = vi.fn(async (id: string, change: Record<string, unknown>) => {
+      Object.assign(rows[id], change);
+    });
+    const ctx = {
+      db: {
+        get: async (id: string) => rows[id],
+        patch,
+        query: makeDailyQuery({
+          _id: "challenge_1",
+          date: "2026-05-29",
+          sport: "football",
+          mode: "quiz",
+          questionChecksums: checksums,
+          questionSnapshots: checksums.map((checksum) => ({
+            checksum,
+            question: "Question?",
+            options: ["A", "B", "C", "D"],
+            correctAnswer: "A",
+            category: "football",
+          })),
+          createdAt: 1,
+        }),
+      },
+    };
+    const say = (questionIndex: number) =>
+      handlerOf(dailyChallenge.submitAnswer)(ctx, { attemptId: "attempt_1", answer: "A", questionIndex });
+
+    await say(8);
+    expect(rows.attempt_1.completed).toBe(false);
+    expect(patch.mock.calls.some(([id]) => id === "stub_user")).toBe(false);
+
+    const tenth = await say(9);
+    expect(rows.attempt_1).toMatchObject({ completed: true, completedAt: now, score: 1000 });
+    // The day counts for the streak without the page asking for anything.
+    expect(patch.mock.calls.filter(([id]) => id === "stub_user")).toHaveLength(1);
+
+    const patches = patch.mock.calls.length;
+    // The reply got lost and the page sends it again, then asks for the result: nothing changes.
+    expect(await say(9)).toEqual(tenth);
+    expect(await handlerOf(dailyChallenge.completeAttempt)(ctx, { attemptId: "attempt_1" })).toMatchObject({ score: 1000 });
+    await expect(say(10)).rejects.toThrow("Attempt already finished");
+    expect(patch.mock.calls).toHaveLength(patches);
+  });
+
   it("ignores client timeTaken when scoring daily answers", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-05-29T12:00:04.000Z"));

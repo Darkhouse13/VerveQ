@@ -12,7 +12,7 @@ describe("post-QA regression contracts", () => {
     // the completed attempt and throws "Attempt already finished" (Sentry E).
     expect(source.indexOf("setAttemptFinished(true)")).toBeGreaterThan(-1);
     expect(source.indexOf("setAttemptFinished(true)")).toBeLessThan(
-      source.indexOf("await completeAttemptMut("),
+      source.lastIndexOf("await completeAttemptMut("),
     );
     expect(source).toContain("setAttemptId(null)");
   });

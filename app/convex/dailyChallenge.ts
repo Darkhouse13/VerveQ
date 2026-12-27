@@ -783,10 +783,13 @@ export const getQuestion = query({
     if (attempt.userId !== userId) {
       throw new Error("Not authorized for this attempt");
     }
-    if (attempt.completed || attempt.forfeited) {
+    if (attempt.forfeited) {
       throw new Error("Attempt already finished");
     }
+    // The tenth answer closes the attempt while its question is still on the
+    // screen: a finished quiz goes on serving the questions it was asked.
     if (
+      !attempt.completed &&
       Date.now() > getAttemptExpiresAt(attempt) &&
       !isResumableExpiredAttempt(attempt, getTodayUTC())
     ) {
@@ -890,12 +893,13 @@ export const submitAnswer = mutation({
     if (attempt.userId !== userId) {
       throw new Error("Not authorized for this attempt");
     }
-    if (attempt.completed || attempt.forfeited) {
+    // Sent twice (the first reply got lost), the last answer reads back like any other.
+    if (attempt.forfeited || (attempt.completed && questionIndex >= getAttemptResultCount(attempt))) {
       throw new Error("Attempt already finished");
     }
     // Past the TTL: a resumable attempt (≥1 answer, today's daily) continues
     // with a fresh TTL; anything else is spent.
-    const expired = Date.now() > getAttemptExpiresAt(attempt);
+    const expired = !attempt.completed && Date.now() > getAttemptExpiresAt(attempt);
     const resumed = expired && isResumableExpiredAttempt(attempt, getTodayUTC());
     if (expired && !resumed) {
       await ctx.db.patch(attemptId, {
@@ -988,9 +992,13 @@ export const submitAnswer = mutation({
       0,
     );
 
+    // The last answer ends the quiz here, not when the page asks for its result:
+    // a player who leaves during the last reveal has finished all the same.
+    const last = newResults.length >= DAILY_QUIZ_COUNT;
     await ctx.db.patch(attemptId, {
       results: newResults,
       score: totalScore,
+      ...(last ? { completed: true, completedAt: now } : {}),
       ...(resumed ? { expiresAt: now + DAILY_ATTEMPT_TTL_MS } : {}),
       currentQuestionStartedAt: now,
       questionStartedAts: setDailyQuestionStartedAt(
@@ -1000,6 +1008,8 @@ export const submitAnswer = mutation({
         now,
       ),
     });
+    // The daily IS the streak hook: a completed attempt keeps it alive.
+    if (last) await recordPlayForStreak(ctx, userId);
 
     return {
       correct: isCorrect,
@@ -1044,7 +1054,8 @@ export const completeAttempt = mutation({
     if (attempt.userId !== userId) {
       throw new Error("Not authorized for this attempt");
     }
-    if (attempt.completed) throw new Error("Already completed");
+    // submitAnswer closes the quiz on its last answer; asking again changes nothing.
+    if (attempt.completed) return { score: attempt.score, results: attempt.results ?? [] };
     if (attempt.forfeited) throw new Error("Attempt forfeited");
     if (
       Date.now() > getAttemptExpiresAt(attempt) &&
