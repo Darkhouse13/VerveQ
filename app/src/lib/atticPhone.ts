@@ -8,8 +8,11 @@
  *   until  flat screens until then; after that the 3D gets another chance
  */
 const KEY = "vq.attic.phone";
-/** Counts up when what was kept no longer holds: the 3D became much lighter, or the verdicts were wrong (1: a phone at play was called late). */
-const ENGINE = 2;
+/**
+ * Counts up when what was kept no longer holds: the 3D became much lighter, or the verdicts were wrong (1: a phone at play was
+ * called late; 2: five pictures timed while loading were enough to call one slow).
+ */
+const ENGINE = 3;
 const DAY = 86_400_000;
 /** A level is measured afresh after this: a phone that was hot or busy once must not look plain for ever. */
 const LEVEL_DAYS = 7;
@@ -20,6 +23,8 @@ function read(): Phone {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as Phone | null;
     if (kept?.engine === ENGINE) return kept;
+    // Its verdicts are forgiven; the quality it settled on still holds.
+    if (kept?.engine === 2 && kept.level !== undefined) return { engine: ENGINE, level: kept.level, at: kept.at };
   } catch {
     // Storage blocked, or not ours.
   }

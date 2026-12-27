@@ -16,7 +16,7 @@ const still = (page: Page) => expect(page.locator('.at-frame[data-attic="still"]
 test("it crawled the last time: every game opens flat at once and asks for none of the 3D", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => /\/attic\/v\d+\/(?!sfx)/.test(r.url()) && asked.push(r.url()));
-  await start(page, { engine: 2, slow: 1, level: 4, at: Date.now(), until: Date.now() + 86_400_000 });
+  await start(page, { engine: 3, slow: 1, level: 4, at: Date.now(), until: Date.now() + 86_400_000 });
   await page.goto("/verve-grid");
   await still(page);
   await expect(page.locator(".at-cell")).toHaveCount(9);

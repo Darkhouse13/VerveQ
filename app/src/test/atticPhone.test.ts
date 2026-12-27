@@ -59,6 +59,18 @@ describe("what a phone showed about the 3D", () => {
     expect(w.level).toBe(0);
   });
 
+  it("forgives what the old test said, and keeps the quality", async () => {
+    localStorage.setItem("vq.attic.phone", JSON.stringify({ engine: 2, level: 4, at: Date.now(), slow: 1, until: Date.now() + 3 * DAY }));
+    const attic = await visit();
+    expect(attic.status()).toBe("idle");
+    await attic.load("grid");
+    expect(w.level).toBe(4);
+    w.slow = true;
+    play(attic, 9000);
+    expect(JSON.parse(localStorage.getItem("vq.attic.phone")!)).toMatchObject({ engine: 3, slow: 1 });
+    expect((await visit()).status()).toBe("off");
+  });
+
   it("learns nothing from a glance", async () => {
     const attic = await visit();
     await attic.load("letters");

@@ -260,7 +260,11 @@ export async function createWorld(canvas,progress,opts={}){
  // the level this phone settled on last time. From 3 down there is no focus blur, so its effects are not made at all, and nothing climbs to where they would be needed
  if(opts.level){G.tier=want=opts.level;if(G.tier>2)floor=2;fans()}
  let heavy=0,slow=false; // slow: even the plainest picture comes too late on this machine
- function pace(now){const d=now-pf;pf=now;if(seen>34&&d<3000){heavy=Math.max(0,heavy+(d>(G.tier>2?75:150)?1:-1));if(heavy>90)slow=true}if(seen<34||d<=0||d>400)return;const T=Math.max(15,gap*every);n++;if(d>T*1.35){late++;calmN=0}else calmN++;
+ // The five pictures timed while loading (tune) may make a phone look slower than it is at play, resting between them: three phones lost the
+ // 3D to them alone, one after a night of a hundred games in it (27 December). So they only settle a hopeless case (HOPELESS). One in doubt
+ // plays, and play decides: sooner than for the others, and for the next screen, never in the middle of a game.
+ const HOPELESS=100;let doubt=false,beat=0; // beat: ms from one picture to the next at play, roughly
+ function pace(now){const d=now-pf;pf=now;if(seen>34&&d<3000){heavy=Math.max(0,heavy+(d>(doubt?58:G.tier>2?75:150)?1:-1));if(heavy>(doubt?45:90))slow=true}if(seen<34||d<=0||d>400)return;beat=beat?beat+(d-beat)*.02:d;const T=Math.max(15,gap*every);n++;if(d>T*1.35){late++;calmN=0}else calmN++;
   if(n>=24||late>=7){if(late>=7){if(G.scale>.6&&dense()>.95)G.scale*=.86;else if(G.tier<4){if(want>G.tier)step();else{floor=Math.max(floor,G.tier);want=G.tier+1}}else half=true}n=late=0}}
  // fast screens (90 to 240 Hz) get an even 60-ish pictures a second instead of a race they lose; very slow phones an even 30
  let gap=16.7,every=1,seen=0,tk=0,lt=0;const gaps=[];
@@ -321,7 +325,7 @@ export async function createWorld(canvas,progress,opts={}){
  async function tune(n){await G.settled();const px=new Uint8Array(4),gl=G.R.getContext(),one=async gently=>{const a=performance.now();frame(0,true);if(gently)await G.settled();else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const ms=performance.now()-a;await breathe(40);return ms};
   let T=11.2;if(n===FC)api.shot(0,9,5,KIT1,'X');else{const[go,ts]=moments(n)[n?0:1];go();T=ts[0]}
   for(;;){frozen=T;let first=await one(true);if(first>150&&G.tier<4){first=await one(true);if(first>150){G.tier=want=4;fans();continue}}
-   const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=T+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}}
+   const l=[];for(let i=0;i<5&&!(i===2&&l[0]>60&&l[1]>60);i++){frozen=T+i*.03;l.push(await one(first>40))}if(gone)return;const ms=bench=l.sort((a,b)=>a-b)[l.length>>1];if(G.tier>=4){slow||=ms>HOPELESS;doubt=ms>45;break}if(ms<[7,8.5,10.5,13][G.tier])break;G.tier+=ms>45?2:1;want=G.tier;fans()}}
  mark('toys');
  const free=()=>{const T2=new Set();S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){for(const k in m.uniforms||{}){const v=m.uniforms[k].value;if(v?.isTexture)T2.add(v)}m.dispose()}if(o.isSkinnedMesh)o.skeleton.dispose()});for(const k in st.tex)if(st.tex[k]?.isTexture)T2.add(st.tex[k]);T2.forEach(t=>t.dispose());irt.dispose();icons.clear();G.R.dispose();G.R.forceContextLoss()};
 const api={
@@ -354,5 +358,5 @@ const api={
   // giving the memory back holds the page up until the chip has drawn all it was given (22 seconds, once): it is let finish first, and one that is stuck is left alone
   dispose(){if(gone)return;gone=true;G.stop();loop=false;queue=[];G.R.setAnimationLoop(null);void G.settled(60000).then(ok=>ok&&free())},skip(t){t0=performance.now()-t*1000},seek(t){frozen=t;lift=liftTo;frame(0,true)},live(){frozen=null},step(t,dt){frozen=t;stepDt=dt;frame(0,true);stepDt=null},
   // numbers for the glitch hunt: where everything is on this frame
-  dbg(){const v=(o)=>{const q=V();o.getWorldPosition(q);return[q.x,q.y,q.z]},scr=p=>{const q=V(...p).project(cam);return[q.x,q.y,q.z]},f=(k)=>k.root.visible?{hips:v(k.bones.hips),head:v(k.bones.head),fl:v(k.bones.footL),fr:v(k.bones.footR),tl:v(k.bones.toeL),tr:v(k.bones.toeR),hl:v(k.bones.handL),hr:v(k.bones.handR),r:k.root.rotation.y,lvl:k.u.lvl.value,base:k.base?.visible?k.base.position.toArray():null}:null;return{mode,t:frozen,cam:cam.position.toArray(),q:cam.quaternion.toArray(),fov:cam.fov,ball:ball.visible?ball.position.toArray():null,ballScr:ball.visible?scr(ball.position.toArray()):null,hero:f(hero),heroScr:hero.root.visible?scr(v(hero.bones.head)):null,keeper:f(keeper),men:men.map(f),lamp:U.uLamp.value.r,moon:U.uMoon.value.b,wake:U.uWake.value.r}},info:()=>({...G.info(),gap,every,half,bench:Math.round(bench*10)/10})};
+  dbg(){const v=(o)=>{const q=V();o.getWorldPosition(q);return[q.x,q.y,q.z]},scr=p=>{const q=V(...p).project(cam);return[q.x,q.y,q.z]},f=(k)=>k.root.visible?{hips:v(k.bones.hips),head:v(k.bones.head),fl:v(k.bones.footL),fr:v(k.bones.footR),tl:v(k.bones.toeL),tr:v(k.bones.toeR),hl:v(k.bones.handL),hr:v(k.bones.handR),r:k.root.rotation.y,lvl:k.u.lvl.value,base:k.base?.visible?k.base.position.toArray():null}:null;return{mode,t:frozen,cam:cam.position.toArray(),q:cam.quaternion.toArray(),fov:cam.fov,ball:ball.visible?ball.position.toArray():null,ballScr:ball.visible?scr(ball.position.toArray()):null,hero:f(hero),heroScr:hero.root.visible?scr(v(hero.bones.head)):null,keeper:f(keeper),men:men.map(f),lamp:U.uLamp.value.r,moon:U.uMoon.value.b,wake:U.uWake.value.r}},info:()=>({...G.info(),gap,every,half,doubt,beat:Math.round(beat*10)/10,bench:Math.round(bench*10)/10})};
  return api}

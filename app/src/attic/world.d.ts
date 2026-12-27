@@ -76,8 +76,8 @@ export interface AtticWorld {
   };
   /** Even the plainest picture comes too late on this machine: play the flat screens. */
   tooSlow(): boolean;
-  /** `tier`: the picture quality it settled on, 0 (best) to 4. */
-  info(): { tier: number };
+  /** `tier`: the picture quality it settled on, 0 (best) to 4. `bench`: ms for one picture while loading; `beat`: ms from one to the next at play. 0: not measured. */
+  info(): { tier: number; bench: number; beat: number };
   dispose?(): void;
 }
 

@@ -27,6 +27,8 @@ import { firstRoundWait } from "./gameUp";
  *  - room_for — what it was made ready for first: a game, or "home"
  *  - room_one_by_one — its graphics driver makes effects only while the page stands still (cheap Androids)
  *  - room_level — the picture quality this phone was given, 0 (best) to 4
+ *  - room_test_ms — how long one picture took while it was made ready (what a slow phone is judged by), and
+ *    room_beat_ms — the time from one to the next at play: whether that test is fair
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
  *    the first round showed (null: none did, they left first or had played today)
  *  - device class context (memory, cores, connection) to separate "slow
@@ -52,6 +54,9 @@ export const noteRoom = (status: string, quality?: number): void => {
   level = quality ?? level;
   room = status === "on" || status === "off" || status === "kept-off" ? status : room;
 };
+
+let pace: { bench: number; beat: number } | null = null;
+export const noteRoomPace = (p: { bench: number; beat: number }): void => void (pace = p);
 
 let roomWhy: string | null = null;
 let flatWhy: string | null = null;
@@ -145,6 +150,8 @@ export function armPerfVitals(): void {
       room_drawn_ms: roomAt("drawn"),
       room_ready_ms: roomAt("ready"),
       room_level: level,
+      room_test_ms: pace?.bench || null,
+      room_beat_ms: pace?.beat || null,
       opened_on: wait?.path ?? null,
       first_round_ms: wait?.ms ?? null,
       device_memory_gb: nav.deviceMemory ?? null,

@@ -17,7 +17,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { AtticCue, AtticScene, AtticWorld } from "@/attic/world.js";
 import { phoneCrawled, phoneIsFlat, phoneKeptUp, phoneLevel, phoneWasLate } from "./atticPhone";
-import { noteFlat, noteRoom, noteRoomEnd, noteRoomFor } from "./perfVitals";
+import { noteFlat, noteRoom, noteRoomEnd, noteRoomFor, noteRoomPace } from "./perfVitals";
 import { captureError } from "./sentry";
 
 /** Versioned: nginx caches it for a year, so changed files ship under the next number. */
@@ -100,6 +100,7 @@ type Why = "late" | "crawled" | "lost" | "failed" | "asked" | "saver" | "2g";
 function drop(why: Why) {
   if (status !== "off") noteRoomEnd(why);
   const w = world ?? making;
+  if (w) noteRoomPace(w.info());
   world = making = null;
   worked = null;
   hold(false);
@@ -241,12 +242,13 @@ async function ensure(scene: AtticScene): Promise<boolean> {
 /** Someone has played in it: what that showed about this phone is kept. A glance shows nothing. */
 function remember() {
   if (!world) return;
+  noteRoomPace(world.info());
   if (world.tooSlow()) phoneCrawled();
   else if (performance.now() - hungAt > 20_000) phoneKeptUp(world.info().tier);
 }
 // They may never come back to this page.
 if (typeof document !== "undefined")
-  document.addEventListener("visibilitychange", () => document.hidden && canvas?.isConnected && remember());
+  document.addEventListener("visibilitychange", () => document.hidden && canvas?.isConnected && remember(), true);
 
 export const attic = {
   status: () => status,
