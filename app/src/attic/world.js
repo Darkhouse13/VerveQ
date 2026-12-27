@@ -16,8 +16,10 @@ const OLD={p:'plain',a:'#f3eee6',b:'#1b2a5e',s:'#1b2a5e',k:'#f3eee6'},KEEP={p:'p
 
 // the games without a toy, a ball or the fan in them, so nobody waits for those there
 const FC='forgotten',BARE=['letters','quiz','blitz','survival'],needs=n=>!n||n===FC?['toys','show']:BARE.includes(n)?[]:['toys'];
+// what shows walls and boxes from near by: never at half size (stage.js, soft)
+const SHARP=['',FC,'grid','path'];
 export async function createWorld(canvas,progress,opts={}){
- const st=await loadStage(canvas,progress,needs(opts.first),opts.fonts),{G,S,env,fx,net,net2,banner,crowd}=st;S.matrixWorldAutoUpdate=false;const cam=new T.PerspectiveCamera(45,.5,.08,420);cam.layers.enable(0);
+ const st=await loadStage(canvas,progress,needs(opts.first),opts.fonts,!SHARP.includes(opts.first||'')),{G,S,env,fx,net,net2,banner,crowd}=st;S.matrixWorldAutoUpdate=false;const cam=new T.PerspectiveCamera(45,.5,.08,420);cam.layers.enable(0);
  const K=n=>{const c=st.player?.clips?.[n]||{};return{dur:1.2,disp:[0,0,0],...c,hit:c.contact?.t??.5,ball:c.contact?.ball||[.12,.17,.45]}};
  const cat=makeCat(st),men=[],all=[],casters=cat?[cat.rig.root]:[],made=new Set();let hero=null,keeper=null,model=null,ball=new T.Object3D(),ball2=new T.Object3D(),fan=null;
  const make={async toys(){const lib={gltf:st.pg,tex:st.tex,scene:S},F=async o=>{await breathe();return new Figure(lib,{hair:'hair_crop',...o})};
@@ -326,10 +328,10 @@ const api={
   calm(v){calm=v},size(w,h){W=w;H=h;G.size(w,h);if(!loop&&frozen==null)return},
   side(v){sideTo=v},lift(v,now){liftTo=v;if(now)lift=v},left(v,perSecond=0){left=leftV=v;leftR=perSecond;leftAt=performance.now()},score(n){goals=n},nope(){nopeAt=(performance.now()-t0)/1000},
   // first: the one game that is wanted now; the others are got ready when someone goes there (ready). Without it: the front page.
-  async warm(lines,first){LINES=lines;progress(.92);await get(first);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title';mark('ready');progress(1);loop=true;G.R.setAnimationLoop(tick);setTimeout(()=>gone||st.fetchLater(),4000)},
+  async warm(lines,first){LINES=lines;progress(.92);await get(first);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title';mark('ready');progress(1);loop=true;G.R.setAnimationLoop(tick);setTimeout(()=>gone||st.fetchLater(G.tier<3),4000)},
   has:n=>!busy&&done.has(n),
   // one after the other: two at once would draw over each other
-  ready(n){return queued=queued.then(async()=>{if(gone||api.has(n))return;await get(n);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title'})},
+  ready(n){return queued=queued.then(async()=>{if(gone||api.has(n))return;await st.sharpen();if(gone)return;await get(n);if(gone)return;from=null;now_={};lastT=phase=0;if(hero)hero.last=null;mode='title'})},
   title(lines){club(BRAND);dress(hero,4,BRAND,9);banner.set({p:'plain',a:ORANGE,b:'#ffb25c'},lines);start('title');lift=liftTo},
   ask(i,no,kits,look){const f=snap();if(f&&mode==='home'&&vB!==1){f.hero=f.base=f.ball=null;f.swoop=true} // from the cat's face the camera flies back over the pitch: nothing may stand or fall in its way
    farewell(f);dress(hero,i,{p:'plain',a:'#8d8a86',b:'#8d8a86',s:'#8d8a86',k:'#8d8a86'},no,look);left=leftV=1;leftR=0;start('ask',{i,no},f);queue=(kits||[]).map(k=>[i,k,no,look]);setTimeout(idle,900)},

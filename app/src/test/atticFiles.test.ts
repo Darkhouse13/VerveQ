@@ -25,3 +25,13 @@ it("a picture's lighter twin is lighter, and never the only one", () => {
   expect(twins.length).toBeGreaterThan(10);
   for (const n of twins) expect(statSync(FOLDER + n).size).toBeLessThan(statSync(FOLDER + n.replace(".avif", ".webp")).size);
 });
+
+it("the room at half size, for whoever comes straight for one game, is a third of the whole one", () => {
+  const size = (n: string) => statSync(FOLDER + n).size;
+  for (const kind of [".avif", ".webp"]) {
+    const half = there.filter((n) => n.endsWith("_s" + kind));
+    expect(half.length).toBe(8);
+    const sum = (l: string[]) => l.reduce((a, n) => a + size(n), 0);
+    expect(sum(half)).toBeLessThan(sum(half.map((n) => n.replace("_s.", "."))) * 0.45);
+  }
+});

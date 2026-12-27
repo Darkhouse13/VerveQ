@@ -7,25 +7,36 @@ import {crowd,plainFan,PLAINVS,FANVS} from './crowd.js';
 import {digits,LIVE} from './actors.js';
 const lin=P.lin;
 import SIZES from './sizes.js';
-// Most pictures also come as AVIF: closer to the original than the WebP, at half the weight. For Chrome and what is built on it (Android's
-// in-app browsers too), where it was tried; an iPhone gets the WebP. A picture that will not open is asked for again as WebP.
-const AVIF=+(/ Chrome\/(\d+)/.exec(navigator.userAgent)?.[1]??0)>=90,light=u=>{const a=u.replace('.webp','.avif');return AVIF&&SIZES[a]?a:u};
+// Most pictures also come as AVIF: closer to the original than the WebP, at half the weight. Chrome and what is built on it (Android's in-app
+// browsers too) opens them well from 90 on. Any other browser, iPhones above all, first tries a tiny one made the same way (tools/light-sample.mjs)
+// and gets the others only if its sixteen colours come out right. A picture that will not open is asked for again as WebP.
+const SAMPLE=["AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAAJoAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAEAAAABAAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAACibWRhdBIACgk4FX/9tAQ0GkAyigETAmMmgADwgAAAAQDZlPA0g0AKleBPEWs66d872gOXhB/hkGZfstYDgMFtVHx71GViMxB3tLigUxkIcIY/guRXkKpWUJmLZGxq7PXGzPEbvNYTqykz0ItQ8ks1Xn3COAmgVAbLF2Nfj21cb0DDBYSbHaZb6O+A6DOAdYJqtjCcwFQJKNQnxM5ni1A=",[8,8,10,30,24,20,60,52,70,120,120,120,200,198,190,250,250,250,220,30,30,30,200,60,30,60,220,240,200,20,20,180,200,200,40,180,128,128,255,96,64,32,180,120,80,12,40,30]];
+let AVIF=false;const light=u=>{const a=u.replace('.webp','.avif');return AVIF&&SIZES[a]?a:u};
+async function opensLight(){try{const[pic,colours]=SAMPLE,v=/ Chrome\/(\d+)/.exec(navigator.userAgent);if(v)return+v[1]>=90;
+ const im=await createImageBitmap(new Blob([Uint8Array.from(atob(pic),c=>c.charCodeAt(0))],{type:'image/avif'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'});if(im.width!==64||im.height!==64)return false;
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,64,64).data;
+ return colours.every((v,i)=>{const n=i/3|0;return Math.abs(d[(((n>>2)*16+8)*64+(n&3)*16+8)*4+i%3]-v)<=8})}catch{return false}}
 // What only some games show. The room comes first; these come with it, or later.
-export const LATER={toys:['player.json.bin','player.glb.bin','player_detail.webp','player_normal.webp'],show:['ball.glb.bin','ball_color.webp','ball_normal.webp','fan.glb.bin','fan_albedo.webp','fan_detail.webp','fan_eye.webp','fan_scarf.webp']};
-export async function loadStage(canvas,progress,want=['toys','show'],fonts=null){
+export const LATER={toys:['player.json.bin','player.glb.v2.bin','player_detail.webp','player_normal.webp'],show:['ball.glb.bin','ball_color.webp','ball_normal.webp','fan.glb.v2.bin','fan_albedo.webp','fan_detail.webp','fan_eye.webp','fan_scarf.webp']};
+export async function loadStage(canvas,progress,want=['toys','show'],fonts=null,soft=false){
  const G=createGPU(canvas),S=new T.Scene();S.matrixWorldAutoUpdate=true;
+ AVIF=await opensLight();
+ // soft: whoever comes straight for one game gets the room at half size, 0.5 MB less to wait for. The sharp one is fetched while they play and
+ // put in its place behind the next change of scene; a phone at the plainest pictures (tier 3, 4) keeps the half: it could not show more.
+ const half=u=>{const s=u.replace('.webp','_s.webp');return soft&&SIZES[s]?s:u},blunt=[];
  // progress counts bytes as they arrive (sizes.js), so it can say how long is left; low priority: the page's own files go first
- let done=0;const skip=Object.keys(LATER).filter(g=>!want.includes(g)).flatMap(g=>LATER[g]),total=Object.keys(SIZES).reduce((a,u)=>a+(u.endsWith('.avif')||skip.includes(u)?0:SIZES[light(u)][1]),0),add=n=>{if(done<total)progress(Math.min(1,(done+=n)/total)*.9)},kept={};
+ let done=0;const skip=Object.keys(LATER).filter(g=>!want.includes(g)).flatMap(g=>LATER[g]),total=Object.keys(SIZES).reduce((a,u)=>a+(/\.avif$|_s\.webp$/.test(u)||skip.includes(u)?0:SIZES[light(half(u))][1]),0),add=n=>{if(done<total)progress(Math.min(1,(done+=n)/total)*.9)},kept={};
  const get=u=>kept[u]||(kept[u]=load(light(u)).catch(e=>{if(light(u)===u)throw e;return load(u)})),load=async u=>{const[raw,wire]=SIZES[u]||[1,0];let got=0;const r=await fetch('/attic/v1/'+u,{priority:'low'});if(!r.ok)throw Error(u);if(!r.body?.getReader||!wire){const b=await r.blob();add(wire);return b}
   const d=r.body.getReader(),parts=[];for(;;){const{done:end,value}=await d.read();if(end)break;parts.push(value);const n=Math.min(raw-got,value.length);got+=n;add(n/raw*wire)}add((raw-got)/raw*wire);return new Blob(parts,{type:r.headers.get('content-type')||''})};
  const J=u=>get(u).then(b=>b.text()).then(JSON.parse).catch(()=>null),gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),M=u=>get(u).then(b=>b.arrayBuffer()).then(b=>b.byteLength>99?gl.parseAsync(b,''):null).catch(e=>(console.warn(u,e.message),null));
- const open=(b,o)=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})}),Tx=(u,o={})=>get(u).then(b=>open(b,o).catch(e=>{if(light(u)===u)throw e;return load(u).then(b=>open(b,o))})).then(im=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null));
+ const open=(b,o)=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(o.flip?{imageOrientation:'flipY'}:{})}),image=(u,o)=>get(u).then(b=>open(b,o).catch(e=>{if(light(u)===u)throw e;return load(u).then(b=>open(b,o))})),Tx=(u,o={})=>image(half(u),o).then(im=>{const t=new T.Texture(im);if(half(u)!==u)blunt.push({t,u,o});t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=o.an??4;t.wrapS=t.wrapT=o.wrap||T.ClampToEdgeWrapping;t.needsUpdate=true;return t}).catch(e=>(console.warn('texture',u,e.message),null));
  const tex={};for(const n of['cat_albedo','cat_detail','cat_eye','cat_fur','cat_trim','crowd_albedo','crowd_mask'])tex[n]=Tx(n+'.webp');
- const late={tex},more=async g=>{if(g==='toys')[late.player,late.pg,tex.detail,tex.normal]=await Promise.all([J('player.json.bin'),M('player.glb.bin'),Tx('player_detail.webp'),Tx('player_normal.webp')]);
-  else{const n=['fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'],[a,b,...t]=await Promise.all([M('ball.glb.bin'),M('fan.glb.bin'),...n.map(x=>Tx(x+'.webp'))]);late.ballg=a;late.fg=b;n.forEach((x,i)=>tex[x]=t[i])}for(const u of LATER[g])delete kept[u]},
+ const late={tex},more=async g=>{if(g==='toys')[late.player,late.pg,tex.detail,tex.normal]=await Promise.all([J('player.json.bin'),M('player.glb.v2.bin'),Tx('player_detail.webp'),Tx('player_normal.webp')]);
+  else{const n=['fan_albedo','fan_detail','fan_eye','fan_scarf','ball_color','ball_normal'],[a,b,...t]=await Promise.all([M('ball.glb.bin'),M('fan.glb.v2.bin'),...n.map(x=>Tx(x+'.webp'))]);late.ballg=a;late.fg=b;n.forEach((x,i)=>tex[x]=t[i])}for(const u of LATER[g])delete kept[u]},
   // only fetched, so that it is at hand; nothing is unpacked while someone plays
-  fetchLater=()=>{for(const g in LATER)if(!late[g==='toys'?'pg':'ballg'])for(const u of LATER[g])get(u).catch(()=>delete kept[u])};
- const [env,catj,eg,cg,crg,aA,lA,aB,lB,aC,lC,lP,probe,pd,pn]=await Promise.all([J('env.json.bin'),J('cat.json.bin'),M('env.glb.bin'),M('cat.glb.bin'),M('crowd.glb.bin'),Tx('envA_albedo.webp'),Tx('envA_light.webp'),Tx('envB_albedo.webp',{an:2}),Tx('envB_light.webp',{an:1}),Tx('envC_albedo.webp',{an:2}),Tx('envC_light.webp',{an:1}),Tx('envP_light.webp',{an:1}),Tx('probe.webp',{flip:true}),...want.map(more)]);
+  fetchLater=sharp=>{for(const g in LATER)if(!late[g==='toys'?'pg':'ballg'])for(const u of LATER[g])get(u).catch(()=>delete kept[u]);if(sharp)for(const x of blunt)get(x.u).then(()=>x.here=true,()=>delete kept[x.u])},
+  sharpen=async()=>{for(const x of blunt.filter(x=>x.here)){blunt.splice(blunt.indexOf(x),1);const{t,u,o}=x;try{const im=await image(u,o);t.dispose();t.image=im;t.needsUpdate=true;G.R.initTexture(t)}catch(e){console.warn('texture',u,e.message)}delete kept[u];await breathe()}};
+ const [env,catj,eg,cg,crg,aA,lA,aB,lB,aC,lC,lP,probe,pd,pn]=await Promise.all([J('env.json.bin'),J('cat.json.bin'),M('env.glb.v2.bin'),M('cat.glb.v2.bin'),M('crowd.glb.bin'),Tx('envA_albedo.webp'),Tx('envA_light.webp'),Tx('envB_albedo.webp',{an:2}),Tx('envB_light.webp',{an:1}),Tx('envC_albedo.webp',{an:2}),Tx('envC_light.webp',{an:1}),Tx('envP_light.webp',{an:1}),Tx('probe.webp',{flip:true}),...want.map(more)]);
  for(const n of catj?.textures||[])if(!tex[n])tex[n]=Tx(n+'.webp');for(const k in tex)tex[k]=await tex[k];
  await fonts;mark('files');await breathe();
  // ---------- light from the baked probe ----------
@@ -79,4 +90,4 @@ export async function loadStage(canvas,progress,want=['toys','show'],fonts=null)
  function strings(k,a,b,t){const n=order.length;for(let j=0;j<n;j++){const i=order[j],on=clamp((k*n*1.05-j)/6);cc.copy(i%2?a:b);const w=.8+.2*Math.sin(t*2.2+i*1.9);sb.set(i,cc.r*1.1+.05,cc.g*1.1+.04,cc.b*1.1+.02,on*w)}sb.touch()}
  function goalBulbs(n,t,party,a,b,dead=.05){for(let i=0;i<30;i++){const on=party?((i+Math.floor(t*12))%4<2):i<n;cc.copy(party?(i%2?a:b):cWake);const f=on?.85+.15*Math.sin(t*9+i*1.7):dead;gb.set(i,cc.r*f+.02,cc.g*f+.02,cc.b*f+.02,1)}gb.touch()}
  mark('room');
- tex.digits=digits();return Object.assign(late,{more,fetchLater,G,S,nearFirst,env,catj,cg,net,net2,banner,board,lights,strings,goalBulbs,ballG,catG,fx,crowd:cr,tvU,cWake,cLamp,cMoon,parts})}
+ tex.digits=digits();return Object.assign(late,{more,fetchLater,sharpen,G,S,nearFirst,env,catj,cg,net,net2,banner,board,lights,strings,goalBulbs,ballG,catG,fx,crowd:cr,tvU,cWake,cLamp,cMoon,parts})}
