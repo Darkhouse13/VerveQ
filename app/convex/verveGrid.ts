@@ -9,7 +9,7 @@ import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { allAnswers } from "./lib/gridAnswers";
 import { countMen, famousNamed, fits, known, plainWords, rightMan, sameMan, typedWords, weight } from "./lib/gridPeople";
-import { against, axisNames, closest, enough, familiar, freshest, mostlyCountries, unseen } from "./lib/gridWanted";
+import { FOR_ITS_OWN, against, axisNames, closest, enough, familiar, freshest, mostlyCountries, neighbours, unseen } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -26,7 +26,7 @@ import {
 const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
 const MAX_GUESSES = 9;
 /** A board catalog older than this is rebuilt in the background on next use. */
-const BOARD_CATALOG_MAX_AGE_MS = 60 * 60 * 1000;
+const BOARD_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /** Convex arrays hold at most 8192 items; stay well under. */
 const BOARD_CATALOG_MAX_ENTRIES = 8000;
 
@@ -55,7 +55,7 @@ async function writeBoardCatalog(
 ): Promise<void> {
   const entries = boards
     .filter(isPlayableBoard)
-    .map((board) => ({ id: board._id, d: boardTier(board), s: against(board), ...axisNames(board) }));
+    .map((board) => ({ id: board._id, d: boardTier(board), s: against(board), ...(board.templateId === FOR_ITS_OWN ? { o: true } : {}), ...axisNames(board) }));
   // Too many to hold in one doc: no catalog, starts keep the full read.
   const existing = await ctx.db
     .query("verveGridBoardCatalogs")
@@ -244,10 +244,11 @@ export const startSession = mutation({
         ? enough(club ? tiersUpFrom(requested) : [acceptedTiersFor(requested)], ENOUGH_GRIDS, (tiers) =>
             closest(catalog.entries.filter((e) => tiers.has(tierOf(e))), (e) => e, wanted.slice(0, 2)))
         : [];
-      const open = requested === "easy" ? familiar(catalog.entries.filter((e) => tierOf(e) === "easy"), (e) => e) : catalog.entries;
+      const everyones = catalog.entries.filter((e) => !e.o);
+      const open = requested === "easy" ? familiar(everyones.filter((e) => tierOf(e) === "easy"), (e) => e) : everyones;
       // With the chosen club, the grids whose other names are known too, if there are enough to play on with.
-      const known = club && requested === "easy" ? familiar(asked, (e) => e) : asked;
-      const pool = asked.length > 0 ? (known.length >= ENOUGH_GRIDS ? known : asked) : open.length > 0 ? open : catalog.entries;
+      const known = club && requested === "easy" ? familiar(asked, (e) => e, neighbours(wanted[0])) : asked;
+      const pool = asked.length > 0 ? (known.length >= ENOUGH_GRIDS ? known : asked) : open.length > 0 ? open : everyones;
       const had = await ctx.db.query("verveGridSessions").withIndex("by_user", (q) => q.eq("userId", userId)).order("desc").take(LAST_GRIDS);
       const left = unseen(pool, (e) => e, had.map(axisNames));
       // Two clubs somebody looked up are given as asked; any other grid is of the sort people play.

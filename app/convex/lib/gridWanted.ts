@@ -47,16 +47,29 @@ const EVERYONE_KNOWS = new Set([
   "netherlands",
 ]);
 
+/** Clubs whose fans know each other's players: to somebody who chose Corinthians, Santos is a known name. */
+const NEIGHBOURS = [
+  ["corinthians", "flamengo", "sao-paulo", "palmeiras", "santos", "gremio", "internacional", "fluminense", "cruzeiro", "atletico-mineiro", "botafogo"],
+  ["river-plate", "boca-juniors"],
+  ["galatasaray", "fenerbahce", "besiktas"],
+  ["benfica", "porto", "sporting-cp"],
+  ["ajax", "psv-eindhoven"],
+];
+export const neighbours = (club: string): readonly string[] => NEIGHBOURS.find((g) => g.includes(club)) ?? [club];
+
+/** Grids made for a chosen club that few others know (scripts/buildClubGrids.mjs) are dealt to those who chose it only. */
+export const FOR_ITS_OWN = "clubs-chosen-own";
+
 /**
- * Grids where at least half the clubs and countries are such names; all of them
- * when none is. People swap a grid at a glance: with Real Madrid or Barcelona in
+ * Grids where at least half the clubs and countries are such names (or in
+ * `too`); all of them when none is. People swap a grid at a glance: with Real Madrid or Barcelona in
  * it a third were kept, with a small club almost none.
  */
-export function familiar<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>): T[] {
+export function familiar<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, too: readonly string[] = []): T[] {
   const known = items.filter((item) => {
     const { r, c } = namesOf(item);
     const names = [...(r ?? []), ...(c ?? [])];
-    return names.length > 0 && names.filter((n) => EVERYONE_KNOWS.has(n)).length * 2 >= names.length;
+    return names.length > 0 && names.filter((n) => EVERYONE_KNOWS.has(n) || too.includes(n)).length * 2 >= names.length;
   });
   return known.length > 0 ? known : [...items];
 }
@@ -76,8 +89,9 @@ export function unseen<T>(items: readonly T[], namesOf: (item: T) => Partial<Axi
   return [...items];
 }
 
-/** What a grid sets its clubs against: "nationality", "team" or "position". */
-export const against = (board: { cols: Axis[] }): string | undefined => board.cols[0]?.type;
+/** What a grid sets its clubs against: "nationality" (one country is enough), "team" or "position". */
+export const against = (board: { cols: Axis[] }): string | undefined =>
+  board.cols.some((a) => a.type === "nationality") ? "nationality" : board.cols[0]?.type;
 
 /**
  * Clubs against countries, most of the time. In December 2026 those were played

@@ -1133,14 +1133,15 @@ export default defineSchema({
 
   // Playable board ids per sport, so starting a grid reads one small doc and
   // one board instead of every board (~1.6k docs, ~2.6 MB). Rebuilt lazily
-  // (verveGrid.rebuildBoardCatalog) when older than an hour; a board that is
+  // (verveGrid.rebuildBoardCatalog) when older than a day; a board that is
   // gone or unplayable at serve time falls back to the full read.
   verveGridBoardCatalogs: defineTable({
     sport: v.string(),
     // d = the board's difficulty tier ("hard" when untagged).
     // r, c = the clubs and countries on its two sides (lib/gridWanted.ts).
     // s = what the clubs are set against: "nationality", "team" or "position".
-    entries: v.array(v.object({ id: v.id("verveGridBoards"), d: v.string(), r: v.optional(v.array(v.string())), c: v.optional(v.array(v.string())), s: v.optional(v.string()) })),
+    // o = made for those who chose one of its clubs, and dealt to them only.
+    entries: v.array(v.object({ id: v.id("verveGridBoards"), d: v.string(), r: v.optional(v.array(v.string())), c: v.optional(v.array(v.string())), s: v.optional(v.string()), o: v.optional(v.boolean()) })),
     builtAt: v.number(),
   }).index("by_sport", ["sport"]),
 

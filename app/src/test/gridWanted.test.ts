@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { GRID_CLUBS, askForClub, clubSlug, clubsFor } from "@/lib/gridClub";
 import { clubKit } from "@/components/shell/play/attic/clubKit";
-import { against, axisNames, closest, familiar, freshest, mostlyCountries, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
+import { against, axisNames, closest, familiar, freshest, mostlyCountries, neighbours, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
 import { tiersUpFrom } from "../../convex/lib/gameDifficulty";
 
 const team = (label: string) => ({ type: "team", label });
@@ -49,6 +49,14 @@ describe("an Easy grid is one people want to play", () => {
 
   it("keeps those where at least half the names are known by everyone", () => {
     expect(familiar([big, byPlace, small], names)).toEqual([big]);
+  });
+
+  it("counts the rivals of the club somebody chose as names they know", () => {
+    const home = { r: ["corinthians", "santos", "botafogo"], c: ["brazil", "gremio", "palmeiras"] };
+    const far = { r: ["corinthians", "lorient", "metz"], c: ["nice", "granada", "brazil"] };
+    expect(familiar([home, far], names, neighbours("corinthians"))).toEqual([home]);
+    expect(familiar([home, far, big], names)).toEqual([big]);
+    expect(neighbours("real-madrid")).toEqual(["real-madrid"]);
   });
 
   it("still gives a grid when there is no such one", () => {
@@ -103,6 +111,9 @@ describe("the sort of grid that is dealt", () => {
   it("is clubs against countries seven times in eight", () => {
     expect(clubs([])).toBe(100);
     expect(against({ cols: [country("France")] })).toBe("nationality");
+    // One country among clubs makes the same easy boxes.
+    expect(against({ cols: [team("Barcelona"), country("Brazil")] })).toBe("nationality");
+    expect(against({ cols: [team("Barcelona"), team("Roma")] })).toBe("team");
   });
 
   it("follows what somebody plays to the end", () => {
