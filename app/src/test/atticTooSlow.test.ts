@@ -1,7 +1,7 @@
 /** A machine that cannot keep up plays the flat screens instead of crawling through the 3D ones. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const world = vi.hoisted(() => ({ hold: vi.fn(), files: null as Promise<void> | null, slow: false, broken: false, dispose: vi.fn(), done: new Set<string>() }));
+const world = vi.hoisted(() => ({ hold: vi.fn(), files: null as Promise<void> | null, slow: false, broken: false, dispose: vi.fn(), done: new Set<string>(), left: null as number | null, making: null as Promise<void> | null }));
 vi.mock("@/attic/world.js", () => ({
   hold: world.hold,
   createWorld: async (_c: unknown, progress: (k: number) => void) => {
@@ -18,8 +18,10 @@ vi.mock("@/attic/world.js", () => ({
       size: () => undefined,
       warm: async (_l: string[], first = "") => {
         progress(0.95);
+        await world.making;
         world.done.add(first);
       },
+      left: () => world.left,
       has: (n: string) => world.done.has(n),
       ready: async (n: string) => void world.done.add(n),
       pause: () => undefined,
@@ -45,7 +47,7 @@ describe("a machine too slow for the 3D", () => {
     report.mockReset();
     world.done.clear();
     world.hold.mockReset();
-    world.files = null;
+    world.files = world.making = world.left = null;
     localStorage.clear();
     world.dispose.mockReset();
     vi.stubGlobal("matchMedia", undefined);
@@ -166,6 +168,32 @@ describe("a machine too slow for the 3D", () => {
     expect([attic.has(""), attic.has("grid")]).toEqual([true, false]);
     expect(await attic.load("grid")).toBe(true);
     expect([attic.has(""), attic.has("grid")]).toEqual([true, true]);
+  });
+
+  it("starts the game at once when the first effects show that the rest will take too long", async () => {
+    let made = () => {};
+    world.making = new Promise<void>((r) => (made = r));
+    const attic = await fresh();
+    const { whenTooLong } = await import("@/lib/atticWait");
+    void attic.load("letters");
+    await vi.waitFor(() => expect(attic.progress()).toBe(0.95));
+    vi.useFakeTimers();
+    const go = vi.fn();
+    whenTooLong(go);
+    // Too early to tell, then well on time: they wait.
+    await vi.advanceTimersByTimeAsync(1000);
+    world.left = 3000;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(go).not.toHaveBeenCalled();
+    world.left = 7000;
+    await vi.advanceTimersByTimeAsync(300);
+    expect(go).toHaveBeenCalledExactlyOnceWith("line");
+    vi.useRealTimers();
+    // It is still made, for a later game.
+    attic.playFlat("line");
+    expect(attic.status()).toBe("loading");
+    made();
+    await vi.waitFor(() => expect(attic.status()).toBe("on"));
   });
 
   it("does not charge a game for the time the phone was at work on the home page", async () => {

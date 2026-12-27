@@ -345,7 +345,7 @@ const api={
   // at: where they will be once the camera has arrived, if the picture were lifted that much (null while the scene is not up yet)
  marks(at,z){const keep=lift,kn=near,ks=side;if(at!=null){if(!now_.T)return null;lift=at;near=z??near;side=sideTo;view(now_.T,0)}const o={},q=V(),r=V();for(const[id,p,hw,hh,d]of games.draw[mode]?games.marks(mode):mode==='home'?stop():pitch()){q.set(...p).project(cam);r.set(p[0]+(d?d[0]:hw),p[1]+(d?d[1]:hh),p[2]+(d?d[2]:0)).project(cam);o[id]={x:(q.x*.5+.5)*W,y:(.5-q.y*.5)*H,w:Math.abs(r.x-q.x)*W,h:Math.abs(r.y-q.y)*H}}if(at!=null){lift=keep;near=kn;side=ks;view(now_.C,lastT)}return o},pause(v){halt=v},close(z,now){nearTo=z;if(calm||now)near=z},when:()=>lastT,
   survey(C,k){start('survey',{C,cat:k,snap:1})},
-  after(){oldMen()},pads,tooSlow:()=>slow,
+  after(){oldMen()},pads,tooSlow:()=>slow,left:()=>G.left(),
   cues:cueList,icon,photo,
   // leaving the page: stop, and give the phone its memory back
   // giving the memory back holds the page up until the chip has drawn all it was given (22 seconds, once): it is let finish first, and one that is stuck is left alone

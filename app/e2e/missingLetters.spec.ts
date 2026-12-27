@@ -158,6 +158,8 @@ test("daily, challenge and endless", async ({ browser }) => {
   for (let i = 0; i < 10; i++) {
     expect(await nextBoard(b)).toBe(true);
     const letters = await blanksFor(b, names[i]);
+    // The tap that skipped the last answer may have landed on a tile of this name.
+    await b.getByTestId("missing-letters-blank").first().click();
     await b.keyboard.type(letters.toLowerCase());
     if (i === 0) await photo(b, { path: `${SHOTS}/b-typed.png` });
     await b.keyboard.press("Enter");

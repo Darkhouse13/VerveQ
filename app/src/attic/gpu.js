@@ -104,15 +104,24 @@ export function createGPU(canvas){
   Mbright.uniforms.a.value=main.texture;Mbright.uniforms.px.value.set(2/w,2/h);pass(Mbright,b1);
   Mblur.uniforms.a.value=b1.texture;Mblur.uniforms.px.value.set(1.6/b1.width,0);pass(Mblur,b2);Mblur.uniforms.a.value=b2.texture;Mblur.uniforms.px.value.set(0,1.6/b1.height);pass(Mblur,b1);
   const u=Mout.uniforms;u.a.value=main.texture;u.d.value=disc.texture;u.b.value=b1.texture;u.fx.value.set(fx.fringe||0,(U.uTime.value*7)%10,fx.flash||0,fx.glow??.85);u.tint.value.set(fx.tint||'#ffffff');pass(Mout,null)}
- // Every effect is handed to the phone's graphics driver at once, and it works on them in the background; asking for them one by one would hold the page up for each.
+ // Every effect is handed to the phone's graphics driver at once, where it works on them in the background. Where it does not (cheap Androids), the first
+ // question to it would hold the page until all of them are done, 8 s on a real one: there each is waited for by itself, and the page lives in between.
  // only: just these things of the scene.
- let over=false;async function compile(scene,cam,only){const was=quad.material;for(const m of[...TIER[tier].dof?[Mdown,Mdisc]:[],Mbright,Mblur,Mout]){quad.material=m;R.compile(qs,qc)}quad.material=was;
+ let over=false,pace=null;const beside=R.extensions.has('KHR_parallel_shader_compile');if(!beside)mark('onebyone');
+ async function compile(scene,cam,only){const had=R.info.programs.length,post=[...TIER[tier].dof?[Mdown,Mdisc]:[],Mbright,Mblur,Mout];
   const seen=new Set(),all=[],take=o=>{if(o.isMesh||o.isPoints||o.isLine)all.push(o)};only?only.forEach(take):scene.traverse(take);
-  for(const o of all){const own=o.material,kids=o.children;o.children=[];R.compile(o,cam,scene);
-   const g=o.geometry,kind=[!!o.isSkinnedMesh,!!o.isInstancedMesh,g.morphAttributes.position?.length||0,g.morphAttributes.normal?.length||0,!!g.morphAttributes.color].join();
-   if(o.layers.isEnabled(1)&&!seen.has(kind)){seen.add(kind);o.material=Mdep;R.compile(o,cam,scene);o.material=own}
+  const kind=o=>{const g=o.geometry;return[!!o.isSkinnedMesh,!!o.isInstancedMesh,g.morphAttributes.position?.length||0,g.morphAttributes.normal?.length||0,!!g.morphAttributes.color].join()};
+  // how many there will be, near enough: a look and a kind of thing make one
+  const want=new Set();for(const o of all){for(const m of[].concat(o.material))want.add(kind(o)+m.type+m.side+m.transparent+(m.vertexShader||'').length+(m.fragmentShader||'').length+JSON.stringify(m.defines||0));if(o.layers.isEnabled(1))want.add(kind(o))}
+  const total=had?0:want.size+post.length;let asked=had,done=0,ms=0;
+  const make=o=>{const a=performance.now();R.compile(...o);if(!beside)for(;asked<R.info.programs.length;asked++){R.info.programs[asked].getUniforms();done++}ms+=performance.now()-a;if(!beside&&total)pace={done,total,ms}};
+  const was=quad.material;for(const m of post){quad.material=m;make([qs,qc]);quad.material=was;await breathe();if(over)return}
+  for(const o of all){const own=o.material,kids=o.children,k=kind(o);o.children=[];make([o,cam,scene]);
+   if(o.layers.isEnabled(1)&&!seen.has(k)){seen.add(k);o.material=Mdep;make([o,cam,scene]);o.material=own}
    o.children=kids;await breathe();if(over)return}
-  const end=performance.now()+15000,left=()=>R.info.programs.some(p=>!p.isReady());while(!over&&left()&&performance.now()<end)await new Promise(r=>setTimeout(r,16));
+  const from=performance.now(),end=from+15000,left=()=>R.info.programs.reduce((n,p)=>n+!p.isReady(),0);
+  for(let n;!over&&(n=left())&&performance.now()<end;){const all=R.info.programs.length-had;pace={done:all-n,total:all,ms:performance.now()-from};await new Promise(r=>setTimeout(r,16))}
+  pace=null;
   for(const p of R.info.programs){if(over)return;p.getUniforms();p.getAttributes();await breathe()}
   const T2=new Set();for(const o of all)for(const m of[].concat(o.material))for(const k in m.uniforms||{}){const t=m.uniforms[k].value;if(t?.isTexture&&!t.isDepthTexture&&!t.isRenderTargetTexture&&t.image&&t.version>0)T2.add(t)}
   for(const t of T2){if(over)return;R.initTexture(t);await breathe()}}
@@ -123,5 +132,7 @@ export function createGPU(canvas){
  async function settled(ms=15000){const s=fence();return!s||drawn(s,ms)}
  // While pictures are made ahead of time: never more than a few that a slow chip has not drawn yet, for the page itself is drawn by the same chip, behind them.
  const due=[];async function paced(){const s=fence();if(s)due.push(s);while(due.length>3&&!over)await drawn(due.shift(),15000)}
- return{R,render,shadows,compile,settled,paced,stop(){over=true},get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
+ // Roughly how many ms of making effects are left at the speed so far. Null before a fifth is done (the first ones may be the slow ones) or 2 s are gone, and when none are being made.
+ const left=()=>pace&&pace.done>2&&(pace.done*5>=pace.total?pace.ms>300:pace.ms>2000)?Math.max(0,pace.total-pace.done)*pace.ms/pace.done:null;
+ return{R,render,shadows,compile,left,settled,paced,stop(){over=true},get scale(){return scale},set scale(v){v=clamp(v,.5,1);if(v!==scale){scale=v;fit()}},size(w,h){W=w;H=h;apply()},get tier(){return tier},set tier(v){v=clamp(v,0,4);if(v!==tier){tier=v;apply()}},TIER,info:()=>({tier,scale,aa:main.samples,w:main.width,h:main.height,calls:R.info.render.calls,tris:R.info.render.triangles,progs:R.info.programs.length,geos:R.info.memory.geometries,texs:R.info.memory.textures})};
 }

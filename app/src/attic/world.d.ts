@@ -17,6 +17,8 @@ export interface AtticWorld {
   warm(lines: string[], first?: AtticScene): Promise<void>;
   /** Whether a scene was got ready, and nothing else is being got ready. */
   has(scene: AtticScene): boolean;
+  /** Roughly how many ms of its work are left, once the first few effects show how fast this phone is; else null. */
+  left(): number | null;
   /** Gets one more scene ready. Only while no page shows the room. */
   ready(scene: AtticScene): Promise<void>;
   title(lines: string[]): void;

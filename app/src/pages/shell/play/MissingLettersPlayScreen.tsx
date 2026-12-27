@@ -80,6 +80,8 @@ type Tier = Reveal["tier"];
 /** How long a reveal holds before the next board. A miss holds longer: the
  *  player needs to read the name they didn't get. */
 const REVEAL_HOLD_MS = { right: 1900, rightAndFew: 2700, wrong: 3000 } as const;
+/** Nobody has read a new name and chosen a tile this soon. */
+const STRAY_TAP_MS = 700;
 /** A tap during the reveal skips it — but not the tap that answered. */
 const SKIP_GUARD_MS = 450;
 
@@ -149,6 +151,11 @@ export default function MissingLettersPlayScreen() {
   // board order, and which blank the next key fills.
   const [typed, setTyped] = useState<Array<string | null>>([]);
   const [cursor, setCursor] = useState(0);
+  const dealtAt = useRef(0);
+  /** A tap on a tile. Right after a new name comes up it was meant for the answer before it, and would start the typing in the middle. */
+  const pickTile = useCallback((slot: number) => {
+    if (performance.now() - dealtAt.current > STRAY_TAP_MS) setCursor(slot);
+  }, []);
   // On the last try: letters put back where they were already wrong.
   const [refused, setRefused] = useState<string | null>(null);
   const revealedAt = useRef(0);
@@ -309,6 +316,10 @@ export default function MissingLettersPlayScreen() {
     setCursor(0);
     setRefused(null);
   }, [boardKey, blanks]);
+  // The next name is dealt under the answer, and seen once that is gone.
+  useEffect(() => {
+    dealtAt.current = performance.now();
+  }, [boardKey, reveal]);
 
   const submit = useCallback(
     async (answer: { letters: string } | { forfeit: "skip" | "timeout" }) => {
@@ -826,7 +837,7 @@ export default function MissingLettersPlayScreen() {
       <button
         key={cell.index}
         type="button"
-        onClick={() => setCursor(slot)}
+        onClick={() => pickTile(slot)}
         data-testid="missing-letters-blank"
         aria-label={t("missingLetters.blankLabel", { n: slot + 1 })}
         className={cn(
@@ -892,7 +903,7 @@ export default function MissingLettersPlayScreen() {
             busy={busy}
             onLetter={typeLetter}
             onDelete={backspace}
-            onCursor={setCursor}
+            onCursor={pickTile}
             onCheck={check}
             onGiveUp={() => void submit({ forfeit: "skip" })}
             onSkip={skipReveal}

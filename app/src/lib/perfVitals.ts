@@ -25,6 +25,7 @@ import { firstRoundWait } from "./gameUp";
  *    flat_why — why a game began without waiting for it ("page", "line", "tap")
  *  - room_files_ms / _built_ms / _compiled_ms / _drawn_ms / _ready_ms — when each step of making it ready was done
  *  - room_for — what it was made ready for first: a game, or "home"
+ *  - room_one_by_one — its graphics driver makes effects only while the page stands still (cheap Androids)
  *  - room_level — the picture quality this phone was given, 0 (best) to 4
  *  - opened_on / first_round_ms — on a daily opened from a link, how long until
  *    the first round showed (null: none did, they left first or had played today)
@@ -136,6 +137,7 @@ export function armPerfVitals(): void {
       room,
       room_why: roomWhy,
       room_for: roomFor,
+      room_one_by_one: roomAt("onebyone") !== null,
       flat_why: flatWhy,
       room_files_ms: roomAt("files"),
       room_built_ms: roomAt("toys"),

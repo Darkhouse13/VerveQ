@@ -93,7 +93,7 @@ it("says whether a phone had the 3D, though it measures nothing else", async () 
   noteFlat("tap");
   noteRoomEnd("lost");
   window.dispatchEvent(new Event("pagehide"));
-  expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ room: "on", room_for: "home", room_level: 1, flat_why: "line", room_why: "lost", interaction_count: 0 }));
+  expect(trackOnExit).toHaveBeenCalledWith("perf_vitals", expect.objectContaining({ room: "on", room_for: "home", room_one_by_one: false, room_level: 1, flat_why: "line", room_why: "lost", interaction_count: 0 }));
   expect(whyFlat()).toBe("line");
   vi.unstubAllGlobals();
   vi.doUnmock("@/lib/analytics");

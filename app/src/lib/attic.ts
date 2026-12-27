@@ -254,7 +254,7 @@ export const attic = {
   /** Roughly how many more ms it will take, at the speed so far. Null before there is a speed to judge by. */
   eta(): number | null {
     // What is left is the phone's own work, which the download's clock says nothing about: it stood still while someone played flat.
-    if (world || progress >= FILES_IN) return 0;
+    if (world || progress >= FILES_IN) return (world ?? making)?.left() ?? 0;
     const ms = performance.now() - bytesSince;
     return bytesSince && ms > 600 && progress > 0 ? (ms / progress) * (1 - progress) : null;
   },
