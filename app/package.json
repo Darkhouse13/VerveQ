@@ -8,7 +8,7 @@
     "predev": "npm run codegen",
     "dev": "vite",
     "prebuild": "npm run codegen",
-    "build": "vite build",
+    "build": "vite build && node scripts/brotli.mjs",
     "prebuild:dev": "npm run codegen",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
