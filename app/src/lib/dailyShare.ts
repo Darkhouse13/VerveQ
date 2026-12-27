@@ -14,18 +14,21 @@ export const SHARE_UI = {
   older: { ns: "whosOlder", tid: "whos-older", prefix: "whos_older", theme: "theme-older", path: "verveq.com/older" },
   letters: { ns: "missingLetters", tid: "missing-letters", prefix: "missing_letters", theme: "theme-letters", path: "verveq.com/letters" },
   forgotten: { ns: "forgottenClub", tid: "forgotten-club", prefix: "forgotten_club", theme: "theme-ink", path: "verveq.com/forgotten" },
+  top10: { ns: "top10", tid: "top-10", prefix: "top_10", theme: "theme-ink", path: "verveq.com/top10" },
 } as const;
 
 /** The games shared as a grid and a drawn story. Forgotten Club shares its team photo instead. */
 export type StoryGame = Exclude<DailyGame, "forgotten">;
 
-/** The ramp both games share: three easy, three close, three tight, then one. */
+/** The ramp the round games share: three easy, three close, three tight, then one. */
 const TIER_BREAKS = [3, 6, 9];
+/** Where a new group of squares starts. Top 10's are its board's two columns. */
+export const breaksOf = (game: DailyGame): readonly number[] => (game === "top10" ? [5] : TIER_BREAKS);
 
 /** 🟩🟩🟩 🟩🟥🟩 🟥🟩🟥 🟩 — the result grid, grouped by difficulty tier. */
-export function tierGrid(history: Array<{ correct: boolean }>): string {
+export function tierGrid(history: Array<{ correct: boolean }>, breaks: readonly number[] = TIER_BREAKS): string {
   return history
-    .map((r, i) => (TIER_BREAKS.includes(i) ? " " : "") + (r.correct ? "🟩" : "🟥"))
+    .map((r, i) => (breaks.includes(i) ? " " : "") + (r.correct ? "🟩" : "🟥"))
     .join("");
 }
 
@@ -176,13 +179,14 @@ export async function renderStoryImage(input: StoryInput): Promise<Blob> {
 
   // The grid, grouped by tier.
   const n = input.history.length;
-  const groups = n > 0 ? TIER_BREAKS.filter((b) => b < n).length : 0;
+  const breaks = breaksOf(input.game);
+  const groups = n > 0 ? breaks.filter((b) => b < n).length : 0;
   const sq = 64, gap = 14, groupGap = 40;
   const gridW = n * sq + (n - 1 - groups) * gap + groups * groupGap;
   let gx = W / 2 - gridW / 2;
   const gy = cy + ch + 90;
   input.history.forEach((h, i) => {
-    if (TIER_BREAKS.includes(i)) gx += groupGap - gap;
+    if (breaks.includes(i)) gx += groupGap - gap;
     ctx.fillStyle = h.correct ? brandColor("right") : brandColor("wrong");
     roundRect(ctx, gx, gy, sq, sq, 12);
     ctx.fill();
@@ -237,6 +241,6 @@ export function isInstagramInAppBrowser(): boolean {
 
 /** The link that carries a streak to another browser (docs/RETURN_LOOP.md part C). */
 export function streakLinkUrl(base: string, game: DailyGame, token: string): string {
-  // A game's key is its short link: /older, /letters, /forgotten.
+  // A game's key is its short link: /older, /letters, /forgotten, /top10.
   return `${base}/${game}?st=${token}&ref=streak_link`;
 }

@@ -65,6 +65,10 @@
       "draw": {
         "line": "Pick six players, then beat five opponents in a row.",
         "go": "Pick your team"
+      },
+      "top10": {
+        "line": "Ten names on a list. Three wrong ones and it's over.",
+        "go": "Play today's list"
       }
     },
     "friends": "Play with friends",
@@ -185,6 +189,10 @@
     "draw": {
       "name": "The Draw",
       "desc": "Pick six, beat five opponents"
+    },
+    "top10": {
+      "name": "Top 10",
+      "desc": "Name the ten on the list — one a day"
     }
   },
   "drawer": {
@@ -358,6 +366,10 @@
     "forgottenClub": {
       "title": "Forgotten Club — Daily Name the Club Football Game | VerveQ",
       "description": "Five footballers a day, thirty seconds each. Name a club each one played for: the one nobody remembers scores most. Same five for everyone, free."
+    },
+    "top10": {
+      "title": "Top 10 — Daily Football List Game | VerveQ",
+      "description": "One football list a day: name all ten. Top scorers, final tables, cup and award winners. Three wrong names end it. Same list for everyone, free."
     }
   },
   "app": {

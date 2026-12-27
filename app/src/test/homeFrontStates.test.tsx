@@ -44,12 +44,12 @@ describe("Home has the right next thing", () => {
   it("one game played: the score against the cat, what is left, the next game by name", async () => {
     home({ today: { forgottenClub: done(300, 500) } });
     expect(screen.getByText("You 1, cat 0")).toBeInTheDocument();
-    expect(screen.getByText(/^5 games left today/)).toBeInTheDocument();
+    expect(screen.getByText(/^6 games left today/)).toBeInTheDocument();
     expect(await press("Play Missing Letters")).toMatch(/^\/missing-letters/);
   });
 
   it("everything played: said so, then the game that never runs out", async () => {
-    home({ today: { forgottenClub: done(100, 500), missingLetters: done(9), whosOlder: done(8), daily: done(2), draw: done(3, 5), dailySurvival: done(4) } });
+    home({ today: { forgottenClub: done(100, 500), missingLetters: done(9), whosOlder: done(8), top10: done(6), daily: done(2), draw: done(3, 5), dailySurvival: done(4) } });
     expect(screen.getByText(/all of today's games/)).toBeInTheDocument();
     expect(await press("Play Career Path")).toMatch(/^\/career-path/);
   });

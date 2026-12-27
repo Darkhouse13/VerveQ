@@ -168,6 +168,7 @@ describe("onboarded home (username-only session)", () => {
       "home-forgotten-club-card",
       "home-missing-letters-card",
       "home-whos-older-card",
+      "home-top-10-card",
       "home-daily-card",
       "home-draw-card",
       "home-more-games",

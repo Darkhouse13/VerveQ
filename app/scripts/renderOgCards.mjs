@@ -274,6 +274,14 @@ const DESIGNS = {
     url: "verveq.com/forgotten",
     hero: snapshot("attic", ORANGE, "WHICH CLUB?"),
   },
+  top10: {
+    eyebrow: "TOP 10 · DAILY",
+    accent: YELLOW,
+    headline: "Top 10",
+    subline: "One list a day. Name the ten.",
+    url: "verveq.com/top10",
+    hero: snapshot("top10", YELLOW, "NAME ALL TEN"),
+  },
   career: {
     eyebrow: "CAREER PATH",
     accent: ORANGE,

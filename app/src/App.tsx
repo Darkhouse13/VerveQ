@@ -19,6 +19,7 @@ import {
   WhosOlderShortLinkRoute,
   MissingLettersShortLinkRoute,
   ForgottenClubShortLinkRoute,
+  Top10ShortLinkRoute,
 } from "./components/EntryRoutes";
 // Deep-link aliases: legacy v1 mode URLs (and spelling variants like
 // /vervegrid) forward to the shell surface for that mode so shared links land
@@ -66,6 +67,7 @@ const DailyQuizPlayScreen = lazyWithRetry(() => import("./pages/shell/play/Daily
 const AtticGate = lazyWithRetry(() => import("./components/shell/play/attic/AtticGate").then((m) => ({ default: m.AtticGate })));
 const WhosOlderPlayScreen = lazyWithRetry(() => import("./pages/shell/play/WhosOlderPlayScreen"));
 const MissingLettersPlayScreen = lazyWithRetry(() => import("./pages/shell/play/MissingLettersPlayScreen"));
+const Top10PlayScreen = lazyWithRetry(() => import("./pages/shell/play/Top10PlayScreen"));
 const ForgottenClubPlayScreen = lazyWithRetry(() => import("./pages/shell/play/ForgottenClubPlayScreen"));
 const ArenaPlayScreen = lazyWithRetry(() => import("./pages/shell/play/ArenaPlayScreen"));
 // THE WEEKEND (FW-GO: launched, publicly linked). Hub first, then the surfaces.
@@ -298,6 +300,10 @@ const AppRoutes = () => {
                 landing on either gets ?ref=forgotten. */}
             <Route path="/forgotten-club" element={<ForgottenClubShortLinkRoute><ShellGate><SessionRoute slowNote><ForgottenClubPlayScreen /></SessionRoute></ShellGate></ForgottenClubShortLinkRoute>} />
             <Route path="/forgotten" element={<ForgottenClubShortLinkRoute />} />
+            {/* Top 10 — one list a day, name the ten. Same identity tier and
+                short-link rules: /top10 is the short link. */}
+            <Route path="/top-10" element={<Top10ShortLinkRoute><ShellGate><SessionRoute><AtticGate game="ten"><Top10PlayScreen /></AtticGate></SessionRoute></ShellGate></Top10ShortLinkRoute>} />
+            <Route path="/top10" element={<Top10ShortLinkRoute />} />
             {/* Arena (multi-user) is username-only playable; the screen onboards
                 inline so a shared invite link never drops its lobby code. */}
             <Route path="/arena/:code" element={<ShellGate><AtticGate game="arena"><ArenaPlayScreen /></AtticGate></ShellGate>} />

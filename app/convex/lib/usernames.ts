@@ -8,7 +8,7 @@ const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
 /** Names a stranger would take for us. */
 const RESERVED = new Set([
   "admin", "administrator", "moderator", "mod", "support", "staff", "official", "system",
-  "root", "help", "team", "verveq", "playverveq", "verveq_official", "forgottenclub", "forgotten_club",
+  "root", "help", "team", "verveq", "playverveq", "verveq_official", "forgottenclub", "forgotten_club", "top10", "top_10",
 ]);
 
 /** ConvexError, so the reason survives production's error redaction and the player reads it. */

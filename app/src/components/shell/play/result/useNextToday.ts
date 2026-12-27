@@ -41,6 +41,7 @@ export function useNextToday(current: TodayGame | null): NextToday {
   const older = useQuery(api.whosOlder.getToday, ask("older") ? {} : "skip");
   const letters = useQuery(api.missingLetters.getToday, ask("letters") ? {} : "skip");
   const forgotten = useQuery(api.forgottenClub.getToday, ask("forgotten") ? {} : "skip");
+  const top10 = useQuery(api.top10.getToday, ask("top10") ? {} : "skip");
 
   const draw = useDrawToday(ask("draw"));
 
@@ -52,5 +53,6 @@ export function useNextToday(current: TodayGame | null): NextToday {
     older: gameDone(older as GameToday),
     letters: gameDone(letters as GameToday),
     forgotten: gameDone(forgotten as GameToday),
+    top10: gameDone(top10 as GameToday),
   });
 }

@@ -107,6 +107,7 @@ function setup(game: "older" | "letters", opts: { standing: { below: number; fin
     [`${own}:getToday`]: today(opts.standing),
     [`${other}:getToday`]: today(null, opts.otherDone),
     "forgottenClub:getToday": today(null, opts.otherDone),
+    "top10:getToday": today(null, opts.otherDone),
   };
   const session = game === "older" ? olderSession() : lettersSession();
   backend.mutations = {
@@ -141,7 +142,8 @@ describe("nextTodayTarget", () => {
   it("points each reel game at the next one, in turn", () => {
     expect(nextTodayTarget("older", {})).toEqual({ kind: "game", game: "letters", route: SHELL_ROUTES.missingLettersPlay });
     expect(nextTodayTarget("letters", {})).toEqual({ kind: "game", game: "forgotten", route: SHELL_ROUTES.forgottenClubPlay });
-    expect(nextTodayTarget("forgotten", {})).toEqual({ kind: "game", game: "older", route: SHELL_ROUTES.whosOlderPlay });
+    expect(nextTodayTarget("forgotten", {})).toEqual({ kind: "game", game: "top10", route: SHELL_ROUTES.top10Play });
+    expect(nextTodayTarget("top10", {})).toEqual({ kind: "game", game: "older", route: SHELL_ROUTES.whosOlderPlay });
   });
 
   it("skips one that is done, and points at one whose state is unknown", () => {
@@ -150,8 +152,8 @@ describe("nextTodayTarget", () => {
   });
 
   it("points at Home's Today row once the others are done", () => {
-    expect(nextTodayTarget("older", { letters: true, forgotten: true })).toEqual({ kind: "home", route: SHELL_ROUTES.home });
-    expect(nextTodayTarget("forgotten", { older: true, letters: true })).toEqual({ kind: "home", route: SHELL_ROUTES.home });
+    expect(nextTodayTarget("older", { letters: true, forgotten: true, top10: true })).toEqual({ kind: "home", route: SHELL_ROUTES.home });
+    expect(nextTodayTarget("forgotten", { older: true, letters: true, top10: true })).toEqual({ kind: "home", route: SHELL_ROUTES.home });
   });
 });
 

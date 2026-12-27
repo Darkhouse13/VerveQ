@@ -1,6 +1,6 @@
 import {
   Zap, TrendingUp, Grid3X3, Route, Timer, Swords,
-  CalendarHeart, Hourglass, Shirt, Type, UsersRound,
+  CalendarHeart, Hourglass, ListOrdered, Shirt, Type, UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
@@ -64,6 +64,8 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
   // Forgotten Club — five players a day: name a club each played for, the
   // rarer the better. Football-only, no endless.
   { key: "forgottenClub", icon: Shirt, color: "orange", to: () => SHELL_ROUTES.forgottenClubPlay },
+  // Top 10 — one list a day: name the ten. Football-only; more lists after it.
+  { key: "top10", icon: ListOrdered, color: "yellow", to: () => SHELL_ROUTES.top10Play },
   // The Draw: pick six, beat five opponents in a row. One game a day.
   { key: "draw", icon: UsersRound, color: "outline", to: () => "/draw" },
   // Live Match is parked: nothing in the product can create a live match any
@@ -85,7 +87,7 @@ export const COMPETE_MODE_TILES: ModeTile[] = [
 //   MORE GAMES one short scroll down: Daily Survival, then the games without a daily.
 //
 // Every live mode sits in exactly one section (competeCollapseContract).
-export const PLAY_TODAY_KEYS = ["forgottenClub", "missingLetters", "whosOlder", "daily", "draw"] as const;
+export const PLAY_TODAY_KEYS = ["forgottenClub", "missingLetters", "whosOlder", "top10", "daily", "draw"] as const;
 export const PLAY_FRIEND_KEYS = ["arena"] as const;
 export const PLAY_MORE_KEYS = ["dailySurvival", "careerPath", "verveGrid", "higherLower", "blitz"] as const;
 

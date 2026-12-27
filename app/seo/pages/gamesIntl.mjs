@@ -296,10 +296,10 @@ ${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
     page("fr", "hub", {
       name: "Jeux",
       title: "Jeux de Foot Gratuits en Ligne — Quiz Foot | VerveQ",
-      description: "Dix jeux de foot gratuits dans le navigateur : Club oublié, Qui est le plus âgé ?, Lettres manquantes, parcours, morpion foot, quiz du jour.",
+      description: "Onze jeux de foot gratuits dans le navigateur : Club oublié, Qui est le plus âgé ?, Lettres manquantes, parcours, morpion foot, quiz du jour.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratuit · sans téléchargement</span>
 <h1>Jeux de foot gratuits</h1>
-<p class="seo-lede">Dix jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
+<p class="seo-lede">Onze jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
 ${cta("/missing-letters?ref=seo_games_fr", "Jouer au jeu le plus populaire")}</div>
 <h2>Tous les jeux</h2>
 ${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, note: g.note })))}`,
@@ -469,10 +469,10 @@ ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
     page("es", "hub", {
       name: "Juegos",
       title: "Juegos de Fútbol Gratis Online — Quiz de Fútbol | VerveQ",
-      description: "Diez juegos de fútbol gratis en el navegador: Club olvidado, ¿Quién es mayor?, Letras perdidas, trayectorias, grid, quiz diario y salas con amigos.",
+      description: "Once juegos de fútbol gratis en el navegador: Club olvidado, ¿Quién es mayor?, Letras perdidas, trayectorias, grid, quiz diario y salas con amigos.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratis · sin descargas</span>
 <h1>Juegos de fútbol gratis</h1>
-<p class="seo-lede">Diez juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>
+<p class="seo-lede">Once juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>
 ${cta("/missing-letters?ref=seo_games_es", "Jugar al más popular")}</div>
 <h2>Todos los juegos</h2>
 ${linkGrid(GAMES.es.map((g) => ({ href: LANG_GROUPS[g.key].es, label: g.label, note: g.note })))}`,

@@ -383,7 +383,7 @@ ${moreGames("football-duels")}`,
   const hubCrumbs = [HOME_CRUMB, GAMES_CRUMB];
   const hubFaqs = [
     { q: "Are VerveQ's football games free?", a: "Yes. Every game is free to play in your browser, and most need no account at all." },
-    { q: "Which football game should I start with?", a: 'Start with a daily one: <a href="/games/forgotten-club/">Forgotten Club</a> takes five players and <a href="/games/whos-older/">Who\'s Older?</a> ten taps. <a href="/games/missing-letters/">Missing Letters</a> is the most played: you fill the gaps in a footballer\'s name.' },
+    { q: "Which football game should I start with?", a: 'Start with a daily one: <a href="/games/forgotten-club/">Forgotten Club</a> takes five players and <a href="/games/whos-older/">Who\'s Older?</a> ten taps. <a href="/games/missing-letters/">Missing Letters</a> is the most played: you fill the gaps in a footballer\'s name. <a href="/games/football-top-10/">Top 10</a> gives you one list and ten names to find.' },
     { q: "Do the games work on mobile?", a: "Yes. Every game is built for phones first and also works on desktop." },
   ];
   pages.push({
@@ -406,7 +406,7 @@ ${moreGames("football-duels")}`,
     ],
     body: `<div class="seo-hero"><span class="seo-tag">Free · no download</span>
 <h1>Free Football Games</h1>
-<p class="seo-lede">Ten football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download, and most need no account.</p>
+<p class="seo-lede">Eleven football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download, and most need no account.</p>
 ${cta("/missing-letters?ref=seo_games", "Play the most popular game")}</div>
 <h2>All games</h2>
 ${linkGrid(MORE_GAMES)}

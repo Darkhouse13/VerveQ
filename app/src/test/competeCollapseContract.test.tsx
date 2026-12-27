@@ -110,9 +110,9 @@ describe("Play's sections hold every live mode exactly once", () => {
 
   it("keeps the shelf in the order of the 3D camera's stops", () => {
     // Every game under "Today's games" has a new round each day.
-    expect(sections.today).toEqual(["forgottenClub", "missingLetters", "whosOlder", "daily", "draw"]);
+    expect(sections.today).toEqual(["forgottenClub", "missingLetters", "whosOlder", "top10", "daily", "draw"]);
     // world.visit(n) flies to these places (attic/world.js SPOTS): the wrong number shows one game and plays another.
-    expect([0, 1, 2, 3, 4, 5].map(stopFor)).toEqual([0, 1, 2, 3, 4, 7]);
+    expect([0, 1, 2, 3, 4, 5, 6].map(stopFor)).toEqual([0, 1, 2, 3, 8, 4, 7]);
     // Arena is the one friends entry.
     expect(sections.friends).toEqual(["arena"]);
     expect(sections.more).toEqual(["dailySurvival", "careerPath", "verveGrid", "higherLower", "blitz"]);

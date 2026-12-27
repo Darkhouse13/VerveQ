@@ -27,6 +27,7 @@ import {
   forgottenClubShortLinkTarget,
   missingLettersShortLinkTarget,
   playShortLinkTarget,
+  top10ShortLinkTarget,
   whosOlderShortLinkTarget,
 } from "@/lib/playShortLink";
 import { mayHaveSession } from "@/lib/guestPermit";
@@ -85,7 +86,7 @@ export function PlayShortLinkRoute() {
 /**
  * A short link that is also (or points at) a real page.
  *
- * Without children (`/older`, `/letters`, `/forgotten`) it always redirects to `target`.
+ * Without children (`/older`, `/letters`, `/forgotten`, `/top10`) it always redirects to `target`.
  * Wrapping the page it names (`/whos-older`, `/missing-letters`)
  * it redirects only on a COLD landing — the document's first route, which
  * react-router keys "default", or a `/v2` hop from it — so a caption or bio
@@ -125,5 +126,10 @@ export function MissingLettersShortLinkRoute({ children }: { children?: ReactNod
  * ref=forgotten. */
 export function ForgottenClubShortLinkRoute({ children }: { children?: ReactNode }) {
   return <ShortLink target={forgottenClubShortLinkTarget}>{children}</ShortLink>;
+}
+
+/** `/top10` (always) and `/top-10` (cold landings). A bare hit gets ref=top10. */
+export function Top10ShortLinkRoute({ children }: { children?: ReactNode }) {
+  return <ShortLink target={top10ShortLinkTarget}>{children}</ShortLink>;
 }
 

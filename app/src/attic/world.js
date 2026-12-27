@@ -15,7 +15,7 @@ const LOOK=[{skin:4,hair:0,h:'hair_sweep'},{skin:1,hair:1,h:'hair_curls'},{skin:
 const OLD={p:'plain',a:'#f3eee6',b:'#1b2a5e',s:'#1b2a5e',k:'#f3eee6'},KEEP={p:'plain',a:'#e8b21a',b:'#1a1a1f',s:'#1a1a1f',k:'#e8b21a'},BRAND={p:'plain',a:ORANGE,b:CREAM,s:CREAM,k:ORANGE};
 
 // the games without a toy, a ball or the fan in them, so nobody waits for those there
-const FC='forgotten',BARE=['letters','quiz','blitz','survival'],needs=n=>!n||n===FC?['toys','show']:BARE.includes(n)?[]:['toys'];
+const FC='forgotten',BARE=['letters','quiz','blitz','survival','ten'],needs=n=>!n||n===FC?['toys','show']:BARE.includes(n)?[]:['toys'];
 // what shows walls and boxes from near by: never at half size (stage.js, soft)
 const SHARP=['',FC,'grid','path'];
 export async function createWorld(canvas,progress,opts={}){
@@ -145,10 +145,10 @@ export async function createWorld(canvas,progress,opts={}){
   // ---------- no answer ----------
   cat(t){return cat?cat.scene(t,{goals,hero,ball,keep,roll,st,lit,strung,oB,arg,B0,HX,HZ,from,now:now_,phase,seat}):{p:[0,2,18],l:[0,2,0],f:45}},
   // ---------- the front page: the attic is the menu. Every game has its own spot, and visit(n) flies there ----------
-  home(t){const q=calm?1:ss(clamp((t-vT)/vD)),a=vC||SPOTS[vA],b=SPOTS[vB],m=(x,y)=>mix(x,y,q),here=q<.5?vA:vB,near=n=>(n===vA?1-q:0)+(n===vB?q:0),up=n=>ss(clamp(near(n)*2-1)),low=vA<4||vB<4||vB===7||vA===7,wideA=W/H>1.05;
+  home(t){const q=calm?1:ss(clamp((t-vT)/vD)),a=vC||SPOTS[vA],b=SPOTS[vB],m=(x,y)=>mix(x,y,q),here=q<.5?vA:vB,near=n=>(n===vA?1-q:0)+(n===vB?q:0),up=n=>ss(clamp(near(n)*2-1)),low=vA<4||vB<4||vB>6||vA>6,wideA=W/H>1.05;
    const on=calm?1:t<.95?0:t<1.03?.6:t<1.12?.1:1,L={};for(const n of['lamp','moon','wake','fill','string'])L[n]=m(SPOTS[vA].L[n],b.L[n]);L.lamp*=on;L.fill*=.3+.7*on;L.wake*=on;L.string*=calm?1:seg(t,1.2,2.2);lit({...L,wa:oB});strung(L.string,oA,oB,t);st.goalBulbs(on?Math.floor(clamp((t-1.1)*1.4)*30):0,t,up(1)>.9,oA,oB);
-   const LT=['M_SSI','MESSI','SAL_H','SALAH','HEN_Y','HENRY'];st.board(here===2?LT[Math.floor(t/1.7)%6]:t<1.0&&!calm?'':arg.board||'MIAOW');
-   if(cat){if(here===0||here===7){now_.cat=['big',t%4];cat.greet(t+phase,here===7?1:up(0),gz[0],gz[1],on?1:.9)}else if(here>3){now_.cat=['window',0];cat.window(t+phase,-.07)}else{const e=up(2);now_.cat=['lurk',e];cat.lurk(t+phase,e)}}
+   const LT=['M_SSI','MESSI','SAL_H','SALAH','HEN_Y','HENRY'];st.board(here===2?LT[Math.floor(t/1.7)%6]:here===8?['TOP10','10/10'][Math.floor(t/2.2)%2]:t<1.0&&!calm?'':arg.board||'MIAOW');
+   if(cat){if(here===0||here===7){now_.cat=['big',t%4];cat.greet(t+phase,here===7?1:up(0),gz[0],gz[1],on?1:.9)}else if(here>3){now_.cat=['window',0];cat.window(t+phase,-.07)}else{const e=Math.max(up(2),up(8));now_.cat=['lurk',e];cat.lurk(t+phase,e)}}
    cheer(.42,on*.30,on?2.2:0,[0,0,-6]);if(here===7)games.three(calm?9:t-vT-vD*.5);if(low){hero.show(here!==7);hero.stand(0,HZ);hero.pose([{c:'idle_grey',t:-9,x:0,z:HZ,f:0}],0);hero.grey();const c=(t+2.2)%9;hero.u.lvl.value=c<5?mix(2.1,-.2,ss(seg(c,0,1.8))):mix(-.2,2.1,ss(seg(c,6.2,7.6)));hero.u.wet.value=.8;hero.morph({blink:clamp(blink(t)),grin:.6*bump(c,1.4,2,6,6.6)});ball.visible=here!==7;roll(B0);keep(t,null,0);drop(easeOut(up(1)),9);
     // two toys by the clock, sizing each other up; the light goes from one to the other
     if(here!==7)[0,1].forEach(j=>{const f=men[j],s=j?1:-1;f.show(true);if(f.base)f.base.visible=false;f.full();f.root.rotation.z=0;f.pose([{c:'keeper_idle',t:-20,loop:1,o:j*.8,x:CLOCK[0]+s*1.02,y:CLOCK[1],z:CLOCK[2],r:-s*.42,f:0}],t);f.morph({blink:clamp(blink(t+j*2.1)),wide:.35,worried:.35})})}
@@ -213,7 +213,8 @@ export async function createWorld(canvas,progress,opts={}){
   {p:[23.5,17.5,-42],l:[27.8,14.2,-73],f:46,w:.86,foc:31,ap:.05,L:{lamp:.55,moon:1.5,wake:.35,fill:.6,string:1}},
   {p:[18,37,-16],l:[28,35,-62],f:46,w:.84,foc:47,ap:.05,L:{lamp:.4,moon:1.5,wake:.4,fill:.6,string:1}},
   {p:[0,42,-30],l:[0,54,-127],f:46,w:.74,foc:92,ap:.03,L:{lamp:.3,moon:1.9,wake:.3,fill:.5,string:1}},
-  {p:[0,3.1,17.4],l:[0,3.6,0],f:46,w:.86,foc:10.2,ap:.10,L:{lamp:.98,moon:1.1,wake:.4,fill:.9,string:1}}];
+  {p:[0,3.1,17.4],l:[0,3.6,0],f:46,w:.86,foc:10.2,ap:.10,L:{lamp:.98,moon:1.1,wake:.4,fill:.9,string:1}},
+  {p:[-3.4,8.9,5.2],l:[.2,10.2,-13],f:46,w:.68,foc:18.8,ap:.14,L:{lamp:.95,moon:1.2,wake:.45,fill:.85,string:1}}];
  const aim=(p,to,cos,k)=>{const d=dist(p,to);U.uSpotPos.value.set(...p);U.uSpotDir.value.set((to[0]-p[0])/d,(to[1]-p[1])/d,(to[2]-p[2])/d);U.uSpotCos.value=cos;U.uSpotCol.value.setRGB(1,.86,.62).multiplyScalar(k)};
  const cut={};
  function runners(s,p){[0,1].forEach(i=>{const m=men[i],z=p.def[i],hx=p.runX(z),side=i%2?1:-1,x=hx+side*1.30,tt=p.tAt(z)-.42;m.show(true);if(m.base)m.base.visible=false;m.root.rotation.z=0;m.pose([{c:'keeper_idle',t:-20,loop:1,o:i*.4,x,z:z-1.2,r:0},{c:'defender_lunge',t:tt,x,z:z-1.2,r:-side*.20,f:.12}],s);m.morph({worried:1,wide:s>tt?.8:.2})})}
@@ -268,7 +269,7 @@ export async function createWorld(canvas,progress,opts={}){
   if(++tk%(every*(half?2:1)))return;frame(t)}
  G.R.setAnimationLoop(t=>frame(t));let loop=false;G.R.setAnimationLoop(null);
  // what each stop of the home page is about
- const stop=()=>{const p=pitch(),b=p[4],c=b[1];if(vB===0)return[['show',...p[5].slice(1)]];if(vB===1)return[['show',...p[0].slice(1)]];if(vB===2)return[['show',...b.slice(1)],['above',[c[0],c[1]+b[3]+.8,c[2]],2,.8]];if(vB===4){const s=games.marks('quiz')[0];return[['show',s[1],0,0,s[4].map(x=>x*1.25)]]}return[['show',...[0,0,0,[[9.3,9.75,-12.4],2.3,3],0,[[29.2,37,-62],10.5,6.5],[[0,57,-127.6],17.5,17.5],[[0,1.85,7.4],2.4,1.85]][vB]]]};
+ const stop=()=>{const p=pitch(),b=p[4],c=b[1];if(vB===0)return[['show',...p[5].slice(1)]];if(vB===1)return[['show',...p[0].slice(1)]];if(vB===2||vB===8)return[['show',...b.slice(1)],['above',[c[0],c[1]+b[3]+.8,c[2]],2,.8]];if(vB===4){const s=games.marks('quiz')[0];return[['show',s[1],0,0,s[4].map(x=>x*1.25)]]}return[['show',...[0,0,0,[[9.3,9.75,-12.4],2.3,3],0,[[29.2,37,-62],10.5,6.5],[[0,57,-127.6],17.5,17.5],[[0,1.85,7.4],2.4,1.85]][vB]]]};
  // where the opening flight ends
  const TITLE={p:[0,2.5,17.4],l:[0,4.55,2],f:50,foc:6.2,ap:.16};
  let boardBox=null;const pitch=()=>{const k=banner.mesh.scale.x,b=boardBox||(boardBox=new T.Box3().setFromObject(st.parts.board)),c=b.getCenter(V()),h=b.getSize(V()),q=hero.root.position,sit=mode==='title'||mode==='home'||mode==='ask'?[HX,0,HZ]:[hero.at('hips',V()).x,0,q.z];return[['banner',[0,14.6-3.3*k,-9.2],7.5*k,3.4*k],['goal',[0,1.3,.2],4,1.4],['hero',[sit[0],1.25,sit[2]],.8,1.45],['bust',[sit[0],1.95,sit[2]],.8,.75],['board',c.toArray(),h.x/2+.3,h.y/2+.3],['cat',[c.x,c.y+h.y/2+3.6,c.z],3,3.6]]};

@@ -160,6 +160,7 @@ export default function ForgottenClubPlayScreen() {
 
   const olderToday = useQuery(api.whosOlder.getToday, phase === "end" ? {} : "skip");
   const lettersToday = useQuery(api.missingLetters.getToday, phase === "end" ? {} : "skip");
+  const top10Today = useQuery(api.top10.getToday, phase === "end" ? {} : "skip");
 
   const rootRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
@@ -970,9 +971,9 @@ export default function ForgottenClubPlayScreen() {
             today={today}
             challenge={challenge && view.dateKey === challenge.dateKey ? challenge : null}
             verdict={verdict}
-            next={nextTarget(olderToday, lettersToday)}
+            next={nextTarget(olderToday, lettersToday, top10Today)}
             onNext={() => {
-              const target = nextTarget(olderToday, lettersToday);
+              const target = nextTarget(olderToday, lettersToday, top10Today);
               track("daily_next_today_clicked", { from: "forgotten", to: target.kind === "game" ? target.game : "home" });
             }}
             onPlayToday={playToday}
@@ -1043,9 +1044,10 @@ export default function ForgottenClubPlayScreen() {
 }
 
 type OtherToday = { daily: { status: string } | null } | undefined;
-function nextTarget(older: OtherToday, letters: OtherToday) {
+function nextTarget(older: OtherToday, letters: OtherToday, top10: OtherToday) {
   return nextTodayTarget("forgotten", {
     older: older === undefined ? undefined : older.daily?.status === "completed",
     letters: letters === undefined ? undefined : letters.daily?.status === "completed",
+    top10: top10 === undefined ? undefined : top10.daily?.status === "completed",
   });
 }

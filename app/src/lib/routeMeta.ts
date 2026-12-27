@@ -70,6 +70,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       "Five footballers a day, thirty seconds each. Name a club each one played for: the one nobody remembers scores most. Same five for everyone, free.",
   },
+  "/top-10": {
+    title: "Top 10 — Daily Football List Game | VerveQ",
+    description:
+      "One football list a day: name all ten. Top scorers, final tables, cup and award winners. Three wrong names end it. Same list for everyone, free.",
+  },
   "/blitz": {
     title: "Blitz — 60-Second Football Quiz | VerveQ",
     description:
@@ -120,6 +125,7 @@ export const ROUTE_META_KEYS: Record<string, string> = {
   "/whos-older": "whosOlder",
   "/missing-letters": "missingLetters",
   "/forgotten-club": "forgottenClub",
+  "/top-10": "top10",
   "/blitz": "blitz",
   "/higher-lower": "higherLower",
   "/career-path": "careerPath",
@@ -182,6 +188,7 @@ export const CANONICAL_OVERRIDES: Record<string, string> = {
   "/forgotten-club": "/games/forgotten-club/",
   "/whos-older": "/games/whos-older/",
   "/missing-letters": "/games/missing-letters/",
+  "/top-10": "/games/football-top-10/",
   "/blitz": "/games/60-second-football-quiz/",
 };
 

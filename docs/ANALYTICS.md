@@ -261,11 +261,27 @@ firing rules and properties. One event is its own:
 
 No event carries a player's name, an answer or a club.
 
-#### Streak links (the three daily games)
+#### Top 10 (daily)
+
+The fourth daily on the same loop (`Top10PlayScreen.tsx`). Runs report
+`game_started` / `game_completed` / `game_abandoned` with `mode` `top-10` (the
+daily), `top-10-endless` (another list after it) and `top-10-challenge` (an
+older day, opened from a friend's link). The `/top10` short link mints
+`ref=top10`; challenge links carry `ref=top_10_challenge`. The end-game events
+are the `whos_older_*` ones under the prefix `top_10_`, same firing rules and
+properties. One event is its own:
+
+| Event | Fires when | Properties |
+|---|---|---|
+| `top_10_name_asked` | a typed name was not read and cost no life | `kind` (`unknown` \| `close` \| `first` \| `both` \| `which`) |
+
+No event carries what was typed, a player's name or a club.
+
+#### Streak links (the four daily games)
 
 Carrying a daily streak to another browser without an email
 (`convex/dailyStreakLinks.ts`, docs/RETURN_LOOP.md part C). The link is
-`/older|/letters|/forgotten?st=<token>&ref=streak_link`; the token never reaches a
+`/older|/letters|/forgotten|/top10?st=<token>&ref=streak_link`; the token never reaches a
 pageview (`scrubSearch`), so arrivals show as `ref=streak_link`.
 
 `ref=reopened` = someone back with a version saved before 26 December, whose page the new service worker

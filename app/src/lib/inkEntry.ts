@@ -7,7 +7,7 @@ import { mayHaveSession } from "@/lib/guestPermit";
  * no longer picks the palette: it picks the card-shaped InkLoader over the
  * spinner, and the language prompt's reel behaviour.
  */
-const INK_ENTRY = /^\/(older|whos-older|letters|missing-letters|forgotten|forgotten-club|draw|weekend)(\/|$)/;
+const INK_ENTRY = /^\/(older|whos-older|letters|missing-letters|forgotten|forgotten-club|top10|top-10|draw|weekend)(\/|$)/;
 
 export function isInkEntryPath(pathname: string): boolean {
   return INK_ENTRY.test(pathname);
@@ -18,6 +18,7 @@ export const ROOMS: [RegExp, AtticScene][] = [
   [/^\/(letters|missing-letters)(\/|$)/, "letters"],
   [/^\/(older|whos-older)(\/|$)/, "older"],
   [/^\/(forgotten|forgotten-club)(\/|$)/, "forgotten"],
+  [/^\/(top10|top-10)(\/|$)/, "ten"],
   [/^\/draw(\/|$)/, "draw"],
   [/^\/(daily|daily-quiz)\/?$/, "quiz"],
   [/^\/daily-survival\/?$/, "survival"],
@@ -43,6 +44,8 @@ export function prefetchEntryRoute(pathname: string): void {
         ? () => import("@/pages/shell/play/MissingLettersPlayScreen")
         : /^\/(forgotten|forgotten-club)(\/|$)/.test(pathname)
         ? () => import("@/pages/shell/play/ForgottenClubPlayScreen")
+        : /^\/(top10|top-10)(\/|$)/.test(pathname)
+        ? () => import("@/pages/shell/play/Top10PlayScreen")
         : /^\/draw(\/|$)/.test(pathname)
           ? () => import("@/pages/draw/DrawScreen")
           : pathname === "/home" || (pathname === "/" && mayHaveSession())
@@ -53,7 +56,7 @@ export function prefetchEntryRoute(pathname: string): void {
   // Failures are harmless: the real navigation retries through lazyWithRetry.
   if (load) void load().catch(() => {});
   // What stands in front of every daily (App.tsx), or it would be asked for last.
-  if (/^\/(older|whos-older|letters|missing-letters)(\/|$)/.test(pathname)) void import("@/components/shell/play/attic/AtticGate").catch(() => {});
+  if (/^\/(older|whos-older|letters|missing-letters|top10|top-10)(\/|$)/.test(pathname)) void import("@/components/shell/play/attic/AtticGate").catch(() => {});
   // The room those games are played in is the longest wait of all: it is on its way while the guest signs in.
   const scene = ROOMS.find(([path]) => path.test(pathname))?.[1];
   if (scene && typeof WebGL2RenderingContext !== "undefined") {

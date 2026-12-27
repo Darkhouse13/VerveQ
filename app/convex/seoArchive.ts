@@ -5,12 +5,14 @@ import { addDaysToDateKey } from "./lib/whosOlderRetention";
 import { buildDailyPairs, editionNumberForDate, olderSide, type WhosOlderPlayer } from "./lib/whosOlder";
 import { buildDailyBoards, lettersEditionForDate, publicTiles, type MissingLettersPlayer } from "./lib/missingLetters";
 import { forgottenEditionForDate, type ForgottenData } from "./lib/forgottenClub";
+import { TOP10_ALLTIME_UNTIL, listForDate, placeOf, top10EditionForDate, type Top10Data } from "./lib/top10";
 import { fetchQuestionTranslation } from "./lib/contentI18n";
 import { publishable } from "./lib/quizArchive";
 import { resolveQuestionImageUrl } from "./lib/questionServe";
 import whosOlderPlayers from "./data/whos_older_players.json";
 import lettersPlayers from "./data/missing_letters_players.json";
 import forgottenData from "./data/forgottenClub.json";
+import top10Data from "./data/top10.json";
 
 /**
  * Public archive of CLOSED daily quizzes, read at build time by the static SEO
@@ -96,7 +98,7 @@ const MAX_FINISHERS = 1000;
 const MIN_FINISHERS = 30;
 
 /**
- * The last week's CLOSED editions of the three daily reel games, with their
+ * The last week's CLOSED editions of the four daily reel games, with their
  * answers, for the static search pages (seo/pages/dailies.mjs). Strictly before
  * today (UTC). Only counts of answers are read from players' runs.
  */
@@ -165,6 +167,27 @@ export const dailyEditions = query({
       }
       forgotten.push({ date, n, players });
     }
-    return { today, older, letters, forgotten };
+    const clubName = (id: string) => data.clubs[id]?.name ?? (data as { extraClubs?: Record<string, { name: string }> }).extraClubs?.[id]?.name ?? id;
+    const top10 = dates
+      .filter((date) => top10EditionForDate(date) >= 1)
+      .map((date) => {
+        const list = listForDate(top10Data as unknown as Top10Data, date);
+        return {
+          date,
+          n: top10EditionForDate(date),
+          type: list.type,
+          comp: list.comp,
+          season: list.season ?? null,
+          until: list.season ? null : (list.rows[0].y ?? TOP10_ALLTIME_UNTIL),
+          rows: list.rows.map((r, i) => ({
+            place: placeOf(list.rows, i),
+            name: r.c !== undefined ? clubName(r.c) : r.p!,
+            clubs: (r.at ?? []).map(clubName),
+            n: r.n ?? null,
+            year: r.y ?? null,
+          })),
+        };
+      });
+    return { today, older, letters, forgotten, top10 };
   },
 });

@@ -289,6 +289,43 @@
 .at-play .at-key { max-width: calc(48px * var(--k)); height: clamp(36px, calc(var(--h) * 0.068px), 58px); background: none; font-size: calc(20px * var(--k)); padding: 0 0 5px; }
 .at-play .at-del { max-width: calc(76px * var(--k)); }
 
+/* ---- top 10: words on the flaps. --rh is a row's height, from the scene ---- */
+.at-play .at-ten { position: absolute; inset: 0; list-style: none; padding: 0; pointer-events: none; font-weight: 700; line-height: 1.1; }
+.at-play .at-ten li { position: absolute; left: 0; top: 0; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 0 7px; overflow: hidden; white-space: nowrap; color: hsl(var(--cream)); }
+@media (max-width: 350px) {
+  .at-play .at-ten li { gap: 3px; padding: 0 4px; }
+  .at-play .at-ten small { letter-spacing: -0.02em; }
+}
+.at-play .at-ten li > i { flex: none; min-width: 1.15em; text-align: center; font-style: normal; font-family: var(--display); font-weight: 400; font-size: clamp(13px, calc(var(--rh, 40) * 0.4px), 26px); opacity: 0.62; }
+.at-play .at-ten li > span { flex: 1; min-width: 0; display: grid; gap: 1px; container-type: inline-size; }
+/* a long name gets smaller letters before it is cut */
+.at-play .at-ten b { font-size: clamp(10.5px, min(calc(var(--rh, 40) * 0.36px), calc(100cqw / var(--len, 10) / 0.56)), 24px); overflow: hidden; text-overflow: ellipsis; padding: 1px 0; animation: at-late 0.16s 0.2s backwards; }
+.at-play .at-ten small { --fit: calc(100cqw / var(--len, 10) / 0.56); font-size: clamp(10.5px, min(calc(var(--rh, 40) * 0.27px), var(--fit)), 17px); font-weight: 600; overflow: hidden; text-overflow: ellipsis; opacity: 0.86; }
+/* "23 goals · Arsenal" where it fits, "23 · Arsenal" where it does not */
+.at-play .at-ten .at-short { display: none; }
+/* two clubs in one season, or a long clue: on two lines */
+@container (max-width: 270px) {
+  .at-play .at-ten [data-two] { white-space: normal; line-height: 1.05; text-wrap: balance; }
+  .at-play .at-ten .at-long { display: none; }
+  .at-play .at-ten .at-short { display: inline; }
+}
+/* low rows: the name alone, or the clue alone */
+.at-play .at-ten[data-low] :is([data-up], [data-late]) small { display: none; }
+.at-play .at-ten[data-low] b { font-size: clamp(11px, min(calc(var(--rh, 30) * 0.5px), calc(100cqw / var(--len, 10) / 0.56)), 18px); }
+.at-play .at-ten[data-low] small { font-size: clamp(10.5px, min(calc(var(--rh, 30) * 0.42px), var(--fit)), 15px); }
+.at-play .at-ten [data-up] > i, .at-play .at-ten [data-late] > i { opacity: 0.9; }
+.at-play .at-ten [data-late] b { animation-delay: calc(0.3s + var(--i) * 0.07s); }
+.at-play .at-ten[data-flat] { position: static; grid-area: 2 / 1; place-self: center; box-sizing: border-box; --rh: 38; width: min(var(--room-w, 360px), 560px); height: min(var(--room-h, 300px), calc(var(--h) * 0.5px), 420px); display: grid; grid-auto-flow: column; grid-template: repeat(5, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 5px; padding: 8px; border-radius: 12px; border: 6px solid hsl(var(--at-wood)); background: hsl(var(--at-night) / 0.9); }
+.at-play .at-ten[data-flat] li { position: static; border-radius: 6px; background: hsl(var(--at-tile)); }
+.at-play .at-ten[data-flat] [data-up] { background: hsl(var(--at-done)); box-shadow: inset 0 0 0 2px hsl(var(--at-right)); }
+.at-play .at-ten[data-flat] [data-late] { box-shadow: inset 0 0 0 2px hsl(var(--at-wrong)); }
+.at-play .at-tenask { font-size: var(--words); line-height: 1.2; font-weight: 700; text-align: center; text-wrap: balance; text-shadow: var(--shade); }
+.at-play[data-game="ten"] .at-row2 .at-ask { flex: 0 1 auto; min-width: 0; justify-content: flex-start; }
+.at-play[data-game="ten"] .at-row2 .at-left { flex: none; }
+/* a long title gets smaller letters: the lives stand beside it */
+.at-play[data-game="ten"] .at-row2 .at-ask em { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: max(11px, min(calc(14px * var(--k)), calc((100vw - 112px) / var(--len, 20) / 0.55))); }
+.at-play[data-game="ten"] .at-ways { flex-wrap: wrap; row-gap: 0; }
+
 /* ---- the quiz is written on the TV ---- */
 .at-play .at-tv { position: absolute; left: 0; top: 0; display: grid; place-items: stretch; pointer-events: none; }
 .at-play .at-tq { height: 100%; overflow: hidden; display: block; text-align: center; font-weight: 700; line-height: 1.2; text-wrap: balance; color: hsl(var(--cream)); text-shadow: 0 0 12px hsl(var(--at-glow) / 0.55), 0 1px 2px hsl(var(--at-shade)); align-content: center; }

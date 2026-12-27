@@ -54,3 +54,14 @@ export function forgottenClubShortLinkTarget(search: string): string {
   }
   return `${SHELL_ROUTES.forgottenClubPlay}?${params.toString()}`;
 }
+
+/** `/top10` → Top 10, same attribution rule (a bare hit gets ref=top10). */
+export const TOP10_SHORT_LINK_DEFAULT_REF = "top10";
+
+export function top10ShortLinkTarget(search: string): string {
+  const params = new URLSearchParams(search);
+  if (!params.get("ref") && !params.get("utm_source")) {
+    params.set("ref", TOP10_SHORT_LINK_DEFAULT_REF);
+  }
+  return `${SHELL_ROUTES.top10Play}?${params.toString()}`;
+}

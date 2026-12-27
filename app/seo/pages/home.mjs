@@ -9,7 +9,7 @@ import { HOME_CARD } from "../entries.mjs";
 export function buildHome(ctx) {
   const faqs = [
     { q: "Is VerveQ free?", a: "Yes. Every game is free to play in your browser, and you can start without an account." },
-    { q: "What football games can I play?", a: '<a href="/games/forgotten-club/">Forgotten Club</a>, where the rarest right answer wins, <a href="/games/whos-older/">Who\'s Older?</a>, <a href="/games/missing-letters/">Missing Letters</a>, a <a href="/games/daily-football-quiz/">daily football quiz</a>, <a href="/games/career-path/">guess the footballer by career path</a>, a <a href="/games/football-grid/">football grid</a>, <a href="/games/higher-or-lower/">higher or lower</a>, a <a href="/games/football-survival/">footballer initials quiz</a>, a <a href="/games/60-second-football-quiz/">60-second quiz</a> and a <a href="/games/football-duels/">football quiz with friends</a> in live rooms.' },
+    { q: "What football games can I play?", a: '<a href="/games/forgotten-club/">Forgotten Club</a>, where the rarest right answer wins, <a href="/games/whos-older/">Who\'s Older?</a>, <a href="/games/missing-letters/">Missing Letters</a>, a <a href="/games/football-top-10/">football top 10 quiz</a>, a <a href="/games/daily-football-quiz/">daily football quiz</a>, <a href="/games/career-path/">guess the footballer by career path</a>, a <a href="/games/football-grid/">football grid</a>, <a href="/games/higher-or-lower/">higher or lower</a>, a <a href="/games/football-survival/">footballer initials quiz</a>, a <a href="/games/60-second-football-quiz/">60-second quiz</a> and a <a href="/games/football-duels/">football quiz with friends</a> in live rooms.' },
     { q: "Do I need to download an app?", a: "No. VerveQ runs in the browser on any phone or computer. You can add it to your home screen if you want it one tap away." },
   ];
   const latest = ctx.recentQuizDays[0];
@@ -52,6 +52,7 @@ ${/* A tap on a game opens the game, not its article page: someone on the
   { href: "/forgotten-club?ref=home_forgotten", label: "Forgotten Club", note: "Name a club he played for, the rarest scores most" },
   { href: "/whos-older?ref=home_older", label: "Who's Older?", note: "Two footballers, tap the older one" },
   { href: "/missing-letters?ref=home_letters", label: "Missing Letters", note: "Fill the gaps, name the footballer" },
+  { href: "/top-10?ref=home_top10", label: "Top 10", note: "One list a day, name all ten" },
   { href: "/career-path?ref=home_career", label: "Guess the footballer", note: "Name the player from his clubs, unlimited" },
   { href: "/daily?ref=home_daily", label: "Daily football quiz", note: "10 questions, same for everyone, once a day" },
   { href: "/verve-grid?ref=home_grid", label: "Football grid", note: "Club × country tic-tac-toe, unlimited" },

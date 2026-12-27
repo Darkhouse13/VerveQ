@@ -148,6 +148,7 @@ export default function MissingLettersPlayScreen() {
   // only once a run has finished.
   const olderToday = useQuery(api.whosOlder.getToday, view?.status === "completed" ? {} : "skip");
   const forgottenToday = useQuery(api.forgottenClub.getToday, view?.status === "completed" ? {} : "skip");
+  const top10Today = useQuery(api.top10.getToday, view?.status === "completed" ? {} : "skip");
   // The letters typed into the pending board's blanks, one per blank, in
   // board order, and which blank the next key fills.
   const [typed, setTyped] = useState<Array<string | null>>([]);
@@ -506,6 +507,7 @@ export default function MissingLettersPlayScreen() {
   const next = nextTodayTarget("letters", {
     older: olderToday === undefined ? undefined : olderToday.daily?.status === "completed",
     forgotten: forgottenToday === undefined ? undefined : forgottenToday.daily?.status === "completed",
+    top10: top10Today === undefined ? undefined : top10Today.daily?.status === "completed",
   });
 
   // This finish's one ask, decided once today's numbers (and the streak) are in.

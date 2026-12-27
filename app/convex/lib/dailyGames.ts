@@ -1,12 +1,13 @@
 /**
- * The DAILY GAMES — Who's Older?, Missing Letters and Forgotten Club — share one
+ * The DAILY GAMES — Who's Older?, Missing Letters, Forgotten Club and Top 10 —
+ * share one
  * retention loop: a daily streak, a double-opt-in email reminder and
  * challenge links. Each game keeps its own sessions/challenge tables; the
  * reminder tables are shared and tell the games apart by `game` (absent =
  * Who's Older, the only game when those rows were first written).
  *
  * Read helpers only (no functions are registered here): convex/whosOlder.ts,
- * convex/missingLetters.ts, convex/forgottenClub.ts and
+ * convex/missingLetters.ts, convex/forgottenClub.ts, convex/top10.ts and
  * convex/whosOlderReminders.ts own the I/O.
  */
 import type { QueryCtx } from "../_generated/server";
@@ -15,9 +16,10 @@ import { addDaysToDateKey, computeDailyStreak, maskEmail, type DailyStreak } fro
 import { editionNumberForDate } from "./whosOlder";
 import { lettersEditionForDate } from "./missingLetters";
 import { forgottenEditionForDate } from "./forgottenClub";
+import { top10EditionForDate } from "./top10";
 
 /** Every daily game on this loop. A new game is one entry here plus its tables below. */
-export const DAILY_GAMES = ["older", "letters", "forgotten"] as const;
+export const DAILY_GAMES = ["older", "letters", "forgotten", "top10"] as const;
 export type DailyGame = (typeof DAILY_GAMES)[number];
 /** What reminder rows store: every game but Who's Older, whose rows predate the field. */
 export type StoredGame = Exclude<DailyGame, "older">;
@@ -37,6 +39,7 @@ const EDITION: Record<DailyGame, (dateKey: string) => number> = {
   older: editionNumberForDate,
   letters: lettersEditionForDate,
   forgotten: forgottenEditionForDate,
+  top10: top10EditionForDate,
 };
 
 export function editionFor(game: DailyGame, dateKey: string): number {
@@ -61,6 +64,11 @@ const DAILY_ROWS: Record<
   forgotten: (ctx, uid) =>
     ctx.db
       .query("forgottenClubSessions")
+      .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
+      .collect(),
+  top10: (ctx, uid) =>
+    ctx.db
+      .query("top10Sessions")
       .withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", "daily"))
       .collect(),
 };
@@ -115,6 +123,21 @@ const CHALLENGE_ANSWERS: Record<
     );
     return answers.flat();
   },
+  top10: async (ctx, uid, createdAfter) => {
+    const sent = await ctx.db
+      .query("top10Challenges")
+      .withIndex("by_from_created", (q) => q.eq("fromUserId", uid).gt("createdAt", createdAfter))
+      .take(10);
+    const answers = await Promise.all(
+      sent.map((c) =>
+        ctx.db
+          .query("top10ChallengeResults")
+          .withIndex("by_challenge", (q) => q.eq("challengeId", c._id))
+          .take(50),
+      ),
+    );
+    return answers.flat();
+  },
 };
 
 /** Dates (UTC keys) on which any of these accounts finished the game's daily. */
@@ -131,7 +154,7 @@ const RUN_ROWS = 200;
 
 /**
  * The one streak every daily game feeds: Who's Older, Missing Letters,
- * Forgotten Club, the Daily Quiz and Daily Survival. Yesterday's game played
+ * Forgotten Club, Top 10, the Daily Quiz and Daily Survival. Yesterday's game played
  * today (a "challenge" run of that date) can win a broken run back.
  */
 export async function dailyRun(ctx: Db, userIds: Id<"users">[], todayKey: string): Promise<DailyStreak> {
@@ -168,6 +191,7 @@ async function finishedDates(ctx: Db, userIds: Id<"users">[]): Promise<{ dates: 
       read(await ctx.db.query("whosOlderSessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
       read(await ctx.db.query("missingLettersSessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
       read(await ctx.db.query("forgottenClubSessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
+      read(await ctx.db.query("top10Sessions").withIndex("by_user_kind_date", (q) => q.eq("userId", uid).eq("kind", kind)).order("desc").take(RUN_ROWS));
     }
     const attempts = await ctx.db
       .query("dailyAttempts")

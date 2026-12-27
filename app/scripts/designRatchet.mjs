@@ -206,6 +206,12 @@ export const ALLOWLIST = [
     reason: ATTIC,
   },
   {
+    file: "src/components/shell/play/attic/Top10View.tsx",
+    pattern: "rawButton",
+    count: 3,
+    reason: ATTIC,
+  },
+  {
     file: "src/components/shell/play/attic/OlderView.tsx",
     pattern: "rawButton",
     count: 1,

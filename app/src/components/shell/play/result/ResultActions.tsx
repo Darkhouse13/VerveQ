@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarHeart, ChevronRight, House, Layers, Shirt, Star, Type, Users } from "lucide-react";
+import { CalendarHeart, ChevronRight, House, Layers, ListOrdered, Shirt, Star, Type, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -79,6 +79,7 @@ const TILE = {
   older: { cls: "bg-electric-blue text-ink", Icon: Users },
   letters: { cls: "bg-hot-pink text-ink", Icon: Type },
   forgotten: { cls: "bg-orange text-ink", Icon: Shirt },
+  top10: { cls: "bg-yellow text-ink", Icon: ListOrdered },
   quiz: { cls: "bg-yellow text-ink", Icon: Star },
   survival: { cls: "bg-yellow text-ink", Icon: CalendarHeart },
   draw: { cls: "bg-hot-pink text-ink", Icon: Layers },

@@ -14,6 +14,7 @@ import older from "./img/older.webp";
 import path from "./img/path.webp";
 import quiz from "./img/quiz.webp";
 import survival from "./img/survival.webp";
+import top10 from "./img/top10.webp";
 
 /** The name on the banner in the stadium and at the top of the home page. */
 export const CLUB_NAME = ["Forgotten", "Club"] as const;
@@ -23,6 +24,7 @@ export const GAME_PICTURE: Record<string, string> = {
   forgottenClub: clubs,
   missingLetters: letters,
   whosOlder: older,
+  top10,
   daily: quiz,
   careerPath: path,
   verveGrid: grid,
@@ -39,7 +41,7 @@ export const MORE: ModeTile[] = tilesByKeys(PLAY_MORE_KEYS);
 export const ARENA: ModeTile = COMPETE_MODE_TILES.find((t) => t.key === "arena")!;
 
 /** Where the camera goes for each (world.visit): the cat first, then the shelf. */
-const SPOT: Record<string, number> = { forgottenClub: 1, missingLetters: 2, whosOlder: 3, daily: 4, careerPath: 5, draw: 7 };
+const SPOT: Record<string, number> = { forgottenClub: 1, missingLetters: 2, whosOlder: 3, daily: 4, careerPath: 5, draw: 7, top10: 8 };
 export const stopFor = (at: number) => (at === 0 ? 0 : SPOT[SHELF[at - 1].key]);
 
 /** Where the camera waits once the page is scrolled down: at the moon. */
@@ -54,6 +56,7 @@ export const GAME_TEST_ID: Record<string, string> = {
   dailySurvival: "home-daily-survival-card",
   careerPath: "home-career-path-card",
   draw: "home-draw-card",
+  top10: "home-top-10-card",
 };
 
 /** What the server says about today's round of a game; absent until it says so. */

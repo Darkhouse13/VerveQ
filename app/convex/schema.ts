@@ -1250,7 +1250,7 @@ export default defineSchema({
   // ten pairs, scored /10. A challenge for TODAY is just the player's daily.
   // Per-date score counts for the daily games' standing (lib/dailyScoreHistogram.ts).
   dailyScoreHistograms: defineTable({
-    game: v.union(v.literal("older"), v.literal("letters"), v.literal("forgotten")),
+    game: v.union(v.literal("older"), v.literal("letters"), v.literal("forgotten"), v.literal("top10")),
     dateKey: v.string(),
     counts: v.array(v.number()),
   }).index("by_game_date", ["game", "dateKey"]),
@@ -1318,10 +1318,10 @@ export default defineSchema({
   //
   // Since MISSING LETTERS (2026-10-12) the same tables carry every daily game:
   // `game` is absent for Who's Older (every row written before it existed) and
-  // "letters" / "forgotten" for the games after it. An address can hold one reminder per game,
+  // "letters" / "forgotten" / "top10" for the games after it. An address can hold one reminder per game,
   // and a browser one link per game.
   whosOlderReminders: defineTable({
-    game: v.optional(v.union(v.literal("letters"), v.literal("forgotten"))),
+    game: v.optional(v.union(v.literal("letters"), v.literal("forgotten"), v.literal("top10"))),
     email: v.string(),
     token: v.string(),
     timeZone: v.string(),
@@ -1340,7 +1340,7 @@ export default defineSchema({
     .index("by_unsubscribed_confirmed", ["unsubscribedAt", "confirmedAt"]),
 
   whosOlderReminderLinks: defineTable({
-    game: v.optional(v.union(v.literal("letters"), v.literal("forgotten"))),
+    game: v.optional(v.union(v.literal("letters"), v.literal("forgotten"), v.literal("top10"))),
     reminderId: v.id("whosOlderReminders"),
     userId: v.id("users"),
     createdAt: v.number(),
@@ -1513,6 +1513,50 @@ export default defineSchema({
     challengeId: v.id("forgottenClubChallenges"),
     userId: v.id("users"),
     sessionId: v.id("forgottenClubSessions"),
+    score: v.number(),
+    total: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_challenge", ["challengeId"])
+    .index("by_challenge_user", ["challengeId", "userId"]),
+
+  // TOP 10 (convex/top10.ts) — one list a day, the same for everyone; three
+  // misses end it. Same row model as Missing Letters. `listId` names the list
+  // in convex/data/top10.json and `found` its rows, in the order they were
+  // named: a list's rows must never be reordered once it has been dealt.
+  top10Sessions: defineTable({
+    userId: v.id("users"),
+    kind: v.union(v.literal("daily"), v.literal("endless"), v.literal("challenge")),
+    dateKey: v.string(),
+    challengeId: v.optional(v.id("top10Challenges")),
+    listId: v.string(),
+    found: v.array(v.number()),
+    // The names that cost a life, as typed (a club by its own name).
+    misses: v.array(v.string()),
+    score: v.number(),
+    gaveUp: v.optional(v.boolean()),
+    status: v.union(v.literal("active"), v.literal("completed")),
+    startedAt: v.number(),
+    completedAt: v.optional(v.number()),
+  })
+    .index("by_user_kind_date", ["userId", "kind", "dateKey"])
+    .index("by_kind_date_status", ["kind", "dateKey", "status"]),
+
+  top10Challenges: defineTable({
+    fromUserId: v.id("users"),
+    sessionId: v.id("top10Sessions"),
+    dateKey: v.string(),
+    score: v.number(),
+    total: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_from_created", ["fromUserId", "createdAt"]),
+
+  top10ChallengeResults: defineTable({
+    challengeId: v.id("top10Challenges"),
+    userId: v.id("users"),
+    sessionId: v.id("top10Sessions"),
     score: v.number(),
     total: v.number(),
     createdAt: v.number(),

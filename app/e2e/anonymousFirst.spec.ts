@@ -68,6 +68,7 @@ const DAILIES: [string, string][] = [
   ["/older", "/whos-older"],
   ["/letters", "/missing-letters"],
   ["/forgotten", "/forgotten-club"],
+  ["/top10", "/top-10"],
   ["/daily", "/daily"],
   ["/daily-survival", "/daily-survival"],
   ["/blitz", "/blitz"],

@@ -25,7 +25,7 @@ import { Card } from "@/components/ui/card";
 import { track } from "@/lib/analytics";
 import { noteHandoffTap } from "@/lib/endAsk";
 import type { DailyGame } from "./WhosOlderRetention";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SHARE_UI, renderStoryImage, streakLinkUrl, tierGrid } from "@/lib/dailyShare";
+import { breaksOf, INSTAGRAM_HANDLE, INSTAGRAM_URL, SHARE_UI, renderStoryImage, streakLinkUrl, tierGrid } from "@/lib/dailyShare";
 import { getShareBaseUrl } from "@/lib/shareBase";
 import { importWithReload } from "@/lib/lazyWithRetry";
 import {
@@ -161,7 +161,7 @@ export const ShareSheet = forwardRef<ShareHandle, ShareSheetProps>(function Shar
   const shareText = () => {
     const lines = [
       t("dailyShare.text", { title, n: result.edition, score: result.score, total: result.total }),
-      picture ? picture.row : tierGrid(result.history),
+      picture ? picture.row : tierGrid(result.history, breaksOf(game)),
     ];
     if (standing) lines.push(standing);
     return lines.join("\n");

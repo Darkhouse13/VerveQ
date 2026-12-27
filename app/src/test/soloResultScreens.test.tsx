@@ -204,14 +204,14 @@ describe("Next today across the dailies", () => {
   it("walks Home's Today row from the daily just played", () => {
     expect(nextTodayFrom("quiz", { draw: true, survival: false })).toEqual({ kind: "game", game: "survival", route: "/daily-survival" });
     expect(nextTodayFrom("survival", { older: true, letters: false })).toMatchObject({ kind: "game", game: "letters" });
-    expect(nextTodayFrom("quiz", { draw: true, survival: true, older: true, letters: true, forgotten: true })).toEqual({
+    expect(nextTodayFrom("quiz", { draw: true, survival: true, older: true, letters: true, forgotten: true, top10: true })).toEqual({
       kind: "home",
       route: SHELL_ROUTES.home,
     });
   });
 
   it("points the solo modes at the first unfinished daily", () => {
-    expect(nextTodayFrom(null, { older: true, letters: true, forgotten: true, quiz: false, survival: false })).toEqual({
+    expect(nextTodayFrom(null, { older: true, letters: true, forgotten: true, top10: true, quiz: false, survival: false })).toEqual({
       kind: "game",
       game: "quiz",
       route: SHELL_ROUTES.dailyPlay,

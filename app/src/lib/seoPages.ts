@@ -58,6 +58,7 @@ const MODE_BY_GAME_SLUG: Record<string, string> = {
   "forgotten-club": "forgotten-club",
   "whos-older": "whos-older",
   "missing-letters": "missing-letters",
+  "football-top-10": "top-10",
   "60-second-football-quiz": "blitz",
 };
 
@@ -74,6 +75,7 @@ const MODE_BY_ROUTE: Record<string, string> = {
   "/forgotten-club": "forgotten-club",
   "/whos-older": "whos-older",
   "/missing-letters": "missing-letters",
+  "/top-10": "top-10",
 };
 
 export function seoModeFor(pathname: string): string | null {

@@ -30,7 +30,7 @@ function attemptGame(
   return right === null ? { state: "done" } : { state: "done", score: right, total: ATTEMPT_QUESTIONS };
 }
 
-/** Who's Older, Missing Letters and Forgotten Club share one getToday shape. */
+/** Who's Older, Missing Letters, Forgotten Club and Top 10 share one getToday shape. */
 function dailyGame(
   today:
     | { daily: { status: string; score: number; totalRounds: number | null; maxScore?: number } | null }
@@ -65,6 +65,8 @@ export function useToday() {
   const missingLettersToday = useQuery(api.missingLetters.getToday, hasSession ? {} : "skip");
   // Forgotten Club — scored out of its points, not its rounds.
   const forgottenClubToday = useQuery(api.forgottenClub.getToday, hasSession ? {} : "skip");
+  // Top 10 — names found out of ten.
+  const top10Today = useQuery(api.top10.getToday, hasSession ? {} : "skip");
   // The Draw: opponents beaten out of five.
   const drawToday = useDrawToday(hasSession);
 
@@ -73,6 +75,7 @@ export function useToday() {
       whosOlder: dailyGame(whosOlderToday),
       missingLetters: dailyGame(missingLettersToday),
       forgottenClub: dailyGame(forgottenClubToday),
+      top10: dailyGame(top10Today),
       daily: attemptGame(dailyStatus),
       dailySurvival: attemptGame(dailySurvivalStatus),
       draw:
@@ -83,7 +86,7 @@ export function useToday() {
             : { state: "done", score: drawToday.beaten, total: drawToday.of },
     };
     return games;
-  }, [dailyStatus, dailySurvivalStatus, whosOlderToday, missingLettersToday, forgottenClubToday, drawToday]);
+  }, [dailyStatus, dailySurvivalStatus, whosOlderToday, missingLettersToday, forgottenClubToday, top10Today, drawToday]);
 
   return { today, run, dailySport };
 }

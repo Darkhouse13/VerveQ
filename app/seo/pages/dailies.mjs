@@ -1,21 +1,25 @@
 /**
- * Search pages for the three daily games the reels show: Forgotten Club, Who's
- * Older and Missing Letters, in English, French and Spanish.
+ * Search pages for the four daily games: Forgotten Club, Who's Older, Missing
+ * Letters and Top 10, in English, French and Spanish.
  *
  * One strong page per game and language: what it is in one sentence, a Play
  * button, a worked example, the rules, last week's answers and an FAQ. The
  * answers come from prod (seoArchive:dailyEditions) and change every night, so
  * these pages stay fresh without a new URL a day.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
 
 export const DAILY_GROUPS = {
   forgotten: { en: "/games/forgotten-club/", fr: "/fr/jeux/club-oublie/", es: "/es/juegos/club-olvidado/" },
   older: { en: "/games/whos-older/", fr: "/fr/jeux/qui-est-le-plus-age/", es: "/es/juegos/quien-es-mayor/" },
   letters: { en: "/games/missing-letters/", fr: "/fr/jeux/lettres-manquantes/", es: "/es/juegos/letras-perdidas/" },
+  top10: { en: "/games/football-top-10/", fr: "/fr/jeux/top-10-foot/", es: "/es/juegos/top-10-futbol/" },
 };
 
-const ROUTE = { forgotten: "/forgotten-club", older: "/whos-older", letters: "/missing-letters" };
+const ROUTE = { forgotten: "/forgotten-club", older: "/whos-older", letters: "/missing-letters", top10: "/top-10" };
 
 /** Links to these pages, for the hubs and "more games" lists. */
 export const DAILY_LINKS = {
@@ -23,16 +27,19 @@ export const DAILY_LINKS = {
     { key: "forgotten", label: "Forgotten Club", note: "Name a club he played for, the rarest scores most" },
     { key: "older", label: "Who's Older?", note: "Two footballers, tap the older one" },
     { key: "letters", label: "Missing Letters", note: "Fill the gaps, name the footballer" },
+    { key: "top10", label: "Football Top 10", note: "One list a day, name all ten" },
   ],
   fr: [
     { key: "forgotten", label: "Club oublié", note: "Cite un club, le plus rare rapporte le plus" },
     { key: "older", label: "Qui est le plus âgé ?", note: "Deux joueurs, touche le plus âgé" },
     { key: "letters", label: "Lettres manquantes", note: "Complète le nom du joueur" },
+    { key: "top10", label: "Top 10 foot", note: "Une liste par jour, trouve les dix noms" },
   ],
   es: [
     { key: "forgotten", label: "Club olvidado", note: "Di un club, el más raro puntúa más" },
     { key: "older", label: "¿Quién es mayor?", note: "Dos futbolistas, toca al mayor" },
     { key: "letters", label: "Letras perdidas", note: "Completa el nombre del futbolista" },
+    { key: "top10", label: "Top 10 de fútbol", note: "Una lista al día, di los diez nombres" },
   ],
 };
 
@@ -43,13 +50,29 @@ const SAMPLE = {
   es: { name: "Fernando Llorente", clubs: [["Athletic Club", 1], ["Juventus", 1], ["Tottenham", 2], ["Sevilla", 2], ["Nápoles", 2], ["Swansea City", 3], ["Udinese", 4], ["Eibar", 4], ["River Ebro", 5]] },
 };
 
+/** A table the game does not hold either: the first Premier League season. */
+const SAMPLE_TABLE = [["Manchester United", 84], ["Aston Villa", 74], ["Norwich City", 72], ["Blackburn Rovers", 71], ["Queens Park Rangers", 63], ["Liverpool", 59], ["Sheffield Wednesday", 59], ["Tottenham Hotspur", 59], ["Manchester City", 57], ["Arsenal", 56]];
+
+/** The game's own words for its lists: one wording, in the game and here. */
+const LOCALES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/i18n/locales");
+const WORDS = Object.fromEntries(
+  ["en", "fr", "es"].map((l) => [l, JSON.parse(readFileSync(path.join(LOCALES, l, "play.json"), "utf8")).top10]),
+);
+const listName = (d, lang) => {
+  const w = WORDS[lang];
+  const comp = w.comp[d.comp];
+  const tag = d.season ? `${comp} ${d.season}` : d.until ? w.upTo.replace("{{comp}}", comp).replace("{{until}}", d.until) : comp;
+  return w.about.replace("{{list}}", tag).replace("{{kind}}", w.kind[d.type]);
+};
+const UNIT = { scorers: "goals", assists: "assists", cleansheets: "cleansheets", table: "points", "alltime-goals": "goals", "alltime-assists": "assists", "alltime-apps": "games", "alltime-cleansheets": "cleansheets" };
+
 const T = {
   en: {
     hub: { name: "Games", path: "/games/" },
     free: "Free, no sign-up, in your browser on phone or desktop.",
     more: "More free football games", faq: "FAQ", recent: "Recent answers", again: "Play this one",
     recentNote: "Every edition is closed at midnight UTC and its answers go up here the same night.",
-    club: "Club", points: "Points", said: "Named by", player: "Player", tiles: "The puzzle",
+    club: "Club", points: "Points", said: "Named by", player: "Player", tiles: "The puzzle", place: "Clue", answer: "Answer",
     olderHead: ["Older", "Younger"], isOlder: "Older by",
     pt: (n) => `${n} ${n === 1 ? "point" : "points"}`,
     gap: (d) => (d < 60 ? `${d} ${d === 1 ? "day" : "days"}` : d < 365 ? `${Math.floor(d / 30.44)} months` : `${Math.floor(d / 365.25)} ${Math.floor(d / 365.25) === 1 ? "year" : "years"}`),
@@ -59,7 +82,7 @@ const T = {
     free: "Gratuit, sans inscription, directement dans le navigateur.",
     more: "Plus de jeux de foot gratuits", faq: "Questions fréquentes", recent: "Les dernières réponses", again: "Jouer celui-ci",
     recentNote: "Chaque édition ferme à minuit UTC. Ses réponses arrivent ici la même nuit.",
-    club: "Club", points: "Points", said: "Cité par", player: "Joueur", tiles: "L'énigme",
+    club: "Club", points: "Points", said: "Cité par", player: "Joueur", tiles: "L'énigme", place: "Indice", answer: "Réponse",
     olderHead: ["Le plus âgé", "Le plus jeune"], isOlder: "Écart",
     pt: (n) => `${n} ${n === 1 ? "point" : "points"}`,
     gap: (d) => (d < 60 ? `${d} ${d === 1 ? "jour" : "jours"}` : d < 365 ? `${Math.floor(d / 30.44)} mois` : `${Math.floor(d / 365.25)} ${Math.floor(d / 365.25) === 1 ? "an" : "ans"}`),
@@ -69,7 +92,7 @@ const T = {
     free: "Gratis, sin registro, directamente en el navegador.",
     more: "Más juegos de fútbol gratis", faq: "Preguntas frecuentes", recent: "Últimas respuestas", again: "Jugar esta",
     recentNote: "Cada edición cierra a medianoche UTC. Sus respuestas aparecen aquí esa misma noche.",
-    club: "Club", points: "Puntos", said: "Lo dijo el", player: "Jugador", tiles: "El enigma",
+    club: "Club", points: "Puntos", said: "Lo dijo el", player: "Jugador", tiles: "El enigma", place: "Pista", answer: "Respuesta",
     olderHead: ["Mayor", "Menor"], isOlder: "Diferencia",
     pt: (n) => `${n} ${n === 1 ? "punto" : "puntos"}`,
     gap: (d) => (d < 60 ? `${d} ${d === 1 ? "día" : "días"}` : d < 365 ? `${Math.floor(d / 30.44)} meses` : `${Math.floor(d / 365.25)} ${Math.floor(d / 365.25) === 1 ? "año" : "años"}`),
@@ -94,6 +117,25 @@ const COPY = {
         ["Do loans and youth clubs count?", "Yes. Any club he was registered with counts, including academies and loan spells. Clubs were checked against Wikipedia and Wikidata."],
         ["Is there a new game every day?", "Yes, at midnight UTC. Everyone gets the same five players, so scores can be compared."],
         ["Does it work for soccer fans in the US?", "Yes. Football here means soccer, and American clubs count like any other."],
+      ],
+    },
+    top10: {
+      name: "Top 10", tag: "One list a day",
+      title: "Football Top 10 Quiz: Name the Ten, Daily | VerveQ",
+      description: "One football top 10 list a day: top scorers, league tables, cup winners. Name all ten before three wrong names end it. Free, no sign-up.",
+      h1: "Football Top 10 quiz: name all ten",
+      lede: "<strong>Top 10 is a free daily football quiz where you name the ten answers on a hidden list.</strong> One day it is a season's top scorers, the next a final league table or the last ten different clubs to win a cup. Any order counts. Three wrong names end it.",
+      play: "Play today's list", endless: "Play more lists", example: "An example", exampleText: "The list is the final table of the first Premier League season, 1992/93. You see the points and name the clubs:",
+      how: "How to play",
+      rules: ["<strong>One list a day,</strong> the same ten answers for everyone.", "<strong>Any order.</strong> Name number eight first if that is the one you know.", "<strong>Every row has a clue:</strong> the goals and the club, the points, or the year.", "<strong>Three wrong names end it.</strong> Only a real player or club that is not on the list counts as wrong.", "<strong>A misspelling costs nothing.</strong> Last names are enough, and club nicknames like Spurs or Barça work.", "<strong>No clock.</strong> Stuck? Show the answers and see what you missed."],
+      tipsHead: "How to get all ten", tips: "Start with the names you are sure of and keep the guesses for last. On a scorers list, go through the clubs shown on the empty rows one by one and picture who played up front that year. On a table, the top four come easily: the hard rows are seventh to tenth, so think of who was newly promoted and who was in Europe the season before.",
+      faqs: [
+        ["What is the football Top 10 quiz?", "A free daily game with one hidden list of ten answers, such as the top scorers of a season, a final league table or the last ten different winners of a cup. You name as many as you can before three wrong names."],
+        ["Is it like Tenable, but for football?", "The idea is close: ten answers on a list, and wrong ones end it. Top 10 is all football, there is a new list every day, and you play alone or against a friend's score. VerveQ makes it and has no link to the TV show."],
+        ["Which lists are in it?", "Over 300. Top scorers, assists and clean sheets, final tables of nine leagues from the Premier League to the Süper Lig and the Brasileirão, winners of cups and awards, and the Premier League's all-time records."],
+        ["Can I play more than one a day?", "Yes. After the day's list you can play as many others as you like."],
+        ["Are the lists checked?", "Yes. Every list was checked against a second source, and only finished seasons and played finals are used."],
+        ["Is it free?", "Yes, with no account needed."],
       ],
     },
     older: {
@@ -147,6 +189,24 @@ const COPY = {
         ["C'est gratuit ?", "Oui, et sans créer de compte."],
       ],
     },
+    top10: {
+      name: "Top 10", tag: "Une liste par jour",
+      title: "Top 10 foot : le quiz des dix noms à trouver | VerveQ",
+      description: "Une liste foot par jour : meilleurs buteurs, classements, vainqueurs de coupes. Trouve les dix noms avant la troisième erreur. Gratuit.",
+      h1: "Top 10 foot : trouve les dix noms",
+      lede: "<strong>Top 10 est un quiz foot quotidien et gratuit : trouve les dix réponses d'une liste cachée.</strong> Un jour les meilleurs buteurs d'une saison, le lendemain un classement final ou les dix derniers vainqueurs différents d'une coupe. L'ordre ne compte pas. Trois erreurs et c'est fini.",
+      play: "Jouer la liste du jour", endless: "Jouer d'autres listes", example: "Un exemple", exampleText: "La liste est le classement final de la première saison de Premier League, 1992/93. Tu vois les points, à toi de nommer les clubs :",
+      how: "Comment jouer",
+      rules: ["<strong>Une liste par jour,</strong> les mêmes dix réponses pour tout le monde.", "<strong>Ordre libre.</strong> Commence par le huitième si c'est celui que tu connais.", "<strong>Chaque ligne a son indice :</strong> les buts et le club, les points ou l'année.", "<strong>Trois erreurs et c'est fini.</strong> Seul un vrai joueur ou un vrai club absent de la liste compte comme une erreur.", "<strong>Une faute de frappe ne coûte rien.</strong> Le nom de famille suffit, et les surnoms comme l'OM ou le Barça passent.", "<strong>Pas de chrono.</strong> Tu bloques ? Affiche les réponses."],
+      tipsHead: "Comment trouver les dix", tips: "Commence par les noms dont tu es sûr et garde les paris pour la fin. Sur une liste de buteurs, prends un par un les clubs affichés sur les lignes vides et pense à qui jouait devant cette année-là. Sur un classement, les quatre premiers viennent vite : le plus dur va du septième au dixième. Pense aux promus et à ceux qui jouaient l'Europe la saison d'avant.",
+      faqs: [
+        ["C'est quoi le Top 10 foot ?", "Un jeu quotidien et gratuit avec une liste cachée de dix réponses : les meilleurs buteurs d'une saison, un classement final ou les dix derniers vainqueurs différents d'une coupe. Trouves-en le plus possible avant la troisième erreur."],
+        ["Quelles listes y a-t-il ?", "Plus de 300. Des buteurs, des passeurs, des gardiens, les classements finaux de neuf championnats, dont la Ligue 1, les vainqueurs de coupes et de trophées, et les records de la Premier League."],
+        ["Peut-on jouer plusieurs fois par jour ?", "Oui. Après la liste du jour, tu peux en jouer autant d'autres que tu veux."],
+        ["Les listes sont-elles vérifiées ?", "Oui. Chaque liste a été vérifiée avec une deuxième source, et seules les saisons terminées et les finales jouées sont utilisées."],
+        ["C'est gratuit ?", "Oui, et sans créer de compte."],
+      ],
+    },
     older: {
       name: "Qui est le plus âgé ?", tag: "Dix duels par jour",
       title: "Qui est le plus âgé ? Quiz âge des footballeurs | VerveQ",
@@ -195,6 +255,24 @@ const COPY = {
         ["¿Qué es Club olvidado?", "Un juego de fútbol diario y gratis. Ves cinco futbolistas y dices un club en el que jugó cada uno. Cuanto más raro es el club, más puntos da, de 1 a 5."],
         ["¿Cuentan las cesiones y los clubes juveniles?", "Sí. Cuenta cualquier club en el que estuvo, canteras y cesiones incluidas. Los clubes se comprobaron con Wikipedia y Wikidata."],
         ["¿Hay un juego nuevo cada día?", "Sí, a medianoche UTC. Todos reciben los mismos cinco jugadores, así que las puntuaciones se pueden comparar."],
+        ["¿Es gratis?", "Sí, y sin crear una cuenta."],
+      ],
+    },
+    top10: {
+      name: "Top 10", tag: "Una lista al día",
+      title: "Top 10 de fútbol: el quiz de los diez nombres | VerveQ",
+      description: "Una lista de fútbol al día: máximos goleadores, tablas finales, campeones de copa. Di los diez antes del tercer fallo. Gratis y sin registro.",
+      h1: "Top 10 de fútbol: di los diez nombres",
+      lede: "<strong>Top 10 es un quiz de fútbol diario y gratis: di las diez respuestas de una lista escondida.</strong> Un día son los máximos goleadores de una temporada, al siguiente una tabla final o los diez últimos campeones distintos de una copa. El orden no importa. Con tres fallos se acaba.",
+      play: "Jugar la lista de hoy", endless: "Jugar más listas", example: "Un ejemplo", exampleText: "La lista es la tabla final de la primera temporada de la Premier League, 1992/93. Ves los puntos y dices los clubes:",
+      how: "Cómo se juega",
+      rules: ["<strong>Una lista al día,</strong> las mismas diez respuestas para todos.", "<strong>En cualquier orden.</strong> Empieza por el octavo si es el que sabes.", "<strong>Cada fila tiene su pista:</strong> los goles y el club, los puntos o el año.", "<strong>Con tres fallos se acaba.</strong> Solo cuenta como fallo un jugador o club real que no está en la lista.", "<strong>Una errata no cuesta nada.</strong> Basta el apellido, y valen apodos como el Barça o el Atleti.", "<strong>Sin reloj.</strong> ¿No te sale ninguno más? Mira las respuestas."],
+      tipsHead: "Cómo sacar los diez", tips: "Empieza por los nombres seguros y deja las apuestas para el final. En una lista de goleadores, repasa uno a uno los clubes de las filas vacías y piensa en quién jugaba arriba ese año. En una tabla, los cuatro primeros salen rápido: lo difícil va del séptimo al décimo. Piensa en los recién ascendidos y en los que jugaron en Europa la temporada anterior.",
+      faqs: [
+        ["¿Qué es el Top 10 de fútbol?", "Un juego diario y gratis con una lista escondida de diez respuestas: los máximos goleadores de una temporada, una tabla final o los diez últimos campeones distintos de una copa. Di todos los que puedas antes del tercer fallo."],
+        ["¿Qué listas hay?", "Más de 300. Goleadores, asistentes y porteros, tablas finales de nueve ligas, entre ellas LaLiga, campeones de copas y ganadores de premios, y los récords de la Premier League."],
+        ["¿Se puede jugar más de una vez al día?", "Sí. Después de la lista del día puedes jugar todas las que quieras."],
+        ["¿Están comprobadas las listas?", "Sí. Cada lista se comprobó con una segunda fuente, y solo se usan temporadas terminadas y finales jugadas."],
         ["¿Es gratis?", "Sí, y sin crear una cuenta."],
       ],
     },
@@ -251,6 +329,18 @@ function dayTable(key, day, lang) {
       `${esc(younger.name)}<br>${esc(shortDob(younger.dob, lang))}`,
       esc(t.gap(Math.round((Date.parse(younger.dob) - Date.parse(older.dob)) / 864e5))),
     ]));
+  }
+  if (key === "top10") {
+    const w = WORDS[lang];
+    const count = (n) => {
+      const one = new Intl.PluralRules(lang).select(n) === "one";
+      return w.unit[`${UNIT[day.type]}_${one ? "one" : "other"}`].replace("{{count}}", n);
+    };
+    // Winners have no place: the year is theirs.
+    return `<p>${esc(listName(day, lang))}</p>${table([t.place, t.answer], day.rows.map((r) => [
+      esc(r.place === null ? r.year : `${r.place}. ${count(r.n)}`),
+      `<strong>${esc(r.name)}</strong>${r.clubs.length ? `<br>${esc(r.clubs.join(" / "))}` : ""}`,
+    ]))}`;
   }
   if (key === "letters") {
     const country = (nation) => {
@@ -314,7 +404,9 @@ function buildPage(key, lang, editions, others) {
   const example =
     key === "forgotten"
       ? `<h2>${esc(c.example)}</h2>\n<p>${esc(c.exampleText(s.name))}</p>\n${table([t.club, t.points], s.clubs.map(([club, pts]) => [esc(club), String(pts)]))}`
-      : "";
+      : key === "top10"
+        ? `<h2>${esc(c.example)}</h2>\n<p>${esc(c.exampleText)}</p>\n${table([t.points, t.club], SAMPLE_TABLE.map(([club, pts]) => [String(pts), `<strong>${esc(club)}</strong>`]))}`
+        : "";
   return {
     path,
     ...(lang === "en" ? {} : { lang }),

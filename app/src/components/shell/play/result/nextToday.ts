@@ -5,7 +5,7 @@
  *
  * Two entry points:
  *  - `nextTodayTarget` — the reel games (Who's Older, Missing Letters,
- *    Forgotten Club), which point at each other in turn and then Home;
+ *    Forgotten Club, Top 10), which point at each other in turn and then Home;
  *  - `nextTodayFrom` — all the dailies (with the Daily Quiz, The Draw and Daily
  *    Survival), walking the Today row from the one just played. The solo
  *    modes pass `null` and get the first unfinished daily.
@@ -21,12 +21,13 @@ export type NextToday =
   | { kind: "home"; route: string };
 
 /** Home's Today row, left to right. */
-export const TODAY_ORDER: ReadonlyArray<TodayGame> = ["older", "letters", "forgotten", "quiz", "draw", "survival"];
+export const TODAY_ORDER: ReadonlyArray<TodayGame> = ["older", "letters", "forgotten", "top10", "quiz", "draw", "survival"];
 
 const TODAY_ROUTE: Record<TodayGame, string> = {
   older: SHELL_ROUTES.whosOlderPlay,
   letters: SHELL_ROUTES.missingLettersPlay,
   forgotten: SHELL_ROUTES.forgottenClubPlay,
+  top10: SHELL_ROUTES.top10Play,
   quiz: SHELL_ROUTES.dailyPlay,
   survival: "/daily-survival",
   draw: "/draw",

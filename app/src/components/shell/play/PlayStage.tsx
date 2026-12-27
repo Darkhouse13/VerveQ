@@ -49,7 +49,8 @@ export type StageMode =
   | "daily-quiz"
   | "daily-survival"
   | "blitz"
-  | "draw";
+  | "draw"
+  | "top-10";
 
 /** The color token each mode is identified by. */
 const MODE_ACCENT: Record<StageMode, string> = {
@@ -69,6 +70,7 @@ const MODE_ACCENT: Record<StageMode, string> = {
   // THE DRAW wears lime as an OUTLINE only (its card faces are the identity);
   // the accent reaches small marks, never a fill.
   draw: "var(--lime)",
+  "top-10": "var(--yellow)",
 };
 
 /** Each mode's place in the 3D attic (lib/attic). */
@@ -85,6 +87,7 @@ const MODE_SCENE: Partial<Record<StageMode, AtticGame>> = {
   "daily-survival": "survival",
   blitz: "blitz",
   draw: "draw",
+  "top-10": "ten",
 };
 
 /** Modes with one screen for every phone: without 3D, the same page over a still picture (AtticFrame). */

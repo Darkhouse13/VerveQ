@@ -6,7 +6,7 @@ export type AtticCue = [number, string, number?, number?];
 
 /** Plain wood, for a player whose looks we do not know. */
 export type AtticToy = { skin: number; hair: number; h: string[]; wood: 1 };
-export type AtticGame = "older" | "letters" | "quiz" | "blitz" | "high" | "path" | "grid" | "survival" | "arena" | "draw";
+export type AtticGame = "older" | "letters" | "quiz" | "blitz" | "high" | "path" | "grid" | "survival" | "arena" | "draw" | "ten";
 /** Something to get ready: a game, Forgotten Club, or "" for the front page. */
 export type AtticScene = AtticGame | "forgotten" | "";
 export type AtticMark = { x: number; y: number; w: number; h: number };

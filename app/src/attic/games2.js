@@ -11,7 +11,7 @@ export function makeMore(X,K){
  // a toy on a round base standing somewhere, doing something
  function stand(f,x,y,z,k,t,list,yaw=0,face={}){f.show(true);f.full();f.root.rotation.z=0;if(f.base){f.stand(x,z,y);f.base.rotation.z=0;f.base.scale.setScalar(k)}f.pose(list||[{c:'keeper_idle',t:-20,loop:1,o:x,x,y,z,r:yaw,f:0}],t);f.root.scale.setScalar(k);f.root.updateMatrixWorld(true);f.morph({blink:clamp(blink(t+x)),...face})}
  const act=(c,x,y,z,r,sp=1,o={})=>[{c:'keeper_idle',t:-20,loop:1,o:x,x,y,z,r,f:0},{c,t:.12,s:sp,x,y,z,r,f:.14,...o}];
- const flapsAt=(z)=>{const F=letters().flaps;F.root.visible=true;F.root.position.z=z;return F};
+ const flapsAt=(z)=>{const F=letters().flaps;F.root.visible=true;F.root.position.set(0,0,z);F.root.scale.setScalar(1);return F};
 
  // ---------- TV: the quiz ----------
  const tvBox=()=>once('tvbox',()=>{const m=st.parts.tv,g=m.geometry;g.computeBoundingBox();const b=g.boundingBox,c=b.getCenter(V()).applyMatrix4(m.matrixWorld),n=V(Math.sin(-.36),0,Math.cos(-.36)),r=V(n.z,0,-n.x);let w=0,h=0;const p=g.attributes.position,q=V();for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).sub(c);w=Math.max(w,Math.abs(q.dot(r)));h=Math.max(h,Math.abs(q.y))}return{c,n,r,w,h}});
@@ -94,12 +94,27 @@ export function makeMore(X,K){
      stand(F5()[i],x,fl+up+j,z,1.0,t,list,0,told?(ok?{grin:1,shout:.4}:{worried:1}):{wide:.15,grin:R>=0&&q>0?.8:.1})})}
   return X.wide()?{p:[0,3.0,19.2],l:[0,3.6,0],f:44,foc:12,ap:.10}:{p:[0,3.1,17.4],l:[0,4.0,0],f:52,foc:10.2,ap:.10}};
 
+ // ---------- the board once more: ten rows to fill, two columns of five ----------
+ // The board is as tall as the room asks (k: 1 is the letter board), and grows down from under his paws.
+ // A tall one would hang into the stand: it is laid out at the letter board's place, then brought towards the camera, in front of the stand, and made smaller by as much, so it looks the same.
+ const tenCam=()=>X.wide()?[0,10,5.6]:[0,9.9,8.2],TZ=-4.2,near10=()=>{const c=tenCam(),s=(c[2]-TZ)/(c[2]-LB.z);return{s,at:p=>p.map((v,i)=>c[i]+(v-c[i])*s)}};
+ const TW=9.8,TH=4.05,tenBoard=()=>once('ten',()=>{const c=own(slab(TW,TH,.7,.16),live({c:'#5b3319',rough:.45,gloss:.8,grain:1}),true),b=own(new T.PlaneGeometry(9.36,1),live({c:'#0e0d0c',rough:.9,gloss:.2}));return{c,b}});
+ const tenAt=()=>{const k=G().k||1.5,h=TH*k,y=LB.y+TH/2-h/2,ih=h-.44,rh=ih/5;return{k,h,y,ih,rh,row:i=>[(i<5?-1:1)*2.335,y+ih/2-rh*(i%5+.5)]}};
+ const ten=t=>{const g=G(),B=tenBoard(),F=flapsAt(LB.z),A=tenAt(),D=since('deal',t),R=since('reveal',t),N=since('nope',t),Q=since('right',t),won=g.won,on=R<0?0:ss(seg(R,.1,.6)),up=g.up||[],was=g.was||[];const Z=near10();B.c.visible=B.b.visible=true;B.c.scale.set(Z.s,A.k*Z.s,Z.s);B.c.position.set(...Z.at([0,A.y,LB.z-.42]));B.b.scale.set(Z.s,(A.h-.4)*Z.s,1);B.b.position.set(...Z.at([0,A.y,LB.z-.02]));F.root.scale.setScalar(Z.s);F.root.position.set(...Z.at([0,0,LB.z]));
+  const bad=N>=0&&!X.calm()?1-seg(N,.1,.9):0,good=Q>=0?1-seg(Q,.2,1.2):0;lit({lamp:R>=0&&!won?mix(.95,.72,on):.95-.35*bad,moon:1.2,wake:R>=0&&won?mix(.35,1.2,on):.35+.8*good,wa:oB,fill:.9,string:1});strung(1+.5*good,oA,oB,t);
+  if(R>=0&&won)cheer(.9,.95*on,R*2.2,[0,0,-9]);else if(good>0&&!X.calm())cheer(.5,.6*good,Q*2.2,[0,0,-9]);else X.crowdIdle(t);
+  F.begin();for(let i=0;i<10;i++){const[x,y]=A.row(i),mine=up.includes(i),at=was[i]??-99,miss=R>=0&&!mine,q=X.calm()?1:mine?seg(t,at,at+.34):miss?seg(R,.15+i*.07,.45+i*.07):seg(D,.1+i*.05,.38+i*.05),lit1=mine&&q>.5,p=lit1?[.0,.42,.10]:miss&&q>.5?[.17,.020,.016]:[.036,.030,.024];
+   F.put(x,y,4.5,A.rh-.10,' ',' ',q*q,{paper:p,rim:lit1?[.55,1,.6]:miss&&q>.5?[.9,.12,.08]:CREAM,rimK:lit1?.35:.28,push:mine&&!X.calm()?.14*bump(t-at,.05,.2,.3,.6):0})}F.end();
+  if(cat){const last=g.row??-1;X.gaze(Q>=0&&Q<1.6&&last>=0?(last<5?-.7:.7):0,Q>=0&&Q<1.6?1:.55);if((R>=0&&!won||N>=0&&N<1.5)&&!X.calm())X.catSmug(cat,t,R>=0&&!won?R:N);else cat.greet(t+X.phase(),1,X.gz()[0],X.gz()[1],1)}
+  return X.wide()?{p:tenCam(),l:[0,9.6,-13],f:46,foc:17.4*Z.s,ap:.05}:{p:tenCam(),l:[0,9.9,-13],f:51,foc:20.1*Z.s,ap:.04}};
+
  // the same three on the front page, for its Draw stop: D = seconds since they were called
  const three=D=>{const c=cols();for(let i=0;i<3;i++){const x=(i-1)*1.42,d=D-i*.09,h=.5+(i===1?.34:0),up=X.calm()?0:d<0?9:d<.32?9*(1-(d/.32)**2):0,m=c[i];m.visible=true;m.scale.set(.74,1,.74);m.position.set(x,h-3.5,DZ);stand(F5()[i],x,h+up,DZ,1.08,D,[{c:'keeper_idle',t:-20,loop:1,o:i*.9,x,y:h+up,z:DZ,r:-x*.06,f:0}],0,{wide:.2,grin:i===1?.7:.2})}};
- return{three,draw:{quiz,blitz,high,path,grid,survival,arena,draw:drawGame},
+ return{three,draw:{quiz,blitz,high,path,grid,survival,arena,ten,draw:drawGame},
   tell:{high(what,a,g){if(what==='deal'){wooden(men[0],kitOf(BIB[0]),7);wooden(men[1],kitOf(BIB[1]),9)}if(what==='next'){g.flip=!g.flip;const r=g.a>0?g.b/g.a:1;g.hWas=hTo(r)}},
    path(what,a){if(what==='reveal'&&a.kit){wooden(men[0],a.kit,a.no||10)}},
    survival(what,a,g){if(what==='deal')g.name=null},
+   ten(what,a,g,t){if(what==='deal'){g.up=[...(a.up||[])];g.was={};g.row=-1}if(what==='right'){g.up=[...(g.up||[]),a.row];g.was={...g.was,[a.row]:t}}},
    // toys wear the colour of the box they stood on, so your man is still your man on the pitch
    draw(what,a,g,t){const bib=(i,b,no)=>wooden(F5()[i],kitOf(BIB[b%5]),no||i+2);if(what==='deal')[0,1,2].forEach(i=>bib(i,i,(a.no??1)+i));if(what==='on')g.onAt=t;if(what==='field'||what==='swap')(a.five||[]).forEach((p,i)=>bib(i,p.bib,p.no))},
    arena(what,a,g,t){if(what==='deal'&&a.players)a.players.forEach((p,i)=>wooden(F5()[i],kitOf(BIB[p.bib??i]),i+7));if(what==='in'){g.in={...g.in,[a.who]:1};g.at={...g.at,[a.who]:t}}}},
@@ -108,6 +123,7 @@ export function makeMore(X,K){
    path:()=>[['show',[0,57,-127.6],17.5,17.5],['man',[0,PT.y+2.1,PT.z],1.5,2.6]],
    high:()=>[['footA',[-HI.x,.12,HI.z+.9],0,0],['footB',[HI.x,.12,HI.z+.9],0,0],['show',[0,2.2,HI.z+.4],2*HI.x,2.2]],
    survival:()=>[['board',[0,LB.y,LB.z],4.9,2.02],['bulbs',[0,LB.y-2.7,LB.z],1.4,.3],['show',[0,LB.y-.52,LB.z],5,2.62],['cat',[0,LB.y+4.9,LB.z],3,2.9]],
+   ten(){const A=tenAt(),Z=near10();return[...Array.from({length:10},(_,i)=>{const[x,y]=A.row(i);return['r'+i,Z.at([x,y,LB.z+.05]),2.25*Z.s,(A.rh-.10)/2*Z.s]}),['board',Z.at([0,A.y,LB.z]),5*Z.s,(A.h/2+.05)*Z.s],['cat',[0,LB.y+3.6,LB.z],3,1.6]]},
    blitz:()=>[['clock',[CK.x,CK.y-2.3,CK.z+1],1.7,1.7],['show',[CK.x,CK.y+.0,CK.z+.6],2.1,2.85]],
    draw(){const g=G(),L=since('field',1e9)>=0,gap=L?drawGap():X.wide()?2.2:1.42,n=L?5:3;return[...Array.from({length:n},(_,i)=>['p'+i,[(i-(n-1)/2)*gap,L?.05:.1,DZ+(L&&i%2?-.55:0)+.55],gap*.48,.1]),...Array.from({length:n},(_,i)=>['h'+i,[(i-(n-1)/2)*gap,(L?.17:.5)+2.35,DZ+(L&&i%2?-.55:0)],gap*.48,.1]),['board',[0,LB.y,LB.z],5,2.12],['show',[0,1.55,DZ],n*gap/2+.1,1.5]]},
    arena(){const P=G().players||[],n=P.length||1,gap=Math.min(1.7,(X.wide()?6.6:4.35)/n);return[...P.map((p,i)=>['p'+i,[(i-(n-1)/2)*gap,.05,8.2],gap*.48,.1]),['show',[0,1.5,7.6],Math.max(1.9,n*gap/2),1.5]]}},
@@ -117,6 +133,7 @@ export function makeMore(X,K){
    path:g=>({deal:[0,1,2,3,4].map(i=>[i*.09,'whoosh_ball',.25]),nope:[[0,'ui_wrong',.8]],reveal:[[.45,'step_1',.8],[.3,g.correct?'crowd_mid':'cat_meow_low',.9]]}),
    grid:g=>({reveal:[[0,g.correct?'point_3':'ui_wrong',.8],[.1,g.correct?'crowd_small':'cat_meow_low',.8]]}),
    survival:g=>({deal:[0,1,2,3,4,5].map(i=>[i*.07,'tick',.8]),help:[0,1,2,3].map(i=>[i*.06,'tick',.7]),lose:[[0,'lamp_die',.8]],reveal:[[.1,g.correct?'crowd_mid':'cat_purr',.9]]}),
+   ten:g=>({deal:[0,1,2,3,4,5,6,7,8,9].map(i=>[.1+i*.05,'tick',.6]),right:[[0,'tick',1],[.12,'point_'+Math.min(5,1+((g.up||[]).length>>1)),.8],[.1,'crowd_small',.5]],nope:[[0,'ui_wrong',.8],[.2,'cat_meow_low',.7]],again:[[0,'tick',.6]],reveal:[...[0,1,2,3,4,5,6].map(i=>[.15+i*.07,'tick',.8]),[.4,g.won?'crowd_big':'cat_purr',.9]]}),
    draw:g=>({deal:[[.3,'step_1',.6],[.4,'step_2',.6],[.5,'step_3',.6]],on:[[0,'ui_tap',.8]],pick:[[0,'point_1',.6],[.05,'whoosh_slow',.4]],field:[0,1,2,3,4].map(i=>[.28+i*.06,'step_'+(1+i%3),.5]),swap:[[.28,'step_2',.6]],play:[...(g.pts||[]).map((_,i)=>[i*PTS,'tick',1]),...(g.pts||[]).map((_,i)=>[i*PTS+.12,'tick',.7]),[(g.pts||[]).length*PTS+.25,g.cleared?'crowd_mid':'ui_wrong',.9],...(g.cleared?[]:[[(g.pts||[]).length*PTS+.5,'cat_purr',.8]])]}),
    arena:g=>({deal:[[.2,'step_1',.6]],in:[[0,'tick',.7]],reveal:[[0,'crowd_mid',.8]],final:[[.3,'final_theme',1],[.8,'crowd_big',.8]]})},
-  prepare:only=>{if(!only){cols();bulbs();wedge()}const q=(n,o={},...ev)=>[n,[['deal',{i:0,...o}],...ev],1];return[q('quiz'),q('quiz',{},['reveal',{correct:false}]),q('blitz'),q('high',{a:12,b:20}),q('path',{},['reveal',{correct:true,kit:kitOf('#ff6a00')}]),q('grid',{},['reveal',{correct:false}]),q('survival',{initials:'RV',lives:2}),q('draw',{need:484}),q('draw',{need:484},['field',{five:[0,1,2,3,4].map(i=>({bib:i,no:i+2}))}],['play',{pts:[90,90,90,90,90],total:500,cleared:true}]),q('arena',{players:[0,1,2,3,4].map(i=>({rank:i+1}))},['final',{}])]}}}
+  prepare:only=>{if(!only){cols();bulbs();wedge()}const q=(n,o={},...ev)=>[n,[['deal',{i:0,...o}],...ev],1];return[q('quiz'),q('quiz',{},['reveal',{correct:false}]),q('blitz'),q('high',{a:12,b:20}),q('path',{},['reveal',{correct:true,kit:kitOf('#ff6a00')}]),q('grid',{},['reveal',{correct:false}]),q('survival',{initials:'RV',lives:2}),q('ten',{k:1.5,up:[2]},['nope',{}],['reveal',{won:false}]),q('draw',{need:484}),q('draw',{need:484},['field',{five:[0,1,2,3,4].map(i=>({bib:i,no:i+2}))}],['play',{pts:[90,90,90,90,90],total:500,cleared:true}]),q('arena',{players:[0,1,2,3,4].map(i=>({rank:i+1}))},['final',{}])]}}}

@@ -93,6 +93,8 @@ export const SHELL_ROUTES = {
   missingLettersPlay: "/missing-letters",
   /** FORGOTTEN CLUB — today's shared five players, name the rarest club. */
   forgottenClubPlay: "/forgotten-club",
+  /** Name the ten on today's list. */
+  top10Play: "/top-10",
   /** `/arena/:code` */
   arenaPlay: (code: string) => `/arena/${code}`,
 } as const;

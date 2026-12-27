@@ -29,12 +29,12 @@ export class Flaps{
     if(part>1.5){float a=ch.z*3.14159;float y=abs(p.y);p.y=y*cos(a);z+=y*sin(a)*at.w+.014;n=vec3(0.,sin(a),cos(a));if(part>2.5)n=-n;if((part<2.5&&ch.z>=.5)||(part>2.5&&ch.z<.5)||ch.z<=0.||ch.z>=1.)p.x=0.;}
     p.xy=p.xy*at.zw+at.xy;p.z=z;vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;vN=mat3(modelMatrix)*n;vec4 v=viewMatrix*w;vZ=-v.z;gl_Position=projectionMatrix*v;}`,
    fragmentShader:COMMON+SHADOW+LIVE+`uniform sampler2D tx;varying vec3 vP,vN;varying vec2 vQ,vS;varying float vZ,vPart;flat varying vec2 vC;varying vec4 vT,vR;
-   void main(){vec2 q=vQ,s=vS,p=abs(q-.5)*s;float r=.09*s.x;vec2 e=p-(s*.5-r);float d=length(max(e,0.))+min(max(e.x,e.y),0.)-r;if(d>0.)discard;
+   void main(){vec2 q=vQ,s=vS,p=abs(q-.5)*s;float r=.09*min(s.x,s.y);vec2 e=p-(s*.5-r);float d=length(max(e,0.))+min(max(e.x,e.y),0.)-r;if(d>0.)discard;
     float i=floor(vC.x+.5);vec2 c=vec2(mod(i,8.),floor(i/8.));float ink=texture2D(tx,(c+vec2(q.x,1.-q.y))/8.).r;
     vec3 paper=vT.rgb,a=mix(paper*(q.y>.5?1.12:.92),mix(vec3(.93,.79,.55),vec3(.006),vT.a),ink);
     float seam=smoothstep(.0,.012,abs(q.y-.5));a*=mix(.12,1.,seam);
     vec3 n=normalize(vN),v=normalize(cameraPosition-vP);vec3 col=shadeLive(vP,n,v,a,.45,1.,.25,.7)+a*.16;
-    float w=.055*s.x,k=smoothstep(-w-.012,-w,d)*vR.a;col=mix(col,vR.rgb,k);gl_FragColor=vec4(film(col),coc(vZ));}`}));
+    float w=.055*min(s.x,s.y),k=smoothstep(-w-.012,-w,d)*vR.a;col=mix(col,vR.rgb,k);gl_FragColor=vec4(film(col),coc(vZ));}`}));
   this.n=0}
  glyph(c){if(this.ids.has(c))return this.ids.get(c);if(this.ids.size>=64)return 0;const i=this.ids.size;this.ids.set(c,i);if(c!==' ')this.tex.redraw(g=>{g.save();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';g.font='118px "Bowlby One"';const x=(i%8)*this.cw,y=(i>>3)*this.ch;g.beginPath();g.rect(x,y,this.cw,this.ch);g.clip();const w=g.measureText(c).width,k=Math.min(1,112/w)*.94;g.translate(x+this.cw/2,y+123);g.scale(k,1);g.fillText(c,0,0);g.restore()});return i}
  begin(){this.n=0}

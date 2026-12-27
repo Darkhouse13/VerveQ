@@ -61,6 +61,15 @@ export const ENTRY_CARDS = [
     imageAlt: "Forgotten Club: name the club nobody remembers. Five players a day.",
   },
   {
+    id: "top10",
+    screens: ["src/pages/shell/play/Top10PlayScreen.tsx", GATE],
+    paths: ["/top10", "/top-10"],
+    image: `/og/${OG_VERSION}/top10.jpg`,
+    ogTitle: "Top 10 — VerveQ",
+    ogDescription: "One football list a day. Name the ten. Three wrong names end it. Can you beat it?",
+    imageAlt: "Top 10: one football list a day, name the ten.",
+  },
+  {
     id: "career",
     screens: ["src/pages/shell/play/CareerPathPlayScreen.tsx", GATE],
     paths: ["/career-path"],

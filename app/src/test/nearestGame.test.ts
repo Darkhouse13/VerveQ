@@ -20,6 +20,8 @@ describe("a mistyped game address", () => {
     ["/careerpath", "/career-path"],
     ["/forgoten", "/forgotten-club"],
     ["/clubs", "/forgotten-club"],
+    ["/top-ten", "/top-10"],
+    ["/topten", "/top-10"],
     ["/verve-gird", "/verve-grid"],
     ["/higherorlower", "/higher-lower"],
   ])("%s opens %s", (typed, game) => expect(nearestGame(typed)).toBe(game));
@@ -31,7 +33,7 @@ describe("a mistyped game address", () => {
   });
 
   it("only sends people to pages that exist", () => {
-    for (const typed of ["letters", "older", "forgotten", "career", "dailyquiz", "survive", "grid", "higherlower", "thedraw", "blitzquiz"]) {
+    for (const typed of ["letters", "older", "forgotten", "career", "dailyquiz", "survive", "grid", "higherlower", "thedraw", "blitzquiz", "top-ten"]) {
       expect(app).toContain(`path="${nearestGame(`/${typed}`)}"`);
     }
   });

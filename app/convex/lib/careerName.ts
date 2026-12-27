@@ -27,23 +27,34 @@ const sound = (s: string): string => single(s).replace(/z/g, "s").replace(/g(?=[
 /** How many slips are still him. */
 const room = (name: string): number => (name.length < 4 ? 0 : name.length < 7 ? 1 : name.length < 13 ? 2 : 3);
 
-type Known = { names: Set<string>; first: Map<string, { full: string; fame: number }[]> };
+type Known = {
+  names: Set<string>;
+  first: Map<string, { full: string; fame: number }[]>;
+  /** How famous the best known man is who goes by this as his surname, or his only name. */
+  surname: Map<string, number>;
+  /** Everyone, best known first: his name as written and in plain letters. */
+  full: { name: string; plain: string }[];
+};
 let known: Known | null = null;
 /** What the known players are called, in full and by surname, and who goes by which first name. */
-function others(): Known {
+export function others(): Known {
   if (known) return known;
-  known = { names: new Set(), first: new Map() };
+  known = { names: new Set(), first: new Map(), surname: new Map(), full: [] };
   for (const [, name, fame] of people.famous as [string, string, number][]) {
     const words = plainWords(name);
     if (!words.length) continue;
     const full = words.join(" ");
+    known.full.push({ name, plain: full });
+    const last = words[words.length - 1];
+    known.surname.set(last, Math.max(known.surname.get(last) ?? 0, fame));
     for (let i = 0; i < words.length; i++) known.names.add(words.slice(i).join(" "));
     known.first.set(words[0], [...(known.first.get(words[0]) ?? []), { full, fame }]);
   }
   return known;
 }
 
-export function namesHim(guess: string, answerName: string, aliases: readonly string[]): Named {
+/** `more`: full names of other footballers the shared list lacks. "Oscar Bobb" is not Oscar. */
+export function namesHim(guess: string, answerName: string, aliases: readonly string[], more?: ReadonlySet<string>): Named {
   const said = plainWords(guess);
   const line = said.join(" ");
   if (!line) return { verdict: "wrong", typo: false };
@@ -56,7 +67,7 @@ export function namesHim(guess: string, answerName: string, aliases: readonly st
 
   // "Kaka" is one letter from Saka, and still Kaká.
   const { names: called, first: byFirst } = others();
-  const another = called.has(line);
+  const another = called.has(line) || (said.length > 1 && !!more?.has(line));
   let far = Infinity;
   if (!another) {
     const plain = findBestMatch(guess, [...aliases]);

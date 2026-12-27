@@ -27,12 +27,13 @@ import type { DailyGame } from "../../../../../convex/lib/dailyGames";
 import { api } from "../../../../../convex/_generated/api";
 
 export type { DailyGame };
-/** Forgotten Club launched after the email reminder ended (2026-11-27): it has no reminder copy. */
-type ReminderGame = Exclude<DailyGame, "forgotten">;
+/** Forgotten Club and Top 10 launched after the email reminder ended (2026-11-27): they have no reminder copy. */
+type ReminderGame = Exclude<DailyGame, "forgotten" | "top10">;
 
 /** Per game: i18n namespace key, test-id prefix and analytics event names. */
 const GAME_UI = {
   forgotten: { ns: "forgottenClub", tid: "forgotten-club" },
+  top10: { ns: "top10", tid: "top-10" },
   older: {
     ns: "whosOlder",
     tid: "whos-older",
@@ -72,7 +73,7 @@ const WEEK = 7;
  * every daily game (convex/lib/dailyGames.ts dailyRun). A run lost by a single
  * day is offered back here, in place of the usual line.
  */
-export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; tomorrow?: number | null; game?: DailyGame }) {
+export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; /** The count in the game's own line about tomorrow, or that line itself. */ tomorrow?: number | string | null; game?: DailyGame }) {
   const { t } = useTranslation("play");
   const { tid } = GAME_UI[game];
   // Hours and minutes: seconds ticking under a result pull the eye off it.
@@ -113,7 +114,7 @@ export function StreakBlock({ run, tomorrow, game = "older" }: { run: Run; tomor
       )}
       {run.playedToday && tomorrow != null && (
         <p className="text-balance text-body-sm font-bold" data-testid={`${tid}-tomorrow`}>
-          {t(`run.tomorrow.${game}`, { count: tomorrow })} {t("run.in", { time })}
+          {typeof tomorrow === "string" ? tomorrow : t(`run.tomorrow.${game}`, { count: tomorrow })} {t("run.in", { time })}
         </p>
       )}
     </div>

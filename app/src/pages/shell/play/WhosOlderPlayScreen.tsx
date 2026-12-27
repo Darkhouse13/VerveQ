@@ -156,6 +156,7 @@ export default function WhosOlderPlayScreen() {
   // Asked only once a run has finished.
   const lettersToday = useQuery(api.missingLetters.getToday, view?.status === "completed" ? {} : "skip");
   const forgottenToday = useQuery(api.forgottenClub.getToday, view?.status === "completed" ? {} : "skip");
+  const top10Today = useQuery(api.top10.getToday, view?.status === "completed" ? {} : "skip");
 
   const accountStateRef = useRef(accountState);
   accountStateRef.current = accountState;
@@ -414,6 +415,7 @@ export default function WhosOlderPlayScreen() {
   const next = nextTodayTarget("older", {
     letters: lettersToday === undefined ? undefined : lettersToday.daily?.status === "completed",
     forgotten: forgottenToday === undefined ? undefined : forgottenToday.daily?.status === "completed",
+    top10: top10Today === undefined ? undefined : top10Today.daily?.status === "completed",
   });
 
   // This finish's one ask, decided once today's numbers (and the streak) are in.

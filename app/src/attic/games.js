@@ -47,7 +47,7 @@ export function makeGames(X){
    return X.wide()?{p:[SH.x-.1,9.2,1.6],l:[SH.x,8.7,-13],f:44,foc:9.3,ap:.10}:{p:[SH.x,9.5,1.55],l:[SH.x,9.0,-13],f:51,foc:9.4,ap:.10}},
 
   // ---------- Missing Letters: a split-flap board hangs under the cat's paws ----------
-  letters(t){const P=letters(),F=P.flaps;P.case.visible=P.back.visible=F.root.visible=true;const D=since('deal',t),R=since('reveal',t),N=since('nudge',t);
+  letters(t){const P=letters(),F=P.flaps;P.case.visible=P.back.visible=F.root.visible=true;F.root.position.set(0,0,LB.z);F.root.scale.setScalar(1);const D=since('deal',t),R=since('reveal',t),N=since('nudge',t);
    const rows=g.rows||[],n=Math.max(7,...rows.map(r=>r.length)),pw=Math.min(1.16,LB.w/n),ph=Math.min(pw*1.30,LB.h/Math.max(rows.length,1)),cw=pw*.90,chh=ph*.92;let slots=0,good=0;
    F.begin();const old=g.old;
    rows.forEach((row,ri)=>{const y=LB.y+((rows.length-1)/2-ri)*ph,x0=-(row.length-1)/2*pw;row.forEach((c,ci)=>{const x=x0+ci*pw,del=D-(ci*.035+ri*.08),seed=ci+ri*9+(g.i||0)*5;

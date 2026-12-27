@@ -65,6 +65,10 @@
       "draw": {
         "line": "Choisis six joueurs, puis bats cinq adversaires de suite.",
         "go": "Choisir mon équipe"
+      },
+      "top10": {
+        "line": "Dix noms sur une liste. Trois erreurs et c'est fini.",
+        "go": "Jouer la liste du jour"
       }
     },
     "friends": "Joue avec tes amis",
@@ -185,6 +189,10 @@
     "draw": {
       "name": "The Draw",
       "desc": "Choisis six joueurs, bats cinq adversaires"
+    },
+    "top10": {
+      "name": "Top 10",
+      "desc": "Trouve les dix noms de la liste — une par jour"
     }
   },
   "drawer": {
@@ -358,6 +366,10 @@
     "forgottenClub": {
       "title": "Forgotten Club — Le jeu du club oublié | VerveQ",
       "description": "Cinq footballeurs par jour, 30 secondes chacun. Nomme un club où il a joué : le plus oublié rapporte le plus. Les mêmes pour tous, gratuit."
+    },
+    "top10": {
+      "title": "Top 10 : la liste de foot du jour à compléter | VerveQ",
+      "description": "Une liste de foot par jour : trouve les dix noms. Buteurs, classements, vainqueurs de coupes et de trophées. Trois erreurs et c'est fini. Gratuit."
     }
   },
   "app": {

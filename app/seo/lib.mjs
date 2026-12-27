@@ -158,6 +158,7 @@ const FOOTER_LINKS = [
   { href: "/games/forgotten-club/", label: "Forgotten Club" },
   { href: "/games/whos-older/", label: "Who's Older?" },
   { href: "/games/missing-letters/", label: "Missing Letters" },
+  { href: "/games/football-top-10/", label: "Football top 10 quiz" },
   { href: "/games/daily-football-quiz/", label: "Daily football quiz" },
   { href: "/games/football-grid/", label: "Football grid" },
   { href: "/games/career-path/", label: "Guess the footballer" },

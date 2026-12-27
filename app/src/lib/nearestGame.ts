@@ -7,6 +7,7 @@ const GAMES: Record<string, readonly string[]> = {
   "/missing-letters": ["letters", "missingletters", "lettres", "letras", "names"],
   "/whos-older": ["older", "whosolder", "whoisolder"],
   "/forgotten-club": ["forgotten", "forgottenclub", "club", "clubs"],
+  "/top-10": ["topten", "tenable", "tenball", "tenaball"],
   "/career-path": ["career", "careerpath", "carriere", "carrera", "trayectoria"],
   "/daily": ["dailyquiz", "quizzes"],
   "/daily-survival": ["dailysurvival", "survive"],
