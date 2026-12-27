@@ -7,12 +7,19 @@
  * whoever came back after a release opened the previous one, and got the new
  * one only on the visit after that.
  *
+ * A tab the browser put to sleep and opens again asks for whatever copy the
+ * browser still has, however old ("force-cache"): a player on Android came
+ * back three times to the version of hours before (27 December). That one is
+ * asked for anew as well, by its address: Chrome has already fetched that old
+ * copy itself, and gives it back to whoever passes its own request on.
+ *
  * Both functions are written into sw.js as text (vite.config.ts): they can
  * use nothing from outside themselves.
  */
 export async function freshPage({ request }: { request: Request }): Promise<Response> {
   const { caches } = globalThis as unknown as { caches: { match(url: string, how: { ignoreSearch: boolean }): Promise<Response | undefined> } };
-  const network = fetch(request);
+  const anew = { cache: "no-cache", mode: "same-origin", credentials: "include", redirect: "manual" } as RequestInit;
+  const network = request.cache === "force-cache" ? fetch(request.url, { ...anew, headers: request.headers }) : fetch(request);
   try {
     return await Promise.race([
       network,

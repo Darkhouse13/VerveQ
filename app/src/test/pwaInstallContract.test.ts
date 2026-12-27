@@ -260,6 +260,18 @@ describe("a page of the app, answered by the service worker", () => {
     expect(await answer(Promise.resolve(newest))).toBe(newest);
   });
 
+  it("is asked for anew when the browser opens a sleeping tab again", async () => {
+    const asked: unknown[] = [];
+    vi.stubGlobal("fetch", async (what: Request | string, how?: RequestInit) => {
+      asked.push([typeof what, how?.cache]);
+      return new Response("newest");
+    });
+    vi.stubGlobal("caches", { match: async () => saved });
+    await freshPage({ request: new Request("https://verveq.com/home", { cache: "force-cache" }) });
+    await freshPage({ request: new Request("https://verveq.com/home") });
+    expect(asked).toEqual([["string", "no-cache"], ["object", undefined]]);
+  });
+
   it("is the saved one offline", async () => {
     expect(await answer(Promise.reject(new TypeError("offline")))).toBe(saved);
   });
