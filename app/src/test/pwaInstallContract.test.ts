@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appPageMatcher, freshPage } from "@/lib/freshPage";
-import { bringForward, forwardScript, type ForwardEvent, type ForwardWorker } from "@/lib/bringForward";
+import { bringForward, forwardScript, type ForwardEvent, type ForwardFetch, type ForwardWorker } from "@/lib/bringForward";
 import {
   armInstallPromptCapture,
   getDeferredInstallPrompt,
@@ -295,6 +295,19 @@ describe("someone back with a version saved before 26 December", () => {
     vi.useFakeTimers();
     const on: Record<string, (event: ForwardEvent) => void> = {};
     const opened: string[] = [];
+    const told: unknown[] = [];
+    const answers: string[] = [];
+    // The browser asking the worker for a page; undefined = Workbox answers it.
+    const ask = (url: string) => {
+      let answer: Response | undefined;
+      const e: ForwardFetch = {
+        request: { mode: "navigate", url },
+        respondWith: (a) => void (answer = a),
+        stopImmediatePropagation: () => {},
+      };
+      (on.fetch as unknown as (event: ForwardFetch) => void)(e);
+      return answer;
+    };
     // Workbox asks both events to wait for work that takes 20 seconds here.
     const held: Promise<unknown>[] = [];
     const event = () => {
@@ -303,7 +316,7 @@ describe("someone back with a version saved before 26 December", () => {
     };
     const askToWait = (e: ForwardEvent) => e.waitUntil(new Promise((done) => setTimeout(done, 20_000)));
     const worker: ForwardWorker = {
-      addEventListener: (type, then) => void (on[type] = then),
+      addEventListener: (type: string, then: unknown) => void (on[type] = then as (event: ForwardEvent) => void),
       caches: {
         keys: async () => ["verveq-fonts", "workbox-precache-v2-https://verveq.com/"],
         open: async (name) => ({
@@ -316,7 +329,12 @@ describe("someone back with a version saved before 26 December", () => {
           {
             url: o.url ?? "https://verveq.com/missing-letters?ref=x",
             visibilityState: o.shown ?? "visible",
-            navigate: async (url) => void opened.push(url),
+            navigate: async (url) => {
+              opened.push(url);
+              answers.push((await ask(url)?.text()) ?? "Workbox");
+              answers.push((await ask(url)?.text()) ?? "Workbox");
+            },
+            postMessage: (message) => void told.push(message),
           },
         ],
       },
@@ -331,13 +349,40 @@ describe("someone back with a version saved before 26 December", () => {
       void held.at(-1)!.then(() => free++);
       await vi.advanceTimersByTimeAsync(type === "install" ? (o.took ?? 300) : 10);
     }
-    return { opened, waited: free < 2 };
+    return { opened, waited: free < 2, told, answers };
   };
   afterEach(() => vi.useRealTimers());
 
   it("gets the page again, new, when it is ready soon", async () => {
     expect(bringForward).toBeTypeOf("function");
-    expect(await visit()).toEqual({ opened: ["https://verveq.com/missing-letters?ref=x"], waited: false });
+    expect(await visit()).toMatchObject({ opened: ["https://verveq.com/missing-letters?ref=x"], waited: false });
+  });
+
+  it("goes on where the player is now, not where they came in", async () => {
+    const { answers } = await visit({ url: "https://verveq.com/home" });
+    expect(answers[1]).toBe("Workbox"); // only once: the page after it is the real one
+    const go = (tab: object, referrer = "", href = "https://verveq.com/home") => {
+      const replaced: string[] = [];
+      const location = { origin: "https://verveq.com", href, replace: (to: string) => void replaced.push(to) };
+      const script = answers[0].match(/<script>([^]*)<\/script>/)![1];
+      new Function("window", "document", "location", script)(tab, { referrer }, location);
+      return replaced;
+    };
+    const chrome = { navigation: { activation: { from: { url: "https://verveq.com/older?day=1#x" } } } };
+    expect(go(chrome, "https://verveq.com/sw.js")).toEqual(["https://verveq.com/older?day=1&ref=reopened"]);
+    const olderChrome = { navigation: { currentEntry: { index: 1 }, entries: () => [{ url: "https://verveq.com/older" }, {}] } };
+    expect(go(olderChrome, "https://verveq.com/sw.js")).toEqual(["https://verveq.com/older?ref=reopened"]);
+    expect(go({}, "https://verveq.com/older")).toEqual(["https://verveq.com/older?ref=reopened"]); // Safari
+    // A ref it came with stays.
+    expect(go({}, "https://verveq.com/older?c=a&ref=x")).toEqual(["https://verveq.com/older?c=a&ref=x"]);
+    // Nothing known, or not ours: the page the browser named.
+    for (const from of ["", "https://verveq.com/sw.js", "https://www.google.com/"]) {
+      expect(go({}, from, "https://verveq.com/home#a")).toEqual(["https://verveq.com/home?ref=reopened"]);
+    }
+  });
+
+  it("does not come back old with the Back button: the browser drops a page a worker writes to", async () => {
+    expect((await visit()).told).toHaveLength(1);
   });
 
   it("is left alone once a game may be on, on a page of its own, or behind another tab", async () => {
@@ -347,6 +392,6 @@ describe("someone back with a version saved before 26 December", () => {
   });
 
   it("happens once: a version that saves no home page is never opened again", async () => {
-    expect(await visit({ savedHome: false })).toEqual({ opened: [], waited: true });
+    expect(await visit({ savedHome: false })).toMatchObject({ opened: [], waited: true, told: [] });
   });
 });

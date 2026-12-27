@@ -268,6 +268,9 @@ Carrying a daily streak to another browser without an email
 `/older|/letters|/forgotten?st=<token>&ref=streak_link`; the token never reaches a
 pageview (`scrubSearch`), so arrivals show as `ref=streak_link`.
 
+`ref=reopened` = someone back with a version saved before 26 December, whose page the new service worker
+opened again where they were (`lib/bringForward.ts`). Not an arrival: leave it out of reel counts.
+
 | Event | Fires when | Properties |
 | --- | --- | --- |
 | `daily_streak_link_created` | "Copy link" mints a token (Instagram in-app browser only) | `game`, `streak`, `copied` (false = the clipboard refused and the link was shown to copy by hand) |
