@@ -28,6 +28,7 @@ import {
   startRun,
   completeRun,
   abandonRun,
+  resumeRun,
   noteQuestionAnswered,
 } from "@/lib/gameAnalytics";
 import { countryName } from "@/lib/countryName";
@@ -333,6 +334,7 @@ export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: str
       );
       const played = live?.cells.filter((cell) => cell.correct !== undefined) ?? [];
       if (!live || live.status !== "active" || played.length === 0) return false;
+      resumeRun(live._id, "verve-grid", played.length);
       setSessionId(live._id);
       setRows(live.rows as GridAxis[]);
       setCols(live.cols as GridAxis[]);

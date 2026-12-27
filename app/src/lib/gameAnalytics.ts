@@ -72,6 +72,10 @@ type RunState = {
   startedAtMs: number;
   questionsAnswered: number;
   ended: boolean;
+  /** Ended by leaving, not by finishing: when. It can be picked up again. */
+  leftAtMs?: number;
+  /** Picked up again after leaving, or after the page was loaded anew. */
+  resumed?: true;
 };
 
 const runs = new Map<string, RunState>();
@@ -115,7 +119,9 @@ export function startRun(
   mode: GameMode,
   opts: { accountState: AccountState; startTrigger?: StartTrigger },
 ): void {
-  if (!sessionId || runs.has(sessionId)) return;
+  if (!sessionId) return;
+  // The same session after leaving it: the same game, picked up again.
+  if (runs.has(sessionId)) return resumeRun(sessionId, mode);
 
   // A tab can only hold one live game, so a NEW session means any run still
   // open was left behind — report it rather than leaking it, or it would sit
@@ -149,6 +155,47 @@ export function startRun(
     // How many still play over the still picture (no 3D, or a slow connection).
     look: attic.in3d() ? "3d" : "still",
     ...(!attic.in3d() && { flat_why: whyFlat() }),
+  });
+}
+
+/**
+ * The player is back in a game they had left: they went elsewhere in the app
+ * and returned, or the page was loaded anew (phones do that by themselves).
+ * Without this its finish was never counted and it stayed on the books as
+ * abandoned. Silent for a run that is still open or already finished, so a
+ * screen may call it whenever the server hands back a run in progress.
+ */
+export function resumeRun(
+  sessionId: string | null | undefined,
+  mode: GameMode,
+  answered = 0,
+): void {
+  if (!sessionId) return;
+  const run = runs.get(sessionId);
+  if (run && run.leftAtMs === undefined) return;
+  for (const [id, other] of runs) if (!other.ended) abandonRun(id);
+  if (run) {
+    // The time away is not time played.
+    run.startedAtMs += Date.now() - (run.leftAtMs ?? 0);
+    run.leftAtMs = undefined;
+    run.ended = false;
+    run.resumed = true;
+  } else {
+    anyRunStarted = true;
+    runs.set(sessionId, {
+      mode,
+      startedAtMs: Date.now(),
+      questionsAnswered: answered,
+      ended: false,
+      resumed: true,
+    });
+    evictOldest();
+  }
+  attic.between(false);
+  track("game_resumed", {
+    mode,
+    questions_answered_before: run ? run.questionsAnswered : answered,
+    same_visit: run !== undefined,
   });
 }
 
@@ -191,6 +238,8 @@ export function completeRun(
     questions_answered: opts.questionsAnswered ?? run.questionsAnswered,
     duration_seconds: Math.round((Date.now() - run.startedAtMs) / 1000),
     result: opts.result,
+    // Its duration may leave out what was played before the page was reloaded.
+    ...(run.resumed && { resumed: true }),
   });
 }
 
@@ -203,6 +252,7 @@ export function abandonRun(sessionId: string | null | undefined): void {
   const run = sessionId ? runs.get(sessionId) : undefined;
   if (!run || run.ended) return;
   run.ended = true;
+  run.leftAtMs = Date.now();
   track("game_abandoned", {
     mode: run.mode,
     questions_answered_before_exit: run.questionsAnswered,
@@ -237,16 +287,27 @@ export function hasAnyRunStarted(): boolean {
  */
 export function armExitAbandonReporting(): void {
   if (typeof window === "undefined") return;
+  let closed: string[] = [];
   window.addEventListener("pagehide", () => {
-    for (const [, run] of runs) {
+    closed = [];
+    for (const [id, run] of runs) {
       if (run.ended) continue;
+      closed.push(id);
       run.ended = true;
+      run.leftAtMs = Date.now();
       trackOnExit("game_abandoned", {
         mode: run.mode,
         questions_answered_before_exit: run.questionsAnswered,
         exit_signal: "pagehide",
       });
     }
+  });
+  // "Back" can bring the page back exactly as it was, mid-game: no screen
+  // starts over, so nobody else would say that the game goes on.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    for (const id of closed) resumeRun(id, runs.get(id)?.mode ?? "quiz");
+    closed = [];
   });
 }
 

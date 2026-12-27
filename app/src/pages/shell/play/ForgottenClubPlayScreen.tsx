@@ -59,7 +59,7 @@ import { useStreakLinkClaim } from "@/hooks/useStreakLinkClaim";
 import { useAuth } from "@/contexts/AuthContext";
 import { attic, slowConnection } from "@/lib/attic";
 import { OFFER_FLAT_MS, whenTooLong } from "@/lib/atticWait";
-import { abandonRun, completeRun, noteQuestionAnswered, startRun } from "@/lib/gameAnalytics";
+import { abandonRun, completeRun, noteQuestionAnswered, resumeRun, startRun } from "@/lib/gameAnalytics";
 import { FORGOTTEN_ROUNDS, QUESTION_MS } from "../../../../convex/lib/forgottenClub";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -547,6 +547,9 @@ export default function ForgottenClubPlayScreen() {
       }
       keepSent(null);
       if (!mounted.current) return;
+      if (session?.status === "active") {
+        resumeRun(session.sessionId, n.past ? "forgotten-club-challenge" : "forgotten-club", session.roundIndex);
+      }
       if (session?.question) {
         // His clock is already running: ask now, in front of the flat stage;
         // the stadium joins at the next player.

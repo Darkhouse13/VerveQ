@@ -67,6 +67,7 @@ import {
   noteQuestionAnswered,
   completeRun,
   abandonRun,
+  resumeRun,
 } from "@/lib/gameAnalytics";
 import { cn } from "@/lib/utils";
 import { api } from "../../../../convex/_generated/api";
@@ -211,12 +212,14 @@ export default function WhosOlderPlayScreen() {
     setStatus("loading");
     try {
       const res = await startDailyMut({});
-      // Only a freshly minted daily is a game start; resuming or re-opening a
-      // finished one mints nothing and stays silent.
+      // Only a freshly minted daily is a game start. One still open is picked
+      // up again; re-opening a finished one stays silent.
       if (res.created) {
         startRun(res.session.sessionId, "whos-older", {
           accountState: accountStateRef.current,
         });
+      } else if (res.session.status === "active") {
+        resumeRun(res.session.sessionId, "whos-older", res.session.roundIndex);
       }
       setView(res.session);
       setReveal(null);
@@ -237,6 +240,8 @@ export default function WhosOlderPlayScreen() {
           startRun(res.session.sessionId, "whos-older-challenge", {
             accountState: accountStateRef.current,
           });
+        } else if (res.session.status === "active") {
+          resumeRun(res.session.sessionId, "whos-older-challenge", res.session.roundIndex);
         }
         setView(res.session);
         setReveal(null);

@@ -59,6 +59,7 @@ import {
   noteQuestionAnswered,
   completeRun,
   abandonRun,
+  resumeRun,
 } from "@/lib/gameAnalytics";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -306,13 +307,13 @@ function SurvivalRun({
           // attempt per UTC day, so counting a start here would report more
           // daily games than the server can create — a refresh loop could
           // invent them without end. The earlier load already reported this
-          // attempt's start; leaving the run unregistered means the registry
-          // no-ops its completion and its abandon too, which is the honest
-          // trade: silence for a run this page load did not begin.
+          // attempt's start; this one says that it is being played again.
           if (!data.resumed) {
             startRun(data.sessionId, "daily-survival", {
               accountState: accountStateRef.current,
             });
+          } else {
+            resumeRun(data.sessionId, "daily-survival", "correctCount" in data ? data.correctCount : 0);
           }
           setSessionId(data.sessionId);
           setLives(data.lives);

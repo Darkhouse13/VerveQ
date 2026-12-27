@@ -42,6 +42,7 @@ import {
   noteQuestionAnswered,
   completeRun,
   abandonRun,
+  resumeRun,
 } from "@/lib/gameAnalytics";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -223,6 +224,7 @@ export default function HigherLowerPlayScreen() {
         START_SESSION_TIMEOUT_MS,
       );
       if (!live || live.status !== "active" || live.score === 0) return false;
+      resumeRun(live._id, "higher-lower", live.score);
       setSessionId(live._id);
       setStatKey(live.currentStatKey);
       setContext(live.currentContext);

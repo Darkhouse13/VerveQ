@@ -26,6 +26,7 @@ import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   startRun,
+  resumeRun,
   completeRun,
   abandonRun,
   noteQuestionAnswered,
@@ -161,7 +162,8 @@ export function useDailyQuiz(
         }
         // A game genuinely began — the server minted the attempt, and the
         // attempt IS this mode's session (there is no quizSession here).
-        startRun(aid, "daily", { accountState: accountStateRef.current });
+        if (resumeAt > 0) resumeRun(aid, "daily", resumeAt);
+        else startRun(aid, "daily", { accountState: accountStateRef.current });
         setAttemptId(aid);
         setLoading(false);
         startTime.current = Date.now();

@@ -50,6 +50,7 @@ evidence that a game exists. A navigation that mints no session is silent.
 | `game_started` | a session mutation **resolves** with an id | `mode`, `entry_source`, `is_authenticated`, `account_state`, `start_trigger`, `look` (`3d` / `still`), and `flat_why` where it is `still` |
 | `game_completed` | a real terminal state with a real outcome | `mode`, `score`, `questions_answered`, `duration_seconds`, `result` |
 | `game_abandoned` | left mid-game (unmount, or `pagehide`) | `mode`, `questions_answered_before_exit`, and `exit_signal` **on the `pagehide` path only** |
+| `game_resumed` | (from 27 Dec 2026) the player is back in a game they had left, or the page was loaded anew mid-game; its finish then counts, with `resumed: true` | `mode`, `questions_answered_before`, `same_visit` (`false`: the page was loaded anew) |
 | `perf_vitals` | when the page is hidden or closed, up to 4 times where something new was measured (before 26 Dec 2026: on `pagehide` only, which missed 78% of iPhone players). Each covers the whole visit: **read the last `report` per `page`** | `worst_inp_ms`, `high_inp_count` (interactions >200ms), `interaction_count`, `long_task_count`, `long_task_total_ms`, `device_memory_gb`, `cpu_cores`, `connection_type`; for the 3D `room`, `room_why`, `room_for` (a game or `home`: what it was made ready for first), `room_one_by_one` (the driver makes effects only while the page stands still), `room_*_ms` — field responsiveness data (`app/src/lib/perfVitals.ts`); no per-interaction events, no PII |
 
 `start_trigger` is load-bearing. **Every mode provisions its session in a mount
@@ -465,7 +466,9 @@ Verified 2026-07-15 by `scripts/analyticsVerificationPass.mjs` against dev
   verve-grid, daily (all `usernameOnly`).
 - `game_completed` vs `game_abandoned` are **distinguishable**: completion
   carries `score` / `questions_answered` / `duration_seconds` / `result`; abandon
-  carries `questions_answered_before_exit`; never both.
+  carries `questions_answered_before_exit`; both only with a `game_resumed`
+  between them. Unfinished games = `game_started` minus `game_completed`. Before 27 Dec 2026 a finish after coming back was never
+  counted, so older completion rates are too low.
 - Route changes produce **silence** (`game_started=0`, `game_completed=0`,
   `pageviews=1`) — against a backend proven in the same run to serve real games.
 - Tab-close abandons arrive via `pagehide` + `sendBeacon`.

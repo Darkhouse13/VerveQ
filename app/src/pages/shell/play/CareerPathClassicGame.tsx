@@ -48,7 +48,7 @@ import {
   readColdSource,
 } from "@/lib/coldSession";
 import { useAuth } from "@/contexts/AuthContext";
-import { startRun, completeRun, abandonRun } from "@/lib/gameAnalytics";
+import { startRun, resumeRun, completeRun, abandonRun } from "@/lib/gameAnalytics";
 import { shareCareerPathResult } from "@/lib/careerPathShare";
 
 const SUPPORTED_CAREER_PATH_SPORTS = new Set(["football"]);
@@ -226,6 +226,7 @@ export default function CareerPathClassicGame() {
         START_CHALLENGE_TIMEOUT_MS,
       );
       if (!live || live.status !== "active" || live.expiresAt < Date.now()) return false;
+      resumeRun(live._id, "career-path");
       setSessionId(live._id);
       setClubs(live.clubs);
       setScore(live.score);

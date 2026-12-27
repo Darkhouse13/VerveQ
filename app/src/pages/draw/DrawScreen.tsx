@@ -43,7 +43,7 @@ import { RoundView } from "@/components/draw/RoundView";
 import { ResultStage } from "@/components/draw/ResultStage";
 import { useDrawT, type DrawT } from "@/components/draw/drawI18n";
 import "@/components/draw/draw.css";
-import { abandonRun, completeRun, noteQuestionAnswered, startRun } from "@/lib/gameAnalytics";
+import { abandonRun, completeRun, noteQuestionAnswered, resumeRun, startRun } from "@/lib/gameAnalytics";
 import type { AccountState } from "@/contexts/AuthContext";
 
 type Stage = "loading" | "entry" | "play" | "result" | "error";
@@ -187,7 +187,8 @@ export function DrawExperience({ api, revealMs = 1, accountState, nextToday }: D
       // One board per day, so the board number keys the run.
       if (v.phase !== "done" && account.current) {
         runKeyRef.current = `draw-${v.boardNumber}`;
-        startRun(runKeyRef.current, "draw", { accountState: account.current, startTrigger: "user_action" });
+        if (v.rounds.length > 0) resumeRun(runKeyRef.current, "draw", v.rounds.length);
+        else startRun(runKeyRef.current, "draw", { accountState: account.current, startTrigger: "user_action" });
       }
       if (v.phase === "done") {
         await loadResult();

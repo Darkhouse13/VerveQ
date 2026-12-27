@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const trackMock = vi.hoisted(() => vi.fn());
-vi.mock("../lib/analytics", () => ({ track: trackMock }));
+vi.mock("../lib/analytics", () => ({ track: trackMock, trackOnExit: trackMock }));
 
 import {
   __resetRunsForTest,
   abandonRun,
+  armExitAbandonReporting,
   completeRun,
   hasRunInProgress,
   isRealIdentity,
   noteQuestionAnswered,
+  resumeRun,
   startRun,
 } from "../lib/gameAnalytics";
 import { classifyEntrySource } from "../lib/entrySource";
@@ -189,6 +191,74 @@ describe("completed vs abandoned are distinguishable and mutually exclusive", ()
     expect(hasRunInProgress()).toBe(true);
     completeRun("sess_1", {});
     expect(hasRunInProgress()).toBe(false);
+  });
+});
+
+describe("a game left and picked up again is one game", () => {
+  it("counts the finish of a run the player went back to", () => {
+    startRun("sess_1", "verve-grid", { accountState: "fullAccount" });
+    noteQuestionAnswered("sess_1");
+    abandonRun("sess_1");
+    expect(hasRunInProgress()).toBe(false);
+
+    resumeRun("sess_1", "verve-grid", 1);
+    expect(lastPayload()).toEqual({ mode: "verve-grid", questions_answered_before: 1, same_visit: true });
+    expect(hasRunInProgress()).toBe(true);
+    noteQuestionAnswered("sess_1");
+    completeRun("sess_1", { score: 8 });
+
+    expect(eventNames()).toEqual(["game_started", "game_abandoned", "game_resumed", "game_completed"]);
+    expect(lastPayload()).toMatchObject({ score: 8, questions_answered: 2, resumed: true });
+  });
+
+  it("counts the finish of a run begun before the page was loaded anew", () => {
+    resumeRun("sess_1", "missing-letters", 4);
+    noteQuestionAnswered("sess_1");
+    completeRun("sess_1", { score: 9 });
+    expect(eventNames()).toEqual(["game_resumed", "game_completed"]);
+    expect(lastPayload()).toMatchObject({ questions_answered: 5, resumed: true });
+  });
+
+  it("starting the same session again after leaving it picks it up", () => {
+    startRun("draw-12", "draw", { accountState: "fullAccount" });
+    abandonRun("draw-12");
+    startRun("draw-12", "draw", { accountState: "fullAccount" });
+    expect(eventNames()).toEqual(["game_started", "game_abandoned", "game_resumed"]);
+  });
+
+  it("stays silent while the run is open, and once it is finished", () => {
+    startRun("sess_1", "daily", { accountState: "fullAccount" });
+    resumeRun("sess_1", "daily", 0);
+    completeRun("sess_1", { score: 3 });
+    resumeRun("sess_1", "daily", 0);
+    abandonRun("sess_1");
+    expect(eventNames()).toEqual(["game_started", "game_completed"]);
+  });
+
+  it("the time away is not time played", () => {
+    vi.useFakeTimers();
+    try {
+      startRun("sess_1", "daily", { accountState: "fullAccount" });
+      vi.advanceTimersByTime(10_000);
+      abandonRun("sess_1");
+      vi.advanceTimersByTime(600_000);
+      resumeRun("sess_1", "daily", 0);
+      vi.advanceTimersByTime(5_000);
+      completeRun("sess_1", {});
+      expect(lastPayload()?.duration_seconds).toBe(15);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a page brought back by the browser goes on with the game it had", () => {
+    armExitAbandonReporting();
+    startRun("sess_1", "higher-lower", { accountState: "fullAccount" });
+    window.dispatchEvent(new Event("pagehide"));
+    expect(hasRunInProgress()).toBe(false);
+    window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    completeRun("sess_1", { score: 6 });
+    expect(lastPayload()).toMatchObject({ mode: "higher-lower", score: 6, resumed: true });
   });
 });
 

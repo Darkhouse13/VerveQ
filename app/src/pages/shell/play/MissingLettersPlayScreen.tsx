@@ -68,6 +68,7 @@ import {
   noteQuestionAnswered,
   completeRun,
   abandonRun,
+  resumeRun,
 } from "@/lib/gameAnalytics";
 import { boardLines } from "@/components/shell/play/attic/boardLines";
 import { cn } from "@/lib/utils";
@@ -196,12 +197,14 @@ export default function MissingLettersPlayScreen() {
     setStatus("loading");
     try {
       const res = await startDailyMut({});
-      // Only a freshly minted daily is a game start; resuming or re-opening a
-      // finished one mints nothing and stays silent.
+      // Only a freshly minted daily is a game start. One still open is picked
+      // up again; re-opening a finished one stays silent.
       if (res.created) {
         startRun(res.session.sessionId, "missing-letters", {
           accountState: accountStateRef.current,
         });
+      } else if (res.session.status === "active") {
+        resumeRun(res.session.sessionId, "missing-letters", res.session.roundIndex);
       }
       setView(res.session);
       setReveal(null);
@@ -222,6 +225,8 @@ export default function MissingLettersPlayScreen() {
           startRun(res.session.sessionId, "missing-letters-challenge", {
             accountState: accountStateRef.current,
           });
+        } else if (res.session.status === "active") {
+          resumeRun(res.session.sessionId, "missing-letters-challenge", res.session.roundIndex);
         }
         setView(res.session);
         setReveal(null);

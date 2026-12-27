@@ -28,6 +28,7 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ accountState: "anon
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/gameAnalytics", () => ({
   startRun: vi.fn(),
+  resumeRun: vi.fn(),
   noteQuestionAnswered: vi.fn(),
   completeRun: vi.fn(),
   abandonRun: vi.fn(),
