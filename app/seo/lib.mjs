@@ -110,17 +110,20 @@ export function stripTags(html) {
 export const langTag = (lang) => (lang === "pt" ? "pt-BR" : lang);
 
 /**
- * Club lists ("who played for A and B"), kept out of Google alone since this day.
+ * Club lists ("who played for A and B") and past days' quizzes, kept out of
+ * Google alone since this day.
  *
  * On 26 November 2026, two days into a Google core update, every page of ours
  * but the front page went from some fifteen visits a day to none. Until then
  * the club lists had brought 186 people in seventeen days and 4 of them played;
  * the game pages 98, and 51. Lists made from data were 659 of the 1,075 pages
- * offered. Bing still sends readers to them, so for Bing nothing changes, and
+ * offered. Another 208 were one past day's quiz each: four fifths of their
+ * words stand on other pages of ours, and in ten weeks two people came to them
+ * from Google. Bing still sends readers to them, so for Bing nothing changes, and
  * they stay in the sitemap: Google has to read a page again to let go of it.
  */
 export const NOT_FOR_GOOGLE_SINCE = "2026-12-28";
-export const notForGoogle = (path) => /^\/(who-played-for|fr\/joueurs|es\/jugadores)\//.test(path);
+export const notForGoogle = (path) => /^\/(who-played-for|fr\/joueurs|es\/jugadores)\/|\/\d{4}-\d\d-\d\d\/$/.test(path);
 
 /** The site-wide <head> block for one page. */
 export function renderHead(page) {

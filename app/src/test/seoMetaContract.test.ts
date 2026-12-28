@@ -231,7 +231,7 @@ describe("generated static surface", () => {
 
   it("indexes only quiz days whose content is mostly new", () => {
     const days = pages.filter((p) => /^\/football-quiz\/\d{4}-/.test(p));
-    const noindexed = days.filter((p) => html(p).includes('content="noindex, follow"'));
+    const noindexed = days.filter((p) => html(p).includes('<meta name="robots" content="noindex, follow"'));
     expect(noindexed.length).toBeGreaterThan(0);
     expect(noindexed.length).toBeLessThan(days.length);
   });
@@ -328,16 +328,19 @@ describe("sitemap ↔ generated pages", () => {
     locs = [...read(path.join(dist, "sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   });
 
-  it("keeps the club lists out of Google and nothing else, and leaves them to Bing", () => {
+  it("keeps club lists and past days out of Google and nothing else, and leaves them to Bing", () => {
     let lists = 0;
     for (const p of pages) {
-      const list = /^\/(who-played-for|fr\/joueurs|es\/jugadores)\//.test(p);
+      const list = /^\/(who-played-for|fr\/joueurs|es\/jugadores)\/|\/\d{4}-\d\d-\d\d\/$/.test(p);
       const page = html(p);
       expect(page.includes('<meta name="googlebot" content="noindex, follow" />'), p).toBe(list);
       if (list && !page.includes('<meta name="robots" content="noindex')) lists++;
     }
     expect(lists).toBeGreaterThan(500);
-    expect(pages.length - lists).toBeGreaterThan(300);
+    // What Google is asked to judge us on: the games, the quiz subjects, the career sets.
+    const left = pages.filter((p) => !/name="(robots|googlebot)" content="noindex/.test(html(p)));
+    expect(left.length).toBeGreaterThan(150);
+    expect(left.filter((p) => /\/(games|jeux|juegos|jogos)\/./.test(p)).length).toBeGreaterThan(40);
   });
 
   it("lists only non-www, absolute URLs", () => {
