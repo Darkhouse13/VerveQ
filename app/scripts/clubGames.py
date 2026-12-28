@@ -65,7 +65,9 @@ for i,b in enumerate(ch(sorted({x[0] for r in tables.values() for x in r if x[0]
     if i%10==9: json.dump(L,open(F,'w')); print(len(L),'clubs',flush=True)
 json.dump(L,open(F,'w'))
 OURS={c[0] for p in P for c in p[2]}
-PAGED={k for k,v in collections.Counter(c[0] for p in P for c in p[2]).items() if v>=25}
+# Counted over everybody we have, not only the players read here: Inter Miami's 28 came out as under 25, and Casemiro was left out.
+COUNT="""import('./seo/data.mjs').then(({loadPlayers})=>{const n={};for(const p of loadPlayers().players)for(const c of p.clubs)if(!c.wiki)n[c.qid]=(n[c.qid]??0)+1;console.log(JSON.stringify(n))})"""
+PAGED={k for k,v in json.loads(subprocess.run(['node','--input-type=module','-e',COUNT],capture_output=True,text=True,check=True).stdout).items() if v>=25}
 HELD={f"{x['qid']}|{x['clubQid']}" for x in json.load(open('seo/heldBack.json'))['facts']}; N={}
 plain=lambda x:sorted(set(norm(x))-{'fc','cf','afc','sc','ac','bc','the','football','club','de','futbol','calcio'})
 def is_club(x,cq,cn):

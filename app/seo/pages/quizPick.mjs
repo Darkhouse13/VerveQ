@@ -9,10 +9,9 @@
  */
 import { cta, esc } from "../lib.mjs";
 
-/** The note after the answer, without the answer said again: "Ben White: right-back" after "Ben White.", "This badge belongs to Arsenal." after "Arsenal." */
+/** The note after the answer, without the answer said again: "Ben White: right-back" after "Ben White." */
 export function noteFor(q) {
   const note = q.explanation ?? "";
-  if (q.category === "badge_identification") return "";
   const rest = note.startsWith(q.correctAnswer) && note.slice(q.correctAnswer.length).match(/^ ?: (.+)$/s);
   return rest ? rest[1][0].toUpperCase() + rest[1].slice(1) : note;
 }

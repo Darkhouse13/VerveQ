@@ -92,7 +92,7 @@ describe("easy, medium and hard", () => {
   it("does not say the answer twice", () => {
     expect(noteFor({ correctAnswer: "Ben White", explanation: "Ben White: right-back, England. One of his clubs: Arsenal." })).toBe("Right-back, England. One of his clubs: Arsenal.");
     expect(noteFor({ correctAnswer: "Ben White", explanation: "Ben White : arrière droit, Angleterre." })).toBe("Arrière droit, Angleterre.");
-    expect(noteFor({ correctAnswer: "Arsenal", category: "badge_identification", explanation: "This badge belongs to Arsenal." })).toBe("");
+    expect(noteFor({ correctAnswer: "Arsenal", category: "badge_identification", explanation: "London, England. Founded in 1886." })).toBe("London, England. Founded in 1886.");
     expect(noteFor({ correctAnswer: "Egypt", explanation: "Egypt have won seven." })).toBe("Egypt have won seven.");
   });
 });
