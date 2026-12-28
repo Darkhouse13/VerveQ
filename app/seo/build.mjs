@@ -23,7 +23,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORIGIN, esc, langTag, renderBody, renderHead } from "./lib.mjs";
+import { NOT_FOR_GOOGLE_SINCE, ORIGIN, esc, langTag, notForGoogle, renderBody, renderHead } from "./lib.mjs";
 import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
 import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
 import { careerQuestions } from "./pages/careerPick.mjs";
@@ -427,7 +427,9 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
     const day = p.path.match(/^\/football-quiz\/(\d{4}-\d{2}-\d{2})\/$/);
     // Only a date we can stand behind: search engines stop trusting a sitemap
     // that says everything changed today.
-    return { path: p.path, lastmod: day ? day[1] : (p.lastmod ?? (NIGHTLY.has(p.path) ? null : dates[p.path][1])) };
+    const lastmod = day ? day[1] : (p.lastmod ?? (NIGHTLY.has(p.path) ? null : dates[p.path][1]));
+    // What a page tells Google changed too, and Google should come and read it.
+    return { path: p.path, lastmod: notForGoogle(p.path) && !(lastmod > NOT_FOR_GOOGLE_SINCE) ? NOT_FOR_GOOGLE_SINCE : lastmod };
   });
   entries.push({ path: "/privacy", lastmod: null }, { path: "/terms", lastmod: null });
   writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml(entries));

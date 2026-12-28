@@ -277,9 +277,9 @@ describe("generated static surface", () => {
     for (const p of lists) {
       const h = html(p);
       const rows = (h.match(/<tr><td>/g) ?? []).length;
-      if (rows < 8 && !wanted.has(p)) expect(h, p).toContain('content="noindex, follow"');
+      if (rows < 8 && !wanted.has(p)) expect(h, p).toContain('<meta name="robots" content="noindex, follow"');
     }
-    expect(lists.filter((p) => !html(p).includes("noindex")).length).toBeGreaterThan(100);
+    expect(lists.filter((p) => !html(p).includes('<meta name="robots" content="noindex')).length).toBeGreaterThan(100);
   });
 
   it("dates only the pages whose content has a date", () => {
@@ -326,6 +326,18 @@ describe("sitemap ↔ generated pages", () => {
   let locs: string[] = [];
   beforeAll(() => {
     locs = [...read(path.join(dist, "sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  });
+
+  it("keeps the club lists out of Google and nothing else, and leaves them to Bing", () => {
+    let lists = 0;
+    for (const p of pages) {
+      const list = /^\/(who-played-for|fr\/joueurs|es\/jugadores)\//.test(p);
+      const page = html(p);
+      expect(page.includes('<meta name="googlebot" content="noindex, follow" />'), p).toBe(list);
+      if (list && !page.includes('<meta name="robots" content="noindex')) lists++;
+    }
+    expect(lists).toBeGreaterThan(500);
+    expect(pages.length - lists).toBeGreaterThan(300);
   });
 
   it("lists only non-www, absolute URLs", () => {

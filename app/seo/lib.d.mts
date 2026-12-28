@@ -11,3 +11,5 @@ export function renderBody(page: {
 
 /** Adds the way to a friends' room to a game page that opens with its hero; throws when it does not. */
 export function withFriends(body: string, lang: "en" | "fr" | "es" | "pt", subject?: "career_path"): string;
+export const NOT_FOR_GOOGLE_SINCE: string;
+export function notForGoogle(path: string): boolean;

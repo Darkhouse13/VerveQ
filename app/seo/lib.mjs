@@ -109,6 +109,19 @@ export function stripTags(html) {
 /** What a page says it is written in: our Portuguese is Brazil's. (hreflang stays "pt", for every country that speaks it.) */
 export const langTag = (lang) => (lang === "pt" ? "pt-BR" : lang);
 
+/**
+ * Club lists ("who played for A and B"), kept out of Google alone since this day.
+ *
+ * On 26 November 2026, two days into a Google core update, every page of ours
+ * but the front page went from some fifteen visits a day to none. Until then
+ * the club lists had brought 186 people in seventeen days and 4 of them played;
+ * the game pages 98, and 51. Lists made from data were 659 of the 1,075 pages
+ * offered. Bing still sends readers to them, so for Bing nothing changes, and
+ * they stay in the sitemap: Google has to read a page again to let go of it.
+ */
+export const NOT_FOR_GOOGLE_SINCE = "2026-12-28";
+export const notForGoogle = (path) => /^\/(who-played-for|fr\/joueurs|es\/jugadores)\//.test(path);
+
 /** The site-wide <head> block for one page. */
 export function renderHead(page) {
   const url = abs(page.path);
@@ -122,6 +135,7 @@ export function renderHead(page) {
   ];
   // Indexable pages allow large image previews (search thumbnails, Discover).
   lines.push(`<meta name="robots" content="${esc(page.robots ?? "max-image-preview:large")}" />`);
+  if (notForGoogle(page.path)) lines.push(`<meta name="googlebot" content="noindex, follow" />`);
   for (const alt of page.alternates ?? []) {
     lines.push(`<link rel="alternate" hreflang="${esc(alt.lang)}" href="${esc(abs(alt.path))}" />`);
   }
