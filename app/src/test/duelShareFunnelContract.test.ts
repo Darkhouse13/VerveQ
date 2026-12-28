@@ -2,10 +2,12 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 const authMock = vi.hoisted(() => ({
   getAuthUserId: vi.fn(async () => null as string | null),
+  getAuthSessionId: vi.fn(async () => null as string | null),
 }));
 
 vi.mock("@convex-dev/auth/server", () => ({
   getAuthUserId: authMock.getAuthUserId,
+  getAuthSessionId: authMock.getAuthSessionId,
   convexAuth: () => ({
     auth: {},
     signIn: () => {},
@@ -47,6 +49,7 @@ function handlerOf<T>(fn: T): (ctx: unknown, args: unknown) => Promise<unknown> 
 
 beforeEach(() => {
   authMock.getAuthUserId.mockReset();
+  authMock.getAuthSessionId.mockReset();
 });
 
 afterEach(() => {
@@ -649,6 +652,29 @@ describe("funnel event hooks", () => {
     };
     const result = await handlerOf(funnel.sessionHeartbeat)(ctx, {});
     expect(result).toEqual({ ok: true });
+  });
+
+  it.each([
+    ["29 days into the library's 30", 24 * 60 * 60 * 1000, true],
+    ["already moved today", 365 * 24 * 60 * 60 * 1000 - 60 * 60 * 1000, false],
+  ])("sessionHeartbeat starts the login's year over: %s", async (_when, left, moves) => {
+    authMock.getAuthUserId.mockResolvedValue("user_regular");
+    authMock.getAuthSessionId.mockResolvedValue("session_1");
+    const now = 10_000_000;
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    const patches: Array<{ id: string; patch: Record<string, unknown> }> = [];
+    const ctx = {
+      db: {
+        get: async (id: string) =>
+          id === "session_1" ? { _id: id, expirationTime: now + left } : { _id: id, lastSeenAt: now },
+        patch: async (id: string, patch: Record<string, unknown>) => {
+          patches.push({ id, patch });
+        },
+        query: () => ({ withIndex: () => ({ collect: async () => [] }) }),
+      },
+    };
+    await handlerOf(funnel.sessionHeartbeat)(ctx, {});
+    expect(patches).toEqual(moves ? [{ id: "session_1", patch: { expirationTime: now + 365 * 24 * 60 * 60 * 1000 } }] : []);
   });
 
   it("sessionHeartbeat fires defeated_player_return for a stale defeat mark", async () => {

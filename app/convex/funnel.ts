@@ -6,7 +6,8 @@ import {
 } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
-import { getAuthUserId } from "@convex-dev/auth/server";
+import { getAuthSessionId, getAuthUserId } from "@convex-dev/auth/server";
+import { LOGIN_LASTS_MS } from "./lib/loginLife";
 
 // ── Drop-Test funnel events ──
 // Insert-only instrumentation for the duel share loop. Four events:
@@ -182,8 +183,9 @@ export async function markDefeat(
 }
 
 // Called once per app load for signed-in users (AuthContext). Maintains
-// users.lastSeenAt (debounced) and converts pending defeat marks into a
-// defeated_player_return event once a new session starts.
+// users.lastSeenAt (debounced), starts the login's year over (once a day at
+// most), and converts pending defeat marks into a defeated_player_return event
+// once a new session starts.
 export const sessionHeartbeat = mutation({
   args: {},
   handler: async (ctx) => {
@@ -195,6 +197,12 @@ export const sessionHeartbeat = mutation({
     const now = Date.now();
     if (!user.lastSeenAt || now - user.lastSeenAt >= LAST_SEEN_MIN_INTERVAL_MS) {
       await ctx.db.patch(userId, { lastSeenAt: now });
+    }
+
+    const sessionId = await getAuthSessionId(ctx);
+    const login = sessionId && (await ctx.db.get(sessionId));
+    if (login && login.expirationTime < now + LOGIN_LASTS_MS - DAY_MS) {
+      await ctx.db.patch(login._id, { expirationTime: now + LOGIN_LASTS_MS });
     }
 
     const marks = await ctx.db

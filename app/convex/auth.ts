@@ -8,6 +8,7 @@ import {
   describePasswordReason,
 } from "./lib/passwordPolicy";
 import { getAnonymousOnboardingIpPermitParam } from "./anonymousOnboardingIp";
+import { LOGIN_LASTS_MS } from "./lib/loginLife";
 
 // Derive a username suggestion from an email address. Final uniqueness is
 // handled in users.ensureProfile after signUp; this helper only guarantees
@@ -22,6 +23,7 @@ function deriveUsernameFromEmail(email: string): string {
 }
 
 export const { auth, signIn, signOut, store } = convexAuth({
+  session: { totalDurationMs: LOGIN_LASTS_MS, inactiveDurationMs: LOGIN_LASTS_MS },
   providers: [
     ConvexCredentials({
       id: "anonymous",

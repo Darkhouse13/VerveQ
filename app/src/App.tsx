@@ -30,6 +30,7 @@ import { ShellGate } from "./components/shell/ShellGate";
 import { RouteMeta } from "./components/RouteMeta";
 import { OfflineNote } from "./components/OfflineNote";
 import { CarryOver } from "./components/CarryOver";
+import { KeepLogin } from "./components/KeepLogin";
 import { SeoPageHost, SeoRouteOutlet } from "./components/seo/SeoPageHost";
 import { isOnStaticPage } from "./lib/seoPages";
 import {
@@ -118,6 +119,7 @@ const AppRoutes = () => {
     <AuthProvider>
       <Sonner />
       <EarlyGuest />
+      <KeepLogin />
       <BrowserRouter
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >

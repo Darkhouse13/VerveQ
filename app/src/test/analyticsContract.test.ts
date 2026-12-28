@@ -78,8 +78,10 @@ describe("analytics fail-closed init", () => {
 describe("analytics wiring (source contract)", () => {
   it("main.tsx initializes analytics before first render", () => {
     const source = read("src/main.tsx");
-    expect(source).toContain('import { initAnalytics } from "./lib/analytics"');
-    expect(source).toContain("initAnalytics();");
+    expect(source).toMatch(/import \{ initAnalytics\b[^}]*\} from "\.\/lib\/analytics"/);
+    const starts = source.indexOf("\ninitAnalytics();");
+    expect(starts).toBeGreaterThan(-1);
+    expect(starts).toBeLessThan(source.indexOf("createRoot(document"));
   });
 
   it("App mounts AnalyticsPageviews inside the router", () => {

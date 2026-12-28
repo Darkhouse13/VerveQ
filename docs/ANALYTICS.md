@@ -291,6 +291,7 @@ opened again where they were (`lib/bringForward.ts`). Not an arrival: leave it o
 | --- | --- | --- |
 | `daily_streak_link_created` | "Copy link" mints a token (Instagram in-app browser only) | `game`, `streak`, `copied` (false = the clipboard refused and the link was shown to copy by hand) |
 | `daily_streak_link_claimed` | a `?st=` link's claim **resolves**, or the key a player brings along who leaves Instagram by its own menu (`?go=`, `src/lib/carryOver.ts`) | `via` (`copied_link` \| `open_in_browser` \| `instagram_menu`), `game` (absent when they landed on a page without a daily), `ok`, then `accounts` + `already_linked` + `carried` (one of today's dailies came along) on success or `reason` (`unknown` \| `signed_out` \| `expired` \| `used_up` \| `group_full` \| `elsewhere` = another network or phone) |
+| `login_brought_back` | the browser had lost the player's login and the second copy put it back (`app/src/lib/keepLogin.ts`, since 28 Dec 2026) | `at` (`opening` = as the page opened \| `playing` = under an open page, once per page) |
 
 #### Paid direct-to-builder entry (WKND-ENTRY)
 

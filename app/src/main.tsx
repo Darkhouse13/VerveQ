@@ -4,9 +4,10 @@ import { I18nextProvider } from "react-i18next";
 import App from "./App.tsx";
 import i18n from "./i18n";
 import { initSentry } from "./lib/sentry";
-import { initAnalytics } from "./lib/analytics";
+import { initAnalytics, track } from "./lib/analytics";
 import { armGa4 } from "./lib/ga4";
 import { readCarryKey } from "./lib/carryOver";
+import { bringBackLogin } from "./lib/keepLogin";
 import { prefetchEntryRoute } from "./lib/inkEntry";
 import { prefetchGuestPermit } from "./lib/guestPermit";
 import { captureEntrySource } from "./lib/entrySource";
@@ -19,6 +20,8 @@ import "./index.css";
 
 // A key from Instagram's address bar leaves the address before anything reports it.
 readCarryKey();
+// Before anything asks whether this browser is logged in.
+const loginWasLost = bringBackLogin();
 // Arms error capture now (errors are buffered) and loads the SDK after first
 // paint. No-op outside production builds that carry a DSN.
 initSentry();
@@ -26,6 +29,7 @@ initSentry();
 // VITE_POSTHOG_KEY. The SDK loads after first paint; events before then are
 // queued with their original timestamps. Pageviews: AnalyticsPageviews in App.
 initAnalytics();
+if (loginWasLost) track("login_brought_back", { at: "opening" });
 // GA4 for search/acquisition reporting, after first paint (lib/ga4.ts).
 armGa4();
 // Which door this visit came through, read from the FIRST url this tab saw —
