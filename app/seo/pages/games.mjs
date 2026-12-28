@@ -51,7 +51,7 @@ function gamePage({ slug, title, description, ogTitle, ogDescription, name, genr
     ogDescription,
     breadcrumbs: crumbs,
     jsonLd: [appLd({ name, path, description, genre }), breadcrumbLd(crumbs), faqLd(faqs)],
-    body: `${slug === "football-duels" ? body : withFriends(body, "en")}\n${faqSection(faqs)}`,
+    body: `${slug === "football-duels" ? body : withFriends(body, "en", slug === "career-path" ? "career_path" : undefined)}\n${faqSection(faqs)}`,
   };
 }
 
@@ -221,6 +221,7 @@ ${moreGames("career-path")}`,
         { q: "How many career paths are there?", a: "VerveQ has more than 1,300 career paths sourced from Wikidata, from Ballon d'Or winners to cult-hero journeymen, with current transfers included." },
         { q: "Is there a daily limit?", a: "No. Career Path is unlimited: when one player is done, the next is dealt straight away." },
         { q: "Do I need to spell the name perfectly?", a: "No. The answer check forgives typos and flags near misses, but there is no autocomplete. If the name will not come, Show 4 names gives you four to pick from, for fewer points." },
+        { q: "Can I play the career path game with friends?", a: 'Yes. <a href="/arena?ref=seo_friends&amp;subject=career_path">Open a room</a> and send the code. Everyone sees the same clubs and the same four names, with ten seconds to pick. A room holds up to five players and nobody needs an account.' },
         { q: "Is the career path game free?", a: "Yes. Career Path is free and playable instantly in your browser with no account." },
         { q: "Can I practise career paths with answers?", a: 'Yes. The <a href="/career-path-quiz/">career path quiz</a> section has sets of ten paths by club and difficulty. Tap a name to see if you are right.' },
       ],

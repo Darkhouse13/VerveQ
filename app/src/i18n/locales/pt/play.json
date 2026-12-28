@@ -311,6 +311,8 @@
     "submitFailed": "Não deu para enviar sua resposta.",
     "logoImageAlt": "Imagem do quiz de logos",
     "whichCameFirst": "O que veio primeiro?",
+    "whoseClubs": "De quem são estes clubes?",
+    "loan": "empr.",
     "questionImageAlt": "Imagem de: {{question}}",
     "logoPlaceholder": "Diga a empresa",
     "logoAriaLabel": "Adivinhe o nome da empresa",

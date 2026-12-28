@@ -77,9 +77,12 @@ function Stepper({
 }
 
 export default function CreateArenaModal({
+  subject,
   onClose,
   onCreated,
 }: {
+  /** Chosen for the host already, in place of the football quiz. */
+  subject?: string;
   onClose: () => void;
   onCreated: (code: string) => void;
 }) {
@@ -87,7 +90,7 @@ export default function CreateArenaModal({
   const [mode, setMode] = useState<ArenaMode>("1v1");
   const [rounds, setRounds] = useState(ARENA_DEFAULT_ROUNDS);
   const [perRound, setPerRound] = useState(ARENA_DEFAULT_PER_ROUND);
-  const [subjects, setSubjects] = useState<string[]>([...ARENA_DEFAULT_CATEGORIES]);
+  const [subjects, setSubjects] = useState<string[]>(subject ? [subject] : [...ARENA_DEFAULT_CATEGORIES]);
   const [submitting, setSubmitting] = useState(false);
   const { hasUsername } = useAuth();
   // The others in the room read a name: asked for here, once the room is chosen.

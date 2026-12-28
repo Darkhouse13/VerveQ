@@ -40,6 +40,7 @@ export const ARENA_CATEGORY_OPTIONS: Array<{
   blurb: string;
 }> = [
   { key: "football_quiz", label: "Football Quiz", emoji: "⚽", blurb: "Players, clubs, trophies" },
+  { key: "career_path", label: "Career Path", emoji: "🧭", blurb: "Clubs in order, name the player" },
   { key: "general_knowledge", label: "General Knowledge", emoji: "🧠", blurb: "A bit of everything" },
   { key: "which_came_first", label: "Which Came First", emoji: "⏳", blurb: "Order two events in time" },
   { key: "enterprise_logos", label: "Enterprise Logos", emoji: "🏢", blurb: "Name the company" },
@@ -192,6 +193,7 @@ export function arenaModeCapacity(mode: string) {
 
 const CATEGORY_LABELS: Record<string, string> = {
   football_quiz: "Football Quiz",
+  career_path: "Career Path",
   general_knowledge: "General Knowledge",
   which_came_first: "Which Came First",
   enterprise_logos: "Enterprise Logos",
@@ -227,6 +229,8 @@ export function arenaCategoryEmoji(slug: string) {
   switch (slug) {
     case "football_quiz":
       return "⚽";
+    case "career_path":
+      return "🧭";
     case "general_knowledge":
       return "🧠";
     case "which_came_first":
@@ -252,6 +256,23 @@ export function arenaCategoryEmoji(slug: string) {
     default:
       return "❓";
   }
+}
+
+/**
+ * A room's question as it is read. A career is kept as "Lille → AC Milan (loan)":
+ * the loans in the player's language, each club in one piece, and no line that
+ * begins with an arrow. Only a very long club leaves its loan to the next line.
+ */
+export function arenaQuestionText(category: string, question: string, loan: string) {
+  if (category !== "career_path") return question;
+  return question
+    .split(" → ")
+    .map((spell) => {
+      const club = spell.replace(/ \(loan\)$/, "");
+      const lent = club === spell ? "" : `${spell.length > 24 ? " " : "\u00a0"}(${loan})`;
+      return club.replace(/ /g, "\u00a0").replace(/-/g, "-\u2060") + lent;
+    })
+    .join("\u00a0→ ");
 }
 
 export function buildArenaUrl(code: string) {

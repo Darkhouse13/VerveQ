@@ -1029,6 +1029,23 @@ type RoundSpec =
 
 const ROUND_SPEC_REGISTRY: Record<string, RoundSpec> = {
   football_quiz: { kind: "football", label: "football quiz" },
+  // Clubs in order, four names (scripts/career-rooms.mts). A sport of its own, so
+  // no other game deals them; arenaPools.ts keeps the rows equal to the data file.
+  career_path: {
+    kind: "indexed",
+    label: "career path",
+    scopes: [
+      {
+        sport: "career_path",
+        category: "career_path",
+        cursorPrefix: "careerroom_",
+        cursorAlphabet: HEX_CURSOR_ALPHABET,
+      },
+    ],
+    predicate: (question) =>
+      question.category === "career_path" && isAnswerableMcq(question),
+    contentFloor: 398,
+  },
   general_knowledge: {
     kind: "indexed",
     label: "general knowledge",

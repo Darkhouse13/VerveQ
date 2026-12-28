@@ -53,6 +53,33 @@ test("a stranger opens a room, a friend joins by its link, and they play", async
   }
 });
 
+// A group of friends came from the Career Path page and found only quiz rooms (24 and 26 December 2026).
+test("from the Career Path page, the room asks career paths", async ({ browser }) => {
+  test.setTimeout(75_000);
+  const host = await (await browser.newContext({ ...phone, viewport: { width: 320, height: 568 } })).newPage();
+  const friend = await (await browser.newContext({ ...phone, viewport: { width: 360, height: 640 } })).newPage();
+  await english(host);
+  await english(friend);
+  await host.goto("/arena?ref=seo_friends&subject=career_path");
+  await host.getByRole("button", { name: "Open a room" }).click({ timeout: 45_000 });
+  const sheet = host.getByRole("dialog");
+  await expect(sheet.locator('button[aria-pressed="true"], [role="button"][aria-pressed="true"]').filter({ hasText: "Clubs in order" })).toHaveCount(1);
+  await sheet.getByRole("button", { name: "Open the room" }).click();
+  await sheet.getByRole("textbox").fill(nameFor("host"));
+  await sheet.getByRole("button", { name: "Open the room" }).click();
+  await expect(host).toHaveURL(/\/arena\/[A-Z0-9]+$/, { timeout: 20_000 });
+
+  await friend.goto(new URL(host.url()).pathname);
+  await friend.getByRole("textbox").fill(nameFor("friend"), { timeout: 45_000 });
+  await friend.locator("form button[type=submit]").click();
+  await friend.getByRole("button", { name: "I'm ready" }).click();
+  await host.getByRole("button", { name: "Start the game" }).click();
+  for (const page of [host, friend]) {
+    await expect(page.locator(".at-card")).toContainText(/Whose clubs are these\?.*→/, { timeout: 30_000 });
+    await expect(page.locator(".at-opt")).toHaveCount(4);
+  }
+});
+
 // Two friends made up a code between them and both met "no room" with no way on (24 December 2026).
 test("a code that leads nowhere: open a room or type it again, before a name is asked for", async ({ browser }) => {
   const page = await (await browser.newContext({ ...phone, viewport: { width: 320, height: 568 } })).newPage();

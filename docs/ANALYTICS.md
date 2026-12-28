@@ -547,4 +547,4 @@ Verified 2026-07-15 by `scripts/analyticsVerificationPass.mjs` against dev
    zero and **one**; Higher/Lower and VerveGrid from two starts and one abandon
    to one and zero. A legitimate "Next player" still fires its own start.
 
-`ref=seo_friends` (`_fr`, `_es`, `_pt`): the "Playing with friends?" link to `/arena` under the button of every game page (`withFriends`, `app/seo/lib.mjs`, since 2026-12-28).
+`ref=seo_friends` (`_fr`, `_es`, `_pt`): the "Playing with friends?" link to `/arena` under the button of every game page (`withFriends`, `app/seo/lib.mjs`, since 2026-12-28). On the Career Path pages it adds `subject=career_path`: the room opens with that game's questions chosen. The page address keeps only `ref`; which subjects a room played is in `arenas.config.categories`.

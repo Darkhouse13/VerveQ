@@ -87,7 +87,7 @@ export function BlitzView(p: BlitzViewProps) {
           </button>
         )}
         <p ref={card} className="at-card" data-pad="plate" data-c="cream">
-          {whole(p.question)}
+          <span>{whole(p.question)}</span>
         </p>
         <Choices options={p.options} states={p.states} disabled={p.disabled} onPick={p.onPick} stage={stage} />
       </div>

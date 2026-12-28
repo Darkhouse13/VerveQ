@@ -245,13 +245,21 @@ const WITH_FRIENDS = {
   es: "¿Juegas con amigos? Abre una sala de quiz en directo",
   pt: "Vai jogar com amigos? Abra uma sala de quiz ao vivo",
 };
+const CAREERS_WITH_FRIENDS = {
+  en: "Playing with friends? Race them on career paths",
+  fr: "Vous êtes plusieurs ? Défiez-vous sur les parcours",
+  es: "¿Juegas con amigos? Rétalos con trayectorias",
+  pt: "Vai jogar com amigos? Dispute as trajetórias com eles",
+};
 
 /**
  * The way to a room under a game page's own button. In December 2026 one of a
  * group of friends went round these pages for an hour before finding it.
+ * `subject`: the room opens with that game's questions chosen.
  */
-export function withFriends(body, lang) {
-  const link = `<p class="seo-note"><a data-spa href="/arena?ref=seo_friends${lang === "en" ? "" : `_${lang}`}">${esc(WITH_FRIENDS[lang])}</a></p>`;
+export function withFriends(body, lang, subject) {
+  const to = `/arena?ref=seo_friends${lang === "en" ? "" : `_${lang}`}${subject ? `&subject=${subject}` : ""}`;
+  const link = `<p class="seo-note"><a data-spa href="${esc(to)}">${esc((subject === "career_path" ? CAREERS_WITH_FRIENDS : WITH_FRIENDS)[lang])}</a></p>`;
   const out = body.replace(/^<div class="seo-hero">(?:(?!<div)[\s\S])*?(?=<\/div>)/, (hero) => `${hero}\n${link}`);
   if (out === body) throw new Error("withFriends: the page does not open with its hero");
   return out;

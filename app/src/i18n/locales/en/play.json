@@ -311,6 +311,8 @@
     "submitFailed": "Couldn’t submit your answer.",
     "logoImageAlt": "Logo quiz image",
     "whichCameFirst": "Which came first?",
+    "whoseClubs": "Whose clubs are these?",
+    "loan": "loan",
     "questionImageAlt": "Image for: {{question}}",
     "logoPlaceholder": "Name the company",
     "logoAriaLabel": "Guess the company name",

@@ -13,16 +13,20 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ShellLayout } from "@/components/shell/ShellLayout";
 import { GAME_PICTURE } from "@/components/shell/home/frontGames";
+import { ARENA_CATEGORY_OPTIONS } from "@/lib/arena";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import CreateArenaModal from "@/pages/arena/CreateArenaModal";
 import JoinArenaModal from "@/pages/arena/JoinArenaModal";
 
 export default function ArenaHubScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // From a game's own page: its questions are chosen already.
+  const [subject] = useState(() => ARENA_CATEGORY_OPTIONS.find((o) => o.key === new URLSearchParams(location.search).get("subject"))?.key);
   const { t } = useTranslation("shell");
   const [open, setOpen] = useState<"create" | "join" | null>(
     // Sent here by a code that led nowhere (ArenaPlayScreen).
-    (useLocation().state as { open?: "create" | "join" } | null)?.open ?? null,
+    (location.state as { open?: "create" | "join" } | null)?.open ?? null,
   );
   // Read once: a reload or Back must not open it again.
   useEffect(() => window.history.replaceState({ ...window.history.state, usr: null }, ""), []);
@@ -46,7 +50,7 @@ export default function ArenaHubScreen() {
           {t("arenaHub.join")}
         </Button>
       </div>
-      {open === "create" && <CreateArenaModal onClose={() => setOpen(null)} onCreated={enter} />}
+      {open === "create" && <CreateArenaModal subject={subject} onClose={() => setOpen(null)} onCreated={enter} />}
       {open === "join" && <JoinArenaModal onClose={() => setOpen(null)} onJoin={enter} />}
     </ShellLayout>
   );

@@ -85,10 +85,21 @@ export function carry(el: HTMLElement & { __x?: number; __y?: number }, x: numbe
 export function fitText(el: HTMLElement, max: number, min: number) {
   let s = max;
   el.style.fontSize = `${s}px`;
-  while (s > min && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+  while (s > min && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1 || crowds(el))) {
     s -= 1;
     el.style.fontSize = `${s}px`;
   }
+}
+
+/** Centred words run into a card's own margin before they count as too much. */
+function crowds(el: HTMLElement) {
+  const words = el.classList.contains("at-card") ? el.firstElementChild : null;
+  if (!(words instanceof HTMLElement)) return false;
+  const { paddingTop, paddingBottom, paddingLeft, paddingRight } = getComputedStyle(el);
+  return (
+    words.offsetHeight > el.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) + 1 ||
+    words.offsetWidth > el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 1
+  );
 }
 
 const luma = (h: string) => {

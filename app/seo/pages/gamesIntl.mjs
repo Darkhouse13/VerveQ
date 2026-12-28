@@ -145,7 +145,7 @@ function page(lang, key, { name, title, description, body, faqs }) {
     description,
     breadcrumbs: crumbs,
     jsonLd: [...(key === "hub" ? [] : [appLd(lang, name, path, description)]), breadcrumbLd(crumbs), faqLd(faqs)],
-    body: `${key === "hub" || key === "duels" ? body : withFriends(body, lang)}\n${key === "hub" ? (PAIR_HUBS[lang] ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : "") : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
+    body: `${key === "hub" || key === "duels" ? body : withFriends(body, lang, key === "career" ? "career_path" : undefined)}\n${key === "hub" ? (PAIR_HUBS[lang] ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : "") : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
   };
 }
 
@@ -210,6 +210,7 @@ ${pickQuiz(ctx.careerSamples.fr, { lang: "fr", href: "/career-path?ref=seo_caree
       { q: "Comment jouer au quiz parcours carrière ?", a: "Tu vois les clubs d'un footballeur dans l'ordre chronologique et tu dois trouver son nom. Tu as trois essais par joueur." },
       { q: "Combien de joueurs y a-t-il ?", a: "Plus de 1 300 carrières, des Ballons d'or aux joueurs cultes, transferts récents compris." },
       { q: "Faut-il écrire le nom parfaitement ?", a: "Non, les petites fautes sont acceptées. Il n'y a pas d'autocomplétion. Si le nom ne vient pas, Voir 4 noms t'en propose quatre, pour moins de points." },
+      { q: "Peut-on jouer au parcours carrière entre amis ?", a: 'Oui. <a href="/arena?ref=seo_friends_fr&amp;subject=career_path">Ouvre un salon</a> et envoie le code. Tout le monde voit les mêmes clubs et les mêmes quatre noms, avec dix secondes pour choisir. Un salon accueille jusqu\'à cinq joueurs, sans compte.' },
     ],
   });
   fr("grid", {
@@ -390,6 +391,7 @@ ${pickQuiz(ctx.careerSamples.es, { lang: "es", href: "/career-path?ref=seo_caree
     faqs: [
       { q: "¿Cómo se juega a adivinar el futbolista por su trayectoria?", a: "Ves los clubes de un futbolista en orden y tienes tres intentos para decir su nombre." },
       { q: "¿Cuántos jugadores hay?", a: "Más de 1.300 trayectorias, con los fichajes recientes incluidos." },
+      { q: "¿Se puede jugar con amigos?", a: 'Sí. <a href="/arena?ref=seo_friends_es&amp;subject=career_path">Abre una sala</a> y envía el código. Todos ven los mismos clubes y los mismos cuatro nombres, con diez segundos para elegir. En una sala caben hasta cinco jugadores y nadie necesita cuenta.' },
     ],
   });
   es("grid", {
@@ -563,6 +565,7 @@ ${pickQuiz(ctx.careerSamples.pt, { lang: "pt", href: "/career-path?ref=seo_caree
     faqs: [
       { q: "Como se joga adivinhe o jogador pela trajetória?", a: "Você vê os clubes de um jogador de futebol na ordem e tem três tentativas para dizer o nome dele." },
       { q: "Quantos jogadores tem?", a: "Mais de 1.300 trajetórias, com as transferências recentes incluídas." },
+      { q: "Dá para jogar com amigos?", a: 'Sim. <a href="/arena?ref=seo_friends_pt&amp;subject=career_path">Abra uma sala</a> e mande o código. Todos veem os mesmos clubes e os mesmos quatro nomes, com dez segundos para escolher. Cabem até cinco jogadores e ninguém precisa de conta.' },
     ],
   });
   pt("grid", {

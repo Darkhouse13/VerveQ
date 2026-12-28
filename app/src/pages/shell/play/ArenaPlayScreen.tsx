@@ -44,6 +44,7 @@ import {
   arenaCategoryEmoji,
   arenaCategoryLabel,
   arenaModeLabel,
+  arenaQuestionText,
   normalizeArenaCode,
   shareArenaLink,
   useClockOffset,
@@ -629,7 +630,10 @@ function ArenaRound({
     if (told) return v === rightAnswer ? "right" : v === (mine?.answer ?? a.selected) ? "wrong" : "dim";
     return a.selected === v ? "pending" : "idle";
   });
-  const text = q && "question" in q && typeof q.question === "string" ? q.question : null;
+  const text =
+    q && "question" in q && typeof q.question === "string"
+      ? arenaQuestionText(q.category, q.question, t("arena.loan"))
+      : null;
   const seen = figures.map((f) => {
     const got = told ? answerOf(f.id) : undefined;
     return told ? { ...f, detail: got?.correct ? t("arena.pointsGained", { points: got.points }) : got ? t("arena.wrong") : t("arena.missed") } : f;
@@ -641,7 +645,13 @@ function ArenaRound({
       total={room.config.perRound}
       players={seen}
       question={a.isLogoText ? null : (text ?? t("arena.loadingQuestion"))}
-      eyebrow={a.isCameFirst && text !== t("arena.whichCameFirst") ? t("arena.whichCameFirst") : undefined}
+      eyebrow={
+        a.isCameFirst && text !== t("arena.whichCameFirst")
+          ? t("arena.whichCameFirst")
+          : q?.category === "career_path"
+            ? t("arena.whoseClubs")
+            : undefined
+      }
       image={
         q?.imageUrl
           ? { url: q.imageUrl, alt: a.isLogoText ? t("arena.logoImageAlt") : t("arena.questionImageAlt", { question: text ?? "" }) }
@@ -773,7 +783,12 @@ function ArenaQuestionColumn({
               <QuestionImage imageUrl={question.imageUrl} alt={t("arena.questionImageAlt", { question: question.question })} />
             </div>
           )}
-          <p className="font-heading font-bold text-title-sm leading-tight">{question.question}</p>
+          {question.category === "career_path" && (
+            <p className="font-mono text-eyebrow uppercase text-muted-foreground mb-1">{t("arena.whoseClubs")}</p>
+          )}
+          <p className="font-heading font-bold text-title-sm leading-tight">
+            {arenaQuestionText(question.category, question.question, t("arena.loan"))}
+          </p>
         </Card>
       )}
 
@@ -888,7 +903,7 @@ function ArenaRevealColumn({ room, userId }: { room: Room; userId: Id<"users"> |
   const isLogoText = question.kind === "logo_text";
   const questionText =
     "question" in question && typeof question.question === "string"
-      ? question.question
+      ? arenaQuestionText(question.category, question.question, t("arena.loan"))
       : t("arena.nameThisLogo");
   const correctAnswer =
     "correctAnswer" in question && typeof question.correctAnswer === "string"
