@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, langTag, linkGrid, ORIGIN } from "../lib.mjs";
 import { countDifferent, questionOfTheDay, TOPICS } from "./quizArchive.mjs";
+import { byLevel, subjectLine, subjectsByShare, subjectTable, topicItems } from "./quizFigures.mjs";
 import { pickQuestion, pickQuiz } from "./quizPick.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -308,20 +309,11 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
 
   // ── Topics ──
   const topicPages = [];
-  for (const topic of TOPICS) {
+  const found = TOPICS.map((topic) => ({ topic, all: topicItems(topic, days, (day) => day.tq) })).filter(({ all }) => all.length >= minTopic);
+  const ranked = subjectsByShare(found.map(({ topic }) => topic));
+  for (const { topic, all } of found) {
     const [slug, name, h1] = loc.topics[topic.slug];
-    const seen = new Set();
-    const items = [];
-    for (const day of days) {
-      day.tq.forEach((q) => {
-        if (!topic.cats.includes(q.category)) return;
-        const key = `${q.question}|${q.imageUrl ?? ""}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        items.push({ q, date: day.date });
-      });
-    }
-    if (items.length < minTopic) continue;
+    const items = byLevel(all, lang);
     const p = `${loc.base}${slug}/`;
     const n = items.length;
     const crumbs = [HOME, HUB, { name: h1.split(":")[0].trim(), path: p }];
@@ -332,7 +324,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
       count: n,
       page: {
         path: p,
-        lastmod: items[0].date,
+        lastmod: all[0].date,
         lang,
         title: fit([`${h1} (${n}) | VerveQ`, `${h1} | VerveQ`, h1]),
         description: clip(loc.topicDesc(n, name)),
@@ -341,6 +333,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
         body: `<div class="seo-hero"><span class="seo-tag">${esc(loc.topicTag(n))}</span>
 <h1>${esc(h1)}</h1>
 <p class="seo-lede">${esc(loc.topicLede(n, name))}</p>
+${subjectLine(ranked, topic.slug, name, lang)}
 ${cta(`/daily?ref=seo_quiz_topic_${lang}`, loc.play)}</div>
 ${quizOf(items.map((it) => it.q), (i) => loc.from(`${loc.base}${items[i].date}/`, label(items[i].date)))}
 ${faqSection(faqs, loc.faq)}
@@ -430,6 +423,7 @@ ${linkGrid([
 ${cta(`/daily?ref=seo_quiz_hub_${lang}`, loc.play)}</div>
 <h2>${esc(loc.byTopic)}</h2>
 ${linkGrid(topicLinks)}
+${subjectTable(ranked, (slug) => { const t = topicPages.find((p) => p.enSlug === slug); return { href: t.page.path, label: t.name[0].toUpperCase() + t.name.slice(1) }; }, (iso) => label(iso), lang)}
 <h2>${esc(loc.latest(label(latest.date, true)))}</h2>
 ${quizOf(latest.tq)}
 <p><a href="${loc.base}${latest.date}/">${esc(loc.openDay(label(latest.date)))}</a></p>

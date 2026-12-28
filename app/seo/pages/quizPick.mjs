@@ -9,6 +9,14 @@
  */
 import { cta, esc } from "../lib.mjs";
 
+/** The note after the answer, without the answer said again: "Ben White: right-back" after "Ben White.", "This badge belongs to Arsenal." after "Arsenal." */
+export function noteFor(q) {
+  const note = q.explanation ?? "";
+  if (q.category === "badge_identification") return "";
+  const rest = note.startsWith(q.correctAnswer) && note.slice(q.correctAnswer.length).match(/^ ?: (.+)$/s);
+  return rest ? rest[1][0].toUpperCase() + rest[1].slice(1) : note;
+}
+
 const T = {
   en: { show: "Show answer", score: "Your score", of: "out of", alt: (n) => `Question ${n} image` },
   fr: { show: "Voir la réponse", score: "Ton score", of: "sur", alt: (n) => `Image de la question ${n}` },
@@ -31,7 +39,7 @@ export function pickQuestion(q, n, { lang = "en", from = "" } = {}) {
   const options = q.options.map((o, i) => `<li${i === right ? ' class="r"' : ""}><label><input type="radio" name="${id}" />${esc(o)}</label></li>`).join("");
   return `${q.above ?? ""}<div class="seo-q seo-pick" role="group" aria-labelledby="${id}"><h3 id="${id}">${q.title ? esc(q.title) : `${n ? `${n}. ` : ""}${esc(q.question)}`}</h3>${q.figure ?? img}<ol>${options}</ol>
 <label class="s"><input type="radio" name="${id}" />${esc(t.show)}</label>
-<p class="a" aria-live="polite"><strong>${esc(q.correctAnswer)}</strong>.${q.explanation ? ` ${esc(q.explanation)}` : ""}${from ? ` <span class="seo-note">${from}</span>` : ""}</p></div>`;
+<p class="a" aria-live="polite"><strong>${esc(q.correctAnswer)}</strong>.${noteFor(q) ? ` ${esc(noteFor(q))}` : ""}${from ? ` <span class="seo-note">${from}</span>` : ""}</p></div>`;
 }
 
 /** A list of questions with the score that follows the reader down the page, and the way on to the game. */

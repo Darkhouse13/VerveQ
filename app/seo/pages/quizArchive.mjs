@@ -5,6 +5,7 @@
  * never appears here).
  */
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
+import { byLevel, subjectLine, subjectsByShare, subjectTable, topicItems } from "./quizFigures.mjs";
 import { pickQuestion, pickQuiz } from "./quizPick.mjs";
 
 const HOME = { name: "VerveQ", path: "/" };
@@ -30,11 +31,11 @@ export const TOPICS = [
   { slug: "ligue-1-quiz-questions", name: "Ligue 1", cats: ["ligue_1"], h1: "Ligue 1 Quiz Questions and Answers" },
   { slug: "eredivisie-quiz-questions", name: "Eredivisie", cats: ["eredivisie"], h1: "Eredivisie Quiz Questions and Answers" },
   { slug: "transfer-quiz-questions", name: "Transfers", noun: "transfer", cats: ["transfer_records", "transfers_history"], h1: "Football Transfer Quiz Questions and Answers" },
-  { slug: "international-football-quiz-questions", name: "International football", cats: ["international", "national_team_records"], h1: "International Football Quiz Questions" },
+  { slug: "international-football-quiz-questions", name: "International football", noun: "international football", cats: ["international", "national_team_records"], h1: "International Football Quiz Questions" },
   { slug: "euros-quiz-questions", name: "Euros", cats: ["euros_history", "euro"], h1: "Euros Quiz Questions and Answers" },
   { slug: "ballon-dor-quiz-questions", name: "Ballon d'Or", cats: ["ballon_dor", "ballon_dor_awards"], h1: "Ballon d'Or Quiz Questions and Answers" },
   { slug: "football-legends-quiz-questions", name: "Legends", noun: "football legends", cats: ["legends_messi_ronaldo", "legends_classic"], h1: "Football Legends Quiz Questions" },
-  { slug: "womens-football-quiz-questions", name: "Women's football", cats: ["womens_football"], h1: "Women's Football Quiz Questions and Answers" },
+  { slug: "womens-football-quiz-questions", name: "Women's football", noun: "women's football", cats: ["womens_football"], h1: "Women's Football Quiz Questions and Answers" },
   { slug: "football-stadium-quiz", name: "Stadiums", noun: "stadium", cats: ["stadium_identification", "iconic_stadiums"], h1: "Football Stadium Quiz: Name the Ground" },
   { slug: "guess-the-footballer-picture-quiz", name: "Guess the player", noun: "guess-the-player", cats: ["player_silhouette"], h1: "Guess the Footballer From the Picture" },
   { slug: "football-badge-quiz", name: "Club badges", noun: "club badge", cats: ["badge_identification"], h1: "Football Club Badges Quiz With Answers" },
@@ -72,19 +73,10 @@ export function buildQuizArchive(archive) {
 
   // ── Topic pages ──────────────────────────────────────────────────────────
   const topicPages = [];
-  for (const topic of TOPICS) {
-    const seen = new Set();
-    const items = [];
-    for (const day of days) {
-      for (const q of day.questions) {
-        if (!topic.cats.includes(q.category)) continue;
-        const key = q.question.trim().toLowerCase() + "|" + (q.imageUrl ?? "");
-        if (seen.has(key)) continue;
-        seen.add(key);
-        items.push({ q, date: day.date });
-      }
-    }
-    if (items.length < MIN_TOPIC_QUESTIONS) continue;
+  const found = TOPICS.map((topic) => ({ topic, all: topicItems(topic, days) })).filter(({ all }) => all.length >= MIN_TOPIC_QUESTIONS);
+  const ranked = subjectsByShare(found.map(({ topic }) => topic));
+  for (const { topic, all } of found) {
+    const items = byLevel(all);
     const path = `/football-quiz/${topic.slug}/`;
     const count = items.length;
     const noun = topic.noun ?? topic.name;
@@ -102,7 +94,7 @@ export function buildQuizArchive(archive) {
       count,
       page: {
         path,
-        lastmod: items[0].date,
+        lastmod: all[0].date,
         title,
         description: `Play ${count} ${noun} quiz questions with answers. Tap an answer to see if you are right and keep score. Free, no sign-up, from the VerveQ daily quiz.`.slice(0, 155),
         breadcrumbs: crumbs,
@@ -110,6 +102,7 @@ export function buildQuizArchive(archive) {
         body: `<div class="seo-hero"><span class="seo-tag">${count} questions · answers included</span>
 <h1>${esc(topic.h1)}</h1>
 <p class="seo-lede">${count} ${esc(noun)} questions from VerveQ's daily football quiz. Tap your answer: you see at once if you are right, and your score counts up as you go.</p>
+${subjectLine(ranked, topic.slug, noun)}
 ${cta("/daily?ref=seo_quiz_topic", "Play today's quiz")}</div>
 ${pickQuiz(items.map((it) => it.q), { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz", from: (i) => `(from the <a href="/football-quiz/${items[i].date}/">${esc(dateLabel(items[i].date))}</a> quiz)` })}
 ${faqSection(faqs)}
@@ -224,6 +217,7 @@ ${linkGrid([
 ${cta("/daily?ref=seo_quiz_hub", "Play today's quiz")}</div>
 <h2>Quizzes by topic</h2>
 ${linkGrid(topicLinks)}
+${subjectTable(ranked, (slug) => { const t = topicPages.find((p) => p.topic.slug === slug); return { href: t.page.path, label: t.topic.name }; }, dateLabel)}
 <h2>Latest quiz: ${esc(dateLabel(latest.date, { weekday: true }))}</h2>
 ${pickQuiz(latest.questions, { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz" })}
 <p><a href="/football-quiz/${latest.date}/">Open the ${esc(dateLabel(latest.date))} quiz on its own page →</a></p>

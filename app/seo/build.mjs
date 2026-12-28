@@ -28,6 +28,7 @@ import { buildGamePages, otherGamesEn } from "./pages/games.mjs";
 import { buildDailyPages, dailyCard } from "./pages/dailies.mjs";
 import { careerQuestions } from "./pages/careerPick.mjs";
 import { buildQuizArchive } from "./pages/quizArchive.mjs";
+import { easeOf } from "./pages/quizFigures.mjs";
 import { buildIntlQuizArchive, loadTranslations, questionKey } from "./pages/quizArchiveIntl.mjs";
 import { buildPairPages } from "./pages/pairs.mjs";
 import { buildPlayerPages } from "./pages/players.mjs";
@@ -91,7 +92,10 @@ async function addTranslations(convexUrl, live) {
       if (tr) q.tr = { ...q.tr, [lang]: tr };
     }
   }));
-  for (const q of questions) delete q.checksum;
+  for (const q of questions) {
+    q.ease = easeOf(q.checksum);
+    delete q.checksum;
+  }
 }
 
 async function loadArchive({ refreshSnapshot }) {
