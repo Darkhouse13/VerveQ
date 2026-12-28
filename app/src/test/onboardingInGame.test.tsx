@@ -17,7 +17,6 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 import { useAntiCheat } from "@/hooks/useAntiCheat";
 import { StageFrame } from "@/components/shell/play/PlayStage";
 import { ResultScreen } from "@/components/shell/play/result/ResultScreen";
-import { firstRunDifficulty, markCareerPathPlayed } from "@/lib/careerPathFirstRun";
 
 function Game({ active = true, over = false }: { active?: boolean; over?: boolean }) {
   useAntiCheat(() => {}, { warningMessage: "Don't switch tabs", active });
@@ -151,13 +150,5 @@ describe("Missing Letters first-timer clarity", () => {
     expect(src).not.toContain("disabled={busy || !complete}");
     expect(src).toContain("setNudgeEmpty(true)");
     expect(src).toContain('nudgeEmpty ? "border-verdict-wrong"');
-  });
-});
-
-describe("first Career Path", () => {
-  it("asks for an easy path until one has started in this browser", () => {
-    expect(firstRunDifficulty()).toBe("easy");
-    markCareerPathPlayed();
-    expect(firstRunDifficulty()).toBeUndefined();
   });
 });

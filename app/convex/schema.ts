@@ -1665,6 +1665,7 @@ export default defineSchema({
     wrongGuessCount: v.number(),
   })
     .index("by_user", ["userId"])
+    .index("by_guest", ["guestTokenHash"])
     .index("by_expiresAt", ["expiresAt"]),
 
   // ── THE DRAW (engine CONTRACT v1.0, serving Ticket A) ──

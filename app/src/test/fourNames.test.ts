@@ -24,7 +24,7 @@ const GUEST = "guest-token-for-the-tests";
 
 function memoryDb() {
   const rows = new Map<string, Record<string, unknown>>();
-  const table = { withSearchIndex: () => table, take: async () => [] };
+  const table = { withSearchIndex: () => table, withIndex: () => table, order: () => table, take: async () => [] };
   return {
     rows,
     db: {

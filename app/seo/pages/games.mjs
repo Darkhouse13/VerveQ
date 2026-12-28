@@ -212,6 +212,7 @@ ${pickQuiz(ctx.careerSamples.en, { href: "/career-path?ref=seo_career_score", la
 <li><strong>Typos are forgiven.</strong> There is no autocomplete, but the matching absorbs spelling slips: "Lewandowsky" still counts.</li>
 <li><strong>Stuck? Show 4 names.</strong> He is one of the four. You get one tap, for 30% of the points left.</li>
 <li><strong>Close calls cost less.</strong> Almost-right answers are flagged as near misses instead of burning a full guess.</li>
+<li><strong>It follows you.</strong> One at a time, the first player is one most fans know. Name him and the next is a little harder; miss him and it gets easier.</li>
 <li><strong>Two ways to play.</strong> One at a time with no timer, or the 10 Path Challenge where the careers get harder and you have 30 seconds each.</li>
 </ul>
 <h2>Why no autocomplete?</h2>

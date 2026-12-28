@@ -25,7 +25,7 @@ function memoryDb() {
   const rows = new Map<string, Record<string, unknown>>();
   let sequence = 0;
   // The player table knows nobody here: only the game's own lists count.
-  const table = { withSearchIndex: () => table, take: async () => [] };
+  const table = { withSearchIndex: () => table, withIndex: () => table, order: () => table, take: async () => [] };
   return {
     rows,
     db: {

@@ -10,6 +10,7 @@ import { incrementTotalGames } from "./lib/playCount";
 import type { CareerPathClub } from "./lib/careerPathClubs";
 import careerPathEntries from "./data/football_career_paths.json";
 import careerEase from "./data/careerEase.json";
+import { pickAtStep, stepAfter, tierOf } from "./lib/careerClimb";
 import knownPlayers from "./data/known_players.json";
 import { normalizeAnswer } from "./lib/scoring";
 
@@ -108,12 +109,6 @@ const LADDER_ROUND_DIFFICULTIES: readonly LadderDifficulty[] = [
   "impossible", "impossible",
 ];
 
-const DEFAULT_DIFFICULTY_WEIGHTS = [
-  { difficulty: "easy", weight: 0.3 },
-  { difficulty: "medium", weight: 0.5 },
-  { difficulty: "hard", weight: 0.2 },
-] as const;
-
 export interface CareerPathEntry {
   id: string;
   answerName: string;
@@ -135,9 +130,7 @@ export function getCareerPathEntries(): CareerPathEntry[] {
   return ENTRIES;
 }
 
-function getEntriesForDifficulty(difficulty: string): CareerPathEntry[] {
-  return ENTRIES.filter((entry) => entry.difficulty === difficulty && !entry.sameAs);
-}
+const PICKABLE = ENTRIES.filter((entry) => !entry.sameAs);
 
 /**
  * The ladder climbs by how many people really name the player, in % within the
@@ -188,34 +181,29 @@ export function buildLadderEntryQueue(
   });
 }
 
-/** The players this account was shown in its last runs. */
-async function recentlyAsked(ctx: Pick<MutationCtx, "db">, userId: Id<"users"> | null | undefined) {
-  if (!userId) return new Set<string>();
-  const last = await ctx.db
+/** This player's last runs, newest first: an account's, or a guest's by the token's hash. */
+async function lastRuns(
+  ctx: Pick<MutationCtx, "db">,
+  actor: { userId?: Id<"users"> | null; guestHash?: string | null },
+) {
+  const { userId, guestHash } = actor;
+  if (userId) {
+    return await ctx.db
+      .query("careerPathSessions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(150);
+  }
+  if (!guestHash) return [];
+  return await ctx.db
     .query("careerPathSessions")
-    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .withIndex("by_guest", (q) => q.eq("guestTokenHash", guestHash))
     .order("desc")
     .take(150);
-  return new Set(last.map((session) => session.entryId));
 }
 
-function chooseWeightedDifficultyPool<
-  T extends { difficulty: string; weight: number; entries: unknown[] },
->(pools: T[]): T | null {
-  const availablePools = pools.filter((pool) => pool.entries.length > 0);
-  if (availablePools.length === 0) return null;
-
-  const totalWeight = availablePools.reduce((sum, pool) => sum + pool.weight, 0);
-  let roll = Math.random() * totalWeight;
-  for (const pool of availablePools) {
-    roll -= pool.weight;
-    if (roll <= 0) {
-      return pool;
-    }
-  }
-
-  return availablePools[availablePools.length - 1];
-}
+/** Only the last games say how good somebody is; a run left open says nothing. */
+const CLIMB_LOOKS_BACK = 30;
 
 /**
  * Gradeable name variants for an entry. Deliberately NO bare-initials alias
@@ -243,6 +231,7 @@ export function buildCareerPathAnswerAliases(
 export const startChallenge = mutation({
   args: {
     sport: v.string(),
+    // Sent by pages from before 28 Dec 2026, which asked for an easy first one. Not used.
     difficulty: v.optional(v.string()),
     mode: v.optional(v.union(v.literal("classic"), v.literal("ladder"))),
     ladderRound: v.optional(v.number()),
@@ -251,7 +240,7 @@ export const startChallenge = mutation({
   },
   handler: async (
     ctx,
-    { sport, difficulty, mode = "classic", guestToken },
+    { sport, mode = "classic", guestToken },
   ) => {
     const actor = await resolveActor(ctx, guestToken);
     if (!actor.userId && !actor.guestHash) {
@@ -271,29 +260,24 @@ export const startChallenge = mutation({
     let sessionDifficulty: string;
     let ladderEntryIds: string[] | undefined;
 
+    const runs = await lastRuns(ctx, actor);
+    const seen = new Set(runs.map((run) => run.entryId));
+
     if (mode === "ladder") {
-      ladderEntryIds = buildLadderEntryQueue(Math.random, await recentlyAsked(ctx, actor.userId));
+      ladderEntryIds = buildLadderEntryQueue(Math.random, seen);
       entry = ENTRIES.find((candidate) => candidate.id === ladderEntryIds![0])!;
       sessionDifficulty = LADDER_ROUND_DIFFICULTIES[0];
-    } else if (difficulty) {
-      const entries = getEntriesForDifficulty(difficulty);
-      if (entries.length === 0) throw new Error("No career paths available for this difficulty");
-      entry = entries[Math.floor(Math.random() * entries.length)];
-      sessionDifficulty = entry.difficulty;
     } else {
-      const selectedPool = chooseWeightedDifficultyPool(
-        DEFAULT_DIFFICULTY_WEIGHTS.map(({ difficulty: poolDifficulty, weight }) => ({
-          difficulty: poolDifficulty,
-          weight,
-          entries: getEntriesForDifficulty(poolDifficulty),
-        })),
+      const step = stepAfter(
+        runs
+          .filter((run) => run.mode !== "ladder" && run.status !== "active")
+          .slice(0, CLIMB_LOOKS_BACK)
+          .reverse()
+          .map((run) => ({ right: run.status === "correct", helped: run.names !== undefined })),
       );
-      if (!selectedPool) {
-        throw new Error("Career Path is not available right now");
-      }
-      const entries = selectedPool.entries as CareerPathEntry[];
-      entry = entries[Math.floor(Math.random() * entries.length)];
-      sessionDifficulty = entry.difficulty;
+      // The bottom step is where newcomers start: no twelve-club journeyman there.
+      entry = pickAtStep(step === 0 ? LADDER_ENTRIES : PICKABLE, easeOf, step, seen);
+      sessionDifficulty = tierOf(easeOf(entry));
     }
 
     const now = Date.now();

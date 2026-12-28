@@ -210,6 +210,7 @@ ${pickQuiz(ctx.careerSamples.fr, { lang: "fr", href: "/career-path?ref=seo_caree
 <li><strong>Trois essais par joueur.</strong> Chaque erreur réduit les points restants.</li>
 <li><strong>Les fautes de frappe sont pardonnées.</strong> Pas d'autocomplétion, mais l'orthographe approximative passe.</li>
 <li><strong>Bloqué ? Voir 4 noms.</strong> Il est l'un des quatre. Un seul essai, pour 30 % des points restants.</li>
+<li><strong>Le jeu s'adapte à toi.</strong> Un joueur à la fois, le premier est connu de presque tous. Tu le trouves, le suivant est un peu plus dur ; tu le rates, c'est plus facile.</li>
 <li><strong>Deux modes.</strong> Un joueur à la fois sans chrono, ou le défi 10 parcours : 30 secondes par joueur, de plus en plus dur.</li>
 </ul>`,
     faqs: [
@@ -395,6 +396,7 @@ ${pickQuiz(ctx.careerSamples.es, { lang: "es", href: "/career-path?ref=seo_caree
 <li><strong>Tres intentos por jugador.</strong> Cada fallo reduce los puntos.</li>
 <li><strong>Se perdonan las erratas.</strong> Sin autocompletar.</li>
 <li><strong>¿Atascado? Ver 4 nombres.</strong> Él es uno de los cuatro. Un solo intento, por el 30 % de los puntos que quedan.</li>
+<li><strong>El juego se adapta a ti.</strong> En el modo uno a uno, el primero lo conoce casi todo el mundo. Si aciertas, el siguiente es algo más difícil; si fallas, más fácil.</li>
 <li><strong>Dos modos.</strong> Uno a uno sin reloj, o el reto de 10 trayectorias con 30 segundos cada una.</li>
 </ul>`,
     faqs: [
@@ -572,6 +574,7 @@ ${pickQuiz(ctx.careerSamples.pt, { lang: "pt", href: "/career-path?ref=seo_caree
 <li><strong>Três tentativas por jogador.</strong> Cada erro diminui os pontos.</li>
 <li><strong>Erro de digitação é perdoado.</strong> Sem preenchimento automático.</li>
 <li><strong>Travou? Veja 4 nomes.</strong> Ele é um dos quatro. Uma única tentativa, por 30% dos pontos que restam.</li>
+<li><strong>O jogo se adapta a você.</strong> No modo um por um, o primeiro quase todo mundo conhece. Se você acerta, o próximo é um pouco mais difícil; se erra, mais fácil.</li>
 <li><strong>Dois modos.</strong> Um por um, sem relógio, ou o desafio de 10 trajetórias com 30 segundos cada.</li>
 </ul>`,
     faqs: [

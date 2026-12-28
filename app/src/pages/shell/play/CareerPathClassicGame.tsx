@@ -38,7 +38,6 @@ import { CareerPathClassicResult, ClubPath, NameChoices } from "@/components/she
 import { MetricsPanel } from "@/components/shell/play/ambient";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { cn } from "@/lib/utils";
-import { firstRunDifficulty, markCareerPathPlayed } from "@/lib/careerPathFirstRun";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import type { CareerPathClub } from "../../../../convex/lib/careerPathClubs";
@@ -165,13 +164,8 @@ export default function CareerPathClassicGame() {
     }
 
     try {
-      // A newcomer's first path comes from the easy pool (lib/careerPathFirstRun).
-      const firstDifficulty = firstRunDifficulty();
-      const res = await withTimeout(
-        startChallengeMut({ sport, guestToken, ...(firstDifficulty ? { difficulty: firstDifficulty } : {}) }),
-        START_CHALLENGE_TIMEOUT_MS,
-      );
-      markCareerPathPlayed();
+      // The server follows the player: easy first, then harder or easier (convex/lib/careerClimb).
+      const res = await withTimeout(startChallengeMut({ sport, guestToken }), START_CHALLENGE_TIMEOUT_MS);
       if (!funnelStartedFired.current) {
         funnelStartedFired.current = true;
         // Source comes off this route's own URL (?ref / ?utm_source) — the
