@@ -13,6 +13,7 @@
 import { useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { countryName } from "@/lib/countryName";
+import { positionName } from "@/lib/positionName";
 import { Search } from "lucide-react";
 import { Sheet, SheetClose, SheetTitle } from "@/components/ui/sheet";
 import { Card } from "@/components/ui/card";
@@ -145,7 +146,7 @@ export function GridSearchSheet({
               <p className="font-heading font-bold text-body-sm truncate">{player.name}</p>
               {(player.position || player.nationality) && (
                 <p className="font-mono text-meta text-muted-foreground truncate">
-                  {[player.position, player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}
+                  {[player.position && positionName(player.position, t), player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}
                 </p>
               )}
             </div>

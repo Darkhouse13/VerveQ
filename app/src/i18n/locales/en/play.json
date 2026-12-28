@@ -369,6 +369,12 @@
     "cells": "Cells",
     "newGrid": "New grid",
     "another": "New",
+    "position": {
+      "Goalkeeper": "Goalkeeper",
+      "Defender": "Defender",
+      "Midfielder": "Midfielder",
+      "Attacker": "Attacker"
+    },
     "clubPick": "Pick a club",
     "clubAny": "Any club",
     "clubTitle": "Which club should be in your grids?",

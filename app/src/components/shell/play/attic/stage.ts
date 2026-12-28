@@ -91,6 +91,19 @@ export function fitText(el: HTMLElement, max: number, min: number) {
   }
 }
 
+/** Where a long name may break, when it cannot be written small enough to stay whole. */
+const BREAKS = ["Mönchen|gladbach", "Middles|brough", "Bourne|mouth", "Interna|cional", "Galata|saray", "Corin|thians", "Nether|lands", "South|ampton"];
+export const breakable = (text: string) => BREAKS.reduce((all, w) => all.replace(w.replace("|", ""), w.replace("|", "\u00ad")), text);
+
+/** fitText for a narrow plate: whole words down to a size that reads well, then broken ones, larger. */
+export function fitPlate(el: HTMLElement, max: number, good: number, min: number) {
+  el.style.hyphens = "none";
+  fitText(el, max, good);
+  if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) return;
+  el.style.hyphens = "manual";
+  fitText(el, max, min);
+}
+
 /** Centred words run into a card's own margin before they count as too much. */
 function crowds(el: HTMLElement) {
   const words = el.classList.contains("at-card") ? el.firstElementChild : null;

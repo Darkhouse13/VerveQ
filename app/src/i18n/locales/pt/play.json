@@ -369,6 +369,12 @@
     "cells": "Casas",
     "newGrid": "Nova grade",
     "another": "Outra",
+    "position": {
+      "Goalkeeper": "Goleiro",
+      "Defender": "Defensor",
+      "Midfielder": "Meio-campista",
+      "Attacker": "Atacante"
+    },
     "clubPick": "Escolha um clube",
     "clubAny": "Qualquer clube",
     "clubTitle": "Que clube você quer nas suas grades?",

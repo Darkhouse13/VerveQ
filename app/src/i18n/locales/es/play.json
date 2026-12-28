@@ -369,6 +369,12 @@
     "cells": "Casillas",
     "newGrid": "Nueva cuadrícula",
     "another": "Otra",
+    "position": {
+      "Goalkeeper": "Portero",
+      "Defender": "Defensa",
+      "Midfielder": "Medio",
+      "Attacker": "Delantero"
+    },
     "clubPick": "Elige un club",
     "clubAny": "Cualquier club",
     "clubTitle": "¿Qué club quieres en tus cuadrículas?",

@@ -18,6 +18,7 @@
 import { keepRun, liveRun } from "@/lib/liveRun";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useConvex, useMutation, useQuery } from "convex/react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/lib/notify";
 import { track } from "@/lib/analytics";
@@ -32,6 +33,7 @@ import {
   noteQuestionAnswered,
 } from "@/lib/gameAnalytics";
 import { countryName } from "@/lib/countryName";
+import { positionName } from "@/lib/positionName";
 import type { Difficulty } from "@/lib/difficulty";
 
 export const SUPPORTED_VERVE_GRID_SPORTS = new Set(["football"]);
@@ -171,9 +173,11 @@ export interface VerveGridViewModel {
   selectPlayer: (player: { externalId: string; name: string }) => void;
 }
 
-/** The headings as the player reads them: countries in their language, clubs as they are. */
-const inLanguage = (axis: GridAxis[], language: string | undefined) =>
-  axis.map((a) => (a.type === "team" || a.type === "club" ? a : { ...a, label: countryName(a.label, language) }));
+/** The headings as the player reads them: countries and positions in their language, clubs as they are. */
+const inLanguage = (axis: GridAxis[], language: string | undefined, t: TFunction<"play">) =>
+  axis.map((a) =>
+    a.type === "team" || a.type === "club" ? a : { ...a, label: a.type === "position" ? positionName(a.label, t) : countryName(a.label, language) },
+  );
 
 /**
  * @param wanted clubs the first grid should have ("arsenal,lille", from a search page's button)
@@ -195,8 +199,8 @@ export function useVerveGrid(sport: string, difficulty: Difficulty, wanted?: str
   const [dealtRows, setRows] = useState<GridAxis[]>([]);
   const [dealtCols, setCols] = useState<GridAxis[]>([]);
   const language = i18n?.language;
-  const rows = useMemo(() => inLanguage(dealtRows, language), [dealtRows, language]);
-  const cols = useMemo(() => inLanguage(dealtCols, language), [dealtCols, language]);
+  const rows = useMemo(() => inLanguage(dealtRows, language, t), [dealtRows, language, t]);
+  const cols = useMemo(() => inLanguage(dealtCols, language, t), [dealtCols, language, t]);
   const [cells, setCells] = useState<GridCellState[]>([]);
   const [remainingGuesses, setRemainingGuesses] = useState(TOTAL_CELLS);
   const [correctCount, setCorrectCount] = useState(0);

@@ -9,11 +9,12 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { countryName } from "@/lib/countryName";
+import { positionName } from "@/lib/positionName";
 import type { VerveGridViewModel } from "@/hooks/useVerveGrid";
 import { clubKit } from "./clubKit";
 import { Keys } from "../keyboard/Keys";
 import { addKey, dropKey, useOwnKeys } from "../keyboard/useOwnKeys";
-import { fitText, inkOn, useStage } from "./stage";
+import { breakable, fitPlate, inkOn, useStage } from "./stage";
 import { Line } from "./Typing";
 
 const PLAIN = "#c9a66b";
@@ -65,7 +66,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
   }, [lastVerdict]);
   // Names as large as their plates allow, on this phone and in this language.
   useLayoutEffect(() => {
-    const fit = () => cab.current?.querySelectorAll<HTMLElement>(".at-ax[data-pad]").forEach((e) => fitText(e, 17, 9));
+    const fit = () => cab.current?.querySelectorAll<HTMLElement>(".at-ax[data-pad]").forEach((e) => fitPlate(e, 17, 11, 9));
     if (searchOpen || !cab.current) return;
     fit();
     // The cabinet changes size with the phone, and when the tier control leaves.
@@ -89,7 +90,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
     const kit = clubKit(label);
     return (
       <div key={`${axis}${i}`} className="at-ax" data-axis={axis} data-pad="plate" data-c={kit?.a ?? "cream"} data-ink={kit ? inkOn(kit.a) : "dark"} style={kit ? ({ "--own": kit.a } as React.CSSProperties) : undefined}>
-        <span>{label}</span>
+        <span>{breakable(label)}</span>
       </div>
     );
   };
@@ -163,7 +164,7 @@ export function GridView({ vm, before, after }: { vm: VerveGridViewModel; before
                   {player.name}
                   {player.used ? (
                     <small>{t("grid.usedAlready")}</small>
-                  ) : (player.position || player.nationality) && <small>{[player.position, player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}</small>}
+                  ) : (player.position || player.nationality) && <small>{[player.position && positionName(player.position, t), player.nationality && countryName(player.nationality, i18n?.language)].filter(Boolean).join(" · ")}</small>}
                 </button>
               </li>
             ))
