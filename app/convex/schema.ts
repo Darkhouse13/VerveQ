@@ -1371,6 +1371,9 @@ export default defineSchema({
     createdAt: v.number(),
     expiresAt: v.number(),
     claimCount: v.number(),
+    // Only on the key Instagram's address bar carries (dailyStreakLinks.carryKey):
+    // the network and screen it was made on, and so the only ones it works on.
+    here: v.optional(v.string()),
   })
     .index("by_token", ["token"])
     .index("by_from_created", ["fromUserId", "createdAt"]),

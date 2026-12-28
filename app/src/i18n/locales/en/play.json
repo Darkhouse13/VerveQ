@@ -707,6 +707,7 @@
     "keepFailed": "Couldn't make the link. Try again.",
     "keepRateLimited": "You've made a lot of links today. Use one you already copied.",
     "linkConnected": "Streak connected. It follows you here now.",
+    "carriedOn": "Picked up where you left off.",
     "linkExpired": "That streak link has expired. Copy a new one from where you play.",
     "linkUsedUp": "That streak link can't be used any more. Copy a new one.",
     "storyStreak_one": "{{count}}-day streak",

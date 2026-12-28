@@ -707,6 +707,7 @@
     "keepFailed": "Impossible de créer le lien. Réessaie.",
     "keepRateLimited": "Tu as créé beaucoup de liens aujourd'hui. Utilise celui déjà copié.",
     "linkConnected": "Série connectée. Elle te suit ici maintenant.",
+    "carriedOn": "Tu reprends là où tu en étais.",
     "linkExpired": "Ce lien de série a expiré. Copies-en un nouveau là où tu joues.",
     "linkUsedUp": "Ce lien de série ne peut plus servir. Copies-en un nouveau.",
     "storyStreak_one": "Série de {{count}} jour",

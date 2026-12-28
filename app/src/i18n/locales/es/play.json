@@ -707,6 +707,7 @@
     "keepFailed": "No se pudo crear el enlace. Inténtalo de nuevo.",
     "keepRateLimited": "Has creado muchos enlaces hoy. Usa uno que ya copiaste.",
     "linkConnected": "Racha conectada. Ahora te sigue aquí.",
+    "carriedOn": "Sigues donde lo dejaste.",
     "linkExpired": "Ese enlace de racha ha caducado. Copia uno nuevo desde donde juegas.",
     "linkUsedUp": "Ese enlace de racha ya no se puede usar. Copia uno nuevo.",
     "storyStreak_one": "Racha de {{count}} día",

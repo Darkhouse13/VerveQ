@@ -6,6 +6,7 @@ import i18n from "./i18n";
 import { initSentry } from "./lib/sentry";
 import { initAnalytics } from "./lib/analytics";
 import { armGa4 } from "./lib/ga4";
+import { readCarryKey } from "./lib/carryOver";
 import { prefetchEntryRoute } from "./lib/inkEntry";
 import { prefetchGuestPermit } from "./lib/guestPermit";
 import { captureEntrySource } from "./lib/entrySource";
@@ -16,6 +17,8 @@ import { armInstallPromptCapture, recordFirstVisitDay } from "./lib/installPromp
 import { settleFirstVisitLanguage } from "./lib/languagePref";
 import "./index.css";
 
+// A key from Instagram's address bar leaves the address before anything reports it.
+readCarryKey();
 // Arms error capture now (errors are buffered) and loads the SDK after first
 // paint. No-op outside production builds that carry a DSN.
 initSentry();

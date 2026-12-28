@@ -226,6 +226,39 @@ export function streakTransferState(
   return "ok";
 }
 
+/** The key in Instagram's address bar works for half an hour after the page last asked for it … */
+export const CARRY_KEY_TTL_MS = 30 * 60 * 1000;
+
+/**
+ * … and only where it was made: same network, same phone screen. A person who
+ * opens the page from Instagram's own menu is there; a friend who is sent the
+ * copied address is not, and must get a game of their own. `ipKey` as
+ * anonymousOnboardingIp derives it. One line hands a phone 2^64 IPv6 addresses,
+ * so those count by their first half. Null when either is not known.
+ */
+export function placeOf(ipKey: string | null, device: string): string | null {
+  if (!ipKey || !/^(ios|android) \d{2,5}x\d{2,5}$/.test(device)) return null;
+  const ip = ipKey.replace(/^ip:/, "");
+  if (!ip.includes(":")) return `${ip} ${device}`;
+  const [head, tail = ""] = ip.split("::");
+  const before = head ? head.split(":") : [];
+  const after = tail ? tail.split(":") : [];
+  const all = ip.includes("::") ? [...before, ...Array<string>(Math.max(0, 8 - before.length - after.length)).fill("0"), ...after] : before;
+  return `${all.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")} ${device}`;
+}
+
+export function carryKeyState(
+  key: { fromUserId: string; expiresAt: number; claimCount: number; here: string },
+  claimerId: string,
+  here: string | null,
+  now: number,
+): StreakTransferState | "elsewhere" {
+  if (key.fromUserId === claimerId) return "own";
+  if (now > key.expiresAt) return "expired";
+  if (key.claimCount > 0) return "used_up";
+  return here !== null && here === key.here ? "ok" : "elsewhere";
+}
+
 /**
  * Joining two accounts' streak groups. Each side is its group (id + members),
  * or a lone account with no group yet (`groupId: null`, members = [itself]).

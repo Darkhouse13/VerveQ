@@ -54,6 +54,7 @@ const OWN_ROWS: ReadonlyArray<readonly [TableNames, string, string]> = [
   ["decayNotifications", "by_user_dismissed", "userId"],
   ["questionFeedbackVotes", "by_user_checksum", "userId"],
   ["dailyStreakLinks", "by_user", "userId"],
+  ["dailyStreakTransfers", "by_from_created", "fromUserId"],
   ["whosOlderReminderLinks", "by_user_game", "userId"],
   ["whosOlderReminders", "by_creator_game_created", "createdByUserId"],
   ["drawRuns", "by_user_date", "userId"],

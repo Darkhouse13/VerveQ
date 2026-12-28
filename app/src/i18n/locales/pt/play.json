@@ -707,6 +707,7 @@
     "keepFailed": "Não deu para criar o link. Tente de novo.",
     "keepRateLimited": "Você já criou muitos links hoje. Use um que você já copiou.",
     "linkConnected": "Sequência conectada. Agora ela continua aqui.",
+    "carriedOn": "Você continua de onde parou.",
     "linkExpired": "Esse link de sequência expirou. Copie um novo no lugar onde você joga.",
     "linkUsedUp": "Esse link de sequência não pode mais ser usado. Copie um novo.",
     "storyStreak_one": "Sequência de {{count}} dia",
