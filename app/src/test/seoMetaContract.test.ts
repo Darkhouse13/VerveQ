@@ -68,6 +68,26 @@ const description = (h: string) => {
 const canonical = (h: string) => pick(h, /<link rel="canonical" href="(.*?)"/s);
 
 describe("generated static surface", () => {
+  it("says which game suits you on each game hub, with a link to every game it lists", () => {
+    for (const [hub, heading] of [
+      ["/games/", "Which game suits you?"],
+      ["/fr/jeux/", "Quel jeu est fait pour toi ?"],
+      ["/es/juegos/", "¿Qué juego va contigo?"],
+      ["/pt/jogos/", "Qual jogo combina com você?"],
+    ]) {
+      const part = html(hub).split(`<h2>${heading}</h2>`)[1]?.split('class="seo-note"')[0] ?? "";
+      const named = new Set([...part.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
+      expect(named.size, hub).toBe(11);
+      for (const p of named) expect(pages, `${hub} links to ${p}`).toContain(p);
+      expect(part, hub).not.toMatch(/[{}]/);
+    }
+  });
+
+  it("never says leaving the page ends a Higher or Lower run: it does not", () => {
+    expect(read("src/pages/shell/play/HigherLowerPlayScreen.tsx")).not.toContain("useAntiCheat");
+    expect(html("/games/higher-or-lower/")).not.toMatch(/switching tabs|leaving the page/i);
+  });
+
   it("covers every section with a real number of pages", () => {
     expect(pages).toContain("/");
     expect(pages).toContain("/games/");

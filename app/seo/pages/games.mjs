@@ -19,6 +19,7 @@ import {
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { friendsBody, friendsFaqs } from "./friends.mjs";
 import { pickQuiz } from "./quizPick.mjs";
+import { whichGame } from "./whichGame.mjs";
 
 const GAMES_CRUMB = { name: "Games", path: "/games/" };
 const HOME_CRUMB = { name: "VerveQ", path: "/" };
@@ -57,14 +58,14 @@ function gamePage({ slug, title, description, ogTitle, ogDescription, name, genr
 }
 
 const MORE_GAMES = [
-  ...DAILY_LINKS.en.map((g) => ({ href: DAILY_GROUPS[g.key].en, label: g.label, note: g.note })),
-  { href: "/games/daily-football-quiz/", label: "Daily Football Quiz", note: "10 new questions every day" },
-  { href: "/games/career-path/", label: "Guess the Footballer", note: "Name the player from his clubs" },
-  { href: "/games/football-grid/", label: "Football Grid", note: "3×3 club and country puzzle, unlimited" },
-  { href: "/games/higher-or-lower/", label: "Higher or Lower", note: "Football stats streak game" },
-  { href: "/games/football-survival/", label: "Footballer Initials Quiz", note: "Two initials, name a player" },
-  { href: "/games/60-second-football-quiz/", label: "60-Second Football Quiz", note: "Beat the clock" },
-  { href: "/games/football-duels/", label: "Football Quiz With Friends", note: "Live rooms, same questions" },
+  ...DAILY_LINKS.en.map((g) => ({ key: g.key, href: DAILY_GROUPS[g.key].en, label: g.label, note: g.note })),
+  { key: "daily", href: "/games/daily-football-quiz/", label: "Daily Football Quiz", note: "10 new questions every day" },
+  { key: "career", href: "/games/career-path/", label: "Guess the Footballer", note: "Name the player from his clubs" },
+  { key: "grid", href: "/games/football-grid/", label: "Football Grid", note: "3×3 club and country puzzle, unlimited" },
+  { key: "hol", href: "/games/higher-or-lower/", label: "Higher or Lower", note: "Football stats streak game" },
+  { key: "survival", href: "/games/football-survival/", label: "Footballer Initials Quiz", note: "Two initials, name a player" },
+  { key: "blitz", href: "/games/60-second-football-quiz/", label: "60-Second Football Quiz", note: "Beat the clock" },
+  { key: "duels", href: "/games/football-duels/", label: "Football Quiz With Friends", note: "Live rooms, same questions" },
 ];
 
 /** The other games' pages, for a daily page's "more games" list. */
@@ -263,7 +264,7 @@ ${moreGames("higher-or-lower")}`,
       faqs: [
         { q: "How do you play higher or lower football?", a: "You see a stat for one team or player and guess whether the next one's stat is higher or lower. Each correct guess extends your streak; one wrong guess ends the run." },
         { q: "What stats are used?", a: "Real league statistics by season, such as goals scored, goals conceded and points, across the top European leagues." },
-        { q: "Is there a time limit?", a: "No clock, but switching tabs ends your run, so play it in one sitting." },
+        { q: "Is there a time limit?", a: "No. There is no clock, so take as long as you like over each call." },
         { q: "How many times can I play?", a: "As often as you like. When a streak ends you can start another one straight away." },
         { q: "Is it free?", a: "Yes, completely free and playable in your browser without an account." },
       ],
@@ -334,7 +335,7 @@ ${cta("/blitz?ref=seo_blitz", "Start the 60-second quiz")}
 <li><strong>60 seconds total.</strong> The clock starts on the first question.</li>
 <li><strong>Multiple choice.</strong> Four options per question, tap to answer.</li>
 <li><strong>Wrong answers cost 3 seconds.</strong> Guessing blindly is a losing strategy.</li>
-<li><strong>Stay on the tab.</strong> Switching away counts as a wrong answer.</li>
+<li><strong>Stay on the tab.</strong> More than a few seconds away counts as a wrong answer.</li>
 </ul>
 <h2>How to score higher</h2>
 <p>Speed beats certainty only up to a point. If you are torn between two options, a quick 50/50 guess costs less time than a long think, but a wild guess on a question you have no idea about costs three seconds you could have spent on the next one. Most top scores come from a steady rhythm of about two seconds per question.</p>
@@ -387,7 +388,7 @@ ${moreGames("football-duels")}`,
   // ── Hub ───────────────────────────────────────────────────────────────────
   const hubCrumbs = [HOME_CRUMB, GAMES_CRUMB];
   const hubFaqs = [
-    { q: "Are VerveQ's football games free?", a: "Yes. Every game is free to play in your browser, and most need no account at all." },
+    { q: "Are VerveQ's football games free?", a: "Yes. Every game is free to play in your browser, and you do not need an account." },
     { q: "Which football game should I start with?", a: 'Start with a daily one: <a href="/games/forgotten-club/">Forgotten Club</a> takes five players and <a href="/games/whos-older/">Who\'s Older?</a> ten taps. <a href="/games/missing-letters/">Missing Letters</a> is the most played: you fill the gaps in a footballer\'s name. <a href="/games/football-top-10/">Top 10</a> gives you one list and ten names to find.' },
     { q: "Do the games work on mobile?", a: "Yes. Every game is built for phones first and also works on desktop." },
   ];
@@ -411,10 +412,11 @@ ${moreGames("football-duels")}`,
     ],
     body: `<div class="seo-hero"><span class="seo-tag">Free · no download</span>
 <h1>Free Football Games</h1>
-<p class="seo-lede">Eleven football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download, and most need no account.</p>
+<p class="seo-lede">Eleven football games you can play right now in your browser, built for people who actually watch the matches. Pick one and play: no download and no account needed.</p>
 ${cta("/missing-letters?ref=seo_games", "Play the most popular game")}</div>
 <h2>All games</h2>
 ${linkGrid(MORE_GAMES)}
+${whichGame("en", Object.fromEntries(MORE_GAMES.map((g) => [g.key, g])))}
 <h2>Football quizzes and answers</h2>
 ${linkGrid([
   { href: "/football-quiz/", label: "Football quiz questions and answers", note: "Every past daily quiz, with explanations" },

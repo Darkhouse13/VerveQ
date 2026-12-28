@@ -12,6 +12,7 @@ import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN, w
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { friendsBody, friendsFaqs } from "./friends.mjs";
 import { pickQuiz } from "./quizPick.mjs";
+import { whichGame } from "./whichGame.mjs";
 
 /** key -> path per language. x-default is the English page. */
 export const LANG_GROUPS = {
@@ -68,6 +69,7 @@ const UI = {
       { href: "/pt/quiz-futebol/", label: "Perguntas" },
       { href: "/games/", label: "English" },
       { href: "/es/juegos/", label: "Español" },
+      { href: "/fr/jeux/", label: "Français" },
     ],
     footerIntro: "VerveQ: jogos de quiz de futebol grátis no seu navegador.",
   },
@@ -149,6 +151,9 @@ function page(lang, key, { name, title, description, body, faqs }) {
     body: `${key === "hub" || key === "duels" ? body : withFriends(body, lang, key === "career" ? "career_path" : undefined)}\n${key === "hub" ? (PAIR_HUBS[lang] ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : "") : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
   };
 }
+
+/** Every game page of a language by key, for the hub's "which game" part. */
+const gamesByKey = (lang) => Object.fromEntries(GAMES[lang].map((g) => [g.key, { href: LANG_GROUPS[g.key][lang], label: g.label }]));
 
 /** The other games' pages, for a game's "more games" list. */
 export function otherGames(lang, key) {
@@ -330,10 +335,11 @@ ${friendsBody("fr", ctx.roomSamples)}`,
       description: "Onze jeux de foot gratuits dans le navigateur : Club oublié, Qui est le plus âgé ?, Lettres manquantes, parcours, morpion foot, quiz du jour.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratuit · sans téléchargement</span>
 <h1>Jeux de foot gratuits</h1>
-<p class="seo-lede">Onze jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement, et la plupart sans compte.</p>
+<p class="seo-lede">Onze jeux de foot à lancer tout de suite dans ton navigateur, pensés pour ceux qui regardent vraiment les matchs. Choisis-en un et joue : sans téléchargement et sans compte.</p>
 ${cta("/missing-letters?ref=seo_games_fr", "Jouer au jeu le plus populaire")}</div>
 <h2>Tous les jeux</h2>
-${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, note: g.note })))}`,
+${linkGrid(GAMES.fr.map((g) => ({ href: LANG_GROUPS[g.key].fr, label: g.label, note: g.note })))}
+${whichGame("fr", gamesByKey("fr"))}`,
       faqs: [
         { q: "Les jeux VerveQ sont-ils gratuits ?", a: "Oui, tous les jeux sont gratuits et se jouent dans le navigateur." },
         { q: "Les jeux sont-ils en français ?", a: "Oui, l'application est entièrement disponible en français." },
@@ -506,10 +512,11 @@ ${friendsBody("es", ctx.roomSamples)}`,
       description: "Once juegos de fútbol gratis en el navegador: Club olvidado, ¿Quién es mayor?, Letras perdidas, trayectorias, grid, quiz diario y salas con amigos.",
       body: `<div class="seo-hero"><span class="seo-tag">Gratis · sin descargas</span>
 <h1>Juegos de fútbol gratis</h1>
-<p class="seo-lede">Once juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y, la mayoría, sin cuenta.</p>
+<p class="seo-lede">Once juegos de fútbol para jugar ya en tu navegador, pensados para quien ve los partidos de verdad. Sin descargas y sin cuenta.</p>
 ${cta("/missing-letters?ref=seo_games_es", "Jugar al más popular")}</div>
 <h2>Todos los juegos</h2>
-${linkGrid(GAMES.es.map((g) => ({ href: LANG_GROUPS[g.key].es, label: g.label, note: g.note })))}`,
+${linkGrid(GAMES.es.map((g) => ({ href: LANG_GROUPS[g.key].es, label: g.label, note: g.note })))}
+${whichGame("es", gamesByKey("es"))}`,
       faqs: [
         { q: "¿Los juegos de VerveQ son gratis?", a: "Sí, todos los juegos son gratis y se juegan en el navegador." },
         { q: "¿Están en español?", a: "Sí, la aplicación está disponible en español." },
@@ -680,10 +687,11 @@ ${friendsBody("pt", ctx.roomSamples)}`,
       description: "Onze jogos de futebol grátis no navegador: Clube esquecido, Quem é mais velho?, Letras perdidas, trajetórias, grid, quiz diário e salas com amigos.",
       body: `<div class="seo-hero"><span class="seo-tag">Grátis · sem download</span>
 <h1>Jogos de futebol grátis</h1>
-<p class="seo-lede">Onze jogos de futebol para jogar agora no navegador, feitos para quem assiste aos jogos de verdade. Sem download e, na maioria, sem conta.</p>
+<p class="seo-lede">Onze jogos de futebol para jogar agora no navegador, feitos para quem assiste aos jogos de verdade. Sem download e sem conta.</p>
 ${cta("/missing-letters?ref=seo_games_pt", "Jogar o mais popular")}</div>
 <h2>Todos os jogos</h2>
-${linkGrid(GAMES.pt.map((g) => ({ href: LANG_GROUPS[g.key].pt, label: g.label, note: g.note })))}`,
+${linkGrid(GAMES.pt.map((g) => ({ href: LANG_GROUPS[g.key].pt, label: g.label, note: g.note })))}
+${whichGame("pt", gamesByKey("pt"))}`,
       faqs: [
         { q: "Os jogos do VerveQ são grátis?", a: "Sim, todos os jogos são grátis e rodam no navegador." },
         { q: "Estão em português?", a: "Sim, os jogos e as perguntas de futebol estão em português do Brasil." },
