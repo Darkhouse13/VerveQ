@@ -10,6 +10,7 @@ import { getTodayUTC } from "./lib/daily";
 import {
   MISSING_LETTERS_DAILY_ROUNDS,
   MISSING_LETTERS_EPOCH_DATE_KEY,
+  blanksFor,
   buildDailyBoards,
   endlessTierFor,
   isCorrectGuess,
@@ -70,7 +71,8 @@ function revealOf(round: Round) {
     first: round.first ?? null,
     forfeit: round.forfeit ?? null,
     correct: round.correct ?? false,
-    few: fewGet(round.id, round.tier),
+    // Counted with every blank its level has: not true of a board that shows more.
+    few: round.hidden.length < blanksFor(round.name, round.tier) ? null : fewGet(round.id, round.tier),
   };
 }
 

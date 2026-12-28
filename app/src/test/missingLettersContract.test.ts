@@ -12,7 +12,11 @@ import {
   bandOf,
   boardText,
   hideableIndices,
+  blanksFor,
   buildDailyBoards,
+  easeOf,
+  EASED_BOARDS_SINCE,
+  lessHidden,
   endlessTierFor,
   isCorrectGuess,
   lettersEditionForDate,
@@ -223,10 +227,9 @@ describe("Missing Letters daily", () => {
   });
 
   it("starts each tier with the name people get right most, and leaves earlier days as they were played", () => {
-    const ease = lettersEase as Record<string, number>;
     const boards = buildDailyBoards(players, "2027-01-05");
     for (const tier of ["easy", "medium", "hard"]) {
-      const of = boards.filter((b) => b.tier === tier).map((b) => ease[b.id] ?? 0);
+      const of = boards.filter((b) => b.tier === tier).map((b) => easeOf(b.id));
       expect(of).toEqual([...of].sort((a, b) => b - a));
     }
     // As played on 24 December: a change here would rewrite the public answers.
@@ -244,6 +247,31 @@ describe("Missing Letters daily", () => {
         "Sami Khedira 1,2,5,6,7,9,10,11",
       ]
     `);
+  });
+
+  it("shows more letters of a name few people get, never fewer of any, from 29 December on", () => {
+    expect([lessHidden(20), lessHidden(0), lessHidden(-12), lessHidden(-90)]).toEqual([0, 0, 0.1, 0.25]);
+    let eased = 0;
+    for (let i = 0; i < 60; i++) {
+      const day = new Date(Date.parse(EASED_BOARDS_SINCE) + i * 86_400_000).toISOString().slice(0, 10);
+      for (const b of buildDailyBoards(players, day)) {
+        const full = blanksFor(b.name, b.tier);
+        expect(b.hidden.length).toBeLessThanOrEqual(full);
+        expect(b.hidden.length).toBeGreaterThanOrEqual(2);
+        if (easeOf(b.id, day) < -20 && full > 4) {
+          expect(b.hidden.length, b.name).toBeLessThan(full);
+          eased++;
+        }
+      }
+    }
+    expect(eased).toBeGreaterThan(20);
+    // Played before: as it was.
+    const okazaki = buildDailyBoards(players, "2026-12-26").find((b) => b.name === "Shinji Okazaki")!;
+    expect(okazaki.hidden).toHaveLength(8);
+    // A later measurement counts from its own day.
+    const first = Object.keys(lettersEase).sort()[0];
+    expect(easeOf(okazaki.id, first)).toBe((lettersEase as Record<string, Record<string, number>>)[first][okazaki.id]);
+    expect(easeOf(okazaki.id, "2026-12-01")).toBe(0);
   });
 
   it("does not repeat a name within two weeks", () => {

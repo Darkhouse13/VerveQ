@@ -121,9 +121,9 @@ export function alsoFits(name: string, hidden: ReadonlyArray<number>, others: Re
  * apart goes back on the board. "MAR__ GÓ___" was Mario Gómez, and most people
  * typed Mario Götze (scripts/buildLettersLookalikes.mjs).
  */
-export function pickHidden(name: string, tier: LettersTier, rand: () => number, others: ReadonlyArray<string> = []): number[] {
-  let hidden = drawHidden(name, tier, rand);
-  for (let i = 0; i < 40 && alsoFits(name, hidden, others).length > 0; i++) hidden = drawHidden(name, tier, rand);
+export function pickHidden(name: string, tier: LettersTier, rand: () => number, others: ReadonlyArray<string> = [], less = 0): number[] {
+  let hidden = drawHidden(name, tier, rand, less);
+  for (let i = 0; i < 40 && alsoFits(name, hidden, others).length > 0; i++) hidden = drawHidden(name, tier, rand, less);
   const own = plain(name);
   for (let fits = alsoFits(name, hidden, others); fits.length > 0; fits = alsoFits(name, hidden, others)) {
     const tells = hidden.find((i) => own[i] !== fits[0][i]);
@@ -134,18 +134,23 @@ export function pickHidden(name: string, tier: LettersTier, rand: () => number, 
 }
 
 /**
- * Which tiles start blank for `name` at `tier`: share × the name's letters,
- * at least two, never a kept initial, never a non-A–Z letter, and always at
- * least two letters left showing so the board is still a name.
+ * How many tiles start blank for `name` at `tier`: share × the name's letters,
+ * at least two and leaving two; `less` of that share for a name few people get.
  */
-function drawHidden(name: string, tier: LettersTier, rand: () => number): number[] {
+export function blanksFor(name: string, tier: LettersTier, less = 0): number {
+  const letterCount = boardText(name).filter((c) => /\p{L}/u.test(c)).length;
+  return Math.min(Math.max(2, Math.round(letterCount * (TIER_RULES[tier].share - less))), letterCount - 2);
+}
+
+/**
+ * Which tiles start blank for `name` at `tier`: as many as `blanksFor` says,
+ * never a kept initial and never a non-A–Z letter.
+ */
+function drawHidden(name: string, tier: LettersTier, rand: () => number, less: number): number[] {
   const chars = boardText(name);
-  const { share, initials } = TIER_RULES[tier];
-  const letterCount = chars.filter((c) => /\p{L}/u.test(c)).length;
-  const keep = initials ? wordStarts(chars) : new Set<number>();
+  const keep = TIER_RULES[tier].initials ? wordStarts(chars) : new Set<number>();
   const pool = hideableIndices(name).filter((i) => !keep.has(i));
-  const want = Math.max(2, Math.round(letterCount * share));
-  const n = Math.max(1, Math.min(want, pool.length, letterCount - 2));
+  const n = Math.max(1, Math.min(blanksFor(name, tier, less), pool.length));
   return shuffle(pool, rand).slice(0, n).sort((a, b) => a - b);
 }
 
@@ -195,8 +200,26 @@ function rotation(
  */
 export const FAIR_BOARDS_SINCE = "2026-12-26";
 
-/** How much more often than its tier a name is got right, in points (our own answers; 0 = not known). */
-const easeOf = (p: MissingLettersPlayer) => (lettersEase as Record<string, number>)[p.id] ?? 0;
+/**
+ * From this day on a name that few people get shows more of its letters. Within
+ * one tier the names went from 2% right (Shinji Okazaki) to 81% (Leroy Sané),
+ * and people leave after a miss, not after a right answer. No name is made
+ * harder.
+ */
+export const EASED_BOARDS_SINCE = "2026-12-29";
+
+/** By the day each measurement counts from, so that a new one leaves the days already played alone. */
+const MEASURED = Object.entries(lettersEase as Record<string, Record<string, number>>).sort(([a], [b]) => b.localeCompare(a));
+/** How much more often than its tier a name is got right, in points (our own answers; 0 = not known), as measured before `dateKey`. */
+export const easeOf = (id: string, dateKey?: string): number =>
+  (dateKey ? MEASURED.find(([since]) => since <= dateKey) : MEASURED[0])?.[1][id] ?? 0;
+
+/** Points lost per letter hidden: a tenth of the name more costs about twelve (the same names at two tiers, October to December 2026). */
+const POINTS_PER_SHARE = 120;
+/** At most this share of the letters is given back: it stays a puzzle. */
+const MOST_LESS = 0.25;
+export const lessHidden = (ease: number): number => Math.min(MOST_LESS, Math.max(0, -ease) / POINTS_PER_SHARE);
+
 const othersLike = (p: MissingLettersPlayer) => (lookalikes as Record<string, string[]>)[p.id] ?? [];
 
 /** Today's ten boards — identical for every player on the same UTC date. */
@@ -218,17 +241,18 @@ export function buildDailyBoards(
     if (!player) break;
     dealt.push({ player, tier });
   }
-  if (fair) dealt.sort((a, b) => DAILY_TIERS.indexOf(a.tier) - DAILY_TIERS.indexOf(b.tier) || easeOf(b.player) - easeOf(a.player));
-  return dealt.map(({ player, tier }) => boardFor(player, tier, rand, fair));
+  if (fair) dealt.sort((a, b) => DAILY_TIERS.indexOf(a.tier) - DAILY_TIERS.indexOf(b.tier) || easeOf(b.player.id, dateKey) - easeOf(a.player.id, dateKey));
+  const less = (p: MissingLettersPlayer) => (dateKey >= EASED_BOARDS_SINCE ? lessHidden(easeOf(p.id, dateKey)) : 0);
+  return dealt.map(({ player, tier }) => boardFor(player, tier, rand, less(player), fair));
 }
 
-export function boardFor(player: MissingLettersPlayer, tier: LettersTier, rand: () => number, fair = true): LettersBoard {
+export function boardFor(player: MissingLettersPlayer, tier: LettersTier, rand: () => number, less = 0, fair = true): LettersBoard {
   return {
     id: player.id,
     name: player.name,
     nation: player.nation,
     tier,
-    hidden: pickHidden(player.name, tier, rand, fair ? othersLike(player) : []),
+    hidden: pickHidden(player.name, tier, rand, fair ? othersLike(player) : [], less),
   };
 }
 
@@ -271,7 +295,8 @@ export function pickEndlessBoard(
     unmet.length > 0
       ? unmet
       : [...band].sort((a, b) => since.get(b.id)! - since.get(a.id)!).slice(0, Math.ceil(band.length / 10));
-  return boardFor(from[Math.floor(rand() * from.length)], tier, rand);
+  const player = from[Math.floor(rand() * from.length)];
+  return boardFor(player, tier, rand, lessHidden(easeOf(player.id)));
 }
 
 /** Upper-cased A–Z only: what a guess is compared as. */
