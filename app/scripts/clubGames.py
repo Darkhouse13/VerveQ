@@ -51,6 +51,17 @@ def table(t):
         still=bool(re.search(r'(?:–|-|—|dash\}\}|\{\{nd\}\}|\{\{snd\}\}|&ndash;|present)\s*(?:present)?\s*\}*$',y,re.I))
         out.append((link[1].strip() if link else None,names,z[0] if z else None,(YEAR if still else z[-1]) if z else None,int(g[1]) if g else None,still))
     return out
+KIND=[('G',r'goal-?\s?keeper|\bkeeper\b|\bgoalie\b'),('M',r'mid-?\s?field|half-?\s?back|wing[- ]?half|playmaker|\bvolante\b|(?:left|right|cent(?:re|er))[- ]half'),('D',r'defen[dc]er|full-?\s?back|wing-?\s?back|(?:left|right|cent(?:re|er|ral))[- ]?\s?back|\bback\b|sweeper|libero|stopper'),('W',r'\bwing(?:er)?\b|outside[- ](?:left|right|forward)'),('F',r'forward|striker|attacker|inside[- ](?:left|right)')]
+def position(t):
+    """What the page's box says he played as, the first named first: "WM" for "Winger, attacking midfielder"."""
+    t=re.sub(r'<!--.*?-->','',t,flags=re.S); t=re.sub(r'<ref[^>]*/>|<ref.*?</ref>','',t,flags=re.S)
+    m=re.search(r'\|\s*position\s*=[ \t]*(.*?)(?=\n\s*\||\n\s*\}\}|\Z)',t,re.S)
+    if not m: return ''
+    raw=re.sub(r'\[\[[^\]|]*\|([^\]]*)\]\]',r'\1',m[1]); used=[]; out=''
+    for a,n,k in sorted((h.start(),-len(h[0]),k) for k,r in KIND for h in re.finditer(r,raw,re.I)):
+        if any(b<=a<e for b,e in used): continue
+        used.append((a,a-n)); out+='' if k in out else k
+    return out
 T,W=fetch(sys.argv[1],[p[0] for p in P])
 # Which club each table link leads to.
 F=os.path.join(sys.argv[1],'clubs.json'); L=json.load(open(F)) if os.path.exists(F) else {}
@@ -108,10 +119,12 @@ for qid,name,_,nation in P:
     if nation or T.get(qid) not in W: continue
     k=country(W[T[qid]],NATIONS)
     if k: C[qid]=k
+O={p[0]:k for p in P if T.get(p[0]) in W and (k:=position(W[T[p[0]]]))}
+print('positions found',len(O),'of',len(P),collections.Counter(k[0] for k in O.values()))
 print('countries found',len(C),'of',sum(1 for p in P if not p[3]),collections.Counter(C.values()).most_common(12))
 print(dict(n)); print('left earlier',len(E),*[v[1:]+v[:1] for v in list(E.values())[::max(1,len(E)//25)]],sep='\n  '); print('returns added',len(X),'clubs added',len(N))
 NAME={p[0]:p[1] for p in P}; CLUB={c[0]:c[1] for p in P for c in p[2]}
 for k in list(N)[::max(1,len(N)//40)][:40]: print('  new',NAME[k.split('|')[0]],'|',CLUB[k.split('|')[1]],N[k])
 for k,l in ex.items():
     if k not in('no page','no table'): print(k,*l[::max(1,len(l)//12)][:12],sep='\n  ')
-json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `countries`: the senior national team, for players whose country our source leaves open. `left`: the year he left, where our source has a later one. `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'countries':dict(sorted(C.items())),'uncounted':sorted(B),'left':{k:v[0] for k,v in sorted(E.items())},'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)
+json.dump({'why':"League games per club from the career table of the player's own English Wikipedia page, where it agrees with our dates (`doubtful`: where it does not; `uncounted`: the club is in the table, the number is not). `positions`: what he played as, first named first (G D M W F: W is a winger). `countries`: the senior national team, for players whose country our source leaves open. `left`: the year he left, where our source has a later one. `returns` and `clubs`: spells [from, to or null for now, games] our source leaves out. Key: player|club. Written by scripts/clubGames.py.",'checked':datetime.date.today().isoformat(),'games':dict(sorted(R.items())),'doubtful':dict(sorted(D.items())),'countries':dict(sorted(C.items())),'positions':dict(sorted(O.items())),'uncounted':sorted(B),'left':{k:v[0] for k,v in sorted(E.items())},'returns':dict(sorted(X.items())),'clubs':dict(sorted(N.items()))},open('seo/clubGames.json','w'),ensure_ascii=False,indent=0)

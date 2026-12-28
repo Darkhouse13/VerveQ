@@ -190,7 +190,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
     ];
     const crumbs = [HOME, WPF, { name: `${A.name} and ${B.name}`, path }];
     const table = `<table class="seo-fit"><thead><tr><th>Player</th><th>${esc(A.name)}</th><th>${esc(B.name)}</th></tr></thead><tbody>${rows
-      .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong>${under([r.p.nation, r.p.position].filter(Boolean).join(", "))}</td><td>${spellCell(r.ca)}</td><td>${spellCell(r.cb)}</td></tr>`)
+      .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong>${under([r.p.nation, r.p.nation ? r.p.position?.toLowerCase() : r.p.position].filter(Boolean).join(", "))}</td><td>${spellCell(r.ca)}</td><td>${spellCell(r.cb)}</td></tr>`)
       .join("")}</tbody></table>`;
     pairPages.push({
       key,
@@ -454,6 +454,26 @@ function questionsAboutClub(club, questions) {
   return questions.filter((q) => re.test(`${q.question} ${q.correctAnswer} ${q.explanation ?? ""}`));
 }
 
+/**
+ * What the answer of a career quiz says about him: who he was, then his time at
+ * the club the page is about, or at the one he played most for. Only what the
+ * club lists show too; what is not known is left out.
+ */
+export function careerNote(p, slug) {
+  if (!p) return "";
+  const kind = p.nationAdj && `${p.nationAdj}${p.roles ? ` ${p.position.toLowerCase()}` : ""}`;
+  const who = kind ? `${kind}${p.birthYear ? `, born in ${p.birthYear}` : ""}. ` : "";
+  const known = (c) => c && c.spellText && !c.spellText.includes("?");
+  if (slug) {
+    const c = p.clubs.find((x) => x.slug === slug);
+    if (!known(c)) return who.trim();
+    return `${who}At ${c.name}: ${c.spellText}${c.games ? `, ${c.games} league ${c.games === 1 ? "game" : "games"}${c.spells.some((s) => s.now) ? " so far" : ""}` : ""}.`;
+  }
+  const [top, next] = [...p.clubs].sort((a, b) => (b.games ?? b.gamesAtMost ?? Infinity) - (a.games ?? a.gamesAtMost ?? Infinity));
+  if (!known(top) || !top.games || (next && (next.games ?? next.gamesAtMost ?? Infinity) >= top.games)) return who.trim();
+  return `${who}Most league games: ${top.games}${top.spells.some((s) => s.now) ? " so far" : ""} for ${top.name} (${top.spellText}).`;
+}
+
 function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = new Set()) {
   const sets = [];
   const pages = [];
@@ -463,7 +483,9 @@ function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = n
     .filter((c) => c.paths.length >= 15)
     .sort((a, b) => b.paths.length - a.paths.length);
 
-  const mk = ({ slug, name, h1, lede, list, tag, questions = [], about = lede, extra = "", titleOverride = null }) => {
+  const byId = new Map([...clubMeta.values()].flatMap((c) => c.players).map((p) => [p.id, p]));
+
+  const mk = ({ slug, name, h1, lede, list, tag, questions = [], about = lede, extra = "", titleOverride = null, club = null }) => {
     const path = `/career-path-quiz/${slug}/`;
     const crumbs = [HOME, CPQ, { name, path }];
     const faqs = [
@@ -480,7 +502,7 @@ function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = n
 <h1>${esc(h1)}</h1>
 <p class="seo-lede">${esc(lede)} For each player you see his clubs in order: tap the right name.</p>
 ${cta("/career-path?ref=seo_cpq", "Play the full Career Path game")}</div>
-${pickQuiz([...careerQuestions(list, careerPaths), ...questions], { href: "/career-path?ref=seo_cpq_score", label: "Play Career Path" })}
+${pickQuiz([...careerQuestions(list, careerPaths, { noteOf: (cp) => careerNote(byId.get(cp.id), club) }), ...questions], { href: "/career-path?ref=seo_cpq_score", label: "Play Career Path" })}
 ${extra}
 ${faqSection(faqs)}
 <div id="seo-cpq-links"></div>`,
@@ -497,6 +519,7 @@ ${faqSection(faqs)}
     ].join("\n");
     mk({
       slug: c.slug,
+      club: c.slug,
       name: `${c.name} quiz`,
       h1: `${c.name} Quiz: Guess the Player From His Career`,
       titleOverride: titleFit(`${c.name} Quiz: Guess the Player From His Career | VerveQ`, `${c.name} Quiz: Career Paths${qs.length ? " and Questions" : ""} | VerveQ`, `${c.name} Quiz: Guess the Player | VerveQ`, `${c.name} Quiz | VerveQ`),

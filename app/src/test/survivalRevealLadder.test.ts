@@ -327,7 +327,8 @@ describe("hint target accuracy", () => {
     expect(cleanClubName("Manchester City Football Club")).toBe("Manchester City");
     expect(cleanClubName("Club Atlético de Madrid S.A.D.")).toBe("Atlético de Madrid");
     expect(cleanClubName("Paris Saint-Germain Football Club")).toBe("Paris Saint-Germain");
-    expect(cleanClubName("Aarhus Gymnastik Forening")).toBe("Aarhus Gymnastik Forening");
+    expect(cleanClubName("Aarhus Gymnastik Forening")).toBe("AGF Aarhus");
+    expect(cleanClubName("Viborg Fodsports Forening")).toBe("Viborg Fodsports Forening");
   });
 
   it("skips clue stages entirely when the hint target has no metadata", async () => {

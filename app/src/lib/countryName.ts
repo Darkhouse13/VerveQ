@@ -15,6 +15,10 @@ const CODE: Record<string, string> = {
   "Cote d'Ivoire": "CI",
   "DR Congo": "CD",
   Congo: "CG",
+  "Republic of the Congo": "CG",
+  "Democratic Republic of the Congo": "CD",
+  "China PR": "CN",
+  "People's Republic of China": "CN",
   "The Gambia": "GM",
   Curacao: "CW",
   "Korea, South": "KR",
@@ -35,10 +39,10 @@ const CODE: Record<string, string> = {
 
 /** What football calls a country, where the region list says it otherwise. */
 const SAID: Record<string, Record<string, string>> = {
-  en: { "Korea, South": "South Korea", "Korea, North": "North Korea", "Cote d'Ivoire": "Ivory Coast", Curacao: "Curaçao", Neukaledonien: "New Caledonia", Türkiye: "Turkey" },
-  fr: { England: "Angleterre", Scotland: "Écosse", Wales: "Pays de Galles", "Northern Ireland": "Irlande du Nord", "DR Congo": "RD Congo", Congo: "Congo", Palestine: "Palestine", Tahiti: "Tahiti", Macao: "Macao" },
-  es: { England: "Inglaterra", Scotland: "Escocia", Wales: "Gales", "Northern Ireland": "Irlanda del Norte", "DR Congo": "RD Congo", "Ivory Coast": "Costa de Marfil", "Cote d'Ivoire": "Costa de Marfil", Palestine: "Palestina", Tahiti: "Tahití", Macao: "Macao" },
-  pt: { England: "Inglaterra", Scotland: "Escócia", Wales: "País de Gales", "Northern Ireland": "Irlanda do Norte", Netherlands: "Holanda", "DR Congo": "RD Congo", Congo: "Congo", "Czech Republic": "República Tcheca", Palestine: "Palestina", Tahiti: "Taiti", Macao: "Macau" },
+  en: { "Korea, South": "South Korea", "Korea, North": "North Korea", "Cote d'Ivoire": "Ivory Coast", Curacao: "Curaçao", Neukaledonien: "New Caledonia", Türkiye: "Turkey", "China PR": "China", "People's Republic of China": "China", "Democratic Republic of the Congo": "DR Congo" },
+  fr: { Yugoslavia: "Yougoslavie", Czechoslovakia: "Tchécoslovaquie", "Soviet Union": "Union soviétique", "Serbia and Montenegro": "Serbie-et-Monténégro", "Democratic Republic of the Congo": "RD Congo", England: "Angleterre", Scotland: "Écosse", Wales: "Pays de Galles", "Northern Ireland": "Irlande du Nord", "DR Congo": "RD Congo", Congo: "Congo", Palestine: "Palestine", Tahiti: "Tahiti", Macao: "Macao" },
+  es: { Yugoslavia: "Yugoslavia", Czechoslovakia: "Checoslovaquia", "Soviet Union": "Unión Soviética", "Serbia and Montenegro": "Serbia y Montenegro", "Democratic Republic of the Congo": "RD Congo", England: "Inglaterra", Scotland: "Escocia", Wales: "Gales", "Northern Ireland": "Irlanda del Norte", "DR Congo": "RD Congo", "Ivory Coast": "Costa de Marfil", "Cote d'Ivoire": "Costa de Marfil", Palestine: "Palestina", Tahiti: "Tahití", Macao: "Macao" },
+  pt: { Yugoslavia: "Iugoslávia", Czechoslovakia: "Tchecoslováquia", "Soviet Union": "União Soviética", "Serbia and Montenegro": "Sérvia e Montenegro", "Democratic Republic of the Congo": "RD Congo", England: "Inglaterra", Scotland: "Escócia", Wales: "País de Gales", "Northern Ireland": "Irlanda do Norte", Netherlands: "Holanda", "DR Congo": "RD Congo", Congo: "Congo", "Czech Republic": "República Tcheca", Palestine: "Palestina", Tahiti: "Taiti", Macao: "Macau" },
 };
 
 let codes: Record<string, string> | null = null;

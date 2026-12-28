@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@convex-dev/auth/server", () => ({
@@ -83,7 +86,8 @@ describe("survival help ladder and reveal contracts", () => {
 
     expect(clue2.kind).toBe("clue");
     // "Played for X" stays true after any transfer; "Club: X" would not.
-    expect(clue2.hintText).toContain("Played for Paris Saint-Germain");
+    // The club he played most for, not the one a snapshot happened to hold.
+    expect(clue2.hintText).toBe("Played for Barcelona (2010s)");
     expect(clue2.hintText).not.toContain("Football Club");
     expect(clue2.hintText).not.toMatch(/^Club:/);
   });
@@ -148,5 +152,26 @@ describe("survival help ladder and reveal contracts", () => {
     expect(result.challenge.potValue).toBe(100);
     // Messi has metadata → this round's ladder starts with 2 clue stages.
     expect(result.challenge.clueStages).toBe(2);
+  });
+});
+
+describe("the facts behind the clues", () => {
+  it("speaks of the man people know, not of a namesake", () => {
+    expect(survivalSessions.footballClue("Emiliano Martínez")).toEqual({ nationality: "Argentina", position: "Goalkeeper", club: "Aston Villa", era: "2020s" });
+    expect(survivalSessions.footballClue("Thiago Silva")).toMatchObject({ nationality: "Brazil", position: "Defender" });
+    expect(survivalSessions.footballClue("N'Golo Kanté")).toMatchObject({ nationality: "France", club: "Chelsea" });
+  });
+
+  it("never says that a country is unknown, and names clubs as people do", () => {
+    const facts = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../convex/data/clueFacts.json.txt"), "utf8")) as Record<string, string[]>;
+    for (const [name, [country, position, club, decade]] of Object.entries(facts)) {
+      expect(country, name).toBeTruthy();
+      expect(["Goalkeeper", "Defender", "Midfield", "Attack"], name).toContain(position);
+      expect(club, name).toMatch(/^[^\u0370-\u04ff]{2,40}$/);
+      expect(decade, name).toMatch(/^(19|20)\d0s$/);
+    }
+    const all = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../convex/data/football_player_metadata.json.txt"), "utf8")) as Record<string, { club: string }>;
+    for (const name of Object.keys(all)) expect(survivalSessions.footballClue(name)?.nationality, name).not.toBe("Unknown");
+    for (const club of new Set(Object.values(all).map((x) => x.club))) expect(survivalSessions.cleanClubName(club), club).not.toMatch(/[\u0370-\u04ff]|Voetbalvereniging|\(\s*-/);
   });
 });

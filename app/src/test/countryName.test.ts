@@ -17,8 +17,15 @@ it("says countries in the player's language", () => {
 });
 
 it("leaves what it doesn't know alone", () => {
-  expect(countryName("Yugoslavia", "fr")).toBe("Yugoslavia");
+  expect(countryName("Prussia", "fr")).toBe("Prussia");
   expect(countryName("", "fr")).toBe("");
+});
+
+it("names the countries that are gone, and China by its short name", () => {
+  expect(countryName("Yugoslavia", "fr")).toBe("Yougoslavie");
+  expect(countryName("Soviet Union", "pt")).toBe("União Soviética");
+  expect(countryName("People's Republic of China", "es")).toBe("China");
+  expect(countryName("People's Republic of China", "en")).toBe("China");
 });
 
 it("knows every country Missing Letters shows", () => {

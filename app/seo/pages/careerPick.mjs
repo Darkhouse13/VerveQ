@@ -26,8 +26,8 @@ function prepare(pool) {
   return prepared.get(pool);
 }
 
-/** `list` is what is asked; `pool` is every career, for the wrong names. */
-export function careerQuestions(list, pool, { lang = "en" } = {}) {
+/** `list` is what is asked; `pool` is every career, for the wrong names; `noteOf` says something about him once he is named. */
+export function careerQuestions(list, pool, { lang = "en", noteOf = () => "" } = {}) {
   const t = T[lang];
   const asked = new Set(list.map((cp) => cp.id));
   return list.map((cp, i) => {
@@ -50,6 +50,7 @@ export function careerQuestions(list, pool, { lang = "en" } = {}) {
       figure: `<div class="seo-path">${cp.clubs.map((c) => clubStop(c, t.loan)).join('<span class="seo-arrow">→</span>')}</div>`,
       options,
       correctAnswer: cp.answerName,
+      explanation: noteOf(cp),
     };
   });
 }

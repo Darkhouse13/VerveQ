@@ -9,7 +9,8 @@
  * British. A man is added to a box only when both sides are proven: a club that is in our
  * careers AND in the career table of his Wikipedia page, matched by the club's
  * own entry, with at least one league game where a number is given; a country
- * from our careers; a position from the player table.
+ * from our careers; a position from the player table or his Wikipedia page (the
+ * table has Neymar as a midfielder only, and Damien Duff in goal).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadPlayers, readGames } from "../seo/data.mjs";
@@ -72,10 +73,11 @@ for (const [key, ids] of members) {
 
 const NATION = { USA: "United States", "Republic of Ireland": "Republic of Ireland", Ireland: "Republic of Ireland", "Côte d'Ivoire": "Ivory Coast", Türkiye: "Turkey", "Korea Republic": "South Korea", "Congo DR": "DR Congo", Czechia: "Czech Republic" };
 const country = (s) => NATION[s] ?? s;
+const ROLE_SIDE = { Winger: "Attacker", Forward: "Attacker" };
 const fits = (id, x, side) =>
   side.type === "team" ? x.clubs.has(clubOf.get(side.key))
   : side.type === "nationality" ? !!x.p.nation && country(x.p.nation) === country(side.label)
-  : (roster.get(id)?.position ?? "").replace("Forward", "Attacker") === side.label;
+  : side.label === (roster.get(id)?.position ?? "").replace("Forward", "Attacker") || (x.p.roles ?? []).some((r) => (ROLE_SIDE[r] ?? r) === side.label);
 
 // ── what each box is missing ──
 const also = {};

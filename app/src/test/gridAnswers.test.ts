@@ -29,6 +29,13 @@ describe("grid answers", () => {
     expect(boxes.filter(([key]) => /\|Attacker$/.test(key)).length).toBeGreaterThan(50);
   });
 
+  it("accepts a man in every position his own page names", () => {
+    const box = (name: string, position: string) => boxes.some(([key, ids]) => key.endsWith(`|${position}`) && ids.includes(name));
+    expect(box("fb_player_306", "Attacker")).toBe(true); // Mohamed Salah
+    expect(box("fb_player_193313", "Midfielder")).toBe(true); // Zinedine Zidane
+    expect(box("fb_wd_Q17515", "Defender")).toBe(false); // Diego Maradona
+  });
+
   it("knows Kaká by either of his rows, and not the defender of the same name", () => {
     expect(isAmong(["fb_wd_Q531814"], "fb_player_105404")).toBe(true);
     expect(isAmong(["fb_wd_Q531814"], "fb_player_96501")).toBe(false);

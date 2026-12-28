@@ -257,7 +257,7 @@ const CLUB_NAMES = {
 export function clubName(label) {
   if (CLUB_NAMES[label]) return CLUB_NAMES[label];
   let s = label
-    .replace(/\s*\((?:football|football club|soccer)\)$/i, "")
+    .replace(/\s*\((?:men's )?(?:association )?(?:football|football club|soccer)\)$/i, "")
     .replace(/\s+(?:F\.C\.|A\.F\.C\.|FC|CF|AFC|SC|S\.C\.|S\.K\.|K\.V\.|SFC|FBPA|CFC|BC)$/u, "")
     .replace(/\s+(?:Calcio)?\s*\d{4}$/u, "")
     .replace(/\s+Calcio$/u, "")
@@ -302,6 +302,7 @@ export function nationAdjective(nation) {
 }
 
 const POSITION_LABEL = { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", ATT: "Forward" };
+const ROLE = { G: "Goalkeeper", D: "Defender", M: "Midfielder", W: "Winger", F: "Forward" };
 
 function spellText(spells) {
   return spells
@@ -413,6 +414,21 @@ function addCountries(players) {
   }
 }
 
+/**
+ * What he played as, from his own Wikipedia page: our source made Damien Duff a
+ * goalkeeper and Gareth Bale a midfielder. Its word is kept only where the page
+ * was not read or says nothing. `roles` is everything the page names.
+ */
+function addPositions(players) {
+  const { positions = {} } = readGames();
+  for (const p of players) {
+    const roles = [...(positions[p.qid] ?? "")].map((k) => ROLE[k]);
+    if (!roles.length) continue;
+    p.roles = roles;
+    p.position = roles[1] ? `${roles[0]} or ${roles[1].toLowerCase()}` : roles[0];
+  }
+}
+
 /** seo/clubGames.json: league games per club, where Wikipedia's career table and our dates agree. */
 function addGames(players) {
   const { games, doubtful = {} } = readGames();
@@ -516,6 +532,7 @@ export function loadPlayers() {
   addCountries(players);
   dropNamesakes(players);
   addGames(players);
+  addPositions(players);
   cache = { players, careerPaths };
   return cache;
 }

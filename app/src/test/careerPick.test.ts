@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { careerQuestions } from "../../seo/pages/careerPick.mjs";
 import { pickQuiz } from "../../seo/pages/quizPick.mjs";
+import { buildPlayerPages, careerNote } from "../../seo/pages/players.mjs";
+import { loadPlayers } from "../../seo/data.mjs";
 import { buildCareerPathAnswerAliases } from "../../convex/careerPath";
 
 type Stop = string | { name: string; loan?: boolean };
@@ -38,6 +40,30 @@ describe("careers to tap", () => {
     expect(html).toContain("Joueur 1");
     expect(html).toContain('<span class="seo-loan">prêt</span>');
     expect(html.match(/<li class="r"><label><input[^>]*>([^<]*)/)![1]).toBe("David Beckham");
+  });
+});
+
+describe("what the answer says of him", () => {
+  const man = (name: string) => loadPlayers().players.find((p) => p.name === name)!;
+
+  it("gives his country, position and time at the club", () => {
+    expect(careerNote(man("Thibaut Courtois"), "chelsea")).toBe("Belgian goalkeeper, born in 1992. At Chelsea: 2011–2018, 126 league games.");
+    expect(careerNote(man("Edgar Davids"), null)).toMatch(/^Dutch midfielder, born in 1973\. Most league games: \d+ for Juventus/);
+    expect(careerNote(undefined, "chelsea")).toBe("");
+  });
+
+  it("is on every answer of the club quizzes, and says what is known only", () => {
+    const pages = buildPlayerPages().pages.filter((p) => /^\/career-path-quiz\/.+/.test(p.path));
+    expect(pages.length).toBeGreaterThan(60);
+    const notes = pages.flatMap((p) => [...p.body.matchAll(/Player \d+<\/h3>.*?<p class="a"[^>]*><strong>[^<]*<\/strong>\.([^<]*)/gs)].map((m) => m[1].trim()));
+    expect(notes.length).toBe(pages.length * 10);
+    expect(notes.filter((n) => /(At|games:) /.test(n)).length).toBeGreaterThan(notes.length * 0.98);
+    expect(notes.join(" ")).not.toMatch(/undefined|null|NaN|\?/);
+  }, 60_000);
+
+  it("takes the position from his own page", () => {
+    expect(man("Damien Duff").position).toBe("Winger");
+    expect(man("Gareth Bale").position).toBe("Winger or forward");
   });
 });
 

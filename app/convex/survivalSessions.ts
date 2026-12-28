@@ -29,6 +29,7 @@ import tennisMetadata from "./data/tennis_player_metadata.json";
 import footballInitialsText from "./data/survival_initials_map.json.txt";
 import footballSurvivalIndexText from "./data/football_survival_index.json.txt";
 import footballMetadataText from "./data/football_player_metadata.json.txt";
+import clueFactsText from "./data/clueFacts.json.txt";
 
 let footballInitialsCache: InitialsMap | null = null;
 function footballInitialsMap(): InitialsMap {
@@ -49,6 +50,19 @@ function footballMetadataMap(): Record<string, PlayerMetadata> {
     PlayerMetadata
   >;
   return footballMetadataCache;
+}
+
+/**
+ * What the clues say of him: our checked facts first (scripts/build-clue-facts.mjs),
+ * then the big file, which knows another Emiliano Martínez. No country, no clue.
+ */
+let clueFactsCache: Record<string, string[] | undefined> | null = null;
+export function footballClue(name: string): PlayerMetadata | undefined {
+  clueFactsCache ??= JSON.parse(clueFactsText) as Record<string, string[] | undefined>;
+  const ours = clueFactsCache[name];
+  if (ours) return { nationality: ours[0], position: ours[1], club: ours[2], era: ours[3] };
+  const meta = footballMetadataMap()[name];
+  return meta && meta.nationality !== "Unknown" ? meta : undefined;
 }
 
 /** A player our other games know (scripts/build-known-players.mjs), most famous first. */
@@ -343,13 +357,69 @@ function isUnabbreviatedName(name: string): boolean {
   );
 }
 
+/** Clubs the big file writes out in full, as people call them. */
+const CLUB_SHORT: Record<string, string> = {
+  "Prins Hendrik Ende Desespereert Nimmer Combinatie Zwolle": "PEC Zwolle",
+  "Yellow-Red Koninklijke Voetbalclub Mechelen": "KV Mechelen",
+  "Cercle Brugge Koninklijke Sportvereniging": "Cercle Brugge",
+  "Koninklijke Sint-Truidense Voetbalvereniging": "Sint-Truiden",
+  "Rooms Katholieke Combinatie Waalwijk": "RKC Waalwijk",
+  "Panthessalonikios Athlitikos Omilos Konstantinoupoliton": "PAOK",
+  "Koninklijke Atletiek Associatie Gent": "Gent",
+  "Nooit Opgeven Altijd Doorzetten Aangenaam Door Vermaak En Nuttig Door Ontspanning Combinatie Breda": "NAC Breda",
+  "Getafe Club de Fútbol S.A.D. Team Dubai": "Getafe",
+  "Olympique Gymnaste Club Nice Côte d'Azur": "Nice",
+  "Association sportive de Saint-Étienne Loire": "Saint-Étienne",
+  "Football Club Internazionale Milano S.p.A.": "Inter Milan",
+  "Verein für Bewegungsspiele Stuttgart 1893": "VfB Stuttgart",
+  "Koninklijke Beerschot Voetbalclub Antwerpen": "Beerschot",
+  "Turn- und Sportgemeinschaft 1899 Hoffenheim Fußball-Spielbetriebs": "Hoffenheim",
+  "1. Fußball- und Sportverein Mainz 05": "Mainz 05",
+  "Olympiakos Syndesmos Filathlon Peiraios": "Olympiacos",
+  "Reial Club Deportiu Espanyol de Barcelona S.A.D.": "Espanyol",
+  "Borussia Verein für Leibesübungen 1900 Mönchengladbach": "Borussia Mönchengladbach",
+  "Association Football Club Bournemouth": "Bournemouth",
+  "Association de la Jeunesse auxerroise": "Auxerre",
+  "Association sportive de Monaco Football Club": "Monaco",
+  "Verein für Leibesübungen Bochum 1848 Fußballgemeinschaft": "Bochum",
+  "Club Brugge Koninklijke Voetbalvereniging": "Club Brugge",
+  "Eindhovense Voetbalvereniging Philips Sport Vereniging": "PSV Eindhoven",
+  "FC Verbroedering Denderhoutem Denderleeuw Eendracht Hekelgem": "Dender",
+  "Kieler Sportvereinigung Holstein von 1900": "Holstein Kiel",
+  "Bodrumspor Spor Faaliyetleri Anonim Şirketi": "Bodrumspor",
+  "Футбольный клуб \"Локомотив\" Москва": "Lokomotiv Moscow",
+  "Athlitiki Enosi Konstantinoupoleos": "AEK Athens",
+  "Nijmegen Eendracht Combinatie": "NEC Nijmegen",
+  "Omilos Filathlon Irakliou FC": "OFI Crete",
+  "Verein für Leibesübungen Wolfsburg": "Wolfsburg",
+  "Sportverein Werder Bremen von 1899": "Werder Bremen",
+  "Panathinaikos Athlitikos Omilos": "Panathinaikos",
+  "Aarhus Gymnastik Forening": "AGF Aarhus",
+  "Koninklijke Racing Club Genk": "Genk",
+  "Koninklijke Voetbalclub Kortrijk": "Kortrijk",
+  "Koninklijke Voetbal Club Westerlo": "Westerlo",
+  "Associazione Calcio Milan": "AC Milan",
+  "Associazione Sportiva Roma": "Roma",
+  "Società Sportiva Calcio Napoli": "Napoli",
+  "Società Sportiva Lazio S.p.A.": "Lazio",
+  "Associazione Calcio Fiorentina": "Fiorentina",
+  "Atalanta Bergamasca Calcio S.p.a.": "Atalanta",
+  "Sporting Clube de Portugal": "Sporting CP",
+  "Sport Lisboa e Benfica": "Benfica",
+  "Stade Rennais Football Club": "Rennes",
+  "Lille Olympique Sporting Club": "Lille",
+  "Volou Neos Podosferikos Syllogos": "Volos",
+};
+
 /**
  * Strip legal boilerplate from dataset club names so clues read like a fan
  * would say them: "Manchester City Football Club" → "Manchester City",
  * "Club Atlético de Madrid S.A.D." → "Atlético de Madrid".
  */
 export function cleanClubName(club: string): string {
+  if (CLUB_SHORT[club]) return CLUB_SHORT[club];
   const cleaned = club
+    .replace(/\s*\(\s*-\s*\d{4}\)$/, "")
     .replace(/\b(Football Club|Fútbol Club|Club de Fútbol)\b/gi, " ")
     .replace(/\bS\.A\.D\.?/gi, " ")
     .replace(/^\s*Club\s+/i, "")
@@ -520,11 +590,11 @@ function getPotValue(
  * 6 letters") are exactly the noise the ladder must not sell.
  */
 function getClueStageCount(sport: string, primaryPlayer: string): number {
-  if (sport === "football" && !footballMetadataMap()[primaryPlayer]) {
+  if (sport === "football" && !footballClue(primaryPlayer)) {
     const p = known().byName.get(primaryPlayer);
     return p?.nation ? (p.club ? 2 : 1) : 0;
   }
-  return getMetadataMapForSport(sport)[primaryPlayer] ? CLUE_STAGES : 0;
+  return sport === "football" || getMetadataMapForSport(sport)[primaryPlayer] ? CLUE_STAGES : 0;
 }
 
 /** Letters revealed so far for a given ladder stage (clue stages reveal none). */
@@ -879,9 +949,9 @@ function buildFamousPlayerHint(
   // unlike "Club: X", which reads as current and goes stale (the metadata is
   // a snapshot; Messi's said PSG in 2026).
   if (sport === "football") {
-    const meta = primaryPlayer ? footballMetadataMap()[primaryPlayer] : undefined;
+    const meta = primaryPlayer ? footballClue(primaryPlayer) : undefined;
     if (stage === 1 && meta) {
-      return `Nationality: ${meta.nationality} | Position: ${meta.position}`;
+      return `Nationality: ${meta.nationality}${meta.position === "Missing" ? "" : ` | Position: ${meta.position}`}`;
     }
     if (stage === 2 && meta) {
       return `Played for ${cleanClubName(meta.club)} (${meta.era})`;
@@ -961,7 +1031,8 @@ function buildFamousPlayerHintI18n(
   stage: number,
 ): HintI18n {
   if (sport === "football") {
-    const meta = primaryPlayer ? footballMetadataMap()[primaryPlayer] : undefined;
+    const meta = primaryPlayer ? footballClue(primaryPlayer) : undefined;
+    if (stage === 1 && meta?.position === "Missing") return { key: "fmNationality", vars: { nationality: meta.nationality } };
     if (stage === 1 && meta) {
       return { key: "fmNationalityPosition", vars: { nationality: meta.nationality, position: meta.position } };
     }
