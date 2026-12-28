@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { careerQuestions } from "../../seo/pages/careerPick.mjs";
+import { careerQuestions, pickTen, questionsPerClub } from "../../seo/pages/careerPick.mjs";
 import { pickQuiz } from "../../seo/pages/quizPick.mjs";
 import { buildPlayerPages, careerNote } from "../../seo/pages/players.mjs";
 import { loadPlayers } from "../../seo/data.mjs";
@@ -78,4 +78,46 @@ describe("two men with the same clubs", () => {
       for (const a of men) for (const b of men) expect(buildCareerPathAnswerAliases(a.answerName, a.acceptedAnswers)).toContain(b.answerName);
     }
   });
+});
+
+describe("who and what the club quizzes ask", () => {
+  type Pick = { id: string; difficulty: string };
+  const careers: Pick[] = Array.from({ length: 40 }, (_, i) => ({ id: `p${String(i).padStart(2, "0")}`, difficulty: i < 12 ? "easy" : i < 28 ? "medium" : "hard" }));
+  const q = (question: string, correctAnswer: string) => ({ question, correctAnswer });
+
+  it("takes ten from easy to hard, not asked elsewhere first, then the heaviest", () => {
+    const used = new Map<string, number>();
+    const heavy = (cp: Pick) => Number(cp.id.slice(1));
+    const one: Pick[] = pickTen(careers, { used, weight: heavy });
+    const two: Pick[] = pickTen(careers, { used, weight: heavy });
+    expect(one.map((c) => c.id)).toEqual(["p03", "p07", "p11", "p15", "p19", "p23", "p27", "p31", "p35", "p39"]);
+    expect(new Set([...one, ...two].map((c) => c.id)).size).toBe(20);
+    expect(two.map((c) => c.difficulty)).toEqual(one.map((c) => c.difficulty));
+    expect(pickTen(careers.slice(0, 4))).toHaveLength(4);
+  });
+
+  it("asks a question at one club only, and never one that answers another", () => {
+    const list = [q("Who left Ajax for Porto?", "Ann"), q("Ann and who else joined Ajax?", "Bob"), q("Who runs Porto?", "Cid"), q("Who built the Porto ground?", "Cid")];
+    const about = (c: { slug: string }, x: { question: string }) => (x.question.toLowerCase().includes(c.slug) ? 2 : 0);
+    const out: Map<string, typeof list> = questionsPerClub([{ slug: "ajax" }, { slug: "porto" }], list, about);
+    expect(out.get("ajax")).toEqual([list[0]]);
+    expect(out.get("porto")).toEqual([list[2]]);
+  });
+
+  it("never asks a club page something whose answer is the club, and repeats few players", () => {
+    const quizQuestions = [
+      { question: "Which club won the 2012 Champions League final in Munich?", correctAnswer: "Chelsea", explanation: "Chelsea won on penalties.", options: ["Chelsea", "Porto", "Lyon", "Ajax"] },
+      { question: "Which club sold Raheem Sterling to Chelsea?", correctAnswer: "Manchester City", explanation: "", options: ["Manchester City", "Porto", "Lyon", "Ajax"] },
+    ];
+    const pages = buildPlayerPages({ quizQuestions }).pages.filter((p) => /^\/career-path-quiz\/[a-z]/.test(p.path));
+    const chelsea = pages.find((p) => p.path === "/career-path-quiz/chelsea/")!;
+    expect(chelsea.body).toContain("sold Raheem Sterling");
+    expect(chelsea.body).toContain("10 players · 1 question<");
+    expect(pages.filter((p) => p.body.includes("2012 Champions League final in Munich"))).toHaveLength(0);
+    const asked = pages.flatMap((p) => [...p.body.matchAll(/aria-live="polite"><strong>(.*?)<\/strong>/g)].map((m) => m[1]));
+    const times = new Map<string, number>();
+    for (const a of asked) times.set(a, (times.get(a) ?? 0) + 1);
+    expect(asked.length).toBeGreaterThan(700);
+    expect([...times.values()].filter((n) => n > 1).length).toBeLessThan(40);
+  }, 60_000);
 });

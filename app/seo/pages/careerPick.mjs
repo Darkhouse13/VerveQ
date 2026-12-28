@@ -54,3 +54,63 @@ export function careerQuestions(list, pool, { lang = "en", noteOf = () => "" } =
     };
   });
 }
+
+const DIFF_ORDER = { easy: 0, medium: 1, hard: 2 };
+
+/**
+ * Ten careers from easy to hard: the list is cut in ten equal parts and one is
+ * taken from each, so the mix stays the same whoever is picked. In a part goes
+ * first who has been asked on the fewest pages so far (`used`, which is kept up
+ * to date), then who weighs most (`weight`, such as his games for the club).
+ * Whoever is `always` welcome counts as not asked yet.
+ */
+export function pickTen(paths, { used = new Map(), weight = () => 0, always = () => false } = {}) {
+  const sorted = [...paths].sort((a, b) => (DIFF_ORDER[a.difficulty] ?? 1) - (DIFF_ORDER[b.difficulty] ?? 1) || a.id.localeCompare(b.id));
+  const parts = Math.min(10, sorted.length);
+  const out = [];
+  for (let i = 0; i < parts; i++) {
+    const part = sorted.slice(Math.floor((i * sorted.length) / parts), Math.floor(((i + 1) * sorted.length) / parts));
+    const times = (cp) => (always(cp) ? 0 : used.get(cp.id) ?? 0);
+    out.push(part.reduce((best, cp) => (times(cp) - times(best) || weight(best) - weight(cp)) < 0 ? cp : best));
+  }
+  for (const cp of out) used.set(cp.id, (used.get(cp.id) ?? 0) + 1);
+  return out;
+}
+
+/** Two questions with one answer, or one that says what the other asks: "Neymar" after "the transfers of Neymar and Mbappé". Years and numbers may come back. */
+const tells = (a, b) => /\p{L}{3}/u.test(b.correctAnswer) && (a.correctAnswer === b.correctAnswer || a.question.includes(b.correctAnswer));
+
+/**
+ * Gives every question to one club at most, so two club quizzes never ask the
+ * same thing. `about(club, question)` is 2 when the question names the
+ * club, 1 when only the note does, 0 when it is not to be asked there. The clubs
+ * with the fewest to choose from go first; a question whose note alone names
+ * the club is used only while the club has fewer than `few`. No question on a
+ * page gives away the answer of another.
+ */
+export function questionsPerClub(clubs, questions, about, { most = 6, few = 4 } = {}) {
+  const rated = clubs.map((club) => {
+    const all = questions.map((q) => ({ q, by: about(club, q) })).filter((x) => x.by > 0);
+    return { club, named: all.filter((x) => x.by === 2).map((x) => x.q), noted: all.filter((x) => x.by === 1).map((x) => x.q) };
+  });
+  const taken = new Set();
+  const out = new Map(rated.map(({ club }) => [club.slug, []]));
+  const byChoice = (key) => [...rated].sort((a, b) => a[key].length - b[key].length || a.club.slug.localeCompare(b.club.slug));
+  // One each in turn, so a club with little to choose from is not left without.
+  const deal = (key, limit) => {
+    for (let more = true; more; ) {
+      more = false;
+      for (const r of byChoice(key)) {
+        const mine = out.get(r.club.slug);
+        const q = mine.length < limit ? r[key].find((x) => !taken.has(x) && !mine.some((m) => tells(m, x) || tells(x, m))) : null;
+        if (!q) continue;
+        taken.add(q);
+        mine.push(q);
+        more = true;
+      }
+    }
+  };
+  deal("named", most);
+  deal("noted", few);
+  return out;
+}

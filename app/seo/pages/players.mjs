@@ -8,7 +8,7 @@
  * Every list is framed as "in VerveQ's database": the pages are honest about
  * being a curated set, not an exhaustive register of every player ever.
  */
-import { careerQuestions } from "./careerPick.mjs";
+import { careerQuestions, pickTen, questionsPerClub } from "./careerPick.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -426,17 +426,6 @@ ${linkGrid(topPairs.slice(0, 30).map((p) => ({ href: p.path, label: p.linkLabel,
   };
 }
 
-const DIFF_ORDER = { easy: 0, medium: 1, hard: 2 };
-
-/** Deterministic pick: easy→hard mix, stable across builds. */
-function pickTen(paths) {
-  const sorted = [...paths].sort((a, b) => (DIFF_ORDER[a.difficulty] ?? 1) - (DIFF_ORDER[b.difficulty] ?? 1) || a.id.localeCompare(b.id));
-  if (sorted.length <= 10) return sorted;
-  const out = [];
-  for (let i = 0; i < 10; i++) out.push(sorted[Math.floor((i * sorted.length) / 10)]);
-  return out;
-}
-
 // Extra spellings a question may use for a club (display name always counts).
 const CLUB_ALIASES = {
   "manchester-united": ["Man Utd", "Man United"],
@@ -448,10 +437,19 @@ const CLUB_ALIASES = {
   "atletico-madrid": ["Atletico Madrid"],
 };
 
-function questionsAboutClub(club, questions) {
+const plain = (name) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * How much a question is about a club: 2 when it names it, 1 when only the
+ * note does and the answer is one of its players, else 0. Also 0 when the club
+ * itself is the answer: on a page about Chelsea that gives itself away.
+ */
+function namesClub(club, q) {
   const names = [club.name, ...(CLUB_ALIASES[club.slug] ?? [])].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(`(^|[^\\p{L}])(${names.join("|")})(?![\\p{L}])`, "u");
-  return questions.filter((q) => re.test(`${q.question} ${q.correctAnswer} ${q.explanation ?? ""}`));
+  if (re.test(q.correctAnswer)) return 0;
+  if (re.test(q.question)) return 2;
+  return re.test(q.explanation ?? "") && club.players.some((p) => plain(p.name) === plain(q.correctAnswer)) ? 1 : 0;
 }
 
 /**
@@ -510,8 +508,24 @@ ${faqSection(faqs)}
     sets.push({ path, linkLabel: name, note: tag });
   };
 
-  for (const c of clubs.slice(0, 65)) {
-    const qs = questionsAboutClub(c, quizQuestions).slice(0, 12);
+  const shown = clubs.slice(0, 65);
+  const questionsOf = questionsPerClub(shown, quizQuestions, namesClub);
+  // The clubs with the fewest players choose first; the big ones have plenty left.
+  const used = new Map();
+  // First whoever played most for this club, then by games there. Shearer may be
+  // on Newcastle's page and on Blackburn's: a club keeps its own great names.
+  const OWN = 10_000;
+  const gamesAt = (slug) => (cp) => {
+    const his = byId.get(cp.id)?.clubs ?? [];
+    const here = his.find((x) => x.slug === slug)?.games ?? 0;
+    return here && his.every((x) => (x.games ?? 0) <= here) ? OWN + here : here;
+  };
+  const tenOf = new Map([...shown].reverse().map((c) => {
+    const weight = gamesAt(c.slug);
+    return [c.slug, pickTen(c.paths, { used, weight, always: (cp) => weight(cp) >= OWN + 250 })];
+  }));
+  for (const c of shown) {
+    const qs = questionsOf.get(c.slug);
     const extra = [
       hubSlugs.has(c.slug)
         ? `<h2>Who played for ${esc(c.name)}?</h2><p>Grid answers for every club and nationality pairing: <a href="/who-played-for/${c.slug}/">${esc(c.name)} football grid answers</a>.</p>`
@@ -524,8 +538,8 @@ ${faqSection(faqs)}
       h1: `${c.name} Quiz: Guess the Player From His Career`,
       titleOverride: titleFit(`${c.name} Quiz: Guess the Player From His Career | VerveQ`, `${c.name} Quiz: Career Paths${qs.length ? " and Questions" : ""} | VerveQ`, `${c.name} Quiz: Guess the Player | VerveQ`, `${c.name} Quiz | VerveQ`),
       lede: `Ten footballers who all played for ${c.name}${qs.length ? `, plus ${qs.length} ${c.name} quiz question${qs.length === 1 ? "" : "s"}` : ""}.`,
-      list: pickTen(c.paths),
-      tag: qs.length ? `10 players · ${qs.length} questions` : "10 players",
+      list: tenOf.get(c.slug),
+      tag: qs.length ? `10 players · ${qs.length} question${qs.length === 1 ? "" : "s"}` : "10 players",
       extra,
       questions: qs.map((q, i) =>
         // Numbered on their own: they follow the ten players.
@@ -536,7 +550,7 @@ ${faqSection(faqs)}
   for (const diff of ["easy", "medium", "hard"]) {
     const list = careerPaths.filter((cp) => cp.difficulty === diff && cp.clubs?.length >= 3);
     for (let part = 0; part < 3; part++) {
-      const slice = pickTen(list.filter((_, i) => i % 3 === part));
+      const slice = pickTen(list.filter((_, i) => i % 3 === part), { used });
       if (slice.length < 10) continue;
       const label = diff[0].toUpperCase() + diff.slice(1);
       mk({
