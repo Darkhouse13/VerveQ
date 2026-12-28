@@ -1127,6 +1127,61 @@ describe("challenge arena lifecycle integration", () => {
     }
   });
 
+  // 28 December 2026: a friend's phone went at question 8, the host waited out every one after it.
+  it("waits for nobody whose phone is away, and for them again once they are back", async () => {
+    const db = makeSeededDb();
+    const { arenaId } = await createJoinedArena(db, "1v1", ["user_a", "user_b"]);
+    await readyUsers(db, arenaId, ["user_a", "user_b"]);
+    setAuth("user_a");
+    await handlerOf(challengeArenas.start)(makeCtx(db), { arenaId });
+    await openFromCountdown(db, arenaId);
+    const room = () => db.row<ArenaRow>(arenaId);
+    const answers = async (user: string) => {
+      setAuth(user);
+      await handlerOf(challengeArenas.submitAnswer)(makeCtx(db), { arenaId, answer: "Definitely wrong" });
+    };
+    const beats = async (user: string, away?: boolean) => {
+      setAuth(user);
+      await handlerOf(challengeArenas.heartbeat)(makeCtx(db), { arenaId, away });
+    };
+    const next = async () => {
+      if (room().phase === "question") await scheduledStep(db, arenaId);
+      await scheduledStep(db, arenaId);
+      expect(room().phase).toBe("question");
+      now = room().questionStartedAt! + 1_000;
+      await beats("user_a");
+    };
+
+    // A glance at a message is not leaving.
+    now = room().questionStartedAt! + 1_000;
+    await beats("user_a");
+    await beats("user_b", true);
+    now += 2_000;
+    await answers("user_a");
+    expect(room().phase).toBe("question");
+
+    // Put away for longer: the next question moves on with the one answer there is.
+    await next();
+    now += challengeArenas.AWAY_GRACE_MS;
+    await answers("user_a");
+    expect(room().phase).toBe("reveal");
+
+    // Back again, and waited for.
+    await next();
+    await beats("user_b");
+    await answers("user_a");
+    expect(room().phase).toBe("question");
+    await answers("user_b");
+    expect(room().phase).toBe("reveal");
+
+    // Gone without a word: two missed beats say it.
+    const lastBeat = room().players.find((p) => p.userId === "user_b")!.lastSeenAt;
+    while (now - lastBeat <= challengeArenas.AWAY_AFTER_MS) await next();
+    await answers("user_a");
+    expect(room().phase).toBe("reveal");
+    expect(room().players.every((p) => !p.left)).toBe(true);
+  });
+
   it("scores 2v2 teams as member sums and treats wrong or missed answers as zero", async () => {
     const db = makeSeededDb();
     const { arenaId } = await createJoinedArena(db, "2v2", [

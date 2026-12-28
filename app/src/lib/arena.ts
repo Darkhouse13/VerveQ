@@ -328,21 +328,23 @@ export function useClockOffset(serverNow: number | null | undefined) {
   return offset;
 }
 
-/** Clients heartbeat every 15 s; three missed beats = away. */
+/** Clients heartbeat every 15 s; two missed beats = away. The server stops waiting then (challengeArenas.ts). */
 export const ARENA_HEARTBEAT_MS = 15_000;
-export const ARENA_AWAY_AFTER_MS = 45_000;
+export const ARENA_AWAY_AFTER_MS = 35_000;
+export const ARENA_AWAY_GRACE_MS = 5_000;
 
 /**
- * A player is away when their last heartbeat is older than
- * ARENA_AWAY_AFTER_MS on the server's clock. `serverNowEstimate` is the
+ * A player is away when they put the room off their screen, or when their last
+ * heartbeat is older than ARENA_AWAY_AFTER_MS on the server's clock. `serverNowEstimate` is the
  * client's tick corrected by useClockOffset. Players with no beat yet
  * (lastSeenAt null) are never shown as away.
  */
 export function isArenaPlayerAway(
-  player: { left: boolean; lastSeenAt: number | null },
+  player: { left: boolean; lastSeenAt: number | null; awaySince?: number | null },
   serverNowEstimate: number,
 ) {
   if (player.left || player.lastSeenAt == null) return false;
+  if (player.awaySince != null && serverNowEstimate - player.awaySince > ARENA_AWAY_GRACE_MS) return true;
   return serverNowEstimate - player.lastSeenAt > ARENA_AWAY_AFTER_MS;
 }
 

@@ -20,6 +20,8 @@ export interface ArenaFigure {
   team?: string | null;
   /** Under the name. During a question: the score from before it. */
   detail: string;
+  /** Their phone is off the room: `detail` says so. */
+  away?: boolean;
 }
 
 const boxes = (players: ReadonlyArray<ArenaFigure>) =>

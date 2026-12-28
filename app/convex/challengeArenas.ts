@@ -219,6 +219,24 @@ function activePlayers(arena: Arena) {
   return arena.players.filter((player) => !player.left);
 }
 
+/** A room beats every 15 s: two missed is gone. The same in src/lib/arena.ts. */
+export const AWAY_AFTER_MS = 35_000;
+/** Long enough for a glance at a message, or a call turned down. */
+export const AWAY_GRACE_MS = 5_000;
+
+/**
+ * Who a question or a break still waits for. On 28 December 2026 a friend's
+ * phone went at question 8 and the host sat out the full ten seconds of the
+ * next twelve, each answered in six or seven.
+ */
+function awaitedPlayers(arena: Arena, now: number) {
+  return activePlayers(arena).filter(
+    (player) =>
+      now - player.lastSeenAt <= AWAY_AFTER_MS &&
+      !(player.awaySince !== undefined && now - player.awaySince > AWAY_GRACE_MS),
+  );
+}
+
 function findPlayerIndex(arena: Arena, userId: Id<"users">) {
   return arena.players.findIndex((player) => player.userId === userId);
 }
@@ -2272,8 +2290,8 @@ export const leave = mutation({
 });
 
 export const heartbeat = mutation({
-  args: { arenaId: v.id("arenas") },
-  handler: async (ctx, { arenaId }) => {
+  args: { arenaId: v.id("arenas"), away: v.optional(v.boolean()) },
+  handler: async (ctx, { arenaId, away }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return;
     const arena = await ctx.db.get(arenaId);
@@ -2281,7 +2299,8 @@ export const heartbeat = mutation({
     const playerIndex = findPlayerIndex(arena, userId);
     if (playerIndex < 0) return;
     const players = [...arena.players];
-    players[playerIndex] = { ...players[playerIndex], lastSeenAt: Date.now() };
+    const now = Date.now();
+    players[playerIndex] = { ...players[playerIndex], lastSeenAt: now, awaySince: away ? now : undefined };
     await ctx.db.patch(arenaId, { players });
   },
 });
@@ -2462,7 +2481,7 @@ export const submitAnswer = mutation({
           .map((row) => row.userId),
         userId,
       ]);
-      if (correctIds.size >= activeIds.size) {
+      if (awaitedPlayers(arena, Date.now()).every((player) => correctIds.has(player.userId))) {
         await closeQuestionNow(ctx, scoredArena, arena.currentRound, arena.currentQuestionIndex);
       }
 
@@ -2513,7 +2532,7 @@ export const submitAnswer = mutation({
         .map((row) => row.userId),
       userId,
     ]);
-    if (answeredIds.size >= activeIds.size) {
+    if (awaitedPlayers(arena, Date.now()).every((player) => answeredIds.has(player.userId))) {
       await closeQuestionNow(ctx, scoredArena, arena.currentRound, arena.currentQuestionIndex);
     }
 
@@ -2540,11 +2559,12 @@ export const readyNextRound = mutation({
       ...players[playerIndex],
       ready: true,
       lastSeenAt: Date.now(),
+      awaySince: undefined,
     };
     await ctx.db.patch(arenaId, { players });
 
     const updated = { ...arena, players } as Arena;
-    const allReady = activePlayers(updated).every((player) => player.ready);
+    const allReady = awaitedPlayers(updated, Date.now()).every((player) => player.ready);
     if (allReady) {
       await advanceArena(ctx, updated);
     }
@@ -2717,6 +2737,7 @@ export const getRoom = query({
         // the room is open; a client compares this against `serverNow` to show
         // a player as away.
         lastSeenAt: player.lastSeenAt ?? null,
+        awaySince: player.awaySince ?? null,
       })),
       // Server clock for presence math in every phase (the question timer
       // keeps its own serverNow below).

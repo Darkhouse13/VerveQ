@@ -826,6 +826,8 @@ export default defineSchema({
         ready: v.boolean(),
         joinedAt: v.number(),
         lastSeenAt: v.number(),
+        // Since when the room is off their screen; gone at the next sign of life.
+        awaySince: v.optional(v.number()),
         left: v.boolean(),
         totalScore: v.number(),
       }),

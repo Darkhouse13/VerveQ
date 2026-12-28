@@ -45,6 +45,7 @@ import {
   arenaCategoryLabel,
   arenaModeLabel,
   arenaQuestionText,
+  isArenaPlayerAway,
   normalizeArenaCode,
   shareArenaLink,
   useClockOffset,
@@ -213,12 +214,17 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
         void heartbeatMut({ arenaId }).catch(() => undefined);
       }
     };
+    // Put away, the phone says so: the others are not kept waiting for it.
+    const turn = () => {
+      if (document.visibilityState === "visible") beat();
+      else void heartbeatMut({ arenaId, away: true }).catch(() => undefined);
+    };
     beat();
     const id = window.setInterval(beat, ARENA_HEARTBEAT_MS);
-    document.addEventListener("visibilitychange", beat);
+    document.addEventListener("visibilitychange", turn);
     return () => {
       window.clearInterval(id);
-      document.removeEventListener("visibilitychange", beat);
+      document.removeEventListener("visibilitychange", turn);
     };
   }, [arenaId, roomOpen, heartbeatMut]);
 
@@ -426,6 +432,7 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
   if (shownScores.current.key !== questionKey) {
     shownScores.current = { key: questionKey, of: Object.fromEntries(active.map((p) => [p.userId, p.totalScore])) };
   }
+  const isAway = (p: (typeof active)[number]) => isInGame && p.userId !== userId && isArenaPlayerAway(p, tick - offset);
   const figures: ArenaFigure[] = [...active]
     .sort((a, b) => Number(b.userId === userId) - Number(a.userId === userId))
     .map((p) => ({
@@ -433,7 +440,8 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
       name: p.nameSnapshot,
       isMe: p.userId === userId,
       team: p.team,
-      detail: String(shownScores.current.of[p.userId] ?? p.totalScore),
+      away: isAway(p),
+      detail: isAway(p) ? t("arena.away") : String(shownScores.current.of[p.userId] ?? p.totalScore),
     }));
   const ranks =
     phase === "final" ? figures.map((f) => 1 + active.filter((p) => p.totalScore > (active.find((x) => String(x.userId) === f.id)?.totalScore ?? 0)).length) : undefined;
@@ -636,7 +644,7 @@ function ArenaRound({
       : null;
   const seen = figures.map((f) => {
     const got = told ? answerOf(f.id) : undefined;
-    return told ? { ...f, detail: got?.correct ? t("arena.pointsGained", { points: got.points }) : got ? t("arena.wrong") : t("arena.missed") } : f;
+    return told ? { ...f, detail: got?.correct ? t("arena.pointsGained", { points: got.points }) : got ? t("arena.wrong") : f.away ? f.detail : t("arena.missed") } : f;
   });
   return (
     <ArenaView
