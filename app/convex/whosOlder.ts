@@ -9,7 +9,6 @@ import { getTodayUTC } from "./lib/daily";
 import {
   WHOS_OLDER_DAILY_ROUNDS,
   WHOS_OLDER_EPOCH_DATE_KEY,
-  buildDailyPairs,
   editionNumberForDate,
   endlessBandFor,
   gapDays,
@@ -18,6 +17,7 @@ import {
   type WhosOlderPair,
   type WhosOlderPlayer,
 } from "./lib/whosOlder";
+import { buildDailyPairs } from "./lib/whosOlderDaily";
 import { addDaysToDateKey, challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
 import {
   displayName,
@@ -26,10 +26,13 @@ import {
   streakUserIds,
 } from "./lib/dailyGames";
 import players from "./data/whos_older_players.json";
+import morePlayers from "./data/whos_older_more.json";
 import type { Doc, Id } from "./_generated/dataModel";
 import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram";
 
+/** The daily's first list, which its days before 30 December 2026 are made of; since then it has more names too. */
 const POOL: WhosOlderPlayer[] = players;
+const ENDLESS_POOL: WhosOlderPlayer[] = [...players, ...morePlayers];
 
 type SessionDoc = Doc<"whosOlderSessions">;
 type Round = SessionDoc["rounds"][number];
@@ -169,7 +172,7 @@ async function dailyStanding(ctx: Pick<QueryCtx, "db">, dateKey: string, score: 
 
 /** Today's edition + this player's state in it. Signed-out callers get the edition only. */
 function closestGap(dateKey: string): number | null {
-  const last = buildDailyPairs(POOL, dateKey).at(-1);
+  const last = buildDailyPairs(POOL, dateKey, morePlayers).at(-1);
   return last ? gapDays(last.a, last.b) : null;
 }
 
@@ -236,7 +239,7 @@ export const startDaily = mutation({
     const existing = await findPlayerDaily(ctx, userId, dateKey);
     if (existing) return { created: false, session: publicView(existing) };
 
-    const pairs = buildDailyPairs(POOL, dateKey);
+    const pairs = buildDailyPairs(POOL, dateKey, morePlayers);
     if (pairs.length < WHOS_OLDER_DAILY_ROUNDS) {
       throw new Error("Who's Older pool too small for a daily");
     }
@@ -267,7 +270,7 @@ export const startEndless = mutation({
 
     const dateKey = getTodayUTC();
 
-    const pair = pickPair(POOL, endlessBandFor(0, Math.random), new Set(), Math.random);
+    const pair = pickPair(ENDLESS_POOL, endlessBandFor(0, Math.random), new Set(), Math.random);
     if (!pair) throw new Error("Who's Older pool is empty");
     const sessionId = await ctx.db.insert("whosOlderSessions", {
       userId,
@@ -319,7 +322,7 @@ export const guess = mutation({
       finished = true;
     } else {
       const used = new Set(rounds.flatMap((r) => [r.aId, r.bId]));
-      const next = pickPair(POOL, endlessBandFor(score, Math.random), used, Math.random);
+      const next = pickPair(ENDLESS_POOL, endlessBandFor(score, Math.random), used, Math.random);
       // Pool exhausted: the run ends on a correct answer — the only way to
       // "win" endless.
       if (next) rounds.push(toRound(next));
@@ -493,7 +496,7 @@ export const startPast = mutation({
       userId,
       kind: "challenge",
       dateKey,
-      rounds: buildDailyPairs(POOL, dateKey).map(toRound),
+      rounds: buildDailyPairs(POOL, dateKey, morePlayers).map(toRound),
       current: 0,
       score: 0,
       status: "active",

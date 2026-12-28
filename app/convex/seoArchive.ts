@@ -2,7 +2,8 @@ import { query } from "./_generated/server";
 import { v } from "convex/values";
 import { getTodayUTC } from "./lib/daily";
 import { addDaysToDateKey } from "./lib/whosOlderRetention";
-import { buildDailyPairs, editionNumberForDate, olderSide, type WhosOlderPlayer } from "./lib/whosOlder";
+import { editionNumberForDate, olderSide, type WhosOlderPlayer } from "./lib/whosOlder";
+import { buildDailyPairs } from "./lib/whosOlderDaily";
 import { buildDailyBoards, lettersEditionForDate, publicTiles, type MissingLettersPlayer } from "./lib/missingLetters";
 import { forgottenEditionForDate, type ForgottenData } from "./lib/forgottenClub";
 import { TOP10_ALLTIME_UNTIL, listForDate, placeOf, top10EditionForDate, type Top10Data } from "./lib/top10";
@@ -10,6 +11,7 @@ import { fetchQuestionTranslation } from "./lib/contentI18n";
 import { publishable } from "./lib/quizArchive";
 import { resolveQuestionImageUrl } from "./lib/questionServe";
 import whosOlderPlayers from "./data/whos_older_players.json";
+import whosOlderMore from "./data/whos_older_more.json";
 import lettersPlayers from "./data/missing_letters_players.json";
 import lettersMore from "./data/missing_letters_more.json";
 import forgottenData from "./data/forgottenClub.json";
@@ -114,7 +116,7 @@ export const dailyEditions = query({
       .map((date) => ({
         date,
         n: editionNumberForDate(date),
-        pairs: buildDailyPairs(whosOlderPlayers as WhosOlderPlayer[], date).map((pair) => {
+        pairs: buildDailyPairs(whosOlderPlayers as WhosOlderPlayer[], date, whosOlderMore as WhosOlderPlayer[]).map((pair) => {
           const side = olderSide(pair);
           const [old, young] = side === "a" ? [pair.a, pair.b] : [pair.b, pair.a];
           return { older: { name: old.name, dob: old.dob }, younger: { name: young.name, dob: young.dob } };

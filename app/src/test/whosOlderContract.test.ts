@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import players from "../../convex/data/whos_older_players.json";
+import more from "../../convex/data/whos_older_more.json";
+import olderDaily from "../../convex/data/olderDaily.json";
 import {
   GAP_BANDS,
   WHOS_OLDER_DAILY_ROUNDS,
-  buildDailyPairs,
   editionNumberForDate,
   endlessBandFor,
   gapDays,
@@ -13,6 +14,7 @@ import {
   pickPair,
   seededRandom,
 } from "../../convex/lib/whosOlder";
+import { OLDER_CALENDAR_SINCE, buildDailyPairs } from "../../convex/lib/whosOlderDaily";
 import { whosOlderShortLinkTarget } from "@/lib/playShortLink";
 
 const appDir = path.resolve(__dirname, "..", "..");
@@ -22,7 +24,10 @@ describe("Who's Older pool", () => {
   it("has one row per person with a real day-precision birth date", () => {
     expect(players.length).toBeGreaterThanOrEqual(200);
     expect(new Set(players.map((p) => p.id)).size).toBe(players.length);
-    for (const p of players) {
+    const everyone = [...players, ...more];
+    expect(new Set(everyone.map((p) => p.id)).size).toBe(everyone.length);
+    expect(new Set(everyone.map((p) => p.name)).size).toBe(everyone.length);
+    for (const p of everyone) {
       expect(p.id).toMatch(/^Q\d+$/);
       expect(p.dob).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Number.isNaN(Date.parse(`${p.dob}T00:00:00Z`))).toBe(false);
@@ -36,13 +41,13 @@ describe("Who's Older daily", () => {
   );
 
   it("is identical for everyone on the same date and differs across dates", () => {
-    expect(buildDailyPairs(players, "2026-10-01")).toEqual(buildDailyPairs(players, "2026-10-01"));
-    expect(buildDailyPairs(players, "2026-10-01")).not.toEqual(buildDailyPairs(players, "2026-10-02"));
+    expect(buildDailyPairs(players, "2026-10-01", more)).toEqual(buildDailyPairs(players, "2026-10-01", more));
+    expect(buildDailyPairs(players, "2026-10-01", more)).not.toEqual(buildDailyPairs(players, "2026-10-02", more));
   });
 
   it("deals ten pairs, no player twice, no same-birthday pair, in shrinking bands", () => {
     for (const day of days) {
-      const pairs = buildDailyPairs(players, day);
+      const pairs = buildDailyPairs(players, day, more);
       expect(pairs).toHaveLength(WHOS_OLDER_DAILY_ROUNDS);
       const ids = pairs.flatMap((p) => [p.a.id, p.b.id]);
       expect(new Set(ids).size).toBe(ids.length);
@@ -56,8 +61,33 @@ describe("Who's Older daily", () => {
     }
   });
 
+  it("brings no name back within two weeks and no pair within a year, from 30 December on", () => {
+    expect(OLDER_CALENDAR_SINCE).toBe("2026-12-30");
+    expect(olderDaily.ids.filter((id) => ![...players, ...more].some((p) => p.id === id))).toEqual([]);
+    const nameAt = new Map<string, number>();
+    const pairs = new Set<string>();
+    for (let i = -30; i < olderDaily.days.length; i++) {
+      const day = new Date(Date.parse(OLDER_CALENDAR_SINCE) + i * 86_400_000).toISOString().slice(0, 10);
+      const dealt = buildDailyPairs(players, day, more);
+      expect(dealt, day).toHaveLength(WHOS_OLDER_DAILY_ROUNDS);
+      dealt.forEach(({ a, b }, round) => {
+        const key = [a.id, b.id].sort().join("|");
+        if (i >= 0) {
+          const [min, max] = GAP_BANDS[round];
+          expect(gapDays({ dob: a.dob }, { dob: b.dob }) >= Math.max(1, min) && gapDays(a, b) < max, `${day} round ${round + 1}`).toBe(true);
+          for (const p of [a, b]) expect(i - (nameAt.get(p.id) ?? -99), `${day} ${p.name}`).toBeGreaterThanOrEqual(14);
+          expect(pairs.has(key), `${day} ${a.name} and ${b.name}`).toBe(false);
+        }
+        for (const p of [a, b]) nameAt.set(p.id, i);
+        pairs.add(key);
+      });
+    }
+    // After its last day it starts again, and never deals fewer.
+    expect(buildDailyPairs(players, "2028-02-29", more)).toHaveLength(WHOS_OLDER_DAILY_ROUNDS);
+  });
+
   it("does not put the older player on the same side every time", () => {
-    const sides = days.flatMap((d) => buildDailyPairs(players, d).map(olderSide));
+    const sides = days.flatMap((d) => buildDailyPairs(players, d, more).map(olderSide));
     const topShare = sides.filter((s) => s === "a").length / sides.length;
     expect(topShare).toBeGreaterThan(0.4);
     expect(topShare).toBeLessThan(0.6);

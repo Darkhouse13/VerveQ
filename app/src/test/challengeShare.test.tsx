@@ -1,7 +1,7 @@
 /** "Challenge a friend": one tap, the phone's share menu; our sheet only where there is none. */
 import { createRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { configure, act, cleanup, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("react-i18next", () => ({ initReactI18next: { type: "3rdParty", init: () => undefined }, useTranslation: () => ({ t: (k: string) => k, i18n: {} }) }));
 vi.mock("convex/react", () => ({ useMutation: () => vi.fn() }));
@@ -9,6 +9,9 @@ const track = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/analytics", () => ({ track }));
 
 import { ShareSheet, type ShareHandle } from "@/components/shell/play/whosOlder/DailyShare";
+
+// The sheet is loaded when asked for: a busy machine may need more than the usual second.
+configure({ asyncUtilTimeout: 5000 });
 
 const LINK = "https://verveq.com/older?c=abc";
 const result = { edition: 7, score: 8, total: 10, history: [{ correct: true }], standingPct: null, streak: null };

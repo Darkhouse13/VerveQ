@@ -6,9 +6,10 @@
  * between their birth dates SHRINKS every round — years at the start, days at
  * the end. Every birth date comes from convex/data/whos_older_players.json,
  * which admits a player only when Wikidata and Wikipedia agree to the day
- * (scripts/buildWhosOlderPool.mjs).
+ * (scripts/buildWhosOlderPool.mjs); whos_older_more.json, by the same rule,
+ * joined on 30 December 2026.
  *
- * The daily is deterministic per UTC date — everyone gets the same ten pairs —
+ * The daily (lib/whosOlderDaily.ts) is deterministic per UTC date — everyone gets the same ten pairs —
  * and is FROZEN into the session row when a player starts it, so regenerating
  * the pool mid-day never moves the pairs under anyone's feet. Endless play draws
  * fresh pairs with Math.random, ramping through the same bands.
@@ -136,24 +137,6 @@ export function pickPair(
     return rand() < 0.5 ? { a: x, b: y } : { a: y, b: x };
   }
   return null;
-}
-
-/** Today's ten pairs — identical for every player on the same UTC date. */
-export function buildDailyPairs(
-  pool: ReadonlyArray<WhosOlderPlayer>,
-  dateKey: string,
-): WhosOlderPair[] {
-  const rand = seededRandom(`whos-older:${dateKey}`);
-  const used = new Set<string>();
-  const pairs: WhosOlderPair[] = [];
-  for (let round = 0; round < WHOS_OLDER_DAILY_ROUNDS; round++) {
-    const pair = pickPair(pool, round, used, rand);
-    if (!pair) break;
-    used.add(pair.a.id);
-    used.add(pair.b.id);
-    pairs.push(pair);
-  }
-  return pairs;
 }
 
 /**

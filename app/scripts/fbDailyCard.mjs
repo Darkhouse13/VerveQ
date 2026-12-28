@@ -8,7 +8,7 @@
  *
  * Writes card.jpg and post.json ({ platforms: ["facebook"] }) into --out, the
  * layout tools/social/publish.mjs reads. The pair comes from the game's own
- * code (convex/lib/whosOlder.ts buildDailyPairs over the same player pool), so
+ * code (convex/lib/whosOlderDaily.ts buildDailyPairs over the same player pool), so
  * the card always shows the pair the game deals first that day. Names only:
  * no birth dates, nothing that gives the answer away.
  */
@@ -35,7 +35,7 @@ let lib;
 try {
   const bundled = path.join(scratch, "whosOlder.mjs");
   await build({
-    entryPoints: [path.join(APP, "convex/lib/whosOlder.ts")],
+    stdin: { contents: 'export * from "./whosOlder"; export * from "./whosOlderDaily";', resolveDir: path.join(APP, "convex/lib") },
     bundle: true,
     format: "esm",
     platform: "node",
@@ -46,8 +46,8 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-const pool = JSON.parse(readFileSync(path.join(APP, "convex/data/whos_older_players.json"), "utf8"));
-const [first] = lib.buildDailyPairs(pool, date);
+const names = (file) => JSON.parse(readFileSync(path.join(APP, `convex/data/${file}.json`), "utf8"));
+const [first] = lib.buildDailyPairs(names("whos_older_players"), date, names("whos_older_more"));
 if (!first) throw new Error(`no Who's Older pair for ${date}`);
 const edition = lib.editionNumberForDate(date);
 const [a, b] = [first.a.name, first.b.name];
