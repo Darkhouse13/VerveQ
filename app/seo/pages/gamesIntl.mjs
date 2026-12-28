@@ -10,6 +10,7 @@
  */
 import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN, withFriends } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
+import { friendsBody, friendsFaqs } from "./friends.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 
 /** key -> path per language. x-default is the English page. */
@@ -300,24 +301,26 @@ ${cta("/blitz?ref=seo_blitz_fr", "Lancer le chrono")}
   });
   fr("duels", {
     name: "Quiz foot entre amis",
-    title: "Quiz foot multijoueur en ligne entre amis | VerveQ",
-    description: "Joue à un quiz foot entre amis : ouvre une salle, partage le code, tout le monde répond aux mêmes questions en direct. Gratuit.",
+    title: "Quiz foot entre amis en ligne : 1 contre 1 ou en groupe",
+    description: "Quiz foot multijoueur gratuit : ouvre un salon, envoie le code, tout le monde a les mêmes questions en direct. De 2 à 5 joueurs, sans inscription.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijoueur</span>
-<h1>Quiz foot multijoueur entre amis</h1>
-<p class="seo-lede">Dans chaque groupe il y a celui qui est sûr d'en savoir plus que toi. Ouvre une salle, partage le code, et vous affrontez <strong>exactement les mêmes questions en même temps</strong>.</p>
-${cta("/arena?ref=seo_duels_fr", "Ouvrir une salle")}</div>
+<h1>Quiz foot entre amis, en ligne</h1>
+<p class="seo-lede">Dans chaque groupe il y a celui qui est sûr d'en savoir plus que toi. Ouvre un salon, envoie le code, et vous affrontez <strong>exactement les mêmes questions en même temps</strong>, en 1 contre 1 ou jusqu'à cinq.</p>
+${cta("/arena?ref=seo_duels_fr", "Ouvrir un salon")}</div>
 <h2>Comment ça marche</h2>
 <ul>
 <li><strong>Un code, jusqu'à cinq joueurs.</strong> En 1 contre 1, en 2 contre 2 ou chacun pour soi.</li>
-<li><strong>Trois manches de dix questions.</strong> Que du foot, les plus faciles d'abord. Tu peux changer le nombre de manches ou ajouter d'autres sujets.</li>
+<li><strong>Trois manches de dix questions.</strong> Que du foot, les plus faciles d'abord. Tu peux changer les manches et les sujets.</li>
 <li><strong>Mêmes questions.</strong> Personne n'a la série facile.</li>
 <li><strong>Tableau des scores en direct.</strong></li>
 <li><strong>Un pseudo suffit.</strong> Pas d'e-mail ni de mot de passe.</li>
-</ul>`,
+</ul>
+${friendsBody("fr", ctx.roomSamples)}`,
     faqs: [
-      { q: "Comment jouer à un quiz foot avec des amis en ligne ?", a: "Ouvre une salle sur VerveQ et partage le code. Vous répondez aux mêmes questions en direct et le tableau des scores désigne le vainqueur." },
+      { q: "Comment jouer à un quiz foot avec des amis en ligne ?", a: "Ouvre un salon sur VerveQ et partage le code. Vous répondez aux mêmes questions en direct et le tableau des scores désigne le vainqueur." },
       { q: "Mon ami doit-il créer un compte ?", a: "Non, il choisit un pseudo et rejoint avec le code." },
-      { q: "Combien de temps dure une partie ?", a: "Trois manches de dix questions, avec 10 secondes pour chacune. En ouvrant la salle, tu peux choisir de une à huit manches et de 5 à 15 questions par manche." },
+      ...friendsFaqs("fr"),
+      { q: "Combien de temps dure une partie ?", a: "Trois manches de dix questions, avec 10 secondes pour chacune. En ouvrant le salon, tu peux choisir de une à huit manches et de 5 à 15 questions par manche." },
     ],
   });
   out.push(
@@ -475,7 +478,7 @@ ${cta("/blitz?ref=seo_blitz_es", "Empezar el reto")}
   es("duels", {
     name: "Quiz de fútbol con amigos",
     title: "Quiz de fútbol 1v1 online: juega con amigos | VerveQ",
-    description: "Juega un quiz de fútbol con amigos online: abre una sala, comparte el código y todos respondéis las mismas preguntas en directo. Gratis.",
+    description: "Quiz de fútbol online gratis con amigos: abre una sala, envía el código y todos tienen las mismas preguntas en directo. De 2 a 5, sin registro.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijugador</span>
 <h1>Quiz de fútbol 1v1 o en grupo, con amigos</h1>
 <p class="seo-lede">En cada grupo hay uno que está seguro de saber más de fútbol que tú. Abre una sala, comparte el código y os enfrentáis a <strong>las mismas preguntas a la vez</strong>.</p>
@@ -483,14 +486,16 @@ ${cta("/arena?ref=seo_duels_es", "Abrir una sala")}</div>
 <h2>Cómo funciona</h2>
 <ul>
 <li><strong>Un código, hasta cinco jugadores.</strong> 1 contra 1, 2 contra 2 o todos contra todos.</li>
-<li><strong>Tres rondas de diez preguntas.</strong> Todo fútbol, las más fáciles primero. Puedes cambiar las rondas o añadir otros temas.</li>
+<li><strong>Tres rondas de diez preguntas.</strong> Todo fútbol, las más fáciles primero. Puedes cambiar las rondas y los temas.</li>
 <li><strong>Las mismas preguntas.</strong> Nadie tiene la tanda fácil.</li>
 <li><strong>Marcador en directo.</strong></li>
 <li><strong>Solo un nombre.</strong> Sin correo ni contraseña.</li>
-</ul>`,
+</ul>
+${friendsBody("es", ctx.roomSamples)}`,
     faqs: [
       { q: "¿Cómo jugar un quiz de fútbol con amigos online?", a: "Abre una sala en VerveQ y comparte el código. Respondéis las mismas preguntas en directo y el marcador muestra quién ganó." },
       { q: "¿Mi amigo necesita una cuenta?", a: "No, elige un nombre y se une con el código." },
+      ...friendsFaqs("es"),
       { q: "¿Cuánto dura una partida?", a: "Tres rondas de diez preguntas, con 10 segundos para cada una. Al abrir la sala puedes elegir de una a ocho rondas y de 5 a 15 preguntas por ronda." },
     ],
   });
@@ -647,7 +652,7 @@ ${cta("/blitz?ref=seo_blitz_pt", "Começar o desafio")}
   pt("duels", {
     name: "Quiz de futebol com amigos",
     title: "Quiz de futebol 1x1 online: jogue com amigos | VerveQ",
-    description: "Jogue um quiz de futebol online com os amigos: abra uma sala, compartilhe o código e todos respondem as mesmas perguntas ao vivo. Grátis.",
+    description: "Quiz de futebol online grátis com amigos: abra uma sala, mande o código e todos recebem as mesmas perguntas ao vivo. De 2 a 5, sem cadastro.",
     body: `<div class="seo-hero"><span class="seo-tag">Multijogador</span>
 <h1>Quiz de futebol 1x1 ou em grupo, com amigos</h1>
 <p class="seo-lede">Em todo grupo tem alguém que jura saber mais de futebol que você. Abra uma sala, compartilhe o código e respondam <strong>as mesmas perguntas ao mesmo tempo</strong>.</p>
@@ -655,14 +660,16 @@ ${cta("/arena?ref=seo_duels_pt", "Abrir uma sala")}</div>
 <h2>Como funciona</h2>
 <ul>
 <li><strong>Um código, até cinco jogadores.</strong> 1 contra 1, 2 contra 2 ou todos contra todos.</li>
-<li><strong>Três rodadas de dez perguntas.</strong> Tudo futebol, as mais fáceis primeiro. Dá para mudar as rodadas ou incluir outros temas.</li>
+<li><strong>Três rodadas de dez perguntas.</strong> Tudo futebol, as mais fáceis primeiro. Dá para mudar as rodadas e os temas.</li>
 <li><strong>As mesmas perguntas.</strong> Ninguém fica com a parte fácil.</li>
 <li><strong>Placar ao vivo.</strong></li>
 <li><strong>Só um nome.</strong> Sem e-mail nem senha.</li>
-</ul>`,
+</ul>
+${friendsBody("pt", ctx.roomSamples)}`,
     faqs: [
       { q: "Como jogar um quiz de futebol com amigos online?", a: "Abra uma sala no VerveQ e compartilhe o código. Vocês respondem as mesmas perguntas ao vivo, e o placar mostra quem ganhou." },
       { q: "Meu amigo precisa de uma conta?", a: "Não, ele escolhe um nome e entra com o código." },
+      ...friendsFaqs("pt"),
       { q: "Quanto dura uma partida?", a: "Três rodadas de dez perguntas, com 10 segundos para cada uma. Ao abrir a sala, você pode escolher de uma a oito rodadas e de 5 a 15 perguntas por rodada." },
     ],
   });

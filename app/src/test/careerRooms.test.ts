@@ -8,6 +8,7 @@ import { clubIsLoan, clubName, type CareerPathClub } from "../../convex/lib/care
 import type { Doc } from "../../convex/_generated/dataModel";
 import type { MutationCtx } from "../../convex/_generated/server";
 import { arenaQuestionText } from "../lib/arena";
+import { friendsBody, friendsFaqs, roomMinutes } from "../../seo/pages/friends.mjs";
 
 type Entry = { id: string; answerName: string; clubs: CareerPathClub[]; sameAs?: string };
 const paths = JSON.parse(readFileSync("convex/data/football_career_paths.json", "utf8")) as Entry[];
@@ -75,5 +76,24 @@ describe("career paths in a room", () => {
       "Paris\u00a0Saint-\u2060Germain\u00a0→ West\u00a0Bromwich\u00a0Albion (loan)",
     );
     expect(arenaQuestionText("clubs", "Who won (loan) → ?", "prêt")).toBe("Who won (loan) → ?");
+  });
+
+  it("are shown on the friends' pages, with times the room keeps to", () => {
+    const server = readFileSync("convex/challengeArenas.ts", "utf8");
+    const ms = (name: string) => Number(server.match(new RegExp(`const ${name} = ([\\d_]+)`))![1].replace(/_/g, ""));
+    const longest = (rounds: number, per: number) =>
+      (ms("COUNTDOWN_MS") + rounds * per * (ms("QUESTION_WINDOW_MS") + ms("REVEAL_WINDOW_MS")) + (rounds - 1) * ms("ROUND_BREAK_MS")) / 60_000;
+    for (const [rounds, per] of [[1, 5], [1, 15], [3, 10], [8, 10]]) expect(roomMinutes(rounds, per)).toBe(Math.round(longest(rounds, per)));
+
+    const build = readFileSync("seo/build.mjs", "utf8");
+    const names = JSON.parse(build.match(/function roomSamples[\s\S]*?return (\[[^\]]+\])/)![1]) as string[];
+    const samples = names.map((name) => rooms.find((q) => q.correctAnswer === name)!);
+    expect(samples.every(Boolean)).toBe(true);
+    for (const lang of ["en", "fr", "es", "pt"] as const) {
+      const html = friendsBody(lang, samples);
+      expect(html.match(/seo-pick/g)).toHaveLength(5);
+      expect(html).toContain("subject=career_path");
+      expect(friendsFaqs(lang)).toHaveLength(4);
+    }
   });
 });

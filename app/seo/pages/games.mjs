@@ -17,6 +17,7 @@ import {
   withFriends,
 } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
+import { friendsBody, friendsFaqs } from "./friends.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 
 const GAMES_CRUMB = { name: "Games", path: "/games/" };
@@ -351,31 +352,33 @@ ${moreGames("60-second-football-quiz")}`,
     gamePage({
       slug: "football-duels",
       name: "Football Quiz With Friends",
-      title: "Football Quiz With Friends — Live Rooms Online | VerveQ",
+      title: "Football Quiz With Friends: 1v1 or Group, Online | VerveQ",
       description:
-        "Play a football quiz with friends online: open a room, share the code, everyone answers the same questions live. Free, no download.",
+        "Free football quiz with friends online, 1v1 or up to five. Open a room, send the code, all get the same questions live. No sign-up, no download.",
       ogTitle: "Football quiz with friends — one room, same questions",
       ogDescription: "Open a room, share the code, and settle it live.",
       genre: ["Trivia", "Sports", "Multiplayer"],
       body: `<div class="seo-hero"><span class="seo-tag">Multiplayer</span>
 <h1>Football Quiz With Friends</h1>
-<p class="seo-lede">Every group chat has one: the mate who is sure he knows more football than you. Open a room, share the code, and you all face <strong>the exact same questions at the same time</strong>. The scoreboard does the talking.</p>
+<p class="seo-lede">Every group chat has one: the mate who is sure he knows more football than you. Open a room, share the code, and you all face <strong>the exact same questions at the same time</strong>, 1v1 or up to five of you. The scoreboard does the talking.</p>
 ${cta("/arena?ref=seo_duels", "Open a room — free")}</div>
 <h2>How it works</h2>
 <ul>
 <li><strong>One code, up to five players.</strong> One against one, two against two, or everyone for themselves.</li>
-<li><strong>Three rounds of ten questions.</strong> All football, easy ones first. You can change the rounds, or add other subjects.</li>
+<li><strong>Three rounds of ten questions.</strong> All football, easy ones first. You can change the rounds and the subjects.</li>
 <li><strong>Same questions for everyone.</strong> Nobody gets the easy set.</li>
 <li><strong>Live scoreboard.</strong> Points update as each round closes.</li>
 <li><strong>Just pick a name.</strong> No email or password needed to join.</li>
 </ul>
 <p>It works well for pub quiz warm-ups, work group chats and settling arguments after the match.</p>
+${friendsBody("en", ctx.roomSamples)}
 ${moreGames("football-duels")}`,
       faqs: [
         { q: "How can I play a football quiz with friends online?", a: "Open a room on VerveQ and share the code. Everyone answers the same football questions live, and the scoreboard shows who won." },
         { q: "Does my friend need an account?", a: "No. They pick a name and join with the room code." },
         { q: "How many people can play?", a: "Two to five in the same room, or two teams of two." },
-        { q: "How long is a game?", a: "Three rounds of ten questions, with 10 seconds for each. When you open the room you can pick one to eight rounds, and 5 to 15 questions a round." },
+        ...friendsFaqs("en"),
+        { q: "How long is a game?", a: "Three rounds of ten questions, with 10 seconds for each: six minutes at the longest. When you open the room you can pick one to eight rounds, and 5 to 15 questions a round." },
         { q: "Is it free?", a: "Yes." },
       ],
     }),

@@ -72,9 +72,9 @@
       }
     },
     "friends": "Joue avec tes amis",
-    "friendsLine": "Ouvre une salle en direct et envoie-leur le code.",
-    "openRoom": "Ouvrir une salle",
-    "code": "Code de la salle",
+    "friendsLine": "Ouvre un salon en direct et envoie-leur le code.",
+    "openRoom": "Ouvrir un salon",
+    "code": "Code du salon",
     "join": "Entrer",
     "how": {
       "title": "Comment le battre",
@@ -402,8 +402,8 @@
     },
     "duels": {
       "title": "Les duels par lien, c'est fini",
-      "body": "Joue contre un ami en direct dans une salle : mêmes questions, tout le monde en même temps.",
-      "cta": "Ouvrir une salle en direct"
+      "body": "Joue contre un ami en direct dans un salon : mêmes questions, tout le monde en même temps.",
+      "cta": "Ouvrir un salon en direct"
     },
     "home": "Jouer aux jeux du jour"
   }

@@ -154,6 +154,14 @@ function careerSamples(careerPaths) {
   return Object.fromEntries(["en", "fr", "es", "pt"].map((lang) => [lang, careerQuestions(list, careerPaths, { lang })]));
 }
 
+/** Five of the questions friends get in a career path room, best known first. */
+function roomSamples() {
+  const rooms = JSON.parse(readFileSync(path.resolve(HERE, "../convex/data/careerRooms.json"), "utf8"));
+  return ["Antoine Griezmann", "Sadio Mané", "Jamie Vardy", "Rúben Dias", "Édouard Mendy"]
+    .map((name) => rooms.find((q) => q.correctAnswer === name))
+    .filter(Boolean);
+}
+
 function sampleGrid(players) {
   const rows = ["Arsenal", "Chelsea", "Barcelona"];
   const cols = ["France", "Brazil", "Spain"];
@@ -362,6 +370,7 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
     topPairPages: playerPages.topPairPages,
     careerSets: playerPages.careerSets,
     careerSamples: careerSamples(careerPaths),
+    roomSamples: roomSamples(),
     sampleGrid: sampleGrid(players),
     initialsExamples: initialsExamples(),
   };
