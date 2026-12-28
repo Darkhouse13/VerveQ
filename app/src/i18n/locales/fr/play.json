@@ -62,6 +62,7 @@
     "finalScore": "Score final",
     "poolExhausted": "Parcours parfait : ce lot de stats est épuisé.",
     "playAgain": "Rejouer",
+    "withQualifying": "{{competition}} {{start}}/{{end}} + qualifs",
     "seasonRange": "Saison {{start}}/{{end}}",
     "stats": {
       "goalsFor": "Buts marqués",

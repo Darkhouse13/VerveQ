@@ -62,6 +62,7 @@
     "finalScore": "Placar final",
     "poolExhausted": "Sequência perfeita: acabaram os números.",
     "playAgain": "Jogar de novo",
+    "withQualifying": "{{competition}} {{start}}/{{end}} + prévias",
     "seasonRange": "temporada {{start}}/{{end}}",
     "stats": {
       "goalsFor": "Gols marcados",

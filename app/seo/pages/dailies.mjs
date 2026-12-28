@@ -7,6 +7,7 @@
  * answers come from prod (seoArchive:dailyEditions) and change every night, so
  * these pages stay fresh without a new URL a day.
  */
+import { olderScores } from "./ownFigures.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -537,6 +538,7 @@ ${c.rules.map((r) => `<li>${r}</li>`).join("\n")}
 </ul>
 <h2>${esc(c.tipsHead)}</h2>
 <p>${esc(c.tips)}</p>
+${key === "older" ? olderScores(lang) : ""}
 ${recent(key, editions[key], lang)}
 <section><h2>${esc(t.more)}</h2>${linkGrid(others(key))}</section>
 ${faqSection(faqs, t.faq)}`, lang),

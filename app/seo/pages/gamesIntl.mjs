@@ -11,6 +11,7 @@
 import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN, withFriends } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { friendsBody, friendsFaqs } from "./friends.mjs";
+import { blitzFigures, leagueNumbers } from "./ownFigures.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 import { whichGame } from "./whichGame.mjs";
 
@@ -259,7 +260,8 @@ ${cta("/higher-lower?ref=seo_hol_fr", "Jouer à plus ou moins")}
 <li><strong>Enchaîne.</strong> Chaque bonne réponse devient ta nouvelle référence.</li>
 <li><strong>Une erreur et c'est fini.</strong> Ta série finale est ton score.</li>
 <li><strong>Trois niveaux.</strong> Facile, moyen, difficile.</li>
-</ul>`,
+</ul>
+${leagueNumbers("fr")}`,
     faqs: [
       { q: "Comment jouer à plus ou moins foot ?", a: "Tu vois une statistique et tu devines si la suivante est plus haute ou plus basse. Une seule erreur termine la partie." },
       { q: "Quelles stats sont utilisées ?", a: "De vraies statistiques de championnat par saison : buts marqués, buts encaissés, points, dans les grands championnats européens." },
@@ -299,7 +301,8 @@ ${cta("/blitz?ref=seo_blitz_fr", "Lancer le chrono")}
 <li><strong>60 secondes</strong>, le chrono démarre à la première question.</li>
 <li><strong>QCM</strong> : quatre réponses possibles.</li>
 <li><strong>−3 secondes</strong> par mauvaise réponse : répondre au hasard ne paie pas.</li>
-</ul>`,
+</ul>
+${blitzFigures("fr")}`,
     faqs: [
       { q: "Combien de temps dure le quiz ?", a: "Exactement 60 secondes." },
       { q: "Que se passe-t-il si je me trompe ?", a: "Tu perds 3 secondes sur le chrono." },
@@ -442,7 +445,8 @@ ${cta("/higher-lower?ref=seo_hol_es", "Jugar a mayor o menor")}
 <li><strong>Estadísticas reales por temporada:</strong> goles a favor, goles en contra, puntos.</li>
 <li><strong>Encadena aciertos.</strong> Cada acierto es tu nueva referencia.</li>
 <li><strong>Un fallo termina la partida.</strong> Tu racha es tu puntuación.</li>
-</ul>`,
+</ul>
+${leagueNumbers("es")}`,
     faqs: [
       { q: "¿Cómo se juega a mayor o menor de fútbol?", a: "Ves una estadística y adivinas si la siguiente es mayor o menor. Un solo fallo termina la partida." },
     ],
@@ -480,7 +484,8 @@ ${cta("/blitz?ref=seo_blitz_es", "Empezar el reto")}
 <li><strong>60 segundos</strong> desde la primera pregunta.</li>
 <li><strong>Opción múltiple</strong> con cuatro respuestas.</li>
 <li><strong>−3 segundos</strong> por respuesta incorrecta.</li>
-</ul>`,
+</ul>
+${blitzFigures("es")}`,
     faqs: [{ q: "¿Cuánto dura el quiz?", a: "Exactamente 60 segundos." }],
   });
   es("duels", {
@@ -618,7 +623,8 @@ ${cta("/higher-lower?ref=seo_hol_pt", "Jogar maior ou menor")}
 <li><strong>Estatísticas reais por temporada:</strong> gols marcados, gols sofridos, pontos.</li>
 <li><strong>Emende acertos.</strong> Cada acerto vira sua nova referência.</li>
 <li><strong>Um erro encerra a partida.</strong> Sua sequência é sua pontuação.</li>
-</ul>`,
+</ul>
+${leagueNumbers("pt")}`,
     faqs: [
       { q: "Como se joga maior ou menor de futebol?", a: "Você vê uma estatística e adivinha se a próxima é maior ou menor. Um único erro encerra a partida." },
     ],
@@ -656,7 +662,8 @@ ${cta("/blitz?ref=seo_blitz_pt", "Começar o desafio")}
 <li><strong>60 segundos</strong> desde a primeira pergunta.</li>
 <li><strong>Múltipla escolha</strong> com quatro respostas.</li>
 <li><strong>−3 segundos</strong> por resposta errada.</li>
-</ul>`,
+</ul>
+${blitzFigures("pt")}`,
     faqs: [{ q: "Quanto tempo dura o quiz?", a: "Exatamente 60 segundos." }],
   });
   pt("duels", {

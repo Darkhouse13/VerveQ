@@ -62,6 +62,7 @@
     "finalScore": "Final score",
     "poolExhausted": "Perfect run: this stat pool is exhausted.",
     "playAgain": "Play again",
+    "withQualifying": "{{competition}} {{start}}/{{end}} + qualifiers",
     "seasonRange": "{{start}}/{{end}} season",
     "stats": {
       "goalsFor": "Goals scored",

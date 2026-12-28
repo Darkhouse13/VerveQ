@@ -6,6 +6,7 @@
  * client-side with no reload — and carries the how-to, a worked sample, tips
  * and an FAQ as server-rendered HTML.
  */
+import { blitzFigures, leagueNumbers } from "./ownFigures.mjs";
 import {
   cta,
   esc,
@@ -253,18 +254,11 @@ ${cta("/higher-lower?ref=seo_hol", "Play Higher or Lower — free")}
 <li><strong>One wrong ends it.</strong> Your final streak is your score.</li>
 <li><strong>Difficulty tiers.</strong> Easy keeps the gaps wide; hard deals the coin-flip comparisons.</li>
 </ul>
-<h2>The trap that ends most streaks</h2>
-<p>Recency bias. Players remember the last two seasons vividly and forget that a mid-table side from ten years ago conceded more than you think. When the stat is a season total, check the context line (league, season, stat) before you trust your gut.</p>
-<h2>Higher or lower tips</h2>
-<ul>
-<li>Title winners rarely concede more than 40 league goals in a 38-game season; relegated sides often let in 60 or more.</li>
-<li>Promoted teams usually sit in the bottom half for goals scored.</li>
-<li>If two values feel identical, the one from the higher-scoring era is usually higher.</li>
-</ul>
+${leagueNumbers("en")}
 ${moreGames("higher-or-lower")}`,
       faqs: [
         { q: "How do you play higher or lower football?", a: "You see a stat for one team or player and guess whether the next one's stat is higher or lower. Each correct guess extends your streak; one wrong guess ends the run." },
-        { q: "What stats are used?", a: "Real league statistics by season, such as goals scored, goals conceded and points, across the top European leagues." },
+        { q: "What stats are used?", a: "Real league statistics by season, such as goals scored, goals conceded and points, across the top European leagues. Player figures for the European cups include the qualifying rounds." },
         { q: "Is there a time limit?", a: "No. There is no clock, so take as long as you like over each call." },
         { q: "How many times can I play?", a: "As often as you like. When a streak ends you can start another one straight away." },
         { q: "Is it free?", a: "Yes, completely free and playable in your browser without an account." },
@@ -338,8 +332,7 @@ ${cta("/blitz?ref=seo_blitz", "Start the 60-second quiz")}
 <li><strong>Wrong answers cost 3 seconds.</strong> Guessing blindly is a losing strategy.</li>
 <li><strong>Stay on the tab.</strong> More than a few seconds away counts as a wrong answer.</li>
 </ul>
-<h2>How to score higher</h2>
-<p>Speed beats certainty only up to a point. If you are torn between two options, a quick 50/50 guess costs less time than a long think, but a wild guess on a question you have no idea about costs three seconds you could have spent on the next one. Most top scores come from a steady rhythm of about two seconds per question.</p>
+${blitzFigures("en")}
 ${moreGames("60-second-football-quiz")}`,
       faqs: [
         { q: "How long is the quiz?", a: "Exactly 60 seconds. Answer as many questions as you can before time runs out." },

@@ -69,6 +69,8 @@ const STAT_LABEL_FALLBACKS: Record<string, string> = {
 const SUPPORTED_HIGHER_LOWER_SPORTS = new Set(["football"]);
 const START_SESSION_TIMEOUT_MS = 8000;
 
+/** What a player did in these counts the qualifying rounds too, which UEFA's own lists leave out. */
+const WITH_QUALIFYING = new Set(["league:fb_2", "league:fb_3", "league:fb_848"]);
 // International tournaments use a single year; domestic leagues span two years.
 const SINGLE_YEAR_CONTEXTS = new Set(["league:fb_1", "league:fb_4", "league:fb_9", "league:fb_15"]);
 
@@ -354,6 +356,12 @@ export default function HigherLowerPlayScreen() {
       : t("higherLower.seasonRange", { start: season, end: season + 1 })
     : null;
   const displayLabel = contextLabel || context;
+  // Two-digit years: this line is the longest one, and it stays on one line on the smallest phone.
+  const withQualifying =
+    entityType === "player" && season && WITH_QUALIFYING.has(context)
+      ? t("higherLower.withQualifying", { competition: displayLabel, start: season, end: String(season + 1).slice(2) })
+      : null;
+  const contextLine = withQualifying ?? [displayLabel, seasonDisplay].filter(Boolean).join(", ");
 
   const metrics = { score, streak };
   const exit = () => navigate(SHELL_ROUTES.home);
@@ -446,7 +454,7 @@ export default function HigherLowerPlayScreen() {
           last={
             feedback && playerAName && playerBName
               ? {
-                  what: [formatStatKey(statKey), displayLabel, seasonDisplay].filter(Boolean).join(", "),
+                  what: `${formatStatKey(statKey)}, ${contextLine}`,
                   pair: [
                     [playerAName, playerAValue],
                     [playerBName, feedback.value],
@@ -524,7 +532,7 @@ export default function HigherLowerPlayScreen() {
           a={{ name: playerAName, value: playerAValue }}
           b={playerBName}
           stat={formatStatKey(statKey)}
-          context={[displayLabel, seasonDisplay].filter(Boolean).join(", ")}
+          context={contextLine}
           before={preRun ? <TierControl value={difficulty} onChange={pickTier} disabled={loading || animating} className="at-tier" /> : undefined}
           told={feedback}
           pending={pendingGuess}
@@ -562,8 +570,8 @@ export default function HigherLowerPlayScreen() {
         {/* Stat context — one line (league · season · stat). Neutral tags; the
             mode accent marks the stat being compared. */}
         <div className="shrink-0 flex flex-wrap items-center justify-center gap-1.5 text-center mb-3">
-          <Badge tone="neutral" className="normal-case">{displayLabel}</Badge>
-          {seasonDisplay && <Badge tone="muted">{seasonDisplay}</Badge>}
+          <Badge tone="neutral" className="normal-case">{withQualifying ?? displayLabel}</Badge>
+          {seasonDisplay && !withQualifying && <Badge tone="muted">{seasonDisplay}</Badge>}
           <Badge tone="mode" data-entity={entityType}>{formatStatKey(statKey)}</Badge>
         </div>
 

@@ -62,6 +62,7 @@
     "finalScore": "Puntuación final",
     "poolExhausted": "Racha perfecta: este grupo de estadísticas se ha agotado.",
     "playAgain": "Jugar de nuevo",
+    "withQualifying": "{{competition}} {{start}}/{{end}} + previas",
     "seasonRange": "Temporada {{start}}/{{end}}",
     "stats": {
       "goalsFor": "Goles marcados",
