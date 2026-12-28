@@ -2,7 +2,7 @@
  * Arena room views (lobby, countdown, round break, final, not-in-room) shared
  * by the shell Arena play screen.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useMutation, useQuery } from "convex/react";
@@ -13,6 +13,7 @@ import {
   Copy,
   Crown,
   Hourglass,
+  QrCode,
   RotateCcw,
   Share2,
   Shield,
@@ -30,6 +31,7 @@ import { ResultDetails, ResultScreen } from "@/components/shell/play/result/Resu
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
 import { cn } from "@/lib/utils";
+import { SCAN_SIZE, scanCode } from "@/lib/scanCode";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { FunctionReturnType } from "convex/server";
@@ -72,11 +74,17 @@ export function LobbyView({
   const setTeam = useMutation(api.challengeArenas.setTeam);
   const startMut = useMutation(api.challengeArenas.start);
   const tick = useTick(500);
+  const [scanOpen, setScanOpen] = useState(false);
+  const scan = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scanOpen) scan.current?.scrollIntoView({ block: "center" });
+  }, [scanOpen]);
 
   const me = userId ? room.players.find((p) => p.userId === userId) : null;
   const active = room.players.filter((p) => !p.left);
   const isHost = !!userId && room.hostId === userId;
   const capacity = arenaModeCapacity(room.mode);
+  const hasSeat = active.length < capacity;
   // Pressing Start is the host's "ready".
   const allReady = active.length >= 2 && active.every((p) => p.ready || p.userId === room.hostId);
   const teamCounts = useMemo(() => countTeams(active), [active]);
@@ -150,13 +158,14 @@ export function LobbyView({
   // order (code → teams → roster → waiting → controls) and 1.25rem rhythm are
   // identical to the original stack.
   return (
-    <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-5 md:items-start">
+    <div data-lobby className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-5 md:items-start">
       <div className="contents md:flex md:flex-col md:gap-5">
         <NeoCard shadow="lg" className="text-center">
           <p className="text-meta text-muted-foreground mb-1">
             {t("arenaRoom.code")}
           </p>
-          <p className="font-mono font-bold text-display tracking-code">{room.code}</p>
+          {/* The spacing after the last letter would push the code off centre. */}
+          <p className="translate-x-[0.2em] whitespace-nowrap font-mono font-bold text-display tracking-code">{room.code}</p>
           <p className="text-meta text-muted-foreground mt-1">
             {t("arenaRoom.joined", { count: active.length, capacity })} · {arenaModeLabel(room.mode)}
           </p>
@@ -169,7 +178,25 @@ export function LobbyView({
               <Copy size={14} strokeWidth={3} className="shrink-0" />
               {t("arenaRoom.copyLink")}
             </NeoButton>
+            {hasSeat && (
+              <NeoButton
+                variant="secondary"
+                size="md"
+                className="col-span-2 gap-1.5 px-2 md:hidden"
+                aria-expanded={scanOpen}
+                onClick={() => setScanOpen((open) => !open)}
+              >
+                <QrCode size={14} strokeWidth={3} className="shrink-0" />
+                {t(scanOpen ? "arenaRoom.scanHide" : "arenaRoom.scanShow")}
+              </NeoButton>
+            )}
           </div>
+          {hasSeat && scanOpen && (
+            <div ref={scan} className="mt-4 md:hidden">
+              <ScanCode code={room.code} className="mx-auto w-[min(13rem,60svh)]" />
+              <p className="pt-2 text-meta text-muted-foreground">{t("arenaRoom.scanHow")}</p>
+            </div>
+          )}
         </NeoCard>
 
         {room.mode === "2v2" && (
@@ -190,6 +217,17 @@ export function LobbyView({
 
       {/* On a phone the two columns are one list, and the last block of it (Ready, Start) stays at the foot of the screen. */}
       <div className="contents md:flex md:flex-col md:gap-5">
+        {/* A computer has the room to show it at once; a phone asks for it above. */}
+        {hasSeat && (
+          <NeoCard className="hidden items-center gap-4 md:flex">
+            <ScanCode code={room.code} className="w-[148px] shrink-0" />
+            <div>
+              <p className="font-heading font-bold">{t("arenaRoom.scan")}</p>
+              <p className="pt-1 text-meta text-muted-foreground">{t("arenaRoom.scanHow")}</p>
+            </div>
+          </NeoCard>
+        )}
+
         {!isHost && (
           <NeoCard className="text-center">
             <p className="text-meta text-muted-foreground">
@@ -211,7 +249,13 @@ export function LobbyView({
           </NeoCard>
         )}
 
-        <div className="sticky -bottom-6 z-10 -mx-4 space-y-2.5 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-7 pt-6 md:static md:mx-0 md:bg-none md:p-0">
+        <div
+          className={cn(
+            "z-10 -mx-4 space-y-2.5 bg-gradient-to-t from-background from-70% to-transparent px-4 pb-7 pt-6 md:static md:mx-0 md:bg-none md:p-0",
+            // Nothing may lie over the square while it is being read.
+            !(hasSeat && scanOpen) && "sticky -bottom-6",
+          )}
+        >
           {!isHost && (
             <NeoButton variant={me?.ready ? "secondary" : "primary"} size="full" onClick={handleReady}>
               {me?.ready ? (
@@ -239,6 +283,7 @@ export function LobbyView({
             <NeoButton
               variant={forceAvailable ? "secondary" : "ghost"}
               size="full"
+              className="text-balance text-body-sm"
               disabled={!forceAvailable}
               onClick={() => void handleStart(true)}
             >
@@ -255,6 +300,28 @@ export function LobbyView({
         </div>
       </div>
     </div>
+  );
+}
+
+/** The room's address for a phone's camera: dark squares on a light tile with the empty border readers need. */
+function ScanCode({ code, className }: { code: string; className?: string }) {
+  const { t } = useTranslation("screens");
+  const path = useMemo(() => {
+    const squares = scanCode(`${buildArenaUrl(code)}?ref=qr`);
+    return squares?.map((row, y) => row.map((dark, x) => (dark ? `M${x + 4} ${y + 4}h1v1h-1z` : "")).join("")).join("");
+  }, [code]);
+  if (!path) return null;
+  return (
+    <svg
+      viewBox={`0 0 ${SCAN_SIZE + 8} ${SCAN_SIZE + 8}`}
+      shapeRendering="crispEdges"
+      role="img"
+      aria-label={t("arenaRoom.scan")}
+      className={cn("block rounded-lg bg-cream text-ink", className)}
+      data-testid="arena-scan"
+    >
+      <path d={path} fill="currentColor" />
+    </svg>
   );
 }
 

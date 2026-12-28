@@ -43,10 +43,23 @@ test("a stranger opens a room, a friend joins by its link, and they play", async
   await create.click();
   await expect(host).toHaveURL(/\/arena\/[A-Z0-9]+$/, { timeout: 20_000 });
 
-  await friend.goto(new URL(host.url()).pathname);
+  // The friend beside them scans the square: whole on the smallest phone, nothing over it.
+  await host.getByRole("button", { name: "Show a code to scan" }).click();
+  const square = host.locator('[data-testid="arena-scan"]:visible');
+  await expect(square).toBeInViewport({ ratio: 1 });
+  expect(await square.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].every(([x, y]) => {
+      const at = document.elementFromPoint(x + (x === r.left ? 9 : -9), y + (y === r.top ? 9 : -9));
+      return el === at || el.contains(at);
+    });
+  })).toBe(true);
+
+  await friend.goto(`${new URL(host.url()).pathname}?ref=qr`);
   await friend.getByRole("textbox").fill(nameFor("friend"), { timeout: 45_000 });
   await friend.locator("form button[type=submit]").click();
   await friend.getByRole("button", { name: "I'm ready" }).click();
+  await expect(host.getByTestId("arena-scan")).toHaveCount(0);
   await host.getByRole("button", { name: "Start the game" }).click();
   for (const page of [host, friend]) {
     await expect(page.locator(".at-opt").first()).toBeVisible({ timeout: 30_000 });

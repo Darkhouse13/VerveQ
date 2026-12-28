@@ -40,7 +40,7 @@ const T = {
     faqs: [
       { q: "Is there a 1v1 football quiz online?", a: "Yes. A VerveQ room opens as 1v1: you and one friend, the same question, the same ten seconds. A right answer scores more the faster it comes." },
       { q: "Can we play guess the footballer by career path together?", a: `Yes. <a href="${careerRoom("en")}">Open a room with Career Path</a>. Everyone sees the same clubs in order and the same four names.` },
-      { q: "Do we have to be in the same place?", a: "No. Everyone plays on their own phone or computer. Send the room link in any chat." },
+      { q: "Do we have to be in the same place?", a: "No. Everyone plays on their own phone or computer. Send the room link in any chat. In the same room, a friend can scan the square code on your screen." },
       { q: "What if someone's phone drops out?", a: "The room goes on without waiting for them. If they open it again on the same phone, they are back in with their points." },
     ],
   },
@@ -65,7 +65,7 @@ const T = {
     faqs: [
       { q: "Existe-t-il un quiz foot en 1 contre 1 en ligne ?", a: "Oui. Un salon VerveQ s'ouvre en 1 contre 1 : toi et un ami, la même question, les mêmes dix secondes. Plus la bonne réponse est rapide, plus elle rapporte." },
       { q: "Peut-on deviner le joueur à son parcours à plusieurs ?", a: `Oui. <a href="${careerRoom("fr")}">Ouvre un salon parcours de carrière</a>. Tout le monde voit les mêmes clubs dans l'ordre et les mêmes quatre noms.` },
-      { q: "Faut-il être au même endroit ?", a: "Non. Chacun joue sur son téléphone ou son ordinateur. Envoie le lien du salon dans n'importe quelle conversation." },
+      { q: "Faut-il être au même endroit ?", a: "Non. Chacun joue sur son téléphone ou son ordinateur. Envoie le lien du salon dans n'importe quelle conversation. Si vous êtes côte à côte, ton ami scanne le code carré sur ton écran." },
       { q: "Et si le téléphone de quelqu'un décroche ?", a: "La partie continue sans l'attendre. S'il rouvre le salon sur le même téléphone, il revient avec ses points." },
     ],
   },
@@ -90,7 +90,7 @@ const T = {
     faqs: [
       { q: "¿Hay un quiz de fútbol 1 contra 1 online?", a: "Sí. Una sala de VerveQ se abre en 1 contra 1: tú y un amigo, la misma pregunta y los mismos diez segundos. Cuanto antes aciertas, más puntos." },
       { q: "¿Se puede adivinar al futbolista por su trayectoria con amigos?", a: `Sí. <a href="${careerRoom("es")}">Abre una sala de trayectorias</a>. Todos ven los mismos clubes en orden y los mismos cuatro nombres.` },
-      { q: "¿Tenemos que estar en el mismo sitio?", a: "No. Cada uno juega en su móvil u ordenador. Envía el enlace de la sala por cualquier chat." },
+      { q: "¿Tenemos que estar en el mismo sitio?", a: "No. Cada uno juega en su móvil u ordenador. Envía el enlace de la sala por cualquier chat. Si estáis juntos, tu amigo puede escanear el código cuadrado de tu pantalla." },
       { q: "¿Y si a alguien se le va el móvil?", a: "La partida sigue sin esperarle. Si vuelve a abrir la sala en el mismo móvil, entra con sus puntos." },
     ],
   },
@@ -115,7 +115,7 @@ const T = {
     faqs: [
       { q: "Tem quiz de futebol 1 contra 1 online?", a: "Tem. Uma sala do VerveQ abre em 1 contra 1: você e um amigo, a mesma pergunta e os mesmos dez segundos. Quanto mais rápido o acerto, mais pontos." },
       { q: "Dá para adivinhar o jogador pela trajetória com amigos?", a: `Dá. <a href="${careerRoom("pt")}">Abra uma sala de trajetórias</a>. Todos veem os mesmos clubes em ordem e os mesmos quatro nomes.` },
-      { q: "Precisamos estar no mesmo lugar?", a: "Não. Cada um joga no próprio celular ou computador. Mande o link da sala em qualquer conversa." },
+      { q: "Precisamos estar no mesmo lugar?", a: "Não. Cada um joga no próprio celular ou computador. Mande o link da sala em qualquer conversa. Se estiverem juntos, seu amigo pode escanear o código quadrado na sua tela." },
       { q: "E se o celular de alguém cair?", a: "A partida continua sem esperar. Se a pessoa abrir a sala de novo no mesmo celular, volta com os pontos que tinha." },
     ],
   },

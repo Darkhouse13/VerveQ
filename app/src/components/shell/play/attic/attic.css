@@ -431,6 +431,8 @@
 
 /* ---- results and cards: a sheet that scrolls over the scene ---- */
 .at-sheet { --edge-x: max(var(--edge), calc(50% - 250px)); position: absolute; inset: 0; overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; padding: calc(var(--at-h) * 0.3) var(--edge-x) calc(var(--foot) + var(--s2)); --border: 228 14% 24%; --card: 228 22% 10%; --muted: 228 18% 18%; --neo-shadow-color: var(--at-night); --neo-shadow-x: 0px; --neo-shadow-y: 3px; }
+/* The waiting room is two columns on a computer, and needs the width of two. */
+.at-sheet:has([data-lobby]) { --edge-x: max(var(--edge), calc(50% - 400px)); }
 .at-sheet:has([data-arena="final"]) { padding-top: calc(var(--at-h) * 0.44); }
 .at-sheet-in { position: relative; min-height: 100%; }
 /* The fade ends at the screen's edges: any wider and the sheet can be pushed sideways by a focus or a scroll. */
