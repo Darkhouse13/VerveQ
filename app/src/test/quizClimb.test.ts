@@ -63,6 +63,14 @@ describe("the Daily Quiz climbs from easy to hard", () => {
     expect(src.match(/await pickDailyQuiz\(/g)).toHaveLength(1);
     expect(src.match(/MAX_IMAGE_QUESTIONS = 2/g)).toHaveLength(1);
   });
+
+  it("asks nothing marked hard in the easy places", () => {
+    const marked = pool.map((q, i) => ({ ...q, difficulty: i % 2 ? "hard" : "easy" }));
+    for (let day = 0; day < 40; day++) {
+      const ten = climb(seededShuffle(marked, `day-${day}`), known, () => "")!;
+      ten.forEach((q, i) => QUIZ_STEPS[i].from >= 60 && expect(q.difficulty, `place ${i + 1}`).toBe("easy"));
+    }
+  });
 });
 
 describe("a Blitz run climbs too", () => {

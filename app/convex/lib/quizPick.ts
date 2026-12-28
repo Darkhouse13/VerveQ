@@ -9,7 +9,7 @@
  * (data/quizEase.json, from our own answers), and a day climbs: most people get
  * the first ones, few get the last.
  */
-type Candidate = { checksum: string; category: string; correctAnswer: string; imageId?: unknown; imageUrl?: unknown };
+type Candidate = { checksum: string; category: string; difficulty?: string; correctAnswer: string; imageId?: unknown; imageUrl?: unknown };
 
 /** One place in the ten: a picture or words, and how many should get it right, in %. */
 export const QUIZ_STEPS: ReadonlyArray<{ image: boolean; from: number; to: number }> = [
@@ -24,6 +24,13 @@ export const QUIZ_STEPS: ReadonlyArray<{ image: boolean; from: number; to: numbe
   { image: false, from: 40, to: 50 },
   { image: false, from: 30, to: 42 },
 ];
+
+/**
+ * In the easy places no question marked "hard" is asked: with two or three
+ * answers behind it its share is mostly a guess, and "In which year did players
+ * first wear numbered shirts in an FA Cup final?" opened a day at "70%".
+ */
+const EASY_FROM = 60;
 
 /**
  * How far back the day looks for what was asked. A regular in autumn 2026 got
@@ -52,6 +59,7 @@ export function climb<T extends Candidate>(
         e >= step.from &&
         e <= step.to &&
         Boolean(q.imageId || q.imageUrl) === step.image &&
+        !(step.from >= EASY_FROM && q.difficulty === "hard") &&
         // One question per subject, and no answer twice: one would give the other away.
         !ten.some((t) => t.category === q.category || t.correctAnswer === q.correctAnswer)
       );
