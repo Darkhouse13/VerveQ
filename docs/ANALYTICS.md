@@ -546,3 +546,5 @@ Verified 2026-07-15 by `scripts/analyticsVerificationPass.mjs` against dev
    from two `game_started`, one abandon and **two** backend session rows to one,
    zero and **one**; Higher/Lower and VerveGrid from two starts and one abandon
    to one and zero. A legitimate "Next player" still fires its own start.
+
+`ref=seo_friends` (`_fr`, `_es`, `_pt`): the "Playing with friends?" link to `/arena` under the button of every game page (`withFriends`, `app/seo/lib.mjs`, since 2026-12-28).

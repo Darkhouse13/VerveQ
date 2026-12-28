@@ -24,7 +24,7 @@ describe("JoinArenaModal", () => {
     const onJoin = vi.fn();
     render(<JoinArenaModal onClose={() => {}} onJoin={onJoin} />);
 
-    const input = screen.getByPlaceholderText("ABCD23");
+    const input = screen.getByRole("textbox");
     fireEvent.change(input, {
       target: { value: "https://verveq.com/arena/e8m8jf" },
     });

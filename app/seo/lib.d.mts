@@ -8,3 +8,6 @@ export function renderBody(page: {
   hideHeader?: boolean;
   breadcrumbs?: Array<{ name: string; path: string }> | null;
 }): string;
+
+/** Adds the way to a friends' room to a game page that opens with its hero; throws when it does not. */
+export function withFriends(body: string, lang: "en" | "fr" | "es" | "pt"): string;

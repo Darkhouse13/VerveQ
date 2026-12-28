@@ -327,7 +327,9 @@
   "joinArena": {
     "closeAria": "Fermer",
     "title": "Rejoindre un salon",
-    "instructions": "Tape le code envoyé par ton ami, ou colle le lien.",
+    "instructions": "L'un de vous ouvre le salon et reçoit le code. Tape-le ici, ou colle le lien.",
+    "placeholder": "Code du salon",
+    "again": "Retaper le code",
     "joinButton": "Rejoindre",
     "short": "C'est trop court pour un code de salon."
   },

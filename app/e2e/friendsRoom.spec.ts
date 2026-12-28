@@ -52,3 +52,32 @@ test("a stranger opens a room, a friend joins by its link, and they play", async
     await expect(page.locator(".at-opt").first()).toBeVisible({ timeout: 30_000 });
   }
 });
+
+// Two friends made up a code between them and both met "no room" with no way on (24 December 2026).
+test("a code that leads nowhere: open a room or type it again, before a name is asked for", async ({ browser }) => {
+  const page = await (await browser.newContext({ ...phone, viewport: { width: 320, height: 568 } })).newPage();
+  await english(page);
+  await page.goto("/arena");
+  await page.getByRole("button", { name: "Join with a code" }).click();
+  const code = page.getByRole("dialog").getByRole("textbox", { name: "Room code" });
+  await expect(code).toHaveAttribute("placeholder", "Room code");
+  await code.fill("BBBB44");
+  await page.getByRole("dialog").getByRole("button", { name: "Join" }).click();
+
+  const nowhere = page.getByTestId("arena-no-room");
+  await expect(nowhere).toContainText("No room has this code. One of you opens a room and gets the code, the others type it.");
+  await expect(nowhere.getByRole("button", { name: "Open a room" })).toBeInViewport({ ratio: 1 });
+  await nowhere.getByRole("button", { name: "Type the code again" }).click();
+  await expect(code).toBeVisible();
+
+  // Back does not lead to the dead end once more.
+  await page.goto("/arena/BBBB44");
+  await nowhere.getByRole("button", { name: "Open a room" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Open the room" })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByTestId("arena-hub")).toBeVisible();
+  // Reloaded, the page no longer opens the window by itself.
+  await page.reload();
+  await expect(page.getByTestId("arena-hub")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

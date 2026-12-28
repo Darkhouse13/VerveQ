@@ -332,7 +332,7 @@
     "nextUp": "Suite dans un instant…",
     "tooLate": "Trop tard, le temps était écoulé.",
     "join": {
-      "arena_not_found": "Aucun salon n’a ce code. Vérifie-le avec ton ami et réessaie.",
+      "arena_not_found": "Aucun salon n'a ce code. L'un de vous ouvre un salon et reçoit le code, les autres le tapent.",
       "arena_started": "Ce match a déjà commencé. Demande un nouveau salon à ton ami.",
       "arena_full": "Ce salon est complet. Demande-en un nouveau à ton ami."
     }

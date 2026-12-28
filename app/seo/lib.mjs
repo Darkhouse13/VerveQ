@@ -239,6 +239,24 @@ export function cta(href, label, { secondary = false } = {}) {
   return `<a class="seo-cta${secondary ? " seo-cta-2" : ""}" data-spa href="${esc(href)}">${esc(label)}</a>`;
 }
 
+const WITH_FRIENDS = {
+  en: "Playing with friends? Open a live quiz room",
+  fr: "Vous êtes plusieurs ? Ouvrez un salon de quiz en direct",
+  es: "¿Juegas con amigos? Abre una sala de quiz en directo",
+  pt: "Vai jogar com amigos? Abra uma sala de quiz ao vivo",
+};
+
+/**
+ * The way to a room under a game page's own button. In December 2026 one of a
+ * group of friends went round these pages for an hour before finding it.
+ */
+export function withFriends(body, lang) {
+  const link = `<p class="seo-note"><a data-spa href="/arena?ref=seo_friends${lang === "en" ? "" : `_${lang}`}">${esc(WITH_FRIENDS[lang])}</a></p>`;
+  const out = body.replace(/^<div class="seo-hero">(?:(?!<div)[\s\S])*?(?=<\/div>)/, (hero) => `${hero}\n${link}`);
+  if (out === body) throw new Error("withFriends: the page does not open with its hero");
+  return out;
+}
+
 export function faqSection(faqs, heading = "FAQ") {
   const items = faqs
     .map((f) => `<details class="seo-faq"><summary>${esc(f.q)}</summary><div>${f.a}</div></details>`)

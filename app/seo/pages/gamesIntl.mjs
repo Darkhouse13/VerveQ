@@ -8,7 +8,7 @@
  * Copy is written for each language's search phrasing ("quiz foot", "grille
  * foot", "adivina el futbolista"), not translated word for word.
  */
-import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN } from "../lib.mjs";
+import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN, withFriends } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 
@@ -145,7 +145,7 @@ function page(lang, key, { name, title, description, body, faqs }) {
     description,
     breadcrumbs: crumbs,
     jsonLd: [...(key === "hub" ? [] : [appLd(lang, name, path, description)]), breadcrumbLd(crumbs), faqLd(faqs)],
-    body: `${body}\n${key === "hub" ? (PAIR_HUBS[lang] ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : "") : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
+    body: `${key === "hub" || key === "duels" ? body : withFriends(body, lang)}\n${key === "hub" ? (PAIR_HUBS[lang] ? `<p><a href="${PAIR_HUBS[lang].path}">${esc(PAIR_HUBS[lang].text)}</a></p>` : "") : `<section><h2>${esc(ui.more)}</h2>${linkGrid(others)}</section>`}\n${faqSection(faqs, ui.faq)}`,
   };
 }
 

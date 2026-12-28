@@ -327,7 +327,9 @@
   "joinArena": {
     "closeAria": "Close",
     "title": "Join a room",
-    "instructions": "Type the code your friend sent, or paste the link.",
+    "instructions": "One of you opens the room and gets the code. Type it here, or paste the link.",
+    "placeholder": "Room code",
+    "again": "Type the code again",
     "joinButton": "Join",
     "short": "That's too short for a room code."
   },

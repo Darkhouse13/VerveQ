@@ -14,6 +14,7 @@ import {
   breadcrumbLd,
   linkGrid,
   ORIGIN,
+  withFriends,
 } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { pickQuiz } from "./quizPick.mjs";
@@ -50,7 +51,7 @@ function gamePage({ slug, title, description, ogTitle, ogDescription, name, genr
     ogDescription,
     breadcrumbs: crumbs,
     jsonLd: [appLd({ name, path, description, genre }), breadcrumbLd(crumbs), faqLd(faqs)],
-    body: `${body}\n${faqSection(faqs)}`,
+    body: `${slug === "football-duels" ? body : withFriends(body, "en")}\n${faqSection(faqs)}`,
   };
 }
 

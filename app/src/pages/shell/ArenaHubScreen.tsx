@@ -7,8 +7,8 @@
  * one is asked when the room is made (CreateArenaModal) or entered. Asked for at
  * the door, 19 of 64 people left without having seen what it was for.
  */
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ShellLayout } from "@/components/shell/ShellLayout";
@@ -20,7 +20,12 @@ import JoinArenaModal from "@/pages/arena/JoinArenaModal";
 export default function ArenaHubScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation("shell");
-  const [open, setOpen] = useState<"create" | "join" | null>(null);
+  const [open, setOpen] = useState<"create" | "join" | null>(
+    // Sent here by a code that led nowhere (ArenaPlayScreen).
+    (useLocation().state as { open?: "create" | "join" } | null)?.open ?? null,
+  );
+  // Read once: a reload or Back must not open it again.
+  useEffect(() => window.history.replaceState({ ...window.history.state, usr: null }, ""), []);
   const enter = (code: string) => {
     setOpen(null);
     navigate(SHELL_ROUTES.arenaPlay(code));

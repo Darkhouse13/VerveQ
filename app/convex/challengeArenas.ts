@@ -177,8 +177,16 @@ function seededShuffle<T>(items: T[], seed: string) {
   return out;
 }
 
+/**
+ * Friends read the code out to each other: on 24 December 2026 one typed BEDL5X
+ * for PEDL5X. So of every group that sounds alike (B C D E G P T V Z, M N, F S,
+ * A J, Q U), at most one is used, and nothing that looks like another. 16.7 million codes
+ * for a handful of open rooms. Older codes with other letters keep working.
+ */
+export const ARENA_CODE_ALPHABET = "FHKLMQRWXY234679";
+
 function randomArenaCode() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const alphabet = ARENA_CODE_ALPHABET;
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
   let code = "";

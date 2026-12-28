@@ -332,7 +332,7 @@
     "nextUp": "A próxima já vem…",
     "tooLate": "Tarde demais, o tempo tinha acabado.",
     "join": {
-      "arena_not_found": "Nenhuma sala tem este código. Confira com seu amigo e tente de novo.",
+      "arena_not_found": "Nenhuma sala tem este código. Um de vocês abre a sala e recebe o código, os outros digitam.",
       "arena_started": "Este jogo já começou. Peça uma nova sala ao seu amigo.",
       "arena_full": "Esta sala está cheia. Peça outra ao seu amigo."
     }

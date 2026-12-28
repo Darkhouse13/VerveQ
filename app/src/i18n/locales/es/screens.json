@@ -327,7 +327,9 @@
   "joinArena": {
     "closeAria": "Cerrar",
     "title": "Entrar en una sala",
-    "instructions": "Escribe el código que te envió tu amigo o pega el enlace.",
+    "instructions": "Quien abre la sala recibe el código. Escríbelo aquí o pega el enlace.",
+    "placeholder": "Código de sala",
+    "again": "Escribir el código otra vez",
     "joinButton": "Unirse",
     "short": "Es demasiado corto para un código de sala."
   },

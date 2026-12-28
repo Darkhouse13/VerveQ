@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { breadcrumbLd, cta, esc, faqLd, faqSection, langTag, linkGrid, ORIGIN } from "../lib.mjs";
+import { breadcrumbLd, cta, esc, faqLd, faqSection, langTag, linkGrid, ORIGIN, withFriends } from "../lib.mjs";
 
 export const DAILY_GROUPS = {
   forgotten: { en: "/games/forgotten-club/", fr: "/fr/jeux/club-oublie/", es: "/es/juegos/club-olvidado/", pt: "/pt/jogos/clube-esquecido/" },
@@ -525,7 +525,7 @@ function buildPage(key, lang, editions, others) {
       breadcrumbLd(crumbs),
       faqLd(faqs),
     ],
-    body: `<div class="seo-hero"><span class="seo-tag">${esc(c.tag)}</span>
+    body: withFriends(`<div class="seo-hero"><span class="seo-tag">${esc(c.tag)}</span>
 <h1>${esc(c.h1)}</h1>
 <p class="seo-lede">${c.lede}</p>
 ${cta(`${ROUTE[key]}?${ref}`, c.play)}${c.endless ? ` ${cta(`${ROUTE[key]}?mode=endless&${ref}_unlimited`, c.endless, { secondary: true })}` : ""}
@@ -539,7 +539,7 @@ ${c.rules.map((r) => `<li>${r}</li>`).join("\n")}
 <p>${esc(c.tips)}</p>
 ${recent(key, editions[key], lang)}
 <section><h2>${esc(t.more)}</h2>${linkGrid(others(key))}</section>
-${faqSection(faqs, t.faq)}`,
+${faqSection(faqs, t.faq)}`, lang),
   };
 }
 

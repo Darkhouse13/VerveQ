@@ -41,12 +41,15 @@ export default function JoinArenaModal({
           autoCapitalize="characters"
           autoComplete="off"
           inputMode="text"
-          placeholder="ABCD23"
+          // No example code: two friends took it for one to make up, agreed on
+          // BBBB44 and both landed on "no room" (24 December 2026).
+          placeholder={t("joinArena.placeholder")}
           value={code}
           onChange={(e) => {
             setCode(e.target.value);
             setShort(false);
           }}
+          aria-label={t("joinArena.placeholder")}
           aria-invalid={short || undefined}
           className="tracking-code uppercase text-center text-title-sm font-heading"
           maxLength={128}

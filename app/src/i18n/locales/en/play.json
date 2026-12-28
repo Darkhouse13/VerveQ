@@ -332,7 +332,7 @@
     "nextUp": "Next up in a moment…",
     "tooLate": "Too late, the time was up.",
     "join": {
-      "arena_not_found": "No room has this code. Check it with your friend and try again.",
+      "arena_not_found": "No room has this code. One of you opens a room and gets the code, the others type it.",
       "arena_started": "This match has already started. Ask your friend for a new room.",
       "arena_full": "This room is full. Ask your friend for a new one."
     }

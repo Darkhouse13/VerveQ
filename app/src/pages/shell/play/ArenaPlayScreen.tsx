@@ -137,6 +137,12 @@ export default function ArenaPlayScreen() {
   return <ArenaPlayRoom code={code} userId={user?._id as Id<"users"> | undefined} />;
 }
 
+/** From a code that leads nowhere straight into what is wanted (ArenaHubScreen reads the state). */
+const onward = (navigate: ReturnType<typeof useNavigate>) => ({
+  onOpenRoom: () => navigate("/arena", { replace: true, state: { open: "create" } }),
+  onRetry: () => navigate("/arena", { replace: true, state: { open: "join" } }),
+});
+
 function ArenaOnboardingGate({ code }: { code: string }) {
   // No-op: the username claim flips `hasUsername` in AuthContext, which swaps
   // ArenaPlayScreen into ArenaPlayRoom. We never navigate, so the code survives.
@@ -148,7 +154,7 @@ function ArenaOnboardingGate({ code }: { code: string }) {
   if (room === undefined) return <CenteredMessage>{t("arena.loadingArena")}</CenteredMessage>;
   if (room !== "open") {
     return (
-      <NotInRoom title={t("arena.joinErrorTitle")} detail={t(`arena.join.${room}`)} backLabel={t("arena.backToArena")} onBack={() => navigate("/arena")} />
+      <NotInRoom title={t("arena.joinErrorTitle")} detail={t(`arena.join.${room}`)} {...onward(navigate)} />
     );
   }
   return (
@@ -287,7 +293,7 @@ function ArenaPlayRoom({ code, userId }: { code: string; userId: Id<"users"> | u
   if (room === undefined) return <CenteredMessage>{t("arena.loadingArena")}</CenteredMessage>;
   if (room === null) {
     return joinError ? (
-      <NotInRoom title={t("arena.joinErrorTitle")} detail={joinError} backLabel={t("arena.backToArena")} onBack={() => navigate("/arena")} />
+      <NotInRoom title={t("arena.joinErrorTitle")} detail={joinError} {...onward(navigate)} />
     ) : (
       <CenteredMessage>{t("arena.joining")}</CenteredMessage>
     );

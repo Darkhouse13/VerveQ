@@ -1176,13 +1176,36 @@ export function NotInRoom({
   detail,
   onBack,
   backLabel,
+  onOpenRoom,
+  onRetry,
 }: {
   title: string;
   detail?: string;
   onBack?: () => void;
   backLabel?: string;
+  /** The code leads nowhere: a room of one's own, or the code once more. In place of the way back. */
+  onOpenRoom?: () => void;
+  onRetry?: () => void;
 }) {
   const { t } = useTranslation("screens");
+  if (onOpenRoom && onRetry) {
+    return (
+      <div className="min-h-screen bg-background px-5 py-8 flex flex-col items-center justify-center" data-testid="arena-no-room">
+        <NeoCard shadow="lg" className="w-full max-w-md text-center py-8">
+          <h1 className="font-heading font-bold text-title-sm mb-2">{title}</h1>
+          <p className="text-body-sm text-muted-foreground mb-5 break-words">{detail}</p>
+          <div className="space-y-3">
+            <NeoButton variant="primary" size="full" onClick={onOpenRoom}>
+              {t("createArena.title")}
+            </NeoButton>
+            <NeoButton variant="secondary" size="full" onClick={onRetry}>
+              {t("joinArena.again")}
+            </NeoButton>
+          </div>
+        </NeoCard>
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen bg-background px-5 py-8 flex flex-col items-center justify-center">
       <NeoCard shadow="lg" className="w-full max-w-md text-center py-8">
