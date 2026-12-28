@@ -11,6 +11,7 @@ import { publishable } from "./lib/quizArchive";
 import { resolveQuestionImageUrl } from "./lib/questionServe";
 import whosOlderPlayers from "./data/whos_older_players.json";
 import lettersPlayers from "./data/missing_letters_players.json";
+import lettersMore from "./data/missing_letters_more.json";
 import forgottenData from "./data/forgottenClub.json";
 import top10Data from "./data/top10.json";
 
@@ -125,7 +126,7 @@ export const dailyEditions = query({
       .map((date) => ({
         date,
         n: lettersEditionForDate(date),
-        boards: buildDailyBoards(lettersPlayers as MissingLettersPlayer[], date).map((b) => ({
+        boards: buildDailyBoards(lettersPlayers as MissingLettersPlayer[], date, lettersMore as MissingLettersPlayer[]).map((b) => ({
           tier: b.tier,
           tiles: publicTiles(b).map((c) => c ?? "_").join(""),
           name: b.name,

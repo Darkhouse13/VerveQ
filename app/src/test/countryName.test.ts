@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { countryName } from "@/lib/countryName";
 import letters from "../../convex/data/missing_letters_players.json";
+import more from "../../convex/data/missing_letters_more.json";
+import lettersDaily from "../../convex/data/lettersDaily.json";
 
 it("says countries in the player's language", () => {
   expect(countryName("Netherlands", "fr")).toBe("Pays-Bas");
@@ -21,8 +23,9 @@ it("leaves what it doesn't know alone", () => {
 
 it("knows every country Missing Letters shows", () => {
   // Same word as in English.
-  const same = { fr: ["Portugal", "France", "Costa Rica", "Ghana", "Gabon", "Ukraine", "Uruguay"], es: ["Portugal", "Argentina", "Australia", "Austria", "Bulgaria", "Chile", "Colombia", "Costa Rica", "Ecuador", "Ghana", "Senegal", "Serbia", "Uruguay"], pt: ["Portugal", "Argentina", "Chile", "Costa Rica", "Montenegro", "Peru", "Senegal"] };
-  const nations = [...new Set((letters as Array<{ nation: string }>).map((p) => p.nation))];
+  const same = { fr: ["Portugal", "France", "Costa Rica", "Ghana", "Gabon", "Ukraine", "Uruguay", "Canada", "Togo", "Liberia", "Nigeria"], es: ["Portugal", "Argentina", "Australia", "Austria", "Bulgaria", "Chile", "Colombia", "Costa Rica", "Ecuador", "Ghana", "Senegal", "Serbia", "Uruguay", "Togo", "Liberia", "Georgia", "Armenia", "Nigeria"], pt: ["Portugal", "Argentina", "Chile", "Costa Rica", "Montenegro", "Peru", "Senegal", "Togo"] };
+  const daily = new Set(Object.values(lettersDaily).flatMap((d) => Object.values(d).flat()));
+  const nations = [...new Set([...letters, ...more.filter((p) => daily.has(p.id))].map((p) => p.nation))];
   for (const lang of ["fr", "es", "pt"] as const) {
     expect(nations.filter((n) => countryName(n, lang) === n && !same[lang].includes(n))).toEqual([]);
   }

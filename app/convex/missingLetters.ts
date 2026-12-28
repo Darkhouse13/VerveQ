@@ -50,8 +50,8 @@ import { readDailyStanding, recordDailyFinish } from "./lib/dailyScoreHistogram"
  * guess.
  */
 
+/** The daily's first list, which its days before 30 December 2026 are made of; since then it has more names too. */
 const POOL: MissingLettersPlayer[] = players;
-/** Endless has more names; the daily keeps to its own list, which its calendar is made of. */
 const ENDLESS_POOL: MissingLettersPlayer[] = [...players, ...morePlayers];
 
 type SessionDoc = Doc<"missingLettersSessions">;
@@ -212,7 +212,7 @@ async function dailyStanding(ctx: Pick<QueryCtx, "db">, dateKey: string, score: 
 
 /** Today's edition + this player's state in it. Signed-out callers get the edition only. */
 function lastNameLength(dateKey: string): number | null {
-  const last = buildDailyBoards(POOL, dateKey).at(-1);
+  const last = buildDailyBoards(POOL, dateKey, morePlayers).at(-1);
   return last ? (last.name.match(/\p{L}/gu) ?? []).length : null;
 }
 
@@ -268,7 +268,7 @@ export const startDaily = mutation({
     const existing = await findPlayerDaily(ctx, userId, dateKey);
     if (existing) return { created: false, session: publicView(existing) };
 
-    const boards = buildDailyBoards(POOL, dateKey);
+    const boards = buildDailyBoards(POOL, dateKey, morePlayers);
     if (boards.length < MISSING_LETTERS_DAILY_ROUNDS) {
       throw new Error("Missing Letters pool too small for a daily");
     }
@@ -550,7 +550,7 @@ export const startPast = mutation({
       userId,
       kind: "challenge",
       dateKey,
-      rounds: buildDailyBoards(POOL, dateKey).map(toRound),
+      rounds: buildDailyBoards(POOL, dateKey, morePlayers).map(toRound),
       current: 0,
       score: 0,
       status: "active",

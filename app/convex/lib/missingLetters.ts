@@ -15,10 +15,12 @@
  *
  * The daily is deterministic per UTC date — everyone gets the same ten boards —
  * and is FROZEN into the session row when a player starts it. Names rotate
- * through each fame band without repeats until the band is used up, then the
- * band reshuffles. Endless draws fresh boards with Math.random.
+ * through each fame band without repeats until the band is used up; from
+ * WIDER_DAILY_SINCE on they come from a longer list in a fixed order, and none
+ * comes back within three weeks. Endless draws fresh boards with Math.random.
  */
 
+import lettersDaily from "../data/lettersDaily.json";
 import lettersEase from "../data/lettersEase.json";
 import lookalikes from "../data/lettersLookalikes.json";
 import { midnightUTCTimestamp } from "./daily";
@@ -222,25 +224,68 @@ export const lessHidden = (ease: number): number => Math.min(MOST_LESS, Math.max
 
 const othersLike = (p: MissingLettersPlayer) => (lookalikes as Record<string, string[]>)[p.id] ?? [];
 
-/** Today's ten boards — identical for every player on the same UTC date. */
+/**
+ * From this day on the daily deals from a list twice as long, in the order of
+ * lettersDaily.json (scripts/buildLettersDaily.mts). Before, Messi and Mbappé
+ * were never in it, and a reshuffle could bring a name back the next day.
+ * Each tier has its own list; a name stays in its tier.
+ */
+export const WIDER_DAILY_SINCE = "2026-12-30";
+const DEALT: Record<LettersTier, string[]> = lettersDaily[WIDER_DAILY_SINCE];
+
+/**
+ * The ids at `dayIndex` (0 = WIDER_DAILY_SINCE) of an endless walk over `ids`:
+ * first as they stand, then again and again with each half shuffled within
+ * itself, so that at least half the list lies between a name and its return.
+ */
+export function dealtOn(ids: ReadonlyArray<string>, perDay: number, dayIndex: number, salt: string): string[] {
+  const half = Math.ceil(ids.length / 2);
+  const round = (n: number) => {
+    if (n === 0) return ids;
+    const rand = seededRandom(`missing-letters:${salt}:wider:${n}`);
+    return [...shuffle(ids.slice(0, half), rand), ...shuffle(ids.slice(half), rand)];
+  };
+  return Array.from({ length: perDay }, (_, j) => {
+    const i = dayIndex * perDay + j;
+    return round(Math.floor(i / ids.length))[i % ids.length];
+  });
+}
+
+/**
+ * Today's ten boards — identical for every player on the same UTC date. `pool`
+ * is the daily's first list, which every day before WIDER_DAILY_SINCE is made
+ * of; `more` are the names that joined it then.
+ */
 export function buildDailyBoards(
   pool: ReadonlyArray<MissingLettersPlayer>,
   dateKey: string,
+  more: ReadonlyArray<MissingLettersPlayer>,
 ): LettersBoard[] {
-  const day = lettersEditionForDate(dateKey) - 1;
-  const queues: Record<Band, MissingLettersPlayer[]> = { famous: [], known: [], deep: [] };
-  for (const band of Object.keys(queues) as Band[]) {
-    const perDay = DAILY_TIERS.filter((t) => TIER_RULES[t].band === band).length;
-    queues[band] = rotation(bandPlayers(pool, band), perDay, day, band);
+  const wider = dateKey >= WIDER_DAILY_SINCE;
+  const day = lettersEditionForDate(dateKey) - (wider ? lettersEditionForDate(WIDER_DAILY_SINCE) : 1);
+  const dealt: { player: MissingLettersPlayer; tier: LettersTier }[] = [];
+  if (wider) {
+    const byId = new Map([...pool, ...more].map((p) => [p.id, p]));
+    for (const tier of new Set(DAILY_TIERS)) {
+      for (const id of dealtOn(DEALT[tier], DAILY_TIERS.filter((t) => t === tier).length, day, tier)) {
+        const player = byId.get(id);
+        if (player) dealt.push({ player, tier });
+      }
+    }
+  } else {
+    const queues: Record<Band, MissingLettersPlayer[]> = { famous: [], known: [], deep: [] };
+    for (const band of Object.keys(queues) as Band[]) {
+      const perDay = DAILY_TIERS.filter((t) => TIER_RULES[t].band === band).length;
+      queues[band] = rotation(bandPlayers(pool, band), perDay, day, band);
+    }
+    for (const tier of DAILY_TIERS) {
+      const player = queues[TIER_RULES[tier].band].shift();
+      if (!player) break;
+      dealt.push({ player, tier });
+    }
   }
   const rand = seededRandom(`missing-letters:${dateKey}`);
   const fair = dateKey >= FAIR_BOARDS_SINCE;
-  const dealt: { player: MissingLettersPlayer; tier: LettersTier }[] = [];
-  for (const tier of DAILY_TIERS) {
-    const player = queues[TIER_RULES[tier].band].shift();
-    if (!player) break;
-    dealt.push({ player, tier });
-  }
   if (fair) dealt.sort((a, b) => DAILY_TIERS.indexOf(a.tier) - DAILY_TIERS.indexOf(b.tier) || easeOf(b.player.id, dateKey) - easeOf(a.player.id, dateKey));
   const less = (p: MissingLettersPlayer) => (dateKey >= EASED_BOARDS_SINCE ? lessHidden(easeOf(p.id, dateKey)) : 0);
   return dealt.map(({ player, tier }) => boardFor(player, tier, rand, less(player), fair));

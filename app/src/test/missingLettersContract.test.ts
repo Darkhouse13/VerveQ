@@ -1,4 +1,5 @@
 import lettersEase from "../../convex/data/lettersEase.json";
+import lettersDaily from "../../convex/data/lettersDaily.json";
 import lookalikes from "../../convex/data/lettersLookalikes.json";
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -25,6 +26,7 @@ import {
   pickHidden,
   alsoFits,
   FAIR_BOARDS_SINCE,
+  WIDER_DAILY_SINCE,
   publicTiles,
   secondGuess,
   triedLetters,
@@ -194,19 +196,19 @@ describe("Missing Letters second try", () => {
 
 describe("Missing Letters daily", () => {
   it("is identical for everyone on the same date and differs across dates", () => {
-    expect(buildDailyBoards(players, "2026-10-14")).toEqual(buildDailyBoards(players, "2026-10-14"));
-    expect(buildDailyBoards(players, "2026-10-14")).not.toEqual(buildDailyBoards(players, "2026-10-15"));
+    expect(buildDailyBoards(players, "2026-10-14", more)).toEqual(buildDailyBoards(players, "2026-10-14", more));
+    expect(buildDailyBoards(players, "2026-10-14", more)).not.toEqual(buildDailyBoards(players, "2026-10-15", more));
   });
 
   it("deals ten boards on the reel's ramp, no name twice in a day", () => {
     for (const day of days(120)) {
-      const boards = buildDailyBoards(players, day);
+      const boards = buildDailyBoards(players, day, more);
       expect(boards).toHaveLength(MISSING_LETTERS_DAILY_ROUNDS);
       expect(boards.map((b) => b.tier)).toEqual(DAILY_TIERS);
       expect(new Set(boards.map((b) => b.id)).size).toBe(boards.length);
       for (const b of boards) {
-        const p = players.find((x) => x.id === b.id)!;
-        expect(bandOf(p.fame)).toBe(TIER_RULES[b.tier].band);
+        const p = players.find((x) => x.id === b.id);
+        if (day < WIDER_DAILY_SINCE) expect(bandOf(p!.fame)).toBe(TIER_RULES[b.tier].band);
       }
     }
   });
@@ -217,7 +219,7 @@ describe("Missing Letters daily", () => {
     expect(alsoFits("Mario Gómez", [3, 4, 8, 9, 10], ["MARIO GOTZE"])).toEqual(["MARIO GOTZE"]);
     for (let i = 0; i < 400; i++) {
       const day = new Date(Date.parse(FAIR_BOARDS_SINCE) + i * 86_400_000).toISOString().slice(0, 10);
-      for (const b of buildDailyBoards(players, day)) expect(alsoFits(b.name, b.hidden, others[b.id] ?? []), `${day} ${b.name}`).toEqual([]);
+      for (const b of buildDailyBoards(players, day, more)) expect(alsoFits(b.name, b.hidden, others[b.id] ?? []), `${day} ${b.name}`).toEqual([]);
     }
     for (const p of players) {
       const hidden = pickHidden(p.name, "impossible", seededRandom(p.id), others[p.id] ?? []);
@@ -227,13 +229,13 @@ describe("Missing Letters daily", () => {
   });
 
   it("starts each tier with the name people get right most, and leaves earlier days as they were played", () => {
-    const boards = buildDailyBoards(players, "2027-01-05");
+    const boards = buildDailyBoards(players, "2027-01-05", more);
     for (const tier of ["easy", "medium", "hard"]) {
       const of = boards.filter((b) => b.tier === tier).map((b) => easeOf(b.id));
       expect(of).toEqual([...of].sort((a, b) => b - a));
     }
     // As played on 24 December: a change here would rewrite the public answers.
-    expect(buildDailyBoards(players, "2026-12-24").map((b) => `${b.name} ${b.hidden.join(",")}`)).toMatchInlineSnapshot(`
+    expect(buildDailyBoards(players, "2026-12-24", more).map((b) => `${b.name} ${b.hidden.join(",")}`)).toMatchInlineSnapshot(`
       [
         "Thibaut Courtois 2,4,9,12,14",
         "Karim Benzema 1,2,3,10",
@@ -254,7 +256,7 @@ describe("Missing Letters daily", () => {
     let eased = 0;
     for (let i = 0; i < 60; i++) {
       const day = new Date(Date.parse(EASED_BOARDS_SINCE) + i * 86_400_000).toISOString().slice(0, 10);
-      for (const b of buildDailyBoards(players, day)) {
+      for (const b of buildDailyBoards(players, day, more)) {
         const full = blanksFor(b.name, b.tier);
         expect(b.hidden.length).toBeLessThanOrEqual(full);
         expect(b.hidden.length).toBeGreaterThanOrEqual(2);
@@ -266,7 +268,7 @@ describe("Missing Letters daily", () => {
     }
     expect(eased).toBeGreaterThan(20);
     // Played before: as it was.
-    const okazaki = buildDailyBoards(players, "2026-12-26").find((b) => b.name === "Shinji Okazaki")!;
+    const okazaki = buildDailyBoards(players, "2026-12-26", more).find((b) => b.name === "Shinji Okazaki")!;
     expect(okazaki.hidden).toHaveLength(8);
     // A later measurement counts from its own day.
     const first = Object.keys(lettersEase).sort()[0];
@@ -275,9 +277,31 @@ describe("Missing Letters daily", () => {
   });
 
   it("does not repeat a name within two weeks", () => {
-    const window = days(14).map((d) => buildDailyBoards(players, d).map((b) => b.id));
+    const window = days(14).map((d) => buildDailyBoards(players, d, more).map((b) => b.id));
     const ids = window.flat();
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("deals the best-known names of all from 30 December on, and none of them again within three weeks", () => {
+    // Ids in lettersDaily.json, one per person and level, every one of them in the lists.
+    const everyone = new Set([...players, ...more].map((p) => p.id));
+    const dealt = Object.values(lettersDaily[WIDER_DAILY_SINCE]).flat();
+    expect(new Set(dealt).size).toBe(dealt.length);
+    expect(dealt.filter((id) => !everyone.has(id))).toEqual([]);
+    expect(players.filter((p) => !dealt.includes(p.id))).toEqual([]);
+    const at = new Map<string, number>();
+    const easy = new Set<string>();
+    // From before the change to a year after it: across it, and across every reshuffle.
+    for (const [i, day] of days(445).entries()) {
+      const boards = buildDailyBoards(players, day, more);
+      expect(boards.map((b) => b.tier), day).toEqual(DAILY_TIERS);
+      for (const b of boards) {
+        if (day >= WIDER_DAILY_SINCE) expect(i - (at.get(b.id) ?? -99), `${day} ${b.name}`).toBeGreaterThan(20);
+        at.set(b.id, i);
+        if (day >= WIDER_DAILY_SINCE && b.tier === "easy") easy.add(b.name);
+      }
+    }
+    for (const star of ["Lionel Messi", "Kylian Mbappé", "Lamine Yamal", "Ronaldinho", "Cristiano Ronaldo"]) expect(easy).toContain(star);
   });
 
   it("numbers editions from the launch epoch", () => {
