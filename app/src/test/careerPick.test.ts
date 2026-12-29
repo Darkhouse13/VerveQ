@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { careerQuestions, pickTen, questionsPerClub } from "../../seo/pages/careerPick.mjs";
+import { careerQuestions, clubRoutes, pickTen, questionsPerClub, routesSection } from "../../seo/pages/careerPick.mjs";
 import { pickQuiz } from "../../seo/pages/quizPick.mjs";
 import { buildPlayerPages, careerNote } from "../../seo/pages/players.mjs";
 import { loadPlayers } from "../../seo/data.mjs";
@@ -120,4 +120,34 @@ describe("who and what the club quizzes ask", () => {
     expect(asked.length).toBeGreaterThan(700);
     expect([...times.values()].filter((n) => n > 1).length).toBeLessThan(40);
   }, 60_000);
+});
+
+describe("where a club's players came from", () => {
+  const cp = (answerName: string, ...clubs: Array<string | [string]>) => ({ id: answerName, answerName, difficulty: "easy", clubs: clubs.map((c) => (typeof c === "string" ? c : { name: c[0], loan: true })) });
+  const paths = [
+    cp("A", "Porto", "Newcastle United", "Roma"),
+    cp("B", "Porto", ["Lyon"], "Porto", "Newcastle United", ["Roma"], "Newcastle United", "Leeds"),
+    cp("C", "Porto", ["Newcastle United"], "Newcastle United", "Roma"),
+    cp("D", "Newcastle United", "Roma", "Newcastle United", "Roma"),
+    cp("E", "Porto", ["Newcastle United"], "Roma"),
+  ];
+
+  it("counts each player once, leaves loans out and reads the club's long name", () => {
+    const r = clubRoutes("Newcastle", paths);
+    expect([r.count, r.first]).toEqual([4, 1]);
+    expect(r.from.map((x) => [x.club, x.players.map((p) => p.answerName).join("")])).toEqual([["Porto", "ABC"]]);
+    expect(r.to.map((x) => [x.club, x.players.map((p) => p.answerName).join("")])).toEqual([["Roma", "ACD"]]);
+  });
+
+  it("does not name who is asked for in the quiz above", () => {
+    const html = routesSection("Newcastle", clubRoutes("Newcastle", paths), new Set(["B"]));
+    expect(html).toContain("<strong>Porto (3)</strong>: A, C and one of the ten players in the quiz above.");
+    expect(html).toContain("Most often to Roma: 3 of the 4 Newcastle players in our Career Path game. Loans are left out.");
+    expect(html).not.toMatch(/undefined|!/);
+  });
+
+  it("leaves out moves that only look direct", () => {
+    const r = clubRoutes("West Ham", [cp("Carlos Tevez", "West Ham United", ["Manchester United"], "Manchester City"), cp("X", "West Ham United", "Manchester City"), cp("Y", "West Ham United", "Manchester City")]);
+    expect(r.to[0].players.map((p) => p.answerName)).toEqual(["X", "Y"]);
+  });
 });

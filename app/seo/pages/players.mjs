@@ -8,7 +8,8 @@
  * Every list is framed as "in VerveQ's database": the pages are honest about
  * being a curated set, not an exhaustive register of every player ever.
  */
-import { careerQuestions, pickTen, questionsPerClub } from "./careerPick.mjs";
+import { TOPICS } from "./quizArchive.mjs";
+import { careerQuestions, clubRoutes, pickTen, questionsPerClub, routesSection } from "./careerPick.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -488,6 +489,11 @@ export function careerNote(p, slug) {
   return `${who}Most league games: ${top.games}${top.spells.some((s) => s.now) ? " so far" : ""} for ${top.name} (${top.spellText}).`;
 }
 
+/** Which questions a club page takes first: those no subject page asks, and last those of the two that share most with it. */
+const topicOf = new Map(TOPICS.flatMap((t) => t.cats.map((c) => [c, t.slug])));
+const LAST = new Set(["transfer-quiz-questions", "football-clubs-quiz"]);
+const turn = (q) => (!topicOf.has(q.category) ? 0 : LAST.has(topicOf.get(q.category)) ? 2 : 1);
+
 function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = new Set()) {
   const sets = [];
   const pages = [];
@@ -502,7 +508,8 @@ function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = n
   const mk = ({ slug, name, h1, lede, list, tag, questions = [], about = lede, extra = "", titleOverride = null, club = null }) => {
     const path = `/career-path-quiz/${slug}/`;
     const crumbs = [HOME, CPQ, { name, path }];
-    const faqs = [
+    // The same two answers on 66 club pages told nobody anything: those say where the club's players came from.
+    const faqs = club ? [] : [
       { q: "How does a career path quiz work?", a: "Each player is shown as the list of clubs he played for, in order. Pick the player from four names: you see at once if you are right." },
       { q: "Can I play more career paths?", a: 'Yes. The <a href="/games/career-path/">Career Path game</a> has more than 1,300 careers, with scoring, three guesses per player and a 10 Path Challenge.' },
     ];
@@ -511,21 +518,22 @@ function buildCareerSets(clubMeta, careerPaths, quizQuestions = [], hubSlugs = n
       title: titleOverride ?? titleFit(`${h1} | VerveQ`, h1),
       description: `${about} Tap a name to check and keep your score.`.slice(0, 155),
       breadcrumbs: crumbs,
-      jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+      jsonLd: [breadcrumbLd(crumbs), ...(faqs.length ? [faqLd(faqs)] : [])],
       body: `<div class="seo-hero"><span class="seo-tag">${esc(tag)}</span>
 <h1>${esc(h1)}</h1>
 <p class="seo-lede">${esc(lede)} For each player you see his clubs in order: tap the right name.</p>
 ${cta("/career-path?ref=seo_cpq", "Play the full Career Path game")}</div>
 ${pickQuiz([...careerQuestions(list, careerPaths, { noteOf: (cp) => careerNote(byId.get(cp.id), club) }), ...questions], { href: "/career-path?ref=seo_cpq_score", label: "Play Career Path" })}
 ${extra}
-${faqSection(faqs)}
+${faqs.length ? faqSection(faqs) : ""}
 <div id="seo-cpq-links"></div>`,
     });
     sets.push({ path, linkLabel: name, note: tag });
   };
 
   const shown = clubs.slice(0, 65);
-  const questionsOf = questionsPerClub(shown, quizQuestions, namesClub);
+  // The transfer quiz and the clubs quiz ask these too: a club page takes them last, so each page keeps something of its own.
+  const questionsOf = questionsPerClub(shown, [...quizQuestions].sort((a, b) => turn(a) - turn(b)), namesClub);
   // The clubs with the fewest players choose first; the big ones have plenty left.
   const used = new Map();
   // First whoever played most for this club, then by games there. Shearer may be
@@ -542,7 +550,10 @@ ${faqSection(faqs)}
   }));
   for (const c of shown) {
     const qs = questionsOf.get(c.slug);
+    const ten = tenOf.get(c.slug);
+    const byFame = [...c.paths].sort((a, b) => (byId.get(b.id)?.fame ?? 0) - (byId.get(a.id)?.fame ?? 0) || a.id.localeCompare(b.id));
     const extra = [
+      routesSection(c.name, clubRoutes(c.name, byFame), new Set(ten.map((cp) => cp.id))),
       hubSlugs.has(c.slug)
         ? `<h2>Who played for ${esc(c.name)}?</h2><p>Grid answers for every club and nationality pairing: <a href="/who-played-for/${c.slug}/">${esc(c.name)} football grid answers</a>.</p>`
         : "",
@@ -554,7 +565,7 @@ ${faqSection(faqs)}
       h1: `${c.name} Quiz: Guess the Player From His Career`,
       titleOverride: titleFit(`${c.name} Quiz: Guess the Player From His Career | VerveQ`, `${c.name} Quiz: Career Paths${qs.length ? " and Questions" : ""} | VerveQ`, `${c.name} Quiz: Guess the Player | VerveQ`, `${c.name} Quiz | VerveQ`),
       lede: `Ten footballers who all played for ${c.name}${qs.length ? `, plus ${qs.length} ${c.name} quiz question${qs.length === 1 ? "" : "s"}` : ""}.`,
-      list: tenOf.get(c.slug),
+      list: ten,
       tag: qs.length ? `10 players · ${qs.length} question${qs.length === 1 ? "" : "s"}` : "10 players",
       extra,
       questions: qs.map((q, i) =>

@@ -5,7 +5,7 @@
  * known, so they are fair guesses; none of them has the same clubs in the same order (Oliver Kahn and
  * Mehmet Scholl both went from Karlsruhe to Bayern).
  */
-import { clubStop } from "../lib.mjs";
+import { clubStop, esc } from "../lib.mjs";
 
 const T = {
   en: { player: "Player", loan: "loan" },
@@ -88,7 +88,7 @@ const tells = (a, b) => /\p{L}{3}/u.test(b.correctAnswer) && (a.correctAnswer ==
  * the club is used only while the club has fewer than `few`. No question on a
  * page gives away the answer of another.
  */
-export function questionsPerClub(clubs, questions, about, { most = 6, few = 4 } = {}) {
+export function questionsPerClub(clubs, questions, about, { most = 4, few = 4 } = {}) {
   const rated = clubs.map((club) => {
     const all = questions.map((q) => ({ q, by: about(club, q) })).filter((x) => x.by > 0);
     return { club, named: all.filter((x) => x.by === 2).map((x) => x.q), noted: all.filter((x) => x.by === 1).map((x) => x.q) };
@@ -113,4 +113,82 @@ export function questionsPerClub(clubs, questions, about, { most = 6, few = 4 } 
   deal("named", most);
   deal("noted", few);
   return out;
+}
+
+const ROWS = 4;
+const NAMES = 5;
+const NUMBERS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const inWords = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`);
+
+/**
+ * Moves that were not from one club straight to the other, though the list of
+ * clubs reads that way: a loan bought half-way (Torres, Milan), a loan from
+ * outside the club (Tevez), a player owned elsewhere all along.
+ */
+const NOT_STRAIGHT = new Set([
+  "Fernando Torres: Chelsea > Atlético Madrid",
+  "Carlos Tevez: West Ham United > Manchester City",
+  "Giorgio Chiellini: Roma > Juventus",
+  "Esteban Cambiasso: River Plate > Real Madrid",
+  "Paolo Di Canio: Napoli > AC Milan",
+]);
+
+/**
+ * Where a club's players came from and went next, counted over the careers in
+ * the game. Loans are left out: he did not leave. `paths` are the careers of its
+ * players, best known first.
+ */
+export function clubRoutes(club, paths) {
+  // "Newcastle" on the page is "Newcastle United" in the careers.
+  const spelled = new Map();
+  for (const c of paths.flatMap((cp) => [...new Set(cp.clubs.map(nameOf))])) if (c.startsWith(club)) spelled.set(c, (spelled.get(c) ?? 0) + 1);
+  const clubName = [...spelled].sort((a, b) => b[1] - a[1])[0]?.[0] ?? club;
+  const from = new Map();
+  const to = new Map();
+  const add = (map, club, cp) => map.set(club, [...new Set([...(map.get(club) ?? []), cp])]);
+  const players = [];
+  let first = 0;
+  for (const cp of paths) {
+    const stops = cp.clubs.filter((c) => !c.loan).map(nameOf).filter((c, i, all) => c !== all[i - 1]);
+    if (!stops.includes(clubName)) continue;
+    players.push(cp);
+    if (stops[0] === clubName) first++;
+    stops.forEach((c, i) => {
+      const next = stops[i + 1];
+      if (!next || NOT_STRAIGHT.has(`${cp.answerName}: ${c} > ${next}`)) return;
+      if (next === clubName) add(from, c, cp);
+      if (c === clubName) add(to, next, cp);
+    });
+  }
+  // Equal numbers keep the order the best known players put them in.
+  const often = (map) => [...map].map(([club, list]) => ({ club, players: list })).filter((r) => r.players.length > 1).sort((a, b) => b.players.length - a.players.length).slice(0, ROWS);
+  return { count: players.length, first, from: often(from), to: often(to) };
+}
+
+/** The section on a club's quiz page. Whoever is asked for in the quiz (`asked`, ids) is counted and not named. */
+export function routesSection(club, routes, asked) {
+  const { count, first, from, to } = routes;
+  const named = ({ players }) => {
+    const open = players.filter((cp) => !asked.has(cp.id));
+    const shown = open.slice(0, NAMES).map((cp) => esc(cp.answerName));
+    const hidden = players.length - open.length;
+    if (open.length > NAMES) shown.push(`${NUMBERS[open.length - NAMES] ?? open.length - NAMES} more`);
+    if (hidden) shown.push(`${NUMBERS[hidden]} of the ten players in the quiz above`);
+    return inWords(shown);
+  };
+  const name = esc(club);
+  const half = (rows, title, answer) => {
+    if (!rows.length || rows[0].players.length < 3) return "";
+    const n = rows[0].players.length;
+    const top = rows.filter((r) => r.players.length === n).map((r) => esc(r.club));
+    return `<h2>${title}</h2>
+<p>${answer(inWords(top), `${n}${top.length > 1 ? " each," : ""} of the ${count} ${name} players in our Career Path game`)}. Loans are left out.</p>
+<ul>${rows.map((r) => `<li><strong>${esc(r.club)} (${r.players.length})</strong>: ${named(r)}.</li>`).join("")}</ul>`;
+  };
+  const parts = [
+    half(from, `Where did ${name} players come from?`, (top, n) => `Most often straight from ${top}: ${n}`),
+    half(to, `Where did ${name} players go next?`, (top, n) => `Most often to ${top}: ${n}`),
+  ];
+  const began = first / count >= 0.2 ? `<p>${first} of the ${count} had ${name} as their first club.</p>` : "";
+  return parts.some(Boolean) ? [...parts, began].filter(Boolean).join("\n") : "";
 }

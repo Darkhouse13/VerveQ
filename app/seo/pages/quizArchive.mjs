@@ -81,11 +81,6 @@ export function buildQuizArchive(archive) {
     const count = items.length;
     const noun = topic.noun ?? topic.name;
     const crumbs = [HOME, HUB, { name: topic.name, path }];
-    const faqs = [
-      { q: `How many ${noun} quiz questions are there?`, a: `This page has ${count} ${noun} questions, all taken from VerveQ's daily football quiz, with the answer to every one.` },
-      { q: "Where do the questions come from?", a: 'Every question was served in VerveQ\'s <a href="/games/daily-football-quiz/">daily football quiz</a>. New ones are added each day after that day\'s quiz closes.' },
-      { q: "Can I use these questions for a pub quiz?", a: "Yes, go ahead. Every answer is on this page: tap an answer, or Show answer, to see it. Or play today's quiz yourself to test your own knowledge." },
-    ];
     let title = `${topic.h1} (${count}) | VerveQ`;
     if (title.length > 60) title = `${topic.h1} | VerveQ`;
     if (title.length > 60) title = topic.h1;
@@ -98,14 +93,13 @@ export function buildQuizArchive(archive) {
         title,
         description: `Play ${count} ${noun} quiz questions with answers. Tap an answer to see if you are right and keep score. Free, no sign-up, from the VerveQ daily quiz.`.slice(0, 155),
         breadcrumbs: crumbs,
-        jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+        jsonLd: [breadcrumbLd(crumbs)],
         body: `<div class="seo-hero"><span class="seo-tag">${count} questions · answers included</span>
 <h1>${esc(topic.h1)}</h1>
 <p class="seo-lede">${count} ${esc(noun)} questions from VerveQ's daily football quiz. Tap your answer: you see at once if you are right, and your score counts up as you go.</p>
 ${subjectLine(ranked, topic.slug, noun)}
 ${cta("/daily?ref=seo_quiz_topic", "Play today's quiz")}</div>
-${pickQuiz(items.map((it) => it.q), { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz", from: (i) => `(from the <a href="/football-quiz/${items[i].date}/">${esc(dateLabel(items[i].date))}</a> quiz)` })}
-${faqSection(faqs)}
+${pickQuiz(items.map((it) => it.q), { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz" })}
 <h2>More football quiz topics</h2>
 <div id="seo-topic-links"></div>`,
       },
@@ -202,6 +196,7 @@ ${linkGrid([
   const hubFaqs = [
     { q: "Where do these football quiz questions come from?", a: "Every question here was served in VerveQ's daily football quiz. Each day's quiz is published with its answers once it closes at midnight UTC." },
     { q: "How many questions are there?", a: `${totalQuestions.toLocaleString("en")} different questions in ${days.length} daily quizzes so far. Some come back after a while, and new ones join all the time.` },
+    { q: "Can I use these questions for a pub quiz?", a: "Yes, go ahead. Every answer is on the page: tap an answer, or Show answer, to see it." },
     { q: "Can I play today's quiz?", a: 'Yes. <a href="/games/daily-football-quiz/">Today\'s daily football quiz</a> is free, takes about two minutes and needs no sign-up.' },
   ];
   pages.push({

@@ -39,7 +39,6 @@ const L = {
     hubName: "Quiz foot",
     faq: "Questions fréquentes",
     play: "Jouer au quiz du jour",
-    from: (href, label) => `(tirée du <a href="${href}">quiz du ${esc(label)}</a>)`,
     topicTag: (n) => `${n} questions · réponses incluses`,
     topicLede: (n, name) => `${n} questions sur ${name}, toutes posées dans le quiz foot du jour de VerveQ. Touche ta réponse : tu vois tout de suite si c'est juste, et ton score avance.`,
     topicDesc: (n, name) => `${n} questions de quiz foot sur ${name} avec les réponses, tirées du quiz foot du jour de VerveQ. Teste-toi, puis joue au quiz d'aujourd'hui.`,
@@ -69,10 +68,6 @@ const L = {
     latest: (l) => `Dernier quiz : ${l}`,
     openDay: (l) => `Ouvrir le quiz du ${l} →`,
     everyDay: "Tous les quiz du jour",
-    faqTopic: (n, name) => [
-      { q: `Combien y a-t-il de questions sur ${name} ?`, a: `Cette page compte ${n} questions sur ${name}, toutes tirées du quiz foot du jour de VerveQ, avec la réponse à chacune.` },
-      { q: "D'où viennent ces questions ?", a: 'Chaque question a été posée dans le <a href="/fr/jeux/quiz-foot-du-jour/">quiz foot du jour</a> de VerveQ. De nouvelles questions sont ajoutées chaque jour.' },
-    ],
     faqHub: (total, days) => [
       { q: "D'où viennent ces questions de quiz foot ?", a: "Chaque question a été posée dans le quiz foot du jour de VerveQ. Le quiz de chaque jour est publié avec ses réponses après minuit UTC." },
       { q: "Combien y a-t-il de questions ?", a: `${total} questions différentes dans ${days} quiz du jour. Certaines reviennent après un moment, et de nouvelles arrivent régulièrement.` },
@@ -114,7 +109,6 @@ const L = {
     hubName: "Quiz de fútbol",
     faq: "Preguntas frecuentes",
     play: "Jugar el quiz de hoy",
-    from: (href, label) => `(del <a href="${href}">quiz del ${esc(label)}</a>)`,
     topicTag: (n) => `${n} preguntas · con respuestas`,
     topicLede: (n, name) => `${n} preguntas sobre ${name}, todas del quiz de fútbol diario de VerveQ. Toca tu respuesta: ves al momento si has acertado, y tu puntuación va subiendo.`,
     topicDesc: (n, name) => `${n} preguntas de fútbol sobre ${name} con respuestas, del quiz de fútbol diario de VerveQ. Ponte a prueba y juega el quiz de hoy.`,
@@ -144,10 +138,6 @@ const L = {
     latest: (l) => `Último quiz: ${l}`,
     openDay: (l) => `Abrir el quiz del ${l} →`,
     everyDay: "Todos los quiz diarios",
-    faqTopic: (n, name) => [
-      { q: `¿Cuántas preguntas hay sobre ${name}?`, a: `Esta página tiene ${n} preguntas sobre ${name}, todas del quiz de fútbol diario de VerveQ, con la respuesta de cada una.` },
-      { q: "¿De dónde salen las preguntas?", a: 'Cada pregunta apareció en el <a href="/es/juegos/quiz-de-futbol-diario/">quiz de fútbol diario</a> de VerveQ. Cada día se añaden preguntas nuevas.' },
-    ],
     faqHub: (total, days) => [
       { q: "¿De dónde salen estas preguntas de fútbol?", a: "Cada pregunta apareció en el quiz de fútbol diario de VerveQ. El quiz de cada día se publica con sus respuestas después de medianoche UTC." },
       { q: "¿Cuántas preguntas hay?", a: `${total} preguntas distintas en ${days} quiz diarios. Algunas vuelven al cabo de un tiempo, y se añaden nuevas con regularidad.` },
@@ -189,7 +179,6 @@ const L = {
     hubName: "Quiz de futebol",
     faq: "Perguntas frequentes",
     play: "Jogar o quiz de hoje",
-    from: (href, label) => `(do <a href="${href}">quiz de ${esc(label)}</a>)`,
     topicTag: (n) => `${n} perguntas · com respostas`,
     topicLede: (n, name) => `${n} perguntas sobre ${name}, todas do quiz de futebol diário do VerveQ. Toque na sua resposta: você vê na hora se acertou, e sua pontuação vai subindo.`,
     topicDesc: (n, name) => `${n} perguntas de futebol sobre ${name} com respostas, do quiz de futebol diário do VerveQ. Teste o que você sabe e jogue o quiz de hoje.`,
@@ -219,10 +208,6 @@ const L = {
     latest: (l) => `Último quiz: ${l}`,
     openDay: (l) => `Abrir o quiz de ${l} →`,
     everyDay: "Todos os quizzes diários",
-    faqTopic: (n, name) => [
-      { q: `Quantas perguntas há sobre ${name}?`, a: `Esta página tem ${n} perguntas sobre ${name}, todas do quiz de futebol diário do VerveQ, cada uma com a resposta.` },
-      { q: "De onde vêm as perguntas?", a: 'Cada pergunta apareceu no <a href="/pt/jogos/quiz-de-futebol-diario/">quiz de futebol diário</a> do VerveQ. O arquivo cresce todo dia.' },
-    ],
     faqHub: (total, days) => [
       { q: "De onde vêm estas perguntas de futebol?", a: "Cada pergunta apareceu no quiz de futebol diário do VerveQ. O quiz de cada dia é publicado com as respostas depois da meia-noite UTC (21h em Brasília)." },
       { q: "Quantas perguntas há?", a: `${total} perguntas diferentes em ${days} quizzes diários. Algumas voltam depois de um tempo, e perguntas novas entram sempre.` },
@@ -305,7 +290,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
   const HOME = { name: loc.home, path: "/" };
   const HUB = { name: loc.hubName, path: loc.base };
 
-  const quizOf = (questions, from) => pickQuiz(questions, { lang, href: `/daily?ref=seo_quiz_score_${lang}`, label: loc.play, ...(from ? { from } : {}) });
+  const quizOf = (questions) => pickQuiz(questions, { lang, href: `/daily?ref=seo_quiz_score_${lang}`, label: loc.play });
 
   // ── Topics ──
   const topicPages = [];
@@ -317,7 +302,6 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
     const p = `${loc.base}${slug}/`;
     const n = items.length;
     const crumbs = [HOME, HUB, { name: h1.split(":")[0].trim(), path: p }];
-    const faqs = loc.faqTopic(n, name);
     topicPages.push({
       enSlug: topic.slug,
       name,
@@ -329,14 +313,13 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
         title: fit([`${h1} (${n}) | VerveQ`, `${h1} | VerveQ`, h1]),
         description: clip(loc.topicDesc(n, name)),
         breadcrumbs: crumbs,
-        jsonLd: [breadcrumbLd(crumbs), faqLd(faqs)],
+        jsonLd: [breadcrumbLd(crumbs)],
         body: `<div class="seo-hero"><span class="seo-tag">${esc(loc.topicTag(n))}</span>
 <h1>${esc(h1)}</h1>
 <p class="seo-lede">${esc(loc.topicLede(n, name))}</p>
 ${subjectLine(ranked, topic.slug, name, lang)}
 ${cta(`/daily?ref=seo_quiz_topic_${lang}`, loc.play)}</div>
-${quizOf(items.map((it) => it.q), (i) => loc.from(`${loc.base}${items[i].date}/`, label(items[i].date)))}
-${faqSection(faqs, loc.faq)}
+${quizOf(items.map((it) => it.q))}
 <h2>${esc(loc.moreTopics)}</h2>
 <div id="seo-topic-links"></div>`,
       },

@@ -24,11 +24,10 @@ const T = {
 };
 
 /**
- * One question. `n` is its number, or null for one that stands alone; `from` is
- * trusted HTML, and so are `q.figure` (shown above the options) and `q.above`
- * (put before the question, such as a heading). `q.title` replaces its words.
+ * One question. `n` is its number, or null for one that stands alone.
+ * Trusted HTML: `q.figure` (shown above the options) and `q.above` (put before the question, such as a heading). `q.title` replaces its words.
  */
-export function pickQuestion(q, n, { lang = "en", from = "" } = {}) {
+export function pickQuestion(q, n, { lang = "en" } = {}) {
   const t = T[lang];
   const id = `q${n ?? 0}`;
   const right = q.options.indexOf(q.correctAnswer);
@@ -38,13 +37,13 @@ export function pickQuestion(q, n, { lang = "en", from = "" } = {}) {
   const options = q.options.map((o, i) => `<li${i === right ? ' class="r"' : ""}><label><input type="radio" name="${id}" />${esc(o)}</label></li>`).join("");
   return `${q.above ?? ""}<div class="seo-q seo-pick" role="group" aria-labelledby="${id}"><h3 id="${id}">${q.title ? esc(q.title) : `${n ? `${n}. ` : ""}${esc(q.question)}`}</h3>${q.figure ?? img}<ol>${options}</ol>
 <label class="s"><input type="radio" name="${id}" />${esc(t.show)}</label>
-<p class="a" aria-live="polite"><strong>${esc(q.correctAnswer)}</strong>.${noteFor(q) ? ` ${esc(noteFor(q))}` : ""}${from ? ` <span class="seo-note">${from}</span>` : ""}</p></div>`;
+<p class="a" aria-live="polite"><strong>${esc(q.correctAnswer)}</strong>.${noteFor(q) ? ` ${esc(noteFor(q))}` : ""}</p></div>`;
 }
 
 /** A list of questions with the score that follows the reader down the page, and the way on to the game. */
-export function pickQuiz(questions, { lang = "en", href, label, from = () => "" }) {
+export function pickQuiz(questions, { lang = "en", href, label }) {
   const t = T[lang];
   return `<div class="seo-quiz">
-${questions.map((q, i) => pickQuestion(q, i + 1, { lang, from: from(i) })).join("\n")}
+${questions.map((q, i) => pickQuestion(q, i + 1, { lang })).join("\n")}
 <div class="seo-score"><p>${esc(t.score)} <b><span class="y"></span> ${esc(t.of)} <span class="x"></span></b></p>${cta(href, label)}</div></div>`;
 }
