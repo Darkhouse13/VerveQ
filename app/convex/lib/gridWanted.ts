@@ -108,18 +108,36 @@ export function mostlyCountries<T>(items: readonly T[], sortOf: (item: T) => str
   return some.length > 0 ? some : [...items];
 }
 
+/** A grid somebody was dealt, and whether they put a name in it or swapped it for another. */
+export type Dealt = AxisNames & { played: boolean };
+
 /**
- * The fifth of `items` with the fewest boxes in common with the grids somebody
- * played out: a few famous clubs against a few countries make the same box again
- * and again on different grids.
+ * The fifth of `items` somebody is likeliest to play: with the names everyone
+ * knows (or in `too`), and the ones in the grids they lately played rather than
+ * swapped. People decide in two seconds, on the names: in December 2026 grids of
+ * six famous names were played three to ten times as often as those with three.
+ * Boxes they had filled before put nobody off: regulars played 60% of the grids
+ * full of them, and 10% of those with none.
  */
-export function freshest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, played: readonly AxisNames[]): T[] {
-  const boxes = ({ r, c }: Partial<AxisNames>) => (r ?? []).flatMap((a) => (c ?? []).map((b) => [a, b].sort().join("|")));
-  const filled = new Set(played.flatMap(boxes));
-  if (filled.size === 0) return [...items];
-  const again = items.map((item) => boxes(namesOf(item)).filter((b) => filled.has(b)).length);
-  const most = [...again].sort((a, b) => a - b)[Math.ceil(items.length / 5) - 1];
-  return items.filter((_, i) => again[i] <= most);
+export function likeliest<T>(items: readonly T[], namesOf: (item: T) => Partial<AxisNames>, had: readonly Dealt[], too: readonly string[] = []): T[] {
+  const of = ({ r, c }: Partial<AxisNames>) => [...new Set([...(r ?? []), ...(c ?? [])])];
+  const usual = (had.filter((g) => g.played).length + 1) / (had.length + 5);
+  const seen = new Map<string, { dealt: number; played: number }>();
+  for (const g of had) {
+    for (const name of of(g)) {
+      const n = seen.get(name) ?? { dealt: 0, played: 0 };
+      seen.set(name, { dealt: n.dealt + 1, played: n.played + Number(g.played) });
+    }
+  }
+  const worth = (name: string) => {
+    const n = seen.get(name) ?? { dealt: 0, played: 0 };
+    // One more of each: a name met often and swapped with all the rest says little.
+    const taste = Math.log((n.played + 1) / (n.dealt * usual + 1));
+    return taste + Number(EVERYONE_KNOWS.has(name) || too.includes(name));
+  };
+  const scores = items.map((item) => of(namesOf(item)).reduce((sum, name) => sum + worth(name), 0));
+  const least = [...scores].sort((a, b) => b - a)[Math.ceil(items.length / 5) - 1];
+  return items.filter((_, i) => scores[i] >= least - 1e-9);
 }
 
 /** The items closest to what was asked for; empty when none has any of it. */

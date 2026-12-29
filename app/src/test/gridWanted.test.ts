@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { GRID_CLUBS, askForClub, clubSlug, clubsFor } from "@/lib/gridClub";
 import { clubKit } from "@/components/shell/play/attic/clubKit";
-import { against, axisNames, closest, familiar, freshest, mostlyCountries, neighbours, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
+import { against, axisNames, closest, familiar, likeliest, mostlyCountries, neighbours, unseen, wantedScore, enough } from "../../convex/lib/gridWanted";
 import { tiersUpFrom } from "../../convex/lib/gameDifficulty";
 
 const team = (label: string) => ({ type: "team", label });
@@ -83,21 +83,36 @@ describe("another grid", () => {
   });
 });
 
-describe("the boxes somebody has filled already", () => {
+describe("the grid somebody is likeliest to play", () => {
   const names = (b: { r: string[]; c: string[] }) => b;
   const grid = (r: string, c: string) => ({ r: r.split(" "), c: c.split(" ") });
-  const same = grid("roma chelsea", "brazil spain");
-  const half = grid("roma lyon", "brazil spain");
-  const other = grid("lyon ajax", "france italy");
+  const famous = grid("real-madrid chelsea juventus", "brazil spain france");
+  const mixed = grid("real-madrid rennes sevilla", "brazil uruguay france");
+  const brazil = grid("santos palmeiras gremio", "brazil flamengo cruzeiro");
+  const all = [mixed, famous, brazil, mixed, mixed];
 
-  it("come back last, whichever way round they were", () => {
-    expect(freshest([same, half, other], names, [grid("brazil spain", "roma chelsea")])).toEqual([other]);
-    expect(freshest([same, half], names, [same])).toEqual([half]);
+  it("is one of famous names, for somebody new", () => {
+    expect(likeliest(all, names, [])).toEqual([famous]);
+    // All as good: any of them.
+    expect(likeliest([famous, famous, famous], names, [])).toHaveLength(3);
   });
 
-  it("leave every grid in play for somebody new, and always one", () => {
-    expect(freshest([same, half, other], names, [])).toHaveLength(3);
-    expect(freshest([same], names, [same])).toEqual([same]);
+  it("is one of the clubs next to the one they chose", () => {
+    expect(likeliest(all, names, [], neighbours("santos"))).toContain(brazil);
+  });
+
+  it("follows what they play and what they swap", () => {
+    const had = Array.from({ length: 30 }, (_, i) => (i % 3 ? { ...famous, played: false } : { ...brazil, played: true }));
+    expect(likeliest(all, names, had)).toEqual([brazil]);
+    expect(likeliest(all, names, had.map((g) => ({ ...g, played: !g.played })))).toEqual([famous]);
+  });
+
+  it("leaves the famous ones first when they swap everything, and always gives one", () => {
+    expect(likeliest(all, names, Array(40).fill({ ...mixed, played: false }))).toEqual([famous]);
+    expect(likeliest([mixed], names, [{ ...mixed, played: true }])).toEqual([mixed]);
+    expect(likeliest([], names, [])).toEqual([]);
+    // A catalog from before the names were kept.
+    expect(likeliest([{}, {}], (b) => b, [])).toHaveLength(2);
   });
 });
 

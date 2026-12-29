@@ -9,7 +9,7 @@ import { incrementTotalGames } from "./lib/playCount";
 import { levenshteinDistance } from "./lib/fuzzy";
 import { allAnswers } from "./lib/gridAnswers";
 import { countMen, famousNamed, fits, known, plainWords, rightMan, sameMan, typedWords, weight } from "./lib/gridPeople";
-import { FOR_ITS_OWN, against, axisNames, closest, enough, familiar, freshest, mostlyCountries, neighbours, unseen } from "./lib/gridWanted";
+import { FOR_ITS_OWN, against, axisNames, closest, enough, familiar, likeliest, mostlyCountries, neighbours, unseen } from "./lib/gridWanted";
 import {
   expandPlayerDisplayName,
   playerSearchTokens,
@@ -252,12 +252,13 @@ export const startSession = mutation({
       const had = await ctx.db.query("verveGridSessions").withIndex("by_user", (q) => q.eq("userId", userId)).order("desc").take(LAST_GRIDS);
       const left = unseen(pool, (e) => e, had.map(axisNames));
       // Two clubs somebody looked up are given as asked; any other grid is of the sort people play.
-      const played = had.filter((g) => g.remainingGuesses === 0);
-      const fresh = asked.length > 0 && !club
+      const finished = had.filter((g) => g.remainingGuesses === 0);
+      const dealt = had.map((g) => ({ ...axisNames(g), played: g.remainingGuesses < MAX_GUESSES }));
+      const likely = asked.length > 0 && !club
         ? left
-        : freshest(mostlyCountries(ofTier(left, tierOf, requested), (e) => e.s, played.map(against), Math.random), (e) => e, played.map(axisNames));
-      const lent = club && asked.length > 0 ? fresh[Math.floor(Math.random() * fresh.length)] : null;
-      const picked = lent ? { item: lent, served: tierOf(lent) } : pickFromPool(fresh, tierOf, requested);
+        : likeliest(mostlyCountries(ofTier(left, tierOf, requested), (e) => e.s, finished.map(against), Math.random), (e) => e, dealt, club ? neighbours(wanted[0]) : []);
+      const lent = club && asked.length > 0 ? likely[Math.floor(Math.random() * likely.length)] : null;
+      const picked = lent ? { item: lent, served: tierOf(lent) } : pickFromPool(likely, tierOf, requested);
       const board = picked ? await ctx.db.get(picked.item.id) : null;
       if (picked && board && board.sport === sport && isPlayableBoard(board)) {
         chosenBoard = board;

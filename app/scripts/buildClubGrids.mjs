@@ -7,6 +7,9 @@
  *   python3 scripts/readPlayerTable.py <folder>
  *   node scripts/buildClubGrids.mjs <folder>        → <folder>/newBoards.json, and boardsAll.json for buildGridAlso.mjs
  *
+ *   node scripts/buildClubGrids.mjs <folder> famous 120   → the same files: that many Easy grids, and half as many of the
+ *                                                           next level, of six names everyone knows (the ones people play)
+ *
  * <folder> also needs club-answers.json, the checked members of every club (build_grid.py of
  * the 24 December repair kit). A box counts for as much as its
  * third best known answer: many answers nobody can name do not make it easy.
@@ -15,7 +18,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { loadPlayers } from "../seo/data.mjs";
 
 const dir = process.argv[2];
-const WANTED = Number(process.argv[3] ?? 30);
+const FAMOUS = process.argv[3] === "famous" ? Number(process.argv[4]) : 0;
+const WANTED = FAMOUS ? 0 : Number(process.argv[3] ?? 30);
 const read = (f) => JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
 const boards = read("boards.json");
 const table = readFileSync(`${dir}/players.jsonl`, "utf8").trim().split("\n").map((l) => JSON.parse(l));
@@ -94,7 +98,7 @@ const there = new Set(boards.map((b) => mark(b.rows.map((a) => a.label), b.cols.
 const EASY = 8, OK = 5;
 const made = [];
 const report = [];
-for (const club of CLUBS) {
+for (const club of FAMOUS ? [] : CLUBS) {
   const near = (NEAR.find((g) => g.includes(club)) ?? []).filter((c) => c !== club);
   const mates = [...new Set([...near, ...KNOWN, ...ELSEWHERE])].filter((c) => c !== club && keyOf.has(c));
   const known = new Set([club, ...near, ...KNOWN, ...COUNTRIES]);
@@ -159,6 +163,52 @@ for (const club of CLUBS) {
     });
   });
   report.push(`${club.padEnd(20)} had ${String(has.length).padStart(3)}, possible ${String(all.length).padStart(6)}, new ${String(mine.length).padStart(3)} (easy ${mine.filter((g) => g.least >= EASY).length}, with countries ${mine.filter((g) => g.countries).length}, only countries ${mine.filter((g) => g.countries === 3).length}) ease ${mine.length ? mine.at(-1).ease.toFixed(1) : ""}`);
+}
+const threes = (list) => list.flatMap((a, i) => pairs(list.slice(i + 1)).map((two) => [a, ...two]));
+if (FAMOUS) {
+  const lands = threes(COUNTRIES.filter((c) => !["Belgium", "Uruguay", "Colombia"].includes(c)));
+  const all = [];
+  for (const rows of threes(KNOWN)) for (const top of lands) {
+    const nine = rows.flatMap((r) => top.map((x) => at(r, x)));
+    const least = Math.min(...nine.map((x) => x.n));
+    if (least < OK) continue;
+    all.push({ rows, top, least, ease: nine.reduce((s, x) => s + Math.log(1 + x.third), 0) / 9 + Math.log(1 + Math.min(...nine.map((x) => x.third))) });
+  }
+  all.sort((x, y) => y.ease - x.ease);
+  for (const [level, number, fits] of [["easy", FAMOUS, (g) => g.least >= EASY], ["intermediate", Math.round(FAMOUS / 2), (g) => g.least < EASY]]) {
+    const own = all.filter(fits);
+    // Every name about as often: what is on the live grids of this level already counts.
+    const used = new Map();
+    const use = (k) => used.get(k) ?? 0;
+    const count = (rows, top) => {
+      for (const k of [...rows, ...top, [...rows].sort().join(), [...top].sort().join(), ...rows.flatMap((r) => top.map((x) => `${r}|${x}`))]) used.set(k, use(k) + 1);
+    };
+    for (const b of boards.filter((x) => x.difficulty === level && x.cols[0].type === "nationality")) count(b.rows.map((a) => a.label), b.cols.map((a) => a.label));
+    let i = 0;
+    for (; i < number; i++) {
+      // The least worn of the easier half of what is left.
+      let best = null;
+      const half = own.filter((g) => !there.has(mark(g.rows, g.top)));
+      for (const g of half.slice(0, Math.ceil(half.length / 2))) {
+        const worn = g.rows.reduce((s, r) => s + use(r) / 5, 0) + g.top.reduce((s, x) => s + use(x) / 9, 0)
+          + 4 * use([...g.rows].sort().join()) + 2 * use([...g.top].sort().join()) + g.rows.flatMap((r) => g.top.map((x) => use(`${r}|${x}`))).reduce((s, n) => s + n, 0) / 9;
+        if (!best || worn < best.worn) best = { g, worn };
+      }
+      if (!best) break;
+      const { g } = best;
+      count(g.rows, g.top);
+      there.add(mark(g.rows, g.top));
+      const turn = (list, n) => [...list.slice(n), ...list.slice(0, n)];
+      const [r, c] = [turn(g.rows, i % 3), turn(g.top, (i >> 1) % 3)];
+      made.push({
+        externalId: `famous_${level}_${i + 1}`, seedVersion: "famous-2026-12-29", sport: "football", templateId: "all-famous", axisFamily: "teamxnationality",
+        difficulty: level, score: Math.max(1, Math.min(9, Math.round(g.ease))),
+        rows: r.map((l) => ({ ...keyOf.get(l) })), cols: c.map((l) => ({ ...keyOf.get(l) })),
+        cells: r.flatMap((a, ri) => c.map((b, ci) => ({ rowIdx: ri, colIdx: ci, validPlayerIds: at(a, b).ids }))),
+      });
+    }
+    report.push(`${level}: possible ${own.length}, new ${i}; ${[...KNOWN, ...COUNTRIES].map((n) => `${n} ${use(n)}`).join(", ")}`);
+  }
 }
 writeFileSync(`${dir}/newBoards.json`, JSON.stringify(made));
 writeFileSync(`${dir}/boardsAll.json`, JSON.stringify([...boards, ...made]));
