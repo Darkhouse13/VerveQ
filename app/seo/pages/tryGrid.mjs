@@ -28,7 +28,7 @@ export function seedOf(text) {
 export function tryGrid({ path, lang = "en", ref = "seo_wpf", clubs = [], boxes, at = (club) => club, years = (text) => text }) {
   const t = T[lang];
   // The first grid has the clubs of the page on it (convex/lib/gridWanted.ts).
-  const play = cta(`/verve-grid?ref=${ref}${clubs.length ? `&with=${clubs.join(",")}` : ""}`, t.play);
+  const play = cta(`/verve-grid?ref=${ref}`, t.play, { clubs });
   if (boxes.length < 3) return play;
   const questions = boxes.slice(0, 3).map((x, i) => {
     const names = [{ name: x.right.name, right: true }, ...x.wrong.map((name) => ({ name, right: false }))]

@@ -251,9 +251,13 @@ ${page.body}
 `;
 }
 
-/** A launch button. `data-spa` lets the app route it client-side (no reload). */
-export function cta(href, label, { secondary = false } = {}) {
-  return `<a class="seo-cta${secondary ? " seo-cta-2" : ""}" data-spa href="${esc(href)}">${esc(label)}</a>`;
+/**
+ * A launch button. `data-spa` lets the app route it client-side (no reload).
+ * `clubs` go along as `with` once it is pressed (SeoPageHost.tsx): in the
+ * address they made some 700 of them for crawlers to follow to one game.
+ */
+export function cta(href, label, { secondary = false, clubs = [] } = {}) {
+  return `<a class="seo-cta${secondary ? " seo-cta-2" : ""}" data-spa${clubs.length ? ` data-with="${esc(clubs.join(","))}"` : ""} href="${esc(href)}">${esc(label)}</a>`;
 }
 
 const WITH_FRIENDS = {

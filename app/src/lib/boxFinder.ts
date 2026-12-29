@@ -134,6 +134,8 @@ export function startBoxFinder(form: HTMLFormElement): () => void {
       if (mine !== turn) return;
       answered = box;
       show(index, a, b, men);
+      // "Play a whole grid" then deals these two.
+      document.querySelector<HTMLElement>('#seo a.seo-cta[href^="/verve-grid"]')?.setAttribute("data-with", `${a.slug},${b.slug}`);
       track("grid_box_found", { a: a.slug, b: b.slug, with: b.kind === "country" || a.kind === "country" ? "country" : "club", found: men.length, has_page: boxPage(index, a, b) !== null });
     } catch {
       if (mine === turn) failed();

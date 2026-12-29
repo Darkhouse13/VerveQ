@@ -50,6 +50,8 @@ export function SeoPageHost() {
       const target = new URL(href, window.location.origin);
       const incoming = new URLSearchParams(window.location.search).get("ref");
       if (incoming && /^[a-z0-9_-]{1,32}$/i.test(incoming)) target.searchParams.set("ref", incoming);
+      // The clubs of the page, or of the last box looked up in its finder.
+      if (link.dataset.with) target.searchParams.set("with", link.dataset.with);
       navigate(`${target.pathname}${target.search}`);
       window.scrollTo(0, 0);
     };

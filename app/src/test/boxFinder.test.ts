@@ -49,6 +49,12 @@ describe("the finder's answers", () => {
   });
 });
 
+it("the grid button is one address for all pages, with the clubs beside it", () => {
+  const hrefs = new Set(built.pages.flatMap((p) => p.body.match(/href="\/verve-grid[^"]*"/g) ?? []));
+  expect(hrefs.size).toBeLessThan(4);
+  expect(built.pages.find((p) => p.path === "/who-played-for/barcelona-and-chelsea/")!.body).toContain('data-with="barcelona,chelsea"');
+});
+
 describe("what people type", () => {
   it.each([["psg", "Paris Saint-Germain"], ["spurs", "Tottenham"], ["man u", "Manchester United"], ["barca", "Barcelona"], ["real m", "Real Madrid"], ["besik", "Beşiktaş"], ["holland", "Netherlands"], ["cote d'iv", "Ivory Coast"], ["ireland", "Republic of Ireland"], ["united man", "Manchester United"]])("%s offers %s first", (typed, name) => {
     expect(suggest(index, typed)[0].name).toBe(name);
@@ -65,7 +71,7 @@ describe("on the page", () => {
 
   it("answers from a pick in the list, in both fields", async () => {
     vi.stubGlobal("fetch", async (url: string) => ({ ok: true, json: async () => structuredClone(files(url)) }));
-    document.body.innerHTML = `<div id="seo">${finderForm({ club: "Chelsea" })}</div>`;
+    document.body.innerHTML = `<div id="seo">${finderForm({ club: "Chelsea" })}<a class="seo-cta" data-with="chelsea,italy" href="/verve-grid?ref=seo_wpf">Play</a></div>`;
     const form = document.querySelector("form")!;
     const stop = startBoxFinder(form);
     const b = form.querySelector<HTMLInputElement>('[name="b"]')!;
@@ -79,6 +85,8 @@ describe("on the page", () => {
     await settle();
     expect(form.querySelector(".out")!.textContent).toMatch(/^\d+ players for Chelsea and Monaco/);
     expect(form.querySelector(".out a")!.getAttribute("href")).toMatch(/^\/who-played-for\/chelsea-and-monaco\/$/);
+    // The grid to play next has the box just looked up.
+    expect(document.querySelector<HTMLElement>("a.seo-cta")!.dataset.with).toBe("chelsea,monaco");
     stop();
     vi.unstubAllGlobals();
   });
