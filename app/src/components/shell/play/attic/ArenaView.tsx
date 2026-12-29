@@ -10,6 +10,8 @@ import { Verdict } from "./Verdict";
 const BOXES = 5;
 /** High enough on the screen to be seen over the sheet. */
 const ROOM_LIFT = 0.31;
+/** On a phone held sideways the podium has the left of the screen to itself (attic.css). */
+const isSideways = () => window.matchMedia("(max-height: 500px) and (orientation: landscape)").matches;
 /** Shirt colours: each their own, or their team's. */
 const TEAM_BIB: Record<string, number> = { A: 0, B: 1 };
 
@@ -35,8 +37,8 @@ export function ArenaScene({ players, ranks }: { players: ReadonlyArray<ArenaFig
 }
 
 function Room({ players, ranks }: { players: ReadonlyArray<ArenaFigure>; ranks?: ReadonlyArray<number> }) {
-  const stage = useStage({ lift: () => ROOM_LIFT });
   const final = ranks != null;
+  const stage = useStage({ lift: () => (final && isSideways() ? 0 : ROOM_LIFT) });
   useEffect(() => {
     stage.current?.tell("deal", { i: -1, in: {}, at: {}, players: boxes(players) });
     if (ranks) stage.current?.tell("final", { players: boxes(players).map((b, i) => ({ ...b, rank: ranks[i] })) });

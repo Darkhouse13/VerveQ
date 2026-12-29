@@ -18,7 +18,7 @@ async function english(page: Page) {
 test.use({ actionTimeout: 20_000 });
 
 test("a stranger opens a room, a friend joins by its link, and they play", async ({ browser }) => {
-  test.setTimeout(75_000);
+  test.setTimeout(110_000);
   const host = await (await browser.newContext({ ...phone, viewport: { width: 320, height: 568 } })).newPage();
   const friend = await (await browser.newContext({ ...phone, viewport: { width: 360, height: 640 } })).newPage();
   await english(host);
@@ -32,6 +32,10 @@ test("a stranger opens a room, a friend joins by its link, and they play", async
   await open.click();
 
   const sheet = host.getByRole("dialog");
+  // As short a match as the room offers.
+  for (const fewer of await sheet.locator('button[aria-label$="−"]').all()) {
+    while (await fewer.isEnabled()) await fewer.click();
+  }
   await sheet.getByRole("button", { name: "Open the room" }).click();
   // Back keeps what was chosen; the way on is in view.
   await expect(sheet.getByText("Pick a name for the room")).toBeVisible();
@@ -64,6 +68,20 @@ test("a stranger opens a room, a friend joins by its link, and they play", async
   for (const page of [host, friend]) {
     await expect(page.locator(".at-opt").first()).toBeVisible({ timeout: 30_000 });
   }
+
+  // To the end: the friend, who came for this match alone, sees the rematch and one of today's games.
+  const result = friend.getByTestId("arena-result");
+  await expect(async () => {
+    for (const page of [host, friend]) await page.locator(".at-opt:not([disabled])").first().click({ timeout: 300 }).catch(() => {});
+    await expect(result).toBeVisible({ timeout: 200 });
+  }).toPass({ timeout: 45_000 });
+  await expect(friend.getByTestId("arena-rematch")).toBeInViewport({ ratio: 1 });
+  const next = friend.getByTestId("result-next-today");
+  await expect(next).toBeInViewport({ ratio: 0.6 });
+  await next.click();
+  await expect(friend).toHaveURL(/\/whos-older/);
+  // The host keeps the result, and can still ask for a rematch.
+  await expect(host.getByTestId("arena-rematch")).toBeEnabled();
 });
 
 // A group of friends came from the Career Path page and found only quiz rooms (24 and 26 December 2026).

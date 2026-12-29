@@ -215,7 +215,11 @@ describe("Arena final", () => {
     expect(screen.getByTestId("result-score")).toHaveTextContent("700");
     expect(screen.getByTestId("arena-result-rank")).toHaveTextContent("#2 of 2");
     expect(screen.getByTestId("arena-result-winner")).toHaveTextContent("ana wins with 900");
-    expect(screen.getByTestId("arena-rematch")).toBeInTheDocument();
+    const rematch = screen.getByTestId("arena-rematch");
+    // A friend who came for the match is shown today's games, under the rematch.
+    const next = screen.getByTestId("result-next-today");
+    expect(rematch.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(next).toHaveAttribute("href", "/whos-older");
     expect(screen.getByTestId("arena-result-standings").tagName).toBe("DETAILS");
   });
 });

@@ -433,7 +433,8 @@
 .at-sheet { --edge-x: max(var(--edge), calc(50% - 250px)); position: absolute; inset: 0; overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; padding: calc(var(--at-h) * 0.3) var(--edge-x) calc(var(--foot) + var(--s2)); --border: 228 14% 24%; --card: 228 22% 10%; --muted: 228 18% 18%; --neo-shadow-color: var(--at-night); --neo-shadow-x: 0px; --neo-shadow-y: 3px; }
 /* The waiting room is two columns on a computer, and needs the width of two. */
 .at-sheet:has([data-lobby]) { --edge-x: max(var(--edge), calc(50% - 400px)); }
-.at-sheet:has([data-arena="final"]) { padding-top: calc(var(--at-h) * 0.44); }
+/* The podium stands clear of the score, and the rematch and the next game still show without a scroll. */
+.at-sheet:has([data-arena="final"]) { padding-top: calc(var(--at-h) * 0.32); }
 .at-sheet-in { position: relative; min-height: 100%; }
 /* The fade ends at the screen's edges: any wider and the sheet can be pushed sideways by a focus or a scroll. */
 .at-sheet-in::before { content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); top: calc(var(--at-h) * -0.14); bottom: calc(var(--foot) * -1 - var(--s2)); background: linear-gradient(transparent, hsl(var(--at-night) / 0.8) calc(var(--at-h) * 0.2), hsl(var(--at-night) / 0.92) calc(var(--at-h) * 0.5)); pointer-events: none; }
@@ -445,6 +446,12 @@
 @media (max-height: 600px) and (orientation: portrait) {
   .at-sheet [data-testid$="-tomorrow"] { display: none; }
   .at-sheet [data-hero] [data-testid="result-score"] { font-size: 56px; }
+}
+.at-sheet:has([data-arena="final"]) [data-hero] [data-testid="result-score"] { font-size: 56px; }
+/* A phone held sideways: the podium on the left, the score and the buttons beside it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .at-sheet:has([data-arena="final"]) { --edge-x: var(--edge); padding-top: 0; padding-left: 60%; }
+  .at-sheet:has([data-arena="final"]) .at-sheet-in::before { left: calc(var(--s4) * -2); right: calc(var(--edge-x) * -1); top: 0; background: linear-gradient(90deg, transparent, hsl(var(--at-night) / 0.85) 40px); }
 }
 .at-sheet [data-hero] [role="img"] { margin-top: var(--s2); }
 .at-sheet [data-hero] [role="img"] span { border: 0; }

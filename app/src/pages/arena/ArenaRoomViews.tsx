@@ -30,6 +30,7 @@ import { Card } from "@/components/ui/card";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
 import { ResultActions } from "@/components/shell/play/result/ResultActions";
+import { NextTodayFor } from "@/components/shell/play/result/NextTodayFor";
 import { cn } from "@/lib/utils";
 import { SCAN_SIZE, scanCode } from "@/lib/scanCode";
 import { api } from "../../../convex/_generated/api";
@@ -898,6 +899,8 @@ function FinalSummaryView({
             testId: "arena-share",
           }}
           secondary={[rematchAction(room, rematching, onRematch, t)]}
+          // Friends who came for the match hear of the dailies here; under the rematch, which groups play in chains.
+          note={<NextTodayFor from={null} mode="arena" gamesOnly />}
         />
       }
       details={

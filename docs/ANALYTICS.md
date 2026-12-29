@@ -107,7 +107,7 @@ finishes from `game_completed`, not from a result-page pageview.
 | --- | --- | --- |
 | `result_share_pressed` | "Share result" is pressed on a solo result | `mode` (`quiz` \| `survival` \| `daily-quiz` \| `daily-survival` \| `blitz`), `score` |
 | `result_share_sent` | the native share resolves or the clipboard write succeeds (a dismissed share sheet sends nothing) | `mode`, `method` (`native` \| `clipboard`) |
-| `daily_next_today_clicked` | the "Next today" card is tapped (shared with the twin dailies) | `from` (the mode slug above, or `older` / `letters`), `to` (`older` \| `letters` \| `quiz` \| `survival` \| `home`) |
+| `daily_next_today_clicked` | the "Next today" card is tapped (shared with the twin dailies) | `from` (the mode slug above, `older` / `letters` / `forgotten` / `top10` / `draw`, `career-path`, `career-path-ladder`, `higher-lower`, `verve-grid`, or since 2026-12-29 `arena`, a friends' room), `to` (`older` \| `letters` \| `forgotten` \| `top10` \| `quiz` \| `survival` \| `draw` \| `home`) |
 
 Share links keep `ref=…_share`, which `entry_source` counts as `share-link`:
 `daily_share` (both dailies, unchanged), `blitz_share`, `quiz_share`,
