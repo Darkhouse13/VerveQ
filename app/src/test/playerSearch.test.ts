@@ -7,6 +7,12 @@ import {
 } from "../../convex/lib/playerSearch";
 
 describe("playerSearchTokens / buildPlayerSearchText", () => {
+  it("keeps the letters a plain keyboard has no key for", () => {
+    expect(playerSearchTokens("Bertuğ Yıldırım")).toContain("yildirim");
+    expect(playerSearchTokens("Łukasz Piszczek")).toContain("lukasz");
+    expect(playerSearchTokens("M. Ødegaard")).toContain("odegaard");
+  });
+
   it("flattens name + firstName + lastName into distinct folded tokens", () => {
     expect(playerSearchTokens("H. Kane", "Harry Edward", "Kane").sort()).toEqual([
       "edward",

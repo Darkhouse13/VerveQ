@@ -77,6 +77,21 @@ const TWINS_BY_HAND = {
   fb_player_286639: "fb_wd_Q109853508", // Bryan Zaragoza
   fb_player_286601: "fb_wd_Q106368588", // Omar El Hilali
   fb_player_296560: "fb_wd_Q107782171", // Jackson Tchatchoua
+  // 29 December 2026: one birthday, two names nobody would match by spelling.
+  fb_player_47413: "fb_wd_Q611850", // Recio
+  fb_player_82437: "fb_player_19975", // Joe Ward
+  fb_player_117067: "fb_wd_Q301390", // Xisco Muñoz
+  fb_player_2673: "fb_wd_Q313955", // Beto, Portugal keeper
+  fb_player_41506: "fb_wd_Q166974", // Edinho, Portugal
+  fb_player_266657: "fb_wd_Q99485542", // Savinho
+  fb_player_115076: "fb_wd_Q116067", // Philipp Degen
+  fb_player_116858: "fb_wd_Q372386", // Riki
+  fb_player_19026: "fb_wd_Q26251807", // Luca de la Torre
+  fb_player_117011: "fb_wd_Q444408", // Javi Venta
+  fb_player_113849: "fb_wd_Q47095", // Kanga Akalé
+  fb_player_116940: "fb_wd_Q350232", // Rodolfo Bodipo
+  fb_player_354861: "fb_player_327548", // Joseph N'Duquidi
+  fb_player_451702: "fb_player_502513", // Amadou Cissé
 };
 for (const [drop, show] of Object.entries(TWINS_BY_HAND)) if (!twins.some((t) => t[0] === drop)) twins.push([drop, show]);
 const main = new Map(twins);

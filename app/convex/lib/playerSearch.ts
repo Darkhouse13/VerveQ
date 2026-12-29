@@ -14,6 +14,10 @@ import { normalizeAnswer } from "./scoring";
  * field into a normalized token bag so search can match ANY token.
  */
 
+/** Letters that are not a plain one with a mark on it: dropped, "Yıldırım" was only to be found as "yldrm". */
+const PLAIN: Record<string, string> = { ø: "o", ł: "l", đ: "d", ð: "d", ı: "i", ß: "ss", æ: "ae", œ: "oe", þ: "th", ə: "e" };
+const plainLetters = (name: string) => name.toLowerCase().replace(/[øłđðıßæœþə]/g, (c) => PLAIN[c]);
+
 /**
  * The distinct, accent-folded, lowercased tokens drawn from a player's display
  * name + first name + last name. Single source of truth for both the
@@ -28,7 +32,7 @@ export function playerSearchTokens(
   const tokens = new Set<string>();
   for (const raw of [name, firstName, lastName]) {
     if (!raw) continue;
-    for (const token of normalizeAnswer(raw).split(/\s+/)) {
+    for (const token of `${normalizeAnswer(raw)} ${normalizeAnswer(plainLetters(raw))}`.split(/\s+/)) {
       if (token) tokens.add(token);
     }
   }
