@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, langTag, linkGrid, ORIGIN } from "../lib.mjs";
 import { countDifferent, questionOfTheDay, TOPICS } from "./quizArchive.mjs";
+import { championsSection } from "./champions.mjs";
 import { byLevel, subjectLine, subjectsByShare, subjectTable, topicItems } from "./quizFigures.mjs";
 import { pickQuestion, pickQuiz } from "./quizPick.mjs";
 
@@ -320,6 +321,7 @@ export function buildIntlQuizArchive(archive, lang, { minFresh = 5, minTopic = 1
 ${subjectLine(ranked, topic.slug, name, lang)}
 ${cta(`/daily?ref=seo_quiz_topic_${lang}`, loc.play)}</div>
 ${quizOf(items.map((it) => it.q))}
+${championsSection(topic.slug, lang)}
 <h2>${esc(loc.moreTopics)}</h2>
 <div id="seo-topic-links"></div>`,
       },

@@ -5,6 +5,7 @@
  * never appears here).
  */
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, ORIGIN } from "../lib.mjs";
+import { championsSection } from "./champions.mjs";
 import { byLevel, subjectLine, subjectsByShare, subjectTable, topicItems } from "./quizFigures.mjs";
 import { pickQuestion, pickQuiz } from "./quizPick.mjs";
 
@@ -100,6 +101,7 @@ export function buildQuizArchive(archive) {
 ${subjectLine(ranked, topic.slug, noun)}
 ${cta("/daily?ref=seo_quiz_topic", "Play today's quiz")}</div>
 ${pickQuiz(items.map((it) => it.q), { href: "/daily?ref=seo_quiz_score", label: "Play today's quiz" })}
+${championsSection(topic.slug)}
 <h2>More football quiz topics</h2>
 <div id="seo-topic-links"></div>`,
       },
