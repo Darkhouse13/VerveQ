@@ -23,3 +23,16 @@ describe("the names players are shown by", () => {
     expect(shown.get("Q28748046")).toBe("Rony");
   });
 });
+
+describe("the country a player counts for", () => {
+  it("is the one he played for, not where he was born", () => {
+    const nation = new Map(loadPlayers().players.map((p) => [p.name, p.nation]));
+    expect(nation.get("Yıldıray Baştürk")).toBe("Turkey");
+    expect(nation.get("Avraam Papadopoulos")).toBe("Greece");
+    expect(nation.get("Dean Huijsen")).toBe("Spain");
+  });
+  it("has one spelling, and none of it garbled", () => {
+    const all = [...new Set(loadPlayers().players.map((p) => p.nation).filter(Boolean))] as string[];
+    expect(all.filter((n) => /Ã|People's|Democratic Republic of the|^Congo DR$|^China PR$/.test(n))).toEqual([]);
+  });
+});

@@ -297,6 +297,13 @@ const NATION_ADJ = {
   Israel: "Israeli", Albania: "Albanian", "North Macedonia": "Macedonian",
 };
 
+/** One country, one name. */
+const NATION_ALIAS = {
+  "Democratic Republic of the Congo": "DR Congo", "Congo DR": "DR Congo", "CÃ´te d'Ivoire": "Ivory Coast", "People's Republic of China": "China", "China PR": "China",
+  Ireland: "Republic of Ireland", "Ireland Republic": "Republic of Ireland", "Polish People's Republic": "Poland", "Kingdom of Denmark": "Denmark", "The Gambia": "Gambia",
+  "Republic of the Congo": "Congo", "Cape Verde Islands": "Cape Verde", "St. Kitts and Nevis": "Saint Kitts and Nevis", "Korea DPR": "North Korea", "Kingdom of Italy": "Italy", "West Germany": "Germany", "Socialist Federal Republic of Yugoslavia": "Yugoslavia",
+};
+
 export function nationAdjective(nation) {
   return NATION_ADJ[nation] ?? null;
 }
@@ -513,7 +520,7 @@ export function loadPlayers() {
   // never the quizzes. The club names and nations are the ones used above.
   const more = readMore();
   for (const p of players) p.fame = more.fame[p.qid] ?? 0;
-  const { names } = JSON.parse(readFileSync(path.join(HERE, "playerNames.json"), "utf8"));
+  const { names, nations } = JSON.parse(readFileSync(path.join(HERE, "playerNames.json"), "utf8"));
   for (const [qid, label, nation, position, birthYear, fame, spellsByClub] of more.players) {
     const name = names[qid] ?? label;
     if (known.has(qid)) continue;
@@ -527,6 +534,13 @@ export function loadPlayers() {
       clubs.push({ name: club, slug, qid: clubQid, spells, spellText: spellText(spells), firstYear: spells[0].start, lastYear: Math.max(...spells.map((s) => s.end ?? 9999)) });
     }
     players.push({ id: null, qid, name, nation, nationAdj: nation ? nationAdjective(nation) : null, position: POSITION_LABEL[position] ?? null, birthYear, clubs, careerPath: null, fame });
+  }
+  for (const p of players) {
+    const nation = nations[p.qid] ?? NATION_ALIAS[p.nation];
+    if (!nation || nation === p.nation) continue;
+    if (nations[p.qid]) p.nationWas = p.nation; // still a right answer in VerveGrid
+    p.nation = nation;
+    p.nationAdj = nationAdjective(nation);
   }
   settleOpenSpells(players);
   shortenSpells(players);

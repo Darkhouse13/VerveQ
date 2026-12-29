@@ -71,12 +71,12 @@ for (const [key, ids] of members) {
   else unsure.push(`${key} ${n ?? 0}/${ours}`);
 }
 
-const NATION = { USA: "United States", "Republic of Ireland": "Republic of Ireland", Ireland: "Republic of Ireland", "Côte d'Ivoire": "Ivory Coast", Türkiye: "Turkey", "Korea Republic": "South Korea", "Congo DR": "DR Congo", Czechia: "Czech Republic" };
+const NATION = { USA: "United States", "Republic of Ireland": "Republic of Ireland", Ireland: "Republic of Ireland", "Côte d'Ivoire": "Ivory Coast", Türkiye: "Turkey", "Korea Republic": "South Korea", "Congo DR": "DR Congo", "China PR": "China", Czechia: "Czech Republic" };
 const country = (s) => NATION[s] ?? s;
 const ROLE_SIDE = { Winger: "Attacker", Forward: "Attacker" };
 const fits = (id, x, side) =>
   side.type === "team" ? x.clubs.has(clubOf.get(side.key))
-  : side.type === "nationality" ? !!x.p.nation && country(x.p.nation) === country(side.label)
+  : side.type === "nationality" ? [x.p.nation, x.p.nationWas].some((n) => !!n && country(n) === country(side.label))
   : side.label === (roster.get(id)?.position ?? "").replace("Forward", "Attacker") || (x.p.roles ?? []).some((r) => (ROLE_SIDE[r] ?? r) === side.label);
 
 // ── what each box is missing ──
