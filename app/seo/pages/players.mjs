@@ -38,6 +38,21 @@ const INDEX_MIN = 8;
 const BIG_MIN = 12;
 const KNOWN_FAME = 45;
 const KNOWN_MIN = 6;
+/**
+ * Pairs to show on other pages: the most players a fan can name in both, no club
+ * more than twice. By sheer count it was Valencia and its own reserve side.
+ */
+export function bestKnownPairs(pairs, most = 2) {
+  const shown = new Map();
+  return [...pairs]
+    .sort((a, b) => b.known - a.known || b.count - a.count)
+    .filter(({ clubs }) => {
+      if (clubs.some((c) => (shown.get(c) ?? 0) >= most)) return false;
+      for (const c of clubs) shown.set(c, (shown.get(c) ?? 0) + 1);
+      return true;
+    });
+}
+
 const wellKnown = (list) => list.length >= BIG_MIN && list.filter((p) => (p.fame ?? 0) >= KNOWN_FAME).length >= KNOWN_MIN;
 export const DERBIES = new Set([
   "atletico-madrid|real-madrid", "manchester-city|manchester-united", "newcastle|sunderland", "everton|liverpool", "arsenal|tottenham", "arsenal|chelsea", "chelsea|tottenham",
@@ -196,6 +211,7 @@ export function buildPlayerPages({ quizQuestions = [] } = {}) {
       key,
       clubs: [sa, sb],
       count: n,
+      known: rows.filter((r) => (r.p.fame ?? 0) >= KNOWN_FAME).length,
       linkLabel: `${A.name} and ${B.name}`,
       note: `${n} players`,
       path,
@@ -420,7 +436,7 @@ ${linkGrid(topPairs.slice(0, 30).map((p) => ({ href: p.path, label: p.linkLabel,
 
   return {
     pages: [wpfIndex, ...hubPages, ...pairPages.map((p) => p.page), ...nationPages.map((p) => p.page), ...careerSets.pages],
-    topPairPages: topPairs,
+    topPairPages: bestKnownPairs(pairPages),
     careerSets: careerSets.sets,
     counts: { pairs: pairPages.length, nations: nationPages.length, hubs: hubPages.length, careerSets: careerSets.sets.length },
   };

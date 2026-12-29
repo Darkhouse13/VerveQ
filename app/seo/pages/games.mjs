@@ -6,7 +6,7 @@
  * client-side with no reload — and carries the how-to, a worked sample, tips
  * and an FAQ as server-rendered HTML.
  */
-import { blitzFigures, leagueNumbers } from "./ownFigures.mjs";
+import { blitzFigures, leagueNumbers, initialsTable } from "./ownFigures.mjs";
 import {
   cta,
   esc,
@@ -129,7 +129,7 @@ ${ctx.ofTheDay.en?.html ?? ""}
 <li><strong>Resets at midnight UTC.</strong> That is 1am in the UK and 8pm in New York during summer time.</li>
 </ul>
 <h2>What the questions cover</h2>
-<p>The daily draws from VerveQ's football question bank: the Premier League, La Liga, Serie A, the Bundesliga and Ligue 1, the Champions League, the World Cup and Euros, record-breakers, transfers, managers and the odd bit of kit trivia. Every day mixes easier openers with a couple of questions that only the obsessives get right, so a perfect 10/10 is genuinely rare.</p>
+<p>The daily draws from VerveQ's football question bank: the Premier League, La Liga, Serie A, the Bundesliga and Ligue 1, the Champions League, the World Cup and Euros, record-breakers, transfers, managers and the odd bit of kit trivia. Every day mixes easier openers with a couple of questions that only the obsessives get right, so a perfect ten is rare: 19 of the 718 quizzes finished between 11 August and 28 December 2026. The most common score was six.</p>
 <h2>Why only one attempt?</h2>
 <p>Because that is what makes the score mean something. Anyone can get 10/10 with retries. The daily quiz is a level playing field: same questions, same clock, one shot. That is why players share their results. A score you cannot grind is a score worth bragging about.</p>
 ${archiveLinks.length ? `<h2>Missed a day? Previous quizzes with answers</h2>
@@ -175,8 +175,7 @@ ${gridSample(ctx)}
 <p>Stuck on a club pair? Our <a href="/who-played-for/">who played for both clubs</a> pages list the players who fit the most common grid intersections.</p>
 <h2>Football grid strategy</h2>
 <p>Scan for the hardest intersection first, usually the obscure club × small nation cell, and spend your thinking there while your guesses are intact. The easy cells will still be easy at guess nine; the hard cell won't feel easier with three guesses left.</p>
-<p>Journeymen are gold. Players who spent two seasons at five clubs unlock more cells than one-club legends.</p>
-${pairLinks.length ? `<h2>Popular grid answers: who played for both?</h2>${linkGrid(pairLinks)}` : ""}
+${pairLinks.length ? `<h2>Who played for both? Pairs with the most famous answers</h2>${linkGrid(pairLinks)}` : ""}
 ${moreGames("football-grid")}`,
       faqs: [
         { q: "What is a football grid game?", a: "A 3×3 puzzle where each row and column is a club, country or position. You fill each cell with a real footballer who matches both headers, like a Frenchman who played for Arsenal." },
@@ -267,9 +266,6 @@ ${moreGames("higher-or-lower")}`,
   );
 
   // ── Survival (initials) ───────────────────────────────────────────────────
-  const initialsExamples = ctx.initialsExamples
-    .map((e) => `<li><strong>${esc(e.initials)}</strong>: ${esc(e.players.join(", "))} and ${e.more.toLocaleString("en")} more</li>`)
-    .join("");
   pages.push(
     gamePage({
       slug: "football-survival",
@@ -291,15 +287,7 @@ ${cta("/daily-survival?ref=seo_survival", "Play today's survival run")}
 <li><strong>It gets harder.</strong> Early rounds want famous names; deep rounds reward the fan who knows the Ligue 1 back four.</li>
 <li><strong>Help costs points.</strong> Ask for clues, then letters, but every reveal shrinks that round's pot.</li>
 </ul>
-<h2>Initials with the most answers</h2>
-<p>Some combinations are easy money. From VerveQ's database:</p>
-<ul>${initialsExamples}</ul>
-<h2>Tips for a longer run</h2>
-<ul>
-<li>Think surnames first: a surname is usually enough to recall the rest.</li>
-<li>Build a mental bank for common combos like JM, DS and AM, which have hundreds of valid answers.</li>
-<li>Don't burn help early. The pot pays most when you answer clean.</li>
-</ul>
+${initialsTable(ctx.initialsExamples, "en")}
 ${moreGames("football-survival")}`,
       faqs: [
         { q: "How does the footballer initials quiz work?", a: "Each round shows a player's initials, two or sometimes three, and you name any professional footballer who has them. Wrong answers cost a life; you have three." },

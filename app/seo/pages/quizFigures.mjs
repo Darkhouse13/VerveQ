@@ -99,7 +99,8 @@ export function subjectTable(ranked, linkOf, dateLabel, lang = "en") {
 <table class="seo-fit"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 
-const SMALL = new Set(["which", "what", "who", "the", "for", "and", "was", "were", "did", "has", "have", "with", "this", "that", "from"]);
+const SMALL = new Set(["which", "what", "who", "the", "for", "and", "was", "were", "did", "has", "have", "with", "this", "that", "from",
+  "all", "time", "ever", "history", "most", "record", "records", "holds", "held", "remains", "club", "player", "football", "football's"]);
 const wordsOf = (text) => new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !SMALL.has(w)));
 const within = (a, b) => [...a].every((w) => b.has(w));
 
@@ -107,7 +108,15 @@ const within = (a, b) => [...a].every((w) => b.has(w));
 export function sameQuestion(a, b) {
   if (a.imageUrl || b.imageUrl || a.correctAnswer !== b.correctAnswer) return false;
   const [x, y] = [wordsOf(a.question), wordsOf(b.question)];
+  // Most in a single season and most of all time are two records, even when one man holds both.
+  if (x.has("single") !== y.has("single")) return false;
   return within(x, y) || within(y, x);
+}
+
+/** "As of 2024, who is …" two years on: true or not, it reads as a page nobody looks after. */
+export function outOfDate(question, year = new Date().getUTCFullYear()) {
+  const asked = question.match(/\bas of (?:[a-z0-9 -]{0,20} )?(20\d\d)\b/i);
+  return asked !== null && Number(asked[1]) < year - 1;
 }
 
 /**
@@ -118,7 +127,7 @@ export function topicItems(topic, days, said = (day) => day.questions) {
   const items = [];
   for (const day of days) {
     day.questions.forEach((en, i) => {
-      if (!topic.cats.includes(en.category)) return;
+      if (!topic.cats.includes(en.category) || outOfDate(en.question)) return;
       const same = (it) => (it.en.question === en.question && (it.en.imageUrl ?? "") === (en.imageUrl ?? "")) || sameQuestion(it.en, en);
       if (!items.some(same)) items.push({ q: said(day)[i], en, date: day.date });
     });

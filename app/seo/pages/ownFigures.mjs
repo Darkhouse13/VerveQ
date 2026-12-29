@@ -21,6 +21,11 @@ const LEAGUES = [
 
 const T = {
   en: {
+    initials: {
+      head: "Initials with the most answers",
+      p: (a, n) => `${a} has the most right answers: ${n} names in our database fit it. The famous ones come to mind first, but any of the others scores the same.`,
+      cols: ["Initials", "Best known", "Names that count"],
+    },
     to: "to",
     league: {
       head: "Numbers worth knowing",
@@ -42,6 +47,11 @@ const T = {
     },
   },
   fr: {
+    initials: {
+      head: "Les initiales avec le plus de réponses",
+      p: (a, n) => `${a} a le plus de bonnes réponses : ${n} noms de notre base conviennent. On pense d'abord aux plus connus, mais tous les autres rapportent autant.`,
+      cols: ["Initiales", "Les plus connus", "Noms acceptés"],
+    },
     to: "à",
     league: {
       head: "Les chiffres à connaître",
@@ -63,6 +73,11 @@ const T = {
     },
   },
   es: {
+    initials: {
+      head: "Las iniciales con más respuestas",
+      p: (a, n) => `${a} tiene más respuestas correctas que ninguna: encajan ${n} nombres de nuestra base de datos. Primero vienen a la cabeza los famosos, pero cualquiera de los demás puntúa igual.`,
+      cols: ["Iniciales", "Los más conocidos", "Nombres válidos"],
+    },
     to: "a",
     league: {
       head: "Cifras que conviene saber",
@@ -84,6 +99,11 @@ const T = {
     },
   },
   pt: {
+    initials: {
+      head: "As iniciais com mais respostas",
+      p: (a, n) => `${a} é a dupla com mais respostas certas: ${n} nomes do nosso banco de dados servem. Os famosos vêm à cabeça primeiro, mas qualquer um dos outros vale os mesmos pontos.`,
+      cols: ["Iniciais", "Os mais conhecidos", "Nomes que valem"],
+    },
     to: "a",
     league: {
       head: "Números que vale a pena saber",
@@ -135,4 +155,12 @@ export function olderScores(lang) {
 <p>${esc(t.p)}</p>
 ${table(t.cols, t.rows.map((r, i) => [`<strong>${esc(r)}</strong>`, esc(t.pct(Math.round((100 * counts[i]) / all)))]))}
 <p class="seo-note">${esc(t.note)}</p>`;
+}
+
+/** Survival: the initials most names fit. `rows` = initialsExamples() in build.mjs, counted at every build. */
+export function initialsTable(rows, lang) {
+  const t = T[lang].initials;
+  return `<h2>${esc(t.head)}</h2>
+<p>${esc(t.p(rows[0].initials, rows[0].count))}</p>
+${table(t.cols, rows.map((r) => [`<strong>${esc(r.initials)}</strong>`, `<span style="hyphens:manual">${esc(r.players.join(", "))}</span>`, String(r.count)]))}`;
 }

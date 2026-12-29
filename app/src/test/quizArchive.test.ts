@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { publishable } from "../../convex/lib/quizArchive";
 import { buildQuizArchive } from "../../seo/pages/quizArchive.mjs";
 import { buildIntlQuizArchive } from "../../seo/pages/quizArchiveIntl.mjs";
-import { byLevel, sameQuestion, subjectLine, subjectsByShare } from "../../seo/pages/quizFigures.mjs";
+import { byLevel, outOfDate, sameQuestion, subjectLine, subjectsByShare } from "../../seo/pages/quizFigures.mjs";
 import { noteFor } from "../../seo/pages/quizPick.mjs";
 
 const asked = { question: "Who has the most goals?", options: ["Messi", "Klose", "Müller", "Ronaldo"], correctAnswer: "Klose" };
@@ -78,7 +78,16 @@ describe("easy, medium and hard", () => {
     const q = (question: string, correctAnswer = "Denmark", imageUrl: string | null = null) => ({ question, correctAnswer, imageUrl });
     expect(sameQuestion(q("Which country won UEFA Euro 1992?"), q("Which country famously won UEFA Euro 1992 after being invited?"))).toBe(true);
     expect(sameQuestion(q("Which country won UEFA Euro 1992?"), q("Which country won the 1995 Confederations Cup?"))).toBe(false);
+    expect(sameQuestion(q("Who is the most expensive goalkeeper of all time?"), q("As of 2024, who remains the most expensive goalkeeper in football history?"))).toBe(true);
+    expect(sameQuestion(q("Which player has the most assists in Bundesliga history?"), q("Which player holds the outright record for the most assists in a single Bundesliga season?"))).toBe(false);
     expect(sameQuestion(q("Who is this player?", "Beto", "a.png"), q("Who is this player?", "Beto", "b.png"))).toBe(false);
+  });
+
+  it("leaves out a question that dates itself two years back", () => {
+    expect(outOfDate("As of 2024, who is the most expensive goalkeeper?", 2026)).toBe(true);
+    expect(outOfDate("As of the end of 2026, who is Manchester City's most expensive signing?", 2027)).toBe(false);
+    expect(outOfDate("As of the end of 2026, who is Manchester City's most expensive signing?", 2028)).toBe(true);
+    expect(outOfDate("Who won the 2022 World Cup?", 2026)).toBe(false);
   });
 
   it("says how a subject goes from real answers only", () => {

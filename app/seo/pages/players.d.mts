@@ -5,3 +5,4 @@ export function buildPlayerPages(options?: { quizQuestions?: unknown[] }): { pag
 export function careerNote(player: ReturnType<typeof import("../data.mjs").loadPlayers>["players"][number] | undefined, slug: string | null): string;
 /** Club pairs, in alphabetical order, joined by a bar. */
 export const DERBIES: Set<string>;
+export function bestKnownPairs<T extends { clubs: string[]; known: number; count: number }>(pairs: T[], most?: number): T[];

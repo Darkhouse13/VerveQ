@@ -11,3 +11,4 @@ export function checkFirstLoad(
   manifest: Record<string, { file: string; isEntry?: boolean; imports?: string[]; dynamicImports?: string[] }> | null,
   screens: string[],
 ): void;
+export function initialsExamples(many?: number): { initials: string; count: number; players: string[] }[];

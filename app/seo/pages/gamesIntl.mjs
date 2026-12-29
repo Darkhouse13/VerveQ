@@ -11,7 +11,7 @@
 import { cta, esc, faqLd, faqSection, breadcrumbLd, langTag, linkGrid, ORIGIN, withFriends } from "../lib.mjs";
 import { DAILY_GROUPS, DAILY_LINKS } from "./dailies.mjs";
 import { friendsBody, friendsFaqs } from "./friends.mjs";
-import { blitzFigures, leagueNumbers } from "./ownFigures.mjs";
+import { blitzFigures, initialsTable, leagueNumbers } from "./ownFigures.mjs";
 import { pickQuiz } from "./quizPick.mjs";
 import { whichGame } from "./whichGame.mjs";
 
@@ -278,10 +278,11 @@ ${cta("/daily-survival?ref=seo_survival_fr", "Jouer au défi du jour")}
 <p class="seo-note">Le défi du jour est le même pour tout le monde. Une tentative.</p></div>
 <h2>Les règles</h2>
 <ul>
-<li><strong>Deux initiales par manche.</strong> Plus de 30 000 joueurs sont acceptés.</li>
+<li><strong>Deux initiales par manche, parfois trois</strong> pour un nom en trois parties. Plus de 30 000 joueurs sont acceptés.</li>
 <li><strong>Trois vies.</strong> Une erreur en coûte une ; une faute de frappe, non.</li>
 <li><strong>Ça se corse.</strong> Les premières manches veulent des stars, les suivantes récompensent ceux qui connaissent les défenses de Ligue 2.</li>
-</ul>`,
+</ul>
+${initialsTable(ctx.initialsExamples, "fr")}`,
     faqs: [
       { q: "Comment marche le quiz des initiales ?", a: "Chaque manche affiche deux initiales et tu cites un footballeur professionnel dont le prénom et le nom commencent par ces lettres." },
       { q: "N'importe quel joueur compte ?", a: "Oui, il n'y a pas une seule bonne réponse : plus de 30 000 joueurs sont acceptés." },
@@ -462,10 +463,11 @@ ${cta("/daily-survival?ref=seo_survival_es", "Jugar el reto de hoy")}
 <p class="seo-note">El reto diario es el mismo para todos. Un intento.</p></div>
 <h2>Reglas</h2>
 <ul>
-<li><strong>Dos iniciales por ronda.</strong> Más de 30.000 jugadores son válidos.</li>
+<li><strong>Dos iniciales por ronda, a veces tres</strong> si el nombre tiene tres partes. Más de 30.000 jugadores son válidos.</li>
 <li><strong>Tres vidas.</strong> Un fallo cuesta una; una errata, no.</li>
 <li><strong>Cada vez más difícil.</strong> Primero estrellas, después los que solo conocen los muy futboleros.</li>
-</ul>`,
+</ul>
+${initialsTable(ctx.initialsExamples, "es")}`,
     faqs: [
       { q: "¿Cómo funciona el quiz de iniciales?", a: "Cada ronda muestra dos iniciales y nombras un futbolista profesional cuyo nombre y apellido empiecen por ellas." },
     ],
@@ -640,10 +642,11 @@ ${cta("/daily-survival?ref=seo_survival_pt", "Jogar o desafio de hoje")}
 <p class="seo-note">O desafio diário é o mesmo para todo mundo. Uma tentativa.</p></div>
 <h2>Regras</h2>
 <ul>
-<li><strong>Duas iniciais por rodada.</strong> Mais de 30.000 jogadores valem.</li>
+<li><strong>Duas iniciais por rodada, às vezes três</strong> quando o nome tem três partes. Mais de 30.000 jogadores valem.</li>
 <li><strong>Três vidas.</strong> Um erro custa uma. Erro de digitação não custa nada.</li>
 <li><strong>Cada vez mais difícil.</strong> Primeiro os craques, depois os que só os fanáticos conhecem.</li>
-</ul>`,
+</ul>
+${initialsTable(ctx.initialsExamples, "pt")}`,
     faqs: [
       { q: "Como funciona o quiz das iniciais?", a: "Cada rodada mostra duas iniciais, e você diz um jogador profissional cujo nome e sobrenome comecem com elas." },
     ],

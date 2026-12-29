@@ -179,18 +179,30 @@ function sampleGrid(players) {
   return { rows, cols, cells };
 }
 
-function initialsExamples() {
-  const file = path.resolve(HERE, "../convex/data/survival_initials_map.json.txt");
-  const map = JSON.parse(readFileSync(file, "utf8")).initials_map;
-  const famous = { TH: ["Thierry Henry"], MS: ["Mohamed Salah"], KD: ["Kevin De Bruyne"], DS: [], JM: [] };
-  return Object.keys(famous)
-    .filter((k) => map[k])
-    .map((k) => {
-      const list = map[k];
-      const lead = famous[k].filter((f) => list.includes(f));
-      const players = [...lead, ...list.filter((x) => !lead.includes(x))].slice(0, 3);
-      return { initials: k, players, more: list.length - players.length };
-    });
+/**
+ * The two initials with the most right answers in Survival, counted over every
+ * list the game accepts names from (convex/survivalSessions.ts), and the best
+ * known footballers who have them.
+ */
+export function initialsExamples(many = 8) {
+  const data = (file) => JSON.parse(readFileSync(path.resolve(HERE, "../convex/data", file), "utf8"));
+  const plain = (name) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const initialsOf = (name) => name.normalize("NFD").replace(/\p{M}/gu, "").replace(/[Øø]/g, "O").split(/\s+/).map((w) => w[0]?.toUpperCase() ?? "").join("");
+  const names = new Map();
+  const add = (key, name) => names.set(key, (names.get(key) ?? new Set()).add(plain(name)));
+  for (const [key, list] of Object.entries(data("survival_initials_map.json.txt").initials_map)) list.forEach((n) => add(key, n));
+  for (const [key, list] of Object.entries(data("survival_also.json"))) list.forEach((n) => add(key, n));
+  for (const p of data("known_players.json")) add(initialsOf(p.name), p.name);
+  const famous = [...data("gridPeople.json").famous].sort((a, b) => b[2] - a[2]).map(([, name]) => name);
+  return [...names]
+    .filter(([key]) => /^[A-Z]{2}$/.test(key))
+    .sort((a, b) => b[1].size - a[1].size)
+    .slice(0, many)
+    .map(([initials, all]) => ({
+      initials,
+      count: all.size,
+      players: famous.filter((name) => initialsOf(name) === initials && all.has(plain(name))).slice(0, 3),
+    }));
 }
 
 // ── Assembly ────────────────────────────────────────────────────────────────
