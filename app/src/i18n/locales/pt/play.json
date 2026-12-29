@@ -582,7 +582,7 @@
     "backspace": "Apagar letra",
     "blankLabel": "Letra que falta {{n}}",
     "itWas": "Era {{name}}",
-    "oneTry": "Duas tentativas por nome. Preencha tudo e confira.",
+    "oneTry": "Preencha tudo e confira. Se errar por pouco, tente de novo.",
     "secondTry_one": "Quase. Falta {{count}} letra, última tentativa.",
     "secondTry_other": "Quase. Faltam {{count}} letras, última tentativa.",
     "secondTryNot": "Quase. Falta 1 letra, e não é {{letter}}. Última tentativa.",

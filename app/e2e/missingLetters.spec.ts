@@ -73,7 +73,7 @@ async function nextBoard(page: Page): Promise<boolean> {
   throw new Error("no board and no result");
 }
 
-/** Fill every blank with the A key and Check, then with Q: a wrong first try leaves one more, and refuses A. */
+/** Fill every blank with the A key and Check, then with Q: a close first try leaves one more, and refuses A. */
 async function guessBlind(page: Page) {
   const answer = page.getByTestId("missing-letters-answer");
   const last = page.getByTestId("missing-letters-one-try").filter({ hasText: /last try/i });

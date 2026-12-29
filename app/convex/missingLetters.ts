@@ -13,6 +13,7 @@ import {
   blanksFor,
   buildDailyBoards,
   endlessTierFor,
+  isClose,
   isCorrectGuess,
   lettersEditionForDate,
   normalizeGuess,
@@ -325,8 +326,9 @@ export const startEndless = mutation({
  * the current state, never an answer to the NEXT board.
  *
  * Two tries per name since 2026-12-25: a third of the wrong answers were one
- * letter off, and after two misses in a row one player in ten left. A wrong
- * first try keeps its right letters and returns no reveal. `attempt` says which
+ * letter off, and after two misses in a row one player in ten left. Since
+ * 2026-12-29 only a close first try gets the second (`isClose`): it keeps its
+ * right letters and returns no reveal. `attempt` says which
  * try the client is on; an app from before that sends none and has one try.
  */
 export const guess = mutation({
@@ -357,7 +359,7 @@ export const guess = mutation({
     }
     const typed = letterKeys !== null && first !== undefined ? secondGuess(round, first, letterKeys) : letterKeys;
     const correct = typed !== null && isCorrectGuess(round, typed);
-    if (typed !== null && !correct && first === undefined && attempt === 1) {
+    if (typed !== null && !correct && first === undefined && attempt === 1 && isClose(round, typed)) {
       rounds[session.current] = { ...round, first: typed };
       await ctx.db.patch(sessionId, { rounds });
       return { applied: true, reveal: null, session: publicView({ ...session, rounds }) };

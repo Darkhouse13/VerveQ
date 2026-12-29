@@ -363,6 +363,17 @@ export function stillBlank(board: Pick<LettersBoard, "name" | "hidden">, first: 
   return board.hidden.filter((idx, i) => chars[idx] !== first[i]);
 }
 
+/**
+ * This many letters wrong still earns a second try. Measured 25-29 December 2026, when every miss did: with one wrong
+ * 36 of 53 second tries were right, with two 15 of 37, with three or more 5 of 78, and those runs took a minute longer.
+ */
+const CLOSE = 2;
+
+/** Whether a wrong first try was close enough for a second. */
+export function isClose(board: Pick<LettersBoard, "name" | "hidden">, first: string): boolean {
+  return stillBlank(board, first).length <= CLOSE;
+}
+
 /** The wrong letters of a first try, one per blank that is left. */
 export function triedLetters(board: Pick<LettersBoard, "name" | "hidden">, first: string | undefined): string {
   if (first === undefined) return "";

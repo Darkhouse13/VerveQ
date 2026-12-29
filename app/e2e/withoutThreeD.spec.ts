@@ -3,6 +3,9 @@
  * (2026-12-25: until then it got the old flat screens): the page over a still
  * picture, with every board the scene would have drawn, and all of it in sight.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
@@ -43,24 +46,50 @@ async function slowLink(page: Page) {
   };
 }
 
+/** The letters today's first board is missing, in order: the board and the country, looked up in the game's own names. */
+async function missingLetters(page: Page): Promise<string[]> {
+  const data = path.join(path.dirname(fileURLToPath(import.meta.url)), "../convex/data");
+  const names = ["players", "more"].flatMap(
+    (f) => JSON.parse(readFileSync(path.join(data, `missing_letters_${f}.json`), "utf8")) as Array<{ name: string; nation: string }>,
+  );
+  const nation = (await page.getByTestId("missing-letters-clue").textContent()) ?? "";
+  // "E R blank blank   C blank N T O blank A": a space between words is a tile too.
+  const bare = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "");
+  const words = bare((await page.getByTestId("missing-letters-aloud").textContent()) ?? "").trim().split("   ").map((w) => w.split(" "));
+  const plain = (name: string) => bare(name).toUpperCase().split(" ").map((w) => [...w]);
+  const fits = names.filter((p) => {
+    const its = plain(p.name);
+    return (
+      nation.includes(p.nation) &&
+      its.length === words.length &&
+      its.every((w, i) => w.length === words[i].length && w.every((c, k) => words[i][k] === "blank" || words[i][k] === c))
+    );
+  });
+  expect(fits.map((p) => p.name), `who is on the board: ${words.map((w) => w.join(" ")).join(" / ")}, ${nation}`).toHaveLength(1);
+  return plain(fits[0].name).flatMap((w, i) => w.filter((_, k) => words[i][k] === "blank"));
+}
+
 test("Missing Letters: the board, a check, the verdict", async ({ page }) => {
   await open(page, "/missing-letters");
   const blanks = page.getByTestId("missing-letters-blank");
   await expect(blanks.first()).toBeInViewport({ ratio: 1 });
-  const n = await blanks.count();
-  for (let i = 0; i < n; i++) await page.getByTestId("missing-letters-key-A").click();
-  await expect(blanks.first()).toHaveText("A");
+  const right = await missingLetters(page);
+  expect(await blanks.count()).toBe(right.length);
+  const [wrong, other] = ["Q", "X", "Z"].filter((l) => l !== right.at(-1));
+  const key = (l: string) => page.getByTestId(`missing-letters-key-${l}`).click();
+  // One letter off: the board stays, with one more try.
+  for (const l of [...right.slice(0, -1), wrong]) await key(l);
+  await expect(blanks.first()).toHaveText(right[0]);
   await page.getByTestId("missing-letters-check").click();
-  // Wrong: the board stays, with one more try.
   await expect(page.getByTestId("missing-letters-one-try")).toContainText("ast try");
   await expect(page.getByTestId("missing-letters-answer")).toHaveCount(0);
+  await expect(blanks).toHaveCount(1);
   // The same wrong letter again does not cost the last try: it comes off the board.
-  const left = await blanks.count();
-  for (let i = left; i > 0; i--) await page.getByTestId("missing-letters-key-A").click();
+  await key(wrong);
   await page.getByTestId("missing-letters-check").click();
-  await expect(page.getByTestId("missing-letters-one-try")).toContainText("A was wrong there");
-  await expect(blanks).toHaveCount(left);
-  for (let i = left; i > 0; i--) await page.getByTestId("missing-letters-key-Q").click();
+  await expect(page.getByTestId("missing-letters-one-try")).toContainText(`${wrong} was wrong there`);
+  await expect(blanks).toHaveCount(1);
+  await key(other);
   await page.getByTestId("missing-letters-check").click();
   await expect(page.getByTestId("missing-letters-answer")).toBeVisible();
 });

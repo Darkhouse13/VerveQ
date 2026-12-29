@@ -582,7 +582,7 @@
     "backspace": "Effacer la lettre",
     "blankLabel": "Lettre manquante {{n}}",
     "itWas": "C'était {{name}}",
-    "oneTry": "Deux essais par nom. Remplis toutes les cases, puis valide.",
+    "oneTry": "Remplis tout, puis valide. Si c'est presque ça, second essai.",
     "secondTry_one": "Presque. Encore {{count}} lettre, dernier essai.",
     "secondTry_other": "Presque. Encore {{count}} lettres, dernier essai.",
     "secondTryNot": "Presque. Encore 1 lettre, pas {{letter}}. Dernier essai.",

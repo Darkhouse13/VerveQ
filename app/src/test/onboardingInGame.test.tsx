@@ -138,7 +138,7 @@ describe("Missing Letters first-timer clarity", () => {
     expect(hint).toContain('t("missingLetters.secondTry", { count: blanks.length })');
     for (const lng of ["en", "fr", "es", "pt"]) {
       const { missingLetters } = JSON.parse(readFileSync(`src/i18n/locales/${lng}/play.json`, "utf8"));
-      expect(missingLetters.oneTry).toMatch(/^(Two tries|Deux essais|Dos intentos|Duas tentativas) /);
+      expect(missingLetters.oneTry).toMatch(/second try|second essai|otro intento|tente de novo/);
     }
   });
 

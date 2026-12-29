@@ -582,7 +582,7 @@
     "backspace": "Delete letter",
     "blankLabel": "Missing letter {{n}}",
     "itWas": "It was {{name}}",
-    "oneTry": "Two tries per name. Fill every blank, then check.",
+    "oneTry": "Fill every blank. If you're close, you get a second try.",
     "secondTry_one": "Close. {{count}} letter left, last try.",
     "secondTry_other": "Close. {{count}} letters left, last try.",
     "secondTryNot": "Close. 1 letter left, not {{letter}}. Last try.",

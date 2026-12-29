@@ -28,6 +28,7 @@ import {
   FAIR_BOARDS_SINCE,
   WIDER_DAILY_SINCE,
   publicTiles,
+  isClose,
   secondGuess,
   triedLetters,
   stillBlank,
@@ -182,11 +183,17 @@ describe("Missing Letters second try", () => {
 
   it("ends the name at the second miss, and at a give-up in between", async () => {
     const miss = table();
-    await miss.play({ letters: "XXXX", attempt: 1 });
-    expect(await miss.play({ letters: "XXXX", attempt: 2 })).toMatchObject({ reveal: { correct: false }, session: { roundIndex: 1, score: 0 } });
+    await miss.play({ letters: "AIXX", attempt: 1 });
+    expect(await miss.play({ letters: "OO", attempt: 2 })).toMatchObject({ reveal: { correct: false }, session: { roundIndex: 1, score: 0 } });
     const out = table();
     await out.play({ letters: "AIIO", attempt: 1 });
     expect(await out.play({ forfeit: "skip" })).toMatchObject({ reveal: { correct: false, guess: null }, session: { roundIndex: 1 } });
+  });
+
+  it("gives a second try to one or two wrong letters, and shows the name at three", async () => {
+    expect([undefined, "AIIA", "AIIO", "AIXX", "AXXX", "XXXX"].map((l) => l && isClose(board, l))).toEqual([undefined, true, true, true, false, false]);
+    expect(await table().play({ letters: "AIXX", attempt: 1 })).toMatchObject({ reveal: null, session: { roundIndex: 0, pending: { attempt: 2, kept: 2 } } });
+    expect(await table().play({ letters: "AXXX", attempt: 1 })).toMatchObject({ reveal: { correct: false, first: null, guess: "AXXX" }, session: { roundIndex: 1, score: 0 } });
   });
 
   it("an app opened before the change still has its one try", async () => {
