@@ -28,6 +28,7 @@ import { StageScore } from "@/components/shell/play/StageParts";
 import { ResultDetails, ResultScreen } from "@/components/shell/play/result/ResultScreen";
 import { HeroPill, ResultHero } from "@/components/shell/play/result/ResultHero";
 import { NextTodayCard, ResultActions } from "@/components/shell/play/result/ResultActions";
+import { NextLists } from "@/components/shell/play/top10/NextLists";
 import { useNextToday } from "@/components/shell/play/result/useNextToday";
 import { SHELL_ROUTES } from "@/lib/shellRoutes";
 import { getShareBaseUrl } from "@/lib/shareBase";
@@ -94,6 +95,8 @@ export default function Top10PlayScreen() {
   const [status, setStatus] = useState<"loading" | "failed" | "ready">("loading");
   /** The game that ended here, its ten still on the board. */
   const [showing, setShowing] = useState<string | null>(null);
+  /** On the day's result: the lists to choose from are open. */
+  const [choosing, setChoosing] = useState(false);
   const [text, setText] = useState("");
   const [said, setSaid] = useState<Verdict | null>(null);
   const [flash, setFlash] = useState<"right" | "wrong" | null>(null);
@@ -114,6 +117,7 @@ export default function Top10PlayScreen() {
     else if (res.session.status === "active") resumeRun(sessionId, MODE[kind], step);
     setView(res.session);
     setShowing(null);
+    setChoosing(false);
     setText("");
     setSaid(null);
     setStatus("ready");
@@ -144,12 +148,13 @@ export default function Top10PlayScreen() {
     [open, loadDaily, dayParam, t],
   );
 
-  const startAnother = useCallback(async () => {
+  /** Another list: the one he chose, else one he left half-way or a new one. */
+  const startAnother = useCallback(async (listId?: string) => {
     if (inFlight.current) return false;
     inFlight.current = true;
     setBusy(true);
     try {
-      open(await startEndlessMut({}), "user_action");
+      open(await startEndlessMut(listId ? { listId } : {}), "user_action");
       return true;
     } catch (err) {
       console.error("Another list failed to start:", err);
@@ -363,10 +368,10 @@ export default function Top10PlayScreen() {
   const another = {
     label: t("top10.another"),
     icon: <ListOrdered size={18} aria-hidden="true" />,
-    onClick: () => void startAnother(),
-    disabled: busy,
+    onClick: () => setChoosing(true),
     testId: "top-10-another",
   };
+  const lists = <NextLists onPick={(id) => void startAnother(id)} busy={busy} intoView={choosing} />;
 
   if (finished) {
     const squares = view.rows.map((r) => r.found);
@@ -389,7 +394,12 @@ export default function Top10PlayScreen() {
             testId="top-10-more-result"
             nameAsk
             hero={hero()}
-            actions={<ResultActions primary={another} secondary={[toToday]} />}
+            actions={
+              <>
+                {lists}
+                <ResultActions primary={toToday} asked />
+              </>
+            }
             details={answers}
           />
         </PlayStage>
@@ -449,7 +459,8 @@ export default function Top10PlayScreen() {
                     />
                   )
                 }
-                secondary={isPast ? [] : [another]}
+                secondary={isPast || choosing ? [] : [another]}
+                note={choosing ? lists : undefined}
               />
             </>
           }

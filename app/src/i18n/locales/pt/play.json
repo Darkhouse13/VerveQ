@@ -946,6 +946,9 @@
     "missed": "Fora da lista: {{names}}",
     "sources": "Cada lista foi conferida com uma segunda fonte.",
     "another": "Jogar outra lista",
+    "choose": "Escolha sua próxima lista",
+    "others": "Ver outras três",
+    "halfway": "Não terminada: {{n}} de 10 até agora",
     "tomorrow": "Amanhã: {{list}}, {{kind}}.",
     "startFailedMessage": "O Top 10 não carregou agora. Tente de novo daqui a pouco.",
     "comp": {

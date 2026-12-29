@@ -946,6 +946,9 @@
     "missed": "Pas dans la liste : {{names}}",
     "sources": "Chaque liste a été vérifiée avec une deuxième source.",
     "another": "Jouer une autre liste",
+    "choose": "Choisis ta prochaine liste",
+    "others": "Voir trois autres listes",
+    "halfway": "Pas finie : {{n}} sur 10 pour l'instant",
     "tomorrow": "Demain : {{list}}, {{kind}}.",
     "startFailedMessage": "Le jeu n'a pas pu se charger. Réessaie dans un instant.",
     "comp": {

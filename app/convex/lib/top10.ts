@@ -87,13 +87,54 @@ export function listById(data: Top10Data, id: string): Top10List | undefined {
 
 /** Among this many of the best known lists still unplayed, chance decides. */
 const EXTRA_REACH = 8;
+/** What a player tells apart before he plays: best of (goals, assists, games), who won it, where they finished. */
+type Kind = "best" | "won" | "table";
+const KINDS: readonly Kind[] = ["best", "won", "table"];
+const kindOf = (type: Top10Type): Kind => (type === "table" ? "table" : type === "winners" || type === "award" ? "won" : "best");
+/** How many lists there are to choose from after one is done. */
+export const TOP10_CHOICE = 3;
 
-/** A list to play after the day's. One he has played only comes back when there is no other. */
-export function pickExtra(data: Top10Data, played: ReadonlySet<string>, random: () => number): string {
-  const fresh = data.extra.filter((id) => !played.has(id));
-  const from = (fresh.length ? fresh : data.extra).slice(0, EXTRA_REACH);
-  return from[Math.floor(random() * from.length)];
+/**
+ * The days' lists that are over, newest first. Yesterday's is left out: played
+ * as a missed day it still saves a streak (lib/dailyGames.ts).
+ */
+export function pastLists(data: Top10Data, todayKey: string): string[] {
+  const n = Math.min(top10EditionForDate(todayKey) - 2, data.daily.length);
+  return n > 0 ? data.daily.slice(0, n).reverse() : [];
 }
+
+/**
+ * Lists to choose from after the day's: one of each kind, and none he has
+ * played or just been shown while there is another. They used to be dealt
+ * unseen, and most are tables: somebody gave up fifteen in a row unplayed.
+ */
+export function listsToChoose(
+  data: Top10Data,
+  { played, shown, todayKey }: { played: ReadonlySet<string>; shown: ReadonlySet<string>; todayKey: string },
+  random: () => number,
+): Top10List[] {
+  const all = [...pastLists(data, todayKey), ...data.extra];
+  const fresh = all.filter((id) => !played.has(id));
+  const unseen = fresh.filter((id) => !shown.has(id));
+  const pool = (unseen.length >= TOP10_CHOICE ? unseen : fresh.length >= TOP10_CHOICE ? fresh : all).map((id) => listById(data, id)!);
+  const out: Top10List[] = [];
+  const add = (from: Top10List[]) => {
+    const near = from.slice(0, EXTRA_REACH);
+    if (near.length) out.push(near[Math.floor(random() * near.length)]);
+  };
+  for (const kind of KINDS) add(pool.filter((l) => kindOf(l.type) === kind));
+  // A kind that has run out leaves its place to the others, another competition first.
+  while (out.length < TOP10_CHOICE) {
+    const left = pool.filter((l) => !out.includes(l));
+    if (!left.length) break;
+    const other = left.filter((l) => out.every((o) => o.comp !== l.comp));
+    add(other.length ? other : left);
+  }
+  return out;
+}
+
+/** May this list be played after the day's? Never one whose day is still to come. */
+export const isExtra = (data: Top10Data, id: string, todayKey: string): boolean => data.extra.includes(id) || pastLists(data, todayKey).includes(id);
 
 /** Two on the same figure share a place. Winners have none: they are in order of when they won. */
 export function placeOf(rows: ReadonlyArray<Pick<Top10Row, "n">>, i: number): number | null {

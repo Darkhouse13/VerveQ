@@ -26,6 +26,12 @@ export const top10Ask = (t: T, list: Top10ListName): string => t(`top10.ask.${li
 export const top10About = (t: T, list: Top10ListName): string =>
   t("top10.about", { list: top10Tag(t, list), kind: t(`top10.kind.${list.type}` as "top10.title") });
 
+/** "Final table": what kind of list it is, on a line of its own. */
+export function top10Kind(t: T, list: Top10ListName): string {
+  const kind = t(`top10.kind.${list.type}` as "top10.title");
+  return kind[0].toUpperCase() + kind.slice(1);
+}
+
 /** The name as the board writes it: "P. Aubameyang" where the whole of it would be cut. */
 export function top10BoardName(row: { name: string | null; short: string | null }): string | null {
   if (row.name === null || row.name.length <= 12) return row.name;

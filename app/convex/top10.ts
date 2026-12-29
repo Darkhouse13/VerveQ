@@ -12,19 +12,22 @@ import {
   TOP10_MAX_TEXT,
   TOP10_MISSES,
   TOP10_ROWS,
+  isExtra,
   judgeTop10,
   listById,
   listForDate,
+  listsToChoose,
   namesOf,
-  pickExtra,
   placeOf,
   top10EditionForDate,
   type Top10Data,
+  type Top10List,
   type Top10Row,
   type Top10Verdict,
 } from "./lib/top10";
 import { plainWords } from "./lib/gridPeople";
 import { createClubMatcher, type ClubMatchData, type ClubMatcher } from "./lib/clubMatch";
+import { seededRandom } from "./lib/whosOlder";
 import { addDaysToDateKey, challengeVerdict, isPastEdition } from "./lib/whosOlderRetention";
 import { displayName, dailyRun, reminderStatus, streakUserIds } from "./lib/dailyGames";
 import top10Data from "./data/top10.json";
@@ -61,6 +64,18 @@ const answerOf = (row: Top10Row): string => (row.c !== undefined ? clubName(row.
 
 type SessionDoc = Doc<"top10Sessions">;
 
+/** What a list is about. No answer in it. */
+function called(list: Top10List) {
+  return {
+    id: list.id,
+    type: list.type,
+    comp: list.comp,
+    season: list.season ?? null,
+    /** Where a list without a season stops: its last winner, or the last full season. */
+    until: list.season ? null : (list.rows[0].y ?? TOP10_ALLTIME_UNTIL),
+  };
+}
+
 /** The only shape a client ever sees. A row not named yet carries NO name. */
 function publicView(session: SessionDoc) {
   const list = listById(DATA, session.listId)!;
@@ -73,14 +88,7 @@ function publicView(session: SessionDoc) {
     status: session.status,
     score: session.score,
     totalRounds: list.rows.length,
-    list: {
-      id: list.id,
-      type: list.type,
-      comp: list.comp,
-      season: list.season ?? null,
-      /** Where a list without a season stops: its last winner, or the last full season. */
-      until: list.season ? null : (list.rows[0].y ?? TOP10_ALLTIME_UNTIL),
-    },
+    list: called(list),
     of: list.rows[0].c !== undefined ? ("clubs" as const) : ("players" as const),
     rows: list.rows.map((row, i) => {
       const found = session.found.includes(i);
@@ -271,27 +279,58 @@ export const startDaily = mutation({
 /** Runs read to know which lists he has played: more than anyone will have. */
 const PLAYED_ROWS = 300;
 
-/** Another list, after the day's (or straight from a search page). Never one that is or will be a day's. */
+/** The extra lists he has opened, newest first, and every list he knows the answers to. */
+async function opened(ctx: Pick<QueryCtx, "db">, userId: Id<"users">) {
+  const rows = await ctx.db
+    .query("top10Sessions")
+    .withIndex("by_user_kind_date", (q) => q.eq("userId", userId))
+    .order("desc")
+    .take(PLAYED_ROWS);
+  const extra = rows.filter((r) => r.kind === "endless").sort((a, b) => b._creationTime - a._creationTime);
+  return { extra, played: new Set(rows.map((r) => r.listId)) };
+}
+
+/** What there is to play next: the list he left half-way, and three to choose from. `shown` = seen and passed over. */
+export const getChoice = query({
+  args: { shown: v.array(v.string()) },
+  handler: async (ctx, { shown }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const { extra, played } = await opened(ctx, userId);
+    const open = extra.find((r) => r.status === "active");
+    const lists = listsToChoose(
+      DATA,
+      { played, shown: new Set(shown), todayKey: getTodayUTC() },
+      // The same three until he plays one or asks for others: they must not change under his finger.
+      seededRandom(`top-10:${userId}:${extra.length}:${shown.length}`),
+    );
+    return { open: open ? { ...called(listById(DATA, open.listId)!), score: open.score } : null, lists: lists.map(called) };
+  },
+});
+
+/**
+ * Another list, after the day's: the one he chose, or (straight from a search
+ * page) one of the three. Never one whose day is still to come.
+ */
 export const startEndless = mutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { listId: v.optional(v.string()) },
+  handler: async (ctx, { listId }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     await assertSessionUser(ctx, userId);
+    const todayKey = getTodayUTC();
+    if (listId !== undefined && !isExtra(DATA, listId, todayKey)) throw new Error("No such list");
 
-    const runs = await ctx.db
-      .query("top10Sessions")
-      .withIndex("by_user_kind_date", (q) => q.eq("userId", userId).eq("kind", "endless"))
-      .order("desc")
-      .take(PLAYED_ROWS);
-    // One he left half-way is still his: it opens again, where he was.
-    const open = runs.find((r) => r.status === "active");
-    if (open) return { created: false, session: publicView(open) };
+    const { extra, played } = await opened(ctx, userId);
+    // One he left half-way is still his: it opens again, where he was, unless he chose another.
+    const open = extra.find((r) => r.status === "active");
+    if (open && (listId === undefined || open.listId === listId)) return { created: false, session: publicView(open) };
+    if (open) await ctx.db.patch(open._id, { status: "completed", gaveUp: true, completedAt: Date.now() });
     const sessionId = await ctx.db.insert("top10Sessions", {
       userId,
       kind: "endless",
-      dateKey: getTodayUTC(),
-      listId: pickExtra(DATA, new Set(runs.map((r) => r.listId)), Math.random),
+      dateKey: todayKey,
+      listId: listId ?? listsToChoose(DATA, { played, shown: new Set(), todayKey }, Math.random)[0].id,
       found: [],
       misses: [],
       score: 0,

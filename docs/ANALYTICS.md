@@ -274,6 +274,8 @@ properties. One event is its own:
 | Event | Fires when | Properties |
 |---|---|---|
 | `top_10_name_asked` | a typed name was not read and cost no life | `kind` (`unknown` \| `close` \| `first` \| `both` \| `which`) |
+| `top_10_list_chosen` | a list was picked from the three after a game | `type`, `comp`, `place` (0 = the one left half-way, 1–3), `passed_over` (lists seen and refused first) |
+| `top_10_lists_passed_over` | "Show three others" | `passed_over` (before this tap) |
 
 No event carries what was typed, a player's name or a club.
 

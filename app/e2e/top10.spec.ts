@@ -137,14 +137,37 @@ test("the daily, a challenge, and another list", async ({ browser }) => {
   await expect(a.getByTestId("top-10-challenge-results")).toContainText(/10\/10/, { timeout: 15_000 });
 
   // ── B: another list, and the answers for the asking (two taps) ──
+  // He chooses it: three kinds, then three others.
   await b.getByTestId("top-10-another").click();
+  const choice = b.getByTestId("top-10-choice");
+  await expect(choice).toHaveCount(3, { timeout: 15_000 });
+  const ids = () => choice.evaluateAll((all) => all.map((x) => (x as HTMLElement).dataset.list!));
+  const first = await ids();
+  await b.getByTestId("top-10-other-lists").click();
+  await expect.poll(async () => (await ids()).some((id) => first.includes(id))).toBe(false);
+  const picked = await choice.nth(2).locator("span.font-heading").textContent();
+  await choice.nth(2).click();
   await expect(b.getByTestId("top-10-give-up")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByTestId("top-10-tag")).toContainText(picked!);
   await expect(up(b)).toHaveCount(0);
   await b.getByTestId("top-10-give-up").click();
   await expect(b.getByTestId("top-10-give-up")).toContainText("Tap again");
   await b.getByTestId("top-10-give-up").click();
   await expect(b.getByTestId("top-10-told")).toHaveText("You got 0 of 10.");
   await expect(rows(b).locator("b")).toHaveCount(10);
+
+  // The next one is chosen on its result. Left half-way, it stands first until it is done.
+  await b.getByTestId("top-10-see-result").click();
+  await expect(b.getByTestId("top-10-more-result")).toBeVisible();
+  await expect(choice).toHaveCount(3, { timeout: 15_000 });
+  const next = (await ids())[0];
+  await choice.first().click();
+  await expect(b.getByTestId("top-10-give-up")).toBeVisible({ timeout: 15_000 });
+  await b.goto("/top-10");
+  await b.getByTestId("top-10-another").click({ timeout: 45_000 });
+  await expect(choice).toHaveCount(4, { timeout: 15_000 });
+  await expect(choice.first()).toHaveAttribute("data-list", next);
+  await expect(choice.first()).toContainText("0 of 10");
 });
 
 test("the same day, reopened, is the result, and a day that never was opens today", async ({ browser }) => {

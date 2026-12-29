@@ -946,6 +946,9 @@
     "missed": "Not on the list: {{names}}",
     "sources": "Every list was checked against a second source.",
     "another": "Play another list",
+    "choose": "Pick your next list",
+    "others": "Show three others",
+    "halfway": "Not finished: {{n}} of 10 so far",
     "tomorrow": "Tomorrow: {{list}}, {{kind}}.",
     "startFailedMessage": "Top 10 couldn't load right now. Try again in a moment.",
     "comp": {

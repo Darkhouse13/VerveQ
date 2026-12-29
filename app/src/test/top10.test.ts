@@ -13,7 +13,10 @@ import {
   listById,
   listForDate,
   namesOf,
-  pickExtra,
+  TOP10_CHOICE,
+  isExtra,
+  listsToChoose,
+  pastLists,
   placeOf,
   top10EditionForDate,
   type Top10Data,
@@ -63,10 +66,34 @@ describe("Top 10 lists", () => {
     expect(listForDate(DATA, addDaysToDateKey(TOP10_EPOCH_DATE_KEY, DATA.daily.length)).id).toBe(DATA.daily[0]);
   });
 
-  it("gives an unplayed list after the day's, and a played one only when there is no other", () => {
-    const played = new Set(DATA.extra.slice(0, 5));
-    for (let k = 0; k < 1; k += 0.05) expect(played.has(pickExtra(DATA, played, () => k))).toBe(false);
-    expect(DATA.extra).toContain(pickExtra(DATA, new Set(DATA.extra), () => 0.5));
+  const choose = (o: { played?: string[]; shown?: string[]; todayKey?: string } = {}, k = 0) =>
+    listsToChoose(DATA, { played: new Set(o.played), shown: new Set(o.shown), todayKey: o.todayKey ?? TOP10_EPOCH_DATE_KEY }, () => k);
+
+  it("lets him choose from three kinds of list after the day's, none of them played", () => {
+    const played = DATA.extra.slice(0, 5);
+    for (let k = 0; k < 1; k += 0.05) {
+      const three = choose({ played }, k);
+      expect(three.map((l) => (l.type === "table" ? "table" : ["winners", "award"].includes(l.type) ? "won" : "best")).slice(0, 1)).toEqual(["best"]);
+      expect(new Set(three.map((l) => l.id)).size).toBe(TOP10_CHOICE);
+      expect(three.some((l) => played.includes(l.id))).toBe(false);
+    }
+    expect(choose().map((l) => l.type === "table")).toEqual([false, false, true]);
+  });
+
+  it("shows three others when asked, and still has three when everything is played", () => {
+    const first = choose().map((l) => l.id);
+    expect(choose({ shown: first }).some((l) => first.includes(l.id))).toBe(false);
+    expect(choose({ played: DATA.lists.map((l) => l.id) })).toHaveLength(TOP10_CHOICE);
+  });
+
+  it("adds a day's list once its day is over and can save no streak, never before", () => {
+    expect(pastLists(DATA, TOP10_EPOCH_DATE_KEY)).toEqual([]);
+    expect(pastLists(DATA, addDaysToDateKey(TOP10_EPOCH_DATE_KEY, 1))).toEqual([]);
+    expect(pastLists(DATA, addDaysToDateKey(TOP10_EPOCH_DATE_KEY, 3))).toEqual([DATA.daily[1], DATA.daily[0]]);
+    const day = addDaysToDateKey(TOP10_EPOCH_DATE_KEY, 3);
+    expect(isExtra(DATA, DATA.daily[1], day)).toBe(true);
+    for (const id of DATA.daily.slice(2)) expect(isExtra(DATA, id, day)).toBe(false);
+    for (let k = 0; k < 1; k += 0.05) for (const l of choose({ todayKey: day }, k)) expect(isExtra(DATA, l.id, day)).toBe(true);
   });
 
   it("gives two on the same figure the same place, and winners none", () => {
