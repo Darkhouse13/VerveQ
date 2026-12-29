@@ -6,3 +6,4 @@ export function careerNote(player: ReturnType<typeof import("../data.mjs").loadP
 /** Club pairs, in alphabetical order, joined by a bar. */
 export const DERBIES: Set<string>;
 export function bestKnownPairs<T extends { clubs: string[]; known: number; count: number }>(pairs: T[], most?: number): T[];
+export function whoIsThere(rows: Array<{ p: { qid?: string; name: string }; c: { qid?: string; spells: Array<{ start?: number; end?: number }> } }>): { month: string; here: string[]; lent: Array<{ name: string; to: string }>; sure: boolean };

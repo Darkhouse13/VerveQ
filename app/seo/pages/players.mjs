@@ -145,6 +145,24 @@ function titleFit(...candidates) {
 /** The first that fits, whole: a description cut mid-word reads as broken. */
 const descFit = (...candidates) => candidates.find((d) => d.length <= 155) ?? candidates[candidates.length - 1].slice(0, 155);
 
+const THERE = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../whoIsThere.json"), "utf8"));
+const THERE_MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${THERE.checked}T00:00:00Z`));
+
+/**
+ * Who of a page's players is at the club now and who is out on loan, by
+ * whoIsThere.json (scripts/whoIsThere.py). Dated, as it stops being true at the
+ * next transfer window. `sure`: everybody is placed, so "none" may be said.
+ */
+export function whoIsThere(rows) {
+  const of = (r) => THERE.at[`${r.p.qid}|${r.c.qid}`];
+  return {
+    month: THERE_MONTH,
+    here: rows.filter((r) => of(r) === 1).map((r) => r.p.name),
+    lent: rows.filter((r) => typeof of(r) === "string").map((r) => ({ row: r, name: r.p.name, to: of(r) })),
+    sure: rows.every((r) => of(r) || r.c.spells.every((s) => s.end)),
+  };
+}
+
 export function buildPlayerPages({ quizQuestions = [] } = {}) {
   const checked = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${readGames().checked}T00:00:00Z`));
   const gamesNote = (most, n) => `League games only, from the career table on each player's Wikipedia page, checked on ${checked}. ${most.counted === n ? `Counted for all ${n} players` : `Counted for ${most.counted} of the ${n} players`} on this page.`;
@@ -291,6 +309,14 @@ ${faqSection(faqs)}
       const crumbs = [HOME, WPF, { name: `${adj} players at ${club.name}`, path }];
       const most = mostGames(rows, (r) => [r.c]);
       const says = gridAnswersFor(slug, nslug, list);
+      const now = whoIsThere(rows);
+      const lentTo = new Map(now.lent.map((l) => [l.row, l.to]));
+      const best = famous(rows.filter((r) => now.here.includes(r.p.name)));
+      const there = (most) => `${now.here.length > most ? "including " : ""}${listJoin(best.slice(0, most))}`;
+      const nowLine = [
+        now.here.length ? `<strong>Of these ${n}, at ${esc(club.name)} in ${now.month}:</strong> ${esc(listJoin(now.here))}.` : now.sure ? `None of these ${n} was playing for ${esc(club.name)} in ${now.month}.` : "",
+        now.lent.length ? `<strong>Out on loan:</strong> ${esc(listJoin(now.lent.map((l) => `${l.name} (${l.to})`)))}.` : "",
+      ].filter(Boolean).join(" ");
       const faqs = [
         { q: `Which ${adj} players have played for ${club.name}?`, a: `${listJoin(famous(rows).slice(0, 6))} among others. This is not a complete list: it covers the players in VerveQ's games.` },
         { q: `Who is the most recent ${adj} player at ${club.name}?`, a: `${rows[0].p.name} (${club.name} ${rows[0].c.spellText || "years unknown"}).` },
@@ -316,6 +342,7 @@ ${faqSection(faqs)}
             `${adj} Players at ${club.name}`,
           ),
           description: descFit(
+            ...(best.length ? [3, 2, 1].map((k) => `${n} ${adj} footballers who played for ${club.name}, with years and games. Of these, there in ${now.month}: ${there(k)}.`) : []),
             ...(most ? [`${n} ${adj} footballers who played for ${club.name}, with their years and games. Most games: ${most.top[0].r.p.name}, ${most.top[0].n}.`] : []),
             `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(famous(rows).slice(0, 3))}.`,
             `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club.`,
@@ -336,13 +363,14 @@ ${faqSection(faqs)}
           ],
           body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>${esc(adj)} players who played for ${esc(club.name)}</h1>
-<p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.${most ? ` <strong>${esc(most.top[0].r.p.name)}</strong> played the most league games: ${most.top[0].n}.` : ""}</p>
+<p class="seo-lede"><strong>${n} ${esc(adj)} players</strong> from VerveQ's games have played for ${esc(club.name)}. The most recent of them is <strong>${esc(rows[0].p.name)}</strong>.${most ? ` <strong>${esc(most.top[0].r.p.name)}</strong> played the most league games: ${most.top[0].n}.` : ""}</p>${nowLine ? `
+<p>${nowLine}</p>` : ""}
 <div id="seo-try"></div></div>
 ${gridSays(says, `${club.name} × ${nation}`)}
 <h2>${esc(adj)} ${esc(club.name)} players and their years</h2>
 <p>Others may have played there: this covers the players in VerveQ's games, not every squad ever.</p>
 <table class="seo-fit"><thead><tr><th>Player</th><th>Years at ${esc(club.name)}</th><th>Other clubs</th></tr></thead><tbody>${rows
-            .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong>${under(r.p.position)}</td><td>${spellCell(r.c)}</td><td>${esc(r.p.clubs.filter((c) => c.slug !== slug).slice(0, 4).map((c) => c.name).join(", ") || "—")}</td></tr>`)
+            .map((r) => `<tr><td><strong>${esc(r.p.name)}</strong>${under(r.p.position)}</td><td>${spellCell(r.c)}${under(lentTo.has(r) ? `on loan at ${lentTo.get(r)}` : "")}</td><td>${esc(r.p.clubs.filter((c) => c.slug !== slug).slice(0, 4).map((c) => c.name).join(", ") || "—")}</td></tr>`)
             .join("")}</tbody></table>
 ${most ? `<h2>${esc(adj)} players with the most games for ${esc(club.name)}</h2><ol>${most.top.map((x) => `<li><strong>${esc(x.r.p.name)}</strong>: ${gamesText(x.n)}</li>`).join("")}</ol><p class="seo-note">${esc(gamesNote(most, n))}</p>` : ""}
 ${faqSection(faqs)}
