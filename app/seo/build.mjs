@@ -31,6 +31,7 @@ import { buildQuizArchive } from "./pages/quizArchive.mjs";
 import { easeOf } from "./pages/quizFigures.mjs";
 import { buildIntlQuizArchive, loadTranslations, questionKey } from "./pages/quizArchiveIntl.mjs";
 import { buildPairPages } from "./pages/pairs.mjs";
+import { FINDER_DIR } from "./gridFinder.mjs";
 import { buildPlayerPages } from "./pages/players.mjs";
 import { buildHome } from "./pages/home.mjs";
 import { buildAbout } from "./pages/about.mjs";
@@ -258,6 +259,10 @@ function toHtml(template, page, { deferAppCss }) {
   if (!html.includes(BODY_MARK)) throw new Error("app shell is missing the <!--seo:body--> marker");
   html = html.replace(BODY_MARK, `${BODY_MARK}\n${renderBody(page)}`);
   if (page.lang && page.lang !== "en") html = html.replace(/<html lang="en">/, `<html lang="${langTag(page.lang)}">`);
+  // A reading page keeps its own title face from the first paint on: the app's
+  // stylesheet comes before the app itself, and for a moment the title stood in
+  // capitals (index.css; SeoPageHost.tsx takes the class off inside a game).
+  if (page.path !== "/") html = html.replace(/<html lang="([^"]+)">/, '<html lang="$1" class="seo-static-page">');
   if (deferAppCss) html = deferApp(html);
   return html;
 }
@@ -424,6 +429,8 @@ export async function generate({ distDir, refreshSnapshot = false, log = console
     writeFileSync(out, html);
     hashes[page.path] = wordsHash(html);
   }
+  mkdirSync(path.join(distDir, FINDER_DIR), { recursive: true });
+  for (const [name, data] of playerPages.finder) writeFileSync(path.join(distDir, FINDER_DIR, name), JSON.stringify(data));
   const manifestPath = path.join(distDir, ".vite", "manifest.json");
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
   checkNoCircles(manifest);

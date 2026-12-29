@@ -20,6 +20,8 @@ export function pageWords(html) {
   const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
   const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? "";
   const text = main
+    // The finder is a tool, the same on every page: adding it changes no page's words.
+    .replace(/<form class="seo-find"[\s\S]*?<\/form>/g, " ")
     .replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, " ")
     .replace(/<[^>]+>/g, " ");
   return `${title}\n${description}\n${text}`.replace(/\s+/g, " ").trim();

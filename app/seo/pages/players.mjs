@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gridAnswersFor, gridSays, gridSaysLine } from "./gridSays.mjs";
 import { boxSource, pickBoxes, tryGrid } from "./tryGrid.mjs";
+import { finderFiles, finderForm } from "../gridFinder.mjs";
 import { breadcrumbLd, cta, esc, faqLd, faqSection, linkGrid, listJoin, slugify, ORIGIN } from "../lib.mjs";
 import { loadPlayers, readGames, readMore } from "../data.mjs";
 
@@ -418,7 +419,7 @@ ${faqSection(faqs)}
   for (const pp of [...pairPages, ...nationPages]) {
     pp.page.body = pp.page.body
       .replace('<div id="seo-related"></div>', () => related(pp))
-      .replace('<div id="seo-try"></div>', () => tryFor(pp.path, pp.clubs ?? [pp.club], pp.nation));
+      .replace('<div id="seo-try"></div>', () => `${finderForm({ club: clubMeta.get(pp.clubs?.[0] ?? pp.club).name })}\n` + tryFor(pp.path, pp.clubs ?? [pp.club], pp.nation));
   }
 
   const hubPages = clubHubs.map(({ slug, club, list }) => {
@@ -436,6 +437,7 @@ ${faqSection(faqs)}
       body: `<div class="seo-hero"><span class="seo-tag">Club grid answers</span>
 <h1>Who played for ${esc(club.name)}?</h1>
 <p class="seo-lede">${n} players from VerveQ's games played for ${esc(club.name)}. Use the pages below to find who fits ${article(club.name)} ${esc(club.name)} cell in a football grid, by the other club or by nationality.</p>
+${finderForm({ title: "Which box is it?", club: club.name })}
 ${tryFor(path, [slug])}</div>
 ${pairsL.length ? `<h2>${esc(club.name)} and another club</h2>${linkGrid(pairsL.map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}` : ""}
 ${natL.length ? `<h2>${esc(club.name)} players by nationality</h2>${linkGrid(natL.map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}` : ""}
@@ -444,27 +446,36 @@ ${careerSetPaths.has(`/career-path-quiz/${slug}/`) ? `<h2>Guess ${esc(club.name)
     };
   });
 
+  const finder = finderFiles(players, [...pairPages, ...nationPages].map((p) => p.path.split("/")[2]));
   const wpfCrumbs = [HOME, WPF];
+  const wpfFaqs = [
+    { q: "How do I find a footballer who played for two clubs?", a: `Type both clubs in the finder at the top of this page. It lists everybody we know of who played for both, with the years at each club, the best known first. It works for ${finder.clubs} clubs.` },
+    { q: "Can I search by club and country?", a: `Yes. Put a club in one field and a country in the other, for example Chelsea and Italy. ${finder.countries} countries are in it.` },
+    { q: "Where do the answers come from?", a: `From the careers of ${finder.players.toLocaleString("en-GB")} players in VerveQ's games, taken from Wikidata and the players' Wikipedia pages. Loans count. It is not every squad ever, so somebody who is missing here may still be right.` },
+  ];
   const hubsSorted = [...clubHubs].sort((a, b) => b.club.players.length - a.club.players.length);
   const topPairs = [...pairPages].sort((a, b) => b.count - a.count);
   const wpfIndex = {
     path: "/who-played-for/",
-    title: "Who Played for Both Clubs? Football Grid Answers | VerveQ",
-    description: `Football grid answers: ${pairPages.length} club pairs and ${nationPages.length} club and nationality combinations, each with the players who fit and their years at each club.`,
+    title: "Who Played for Both Clubs? Football Grid Answer Finder",
+    description: `Pick any two of ${finder.clubs} clubs, or a club and a country, and see which footballers fit, with their years at each club. For any football grid.`,
     breadcrumbs: wpfCrumbs,
-    jsonLd: [breadcrumbLd(wpfCrumbs)],
+    jsonLd: [breadcrumbLd(wpfCrumbs), faqLd(wpfFaqs)],
     body: `<div class="seo-hero"><span class="seo-tag">Football grid answers</span>
 <h1>Who played for both clubs?</h1>
-<p class="seo-lede">Stuck on a football grid cell? These pages list the players from VerveQ's games who fit a club × club or club × nationality intersection, with their years at each club. ${pairPages.length} club pairs and ${nationPages.length} nationality combinations so far.</p>
+<p class="seo-lede">Stuck on a box of a football grid? Pick any two of ${finder.clubs} clubs, or a club and a country, and see who fits, with the years at each club.</p>
+${finderForm({ title: "Find any box" })}
 ${tryFor("/who-played-for/", [])}</div>
 <h2>Browse by club</h2>
 ${linkGrid(hubsSorted.map((h) => ({ href: `/who-played-for/${h.slug}/`, label: h.club.name, note: `${h.club.players.length} players` })))}
 <h2>Most common club pairs</h2>
-${linkGrid(topPairs.slice(0, 30).map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}`,
+${linkGrid(topPairs.slice(0, 30).map((p) => ({ href: p.path, label: p.linkLabel, note: p.note })))}
+${faqSection(wpfFaqs)}`,
   };
 
   return {
     pages: [wpfIndex, ...hubPages, ...pairPages.map((p) => p.page), ...nationPages.map((p) => p.page), ...careerSets.pages],
+    finder: finder.files,
     topPairPages: bestKnownPairs(pairPages),
     careerSets: careerSets.sets,
     counts: { pairs: pairPages.length, nations: nationPages.length, hubs: hubPages.length, careerSets: careerSets.sets.length },

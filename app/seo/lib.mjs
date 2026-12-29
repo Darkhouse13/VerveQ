@@ -386,6 +386,24 @@ html:has(#seo .seo-score){scroll-padding-bottom:96px}
 #seo .seo-score .y::before{content:counter(right)}
 #seo .seo-score .x::before{content:counter(seen)}
 #seo .seo-score .seo-cta{margin:0 0 5px;padding-left:16px;padding-right:16px}
+#seo .seo-find{max-width:680px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px 14px;margin:4px 0 14px;scroll-margin-top:8px}
+#seo .seo-find .t{display:block;font-size:17px;margin-bottom:8px}
+#seo .seo-find .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+#seo .seo-find label{scroll-margin-top:12px;position:relative;display:block;font-size:13px;font-weight:600;color:var(--muted)}
+#seo .seo-find input{display:block;box-sizing:border-box;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;border:1px solid #4A5168;border-radius:10px;background:var(--ink);color:var(--cream);font:inherit;font-size:16px;font-weight:600}
+#seo .seo-find input::placeholder{color:#8B91A5;opacity:1;font-weight:400}
+#seo .seo-find input:focus{outline:3px solid var(--cream);outline-offset:1px}
+#seo .seo-find ul{list-style:none;margin:0;padding:0}
+#seo .seo-find .pick{position:absolute;z-index:3;left:0;right:0;top:100%;margin-top:6px;border:1px solid #4A5168;border-radius:10px;background:#2A2F40;overflow:hidden;box-shadow:0 10px 24px rgb(0 0 0/.5)}
+#seo .seo-find .pick li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0;padding:4px 12px;font-size:16px;color:var(--cream);cursor:pointer}
+#seo .seo-find .pick li:hover,#seo .seo-find .pick [aria-selected=true]{background:#3A4055}
+#seo .seo-find .pick .no{color:var(--muted);cursor:default;background:none}
+#seo .seo-find .pick span{font-size:13px;color:var(--muted)}
+#seo .seo-find .out p{margin:12px 0 6px}
+#seo .seo-find .out li{margin:0;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+#seo .seo-find .out span{display:block;font-size:14px;color:var(--muted)}
+#seo .seo-find .out .s{margin-bottom:0;font-size:13px;color:var(--muted)}
+#seo .seo-find button{min-height:44px;margin-top:4px;padding:8px 16px;border:0;border-radius:10px;background:#2A2F40;color:var(--cream);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 #seo .seo-try{display:none;max-width:680px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px 14px;margin:4px 0 14px}
 @supports selector(:has(a)){#seo .seo-try{display:block}}
 #seo .seo-try .t{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}

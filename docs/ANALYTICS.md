@@ -140,6 +140,7 @@ on mount, so `landing_cta_shown` has nothing to hook and `exit_before_play`
 | `landing_cta_shown` | the CTA is **≥50% in viewport** *and* the tab is foregrounded | `mode` |
 | `landing_interacted` | first pre-game interaction, once per type | `interaction_type` (`scroll_past_fold` \| `tap`), `mode` |
 | `game_start_intent` | the CTA is pressed | `mode`, `time_on_page_seconds` |
+| `grid_box_found` | the finder on a "who played for" page ("Another box to fill?", since 2026-12-29) has answered a box | `a`, `b` (slugs), `with` (`club` \| `country`), `found` (how many players), `has_page` (we have a page for that box) |
 | `exit_before_play` | real exit **without** pressing the CTA | `mode`, `furthest_step`, `time_on_page_seconds`, `exit_signal` |
 
 `furthest_step` ∈ `landing` \| `cta_shown` \| `interacted` — it says how far a

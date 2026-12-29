@@ -261,7 +261,8 @@ describe("generated static surface", () => {
     expect(pt.length).toBeGreaterThan(200);
     for (const p of pt) {
       const h = html(p);
-      expect(h, p).toContain('<html lang="pt-BR">');
+      // With its class from the start, or the title jumps through capitals while the app loads.
+      expect(h, p).toContain('<html lang="pt-BR" class="seo-static-page">');
       expect(h, p).toContain(`hreflang="pt" href="https://verveq.com${p}"`);
       expect(h, p).not.toMatch(/undefined|NaN|Questions fréquentes|Preguntas frecuentes|>FAQ<|Show answer/);
     }

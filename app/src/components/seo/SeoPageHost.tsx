@@ -57,6 +57,21 @@ export function SeoPageHost() {
     return () => document.removeEventListener("click", onClick);
   }, [navigate]);
 
+  // The finder on the grid answer pages.
+  useEffect(() => {
+    const form = document.querySelector<HTMLFormElement>("#seo .seo-find");
+    if (!form) return;
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void import("@/lib/boxFinder").then((m) => {
+      if (!gone) stop = m.startBoxFinder(form);
+    }).catch(() => {}); // without it the form leads to the finder's own page
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
+
   // Funnel: once, on the static page itself, after auth has settled.
   useEffect(() => {
     if (accountState === "loading") return;
