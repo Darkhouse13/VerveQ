@@ -505,7 +505,7 @@ function namesClub(club, q) {
 export function careerNote(p, slug) {
   if (!p) return "";
   const kind = p.nationAdj && `${p.nationAdj}${p.roles ? ` ${p.position.toLowerCase()}` : ""}`;
-  const who = kind ? `${kind}${p.birthYear ? `, born in ${p.birthYear}` : ""}. ` : "";
+  const who = kind ? `${kind}${p.birthYear && !p.bornUnsure ? `, born in ${p.birthYear}` : ""}. ` : "";
   const known = (c) => c && c.spellText && !c.spellText.includes("?");
   if (slug) {
     const c = p.clubs.find((x) => x.slug === slug);

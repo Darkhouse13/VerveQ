@@ -8,9 +8,9 @@ const { names } = JSON.parse(readFileSync("seo/playerNames.json", "utf8")) as { 
 
 describe("the names players are shown by", () => {
   it("look like names", () => {
-    const odd = (n: string) => /[0-9"()]|\s{2}|\p{Ll}\p{Lu}$/u.test(n) || /^\p{Ll}+ \p{Ll}+$/u.test(n) || /^\p{Lu}\S+ \p{Ll}{5,}$/u.test(n);
-    expect(loadPlayers().players.map((p) => p.name).filter(odd)).toEqual([]);
-    expect((people.famous as [string, string, number][]).map((p) => p[1]).filter(odd)).toEqual([]);
+    const odd = (name: string, n = name.replace(/ \((\p{Lu}[^()]+)\)$/u, "")) => /[0-9"]|\s{2}|\p{Ll}\p{Lu}$/u.test(n) || /^\p{Ll}+ \p{Ll}+$/u.test(n) || /^\p{Lu}\S+ \p{Ll}{5,}$/u.test(n) || /[()]/.test(n);
+    expect(loadPlayers().players.map((p) => p.name).filter((n) => odd(n))).toEqual([]);
+    expect((people.famous as [string, string, number][]).map((p) => p[1]).filter((n) => odd(n))).toEqual([]);
   });
 
   it("are the corrected ones on the pages and in the grid's search", () => {
@@ -21,6 +21,8 @@ describe("the names players are shown by", () => {
       expect(inGrid.get(`fb_wd_${qid}`) ?? name).toBe(name);
     }
     expect(shown.get("Q28748046")).toBe("Rony");
+    // A nickname others have too comes with his own name.
+    expect([...shown.values()]).toContain("Mirandinha (Francisco Ernandi)");
   });
 });
 

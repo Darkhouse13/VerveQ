@@ -297,6 +297,14 @@ const NATION_ADJ = {
   Israel: "Israeli", Albania: "Albanian", "North Macedonia": "Macedonian",
 };
 
+/** "Francisco Ernandi" of Francisco Ernandi Lima da Silva; "dos" and "da" do not count. */
+function twoWords(name) {
+  const words = name.split(" ");
+  let n = 0;
+  const second = words.findIndex((w) => /^\p{Lu}/u.test(w) && ++n === 2);
+  return words.slice(0, second + 1 || words.length).join(" ");
+}
+
 /** One country, one name. */
 const NATION_ALIAS = {
   "Democratic Republic of the Congo": "DR Congo", "Congo DR": "DR Congo", "CÃ´te d'Ivoire": "Ivory Coast", "People's Republic of China": "China", "China PR": "China",
@@ -520,9 +528,9 @@ export function loadPlayers() {
   // never the quizzes. The club names and nations are the ones used above.
   const more = readMore();
   for (const p of players) p.fame = more.fame[p.qid] ?? 0;
-  const { names, nations } = JSON.parse(readFileSync(path.join(HERE, "playerNames.json"), "utf8"));
+  const { names, nations, born, bornUnsure, shared } = JSON.parse(readFileSync(path.join(HERE, "playerNames.json"), "utf8"));
   for (const [qid, label, nation, position, birthYear, fame, spellsByClub] of more.players) {
-    const name = names[qid] ?? label;
+    const name = names[qid] ?? (shared[qid] ? `${shared[qid]} (${twoWords(label)})` : label);
     if (known.has(qid)) continue;
     known.add(qid);
     const clubs = [];
@@ -536,6 +544,8 @@ export function loadPlayers() {
     players.push({ id: null, qid, name, nation, nationAdj: nation ? nationAdjective(nation) : null, position: POSITION_LABEL[position] ?? null, birthYear, clubs, careerPath: null, fame });
   }
   for (const p of players) {
+    if (born[p.qid]) p.birthYear = born[p.qid];
+    if (bornUnsure.includes(p.qid)) p.bornUnsure = true;
     const nation = nations[p.qid] ?? NATION_ALIAS[p.nation];
     if (!nation || nation === p.nation) continue;
     if (nations[p.qid]) p.nationWas = p.nation; // still a right answer in VerveGrid
