@@ -312,7 +312,7 @@ ${faqSection(faqs)}
       const now = whoIsThere(rows);
       const lentTo = new Map(now.lent.map((l) => [l.row, l.to]));
       const best = famous(rows.filter((r) => now.here.includes(r.p.name)));
-      const there = (most) => `${now.here.length > most ? "including " : ""}${listJoin(best.slice(0, most))}`;
+      const there = (most) => `${now.here.length > most ? "Among those" : "Of these,"} there in ${now.month}: ${listJoin(best.slice(0, most))}.`;
       const nowLine = [
         now.here.length ? `<strong>Of these ${n}, at ${esc(club.name)} in ${now.month}:</strong> ${esc(listJoin(now.here))}.` : now.sure ? `None of these ${n} was playing for ${esc(club.name)} in ${now.month}.` : "",
         now.lent.length ? `<strong>Out on loan:</strong> ${esc(listJoin(now.lent.map((l) => `${l.name} (${l.to})`)))}.` : "",
@@ -342,7 +342,7 @@ ${faqSection(faqs)}
             `${adj} Players at ${club.name}`,
           ),
           description: descFit(
-            ...(best.length ? [3, 2, 1].map((k) => `${n} ${adj} footballers who played for ${club.name}, with years and games. Of these, there in ${now.month}: ${there(k)}.`) : []),
+            ...(best.length ? [3, 2, 1].map((k) => `${n} ${adj} footballers who played for ${club.name}, with years and games. ${there(k)}`) : []),
             ...(most ? [`${n} ${adj} footballers who played for ${club.name}, with their years and games. Most games: ${most.top[0].r.p.name}, ${most.top[0].n}.`] : []),
             `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club: ${listJoin(famous(rows).slice(0, 3))}.`,
             `${n > 2 ? `${n} ` : ""}${adj} footballers who played for ${club.name}, with their years at the club.`,

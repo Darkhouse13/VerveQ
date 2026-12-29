@@ -523,8 +523,10 @@ export const backfillPlayerSearchTextPage = internalMutation({
     let updated = 0;
     for (const doc of page.page) {
       const desired = buildPlayerSearchText(doc.name, doc.firstName, doc.lastName);
-      if (doc.searchText !== desired) {
-        await ctx.db.patch(doc._id, { searchText: desired });
+      // Words added by hand (what he is called besides) stay.
+      const has = new Set(doc.searchText?.split(" "));
+      if (desired.split(" ").some((w) => !has.has(w))) {
+        await ctx.db.patch(doc._id, { searchText: [...new Set([...desired.split(" "), ...has])].filter(Boolean).join(" ") });
         updated++;
       }
     }

@@ -108,7 +108,7 @@ const MIN_QUERY_LENGTH = 2;
  * must already be normalizeAnswer()'d by the caller.
  */
 function matchesPlayerSearch(player: RosterPlayer, normalizedQuery: string): boolean {
-  const tokens = playerSearchTokens(player.name, player.firstName, player.lastName);
+  const tokens = tokensOf(player);
   if (tokens.length === 0) return false;
 
   // Whole-query substring over the token bag — handles partial single tokens
@@ -151,7 +151,16 @@ type RosterPlayer = {
   photo?: string;
   position?: string;
   nationality?: string;
+  searchText?: string;
 };
+
+/**
+ * Every word he can be found by. The stored bag also holds what he is called
+ * besides the names in the row: "Kaku" for Alejandro Romero Gamarra.
+ */
+function tokensOf(player: RosterPlayer): string[] {
+  return [...new Set([...playerSearchTokens(player.name, player.firstName, player.lastName), ...(player.searchText?.split(" ").filter(Boolean) ?? [])])];
+}
 
 /** The name a player is shown by: the one he is known by, or the table's own. */
 function shownName(player: RosterPlayer): string {
@@ -180,7 +189,7 @@ export function rankRosterSearchResults<T extends RosterPlayer>(
       const name = plainWords(shownName(player));
       const fit = typed.length > 1 && name.join(" ") === typed.join(" ") ? 0
         : fits(typed, name) ? 1
-        : fits(typed, playerSearchTokens(player.name, player.firstName, player.lastName)) ? 2
+        : fits(typed, tokensOf(player)) ? 2
         : 3;
       if (fit === 3 && !matchesPlayerSearch(player, normalized)) return [];
       seen.add(man);

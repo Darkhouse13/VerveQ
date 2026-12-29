@@ -513,7 +513,9 @@ export function loadPlayers() {
   // never the quizzes. The club names and nations are the ones used above.
   const more = readMore();
   for (const p of players) p.fame = more.fame[p.qid] ?? 0;
-  for (const [qid, name, nation, position, birthYear, fame, spellsByClub] of more.players) {
+  const { names } = JSON.parse(readFileSync(path.join(HERE, "playerNames.json"), "utf8"));
+  for (const [qid, label, nation, position, birthYear, fame, spellsByClub] of more.players) {
+    const name = names[qid] ?? label;
     if (known.has(qid)) continue;
     known.add(qid);
     const clubs = [];

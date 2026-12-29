@@ -38,6 +38,12 @@ describe("buildRosterSearchPrefixes", () => {
 });
 
 describe("rankRosterSearchResults", () => {
+  it("finds a man by what he is called besides the names in his row", () => {
+    const rony = { externalId: "fb_wd_X1", name: "Ronielson da Silva Barbosa", firstName: "Ronielson", lastName: "da Silva Barbosa" };
+    expect(rankRosterSearchResults([rony], "rony")).toEqual([]);
+    expect(rankRosterSearchResults([{ ...rony, searchText: "ronielson da silva barbosa rony" }], "Rôny")).toHaveLength(1);
+  });
+
   it("matches surnames of abbreviated stored names", () => {
     const results = rankRosterSearchResults(roster, "foster");
     expect(results.map((r) => r.externalId)).toContain("fb_1");
